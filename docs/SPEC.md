@@ -270,6 +270,8 @@ Stored in SQLite. One row per completed dictation:
 - NVIDIA Parakeet TDT 0.6B v2, English, INT8 ONNX, run with `sherpa-onnx`.
 - Downloaded from Voocl's Hugging Face mirror (see Open inputs in [ROADMAP.md](../ROADMAP.md)) at a pinned revision, with SHA-256 checksums stored in the code. GitHub Releases is the fallback source.
 - Stored in `%LOCALAPPDATA%\Voocl\models\parakeet-tdt-0.6b-v2-int8\`.
+- Recordings over 20 seconds are split at pauses. Silent pieces are skipped.
+- If the model crashes or hangs (2 minutes), it's started again once before the dictation fails.
 - Downloads resume after interruption. A failed checksum deletes the file and retries once.
 - Credit NVIDIA (CC-BY-4.0) in the README and the About screen.
 

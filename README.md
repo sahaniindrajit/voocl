@@ -59,6 +59,10 @@ Before contributing, read [CONTRIBUTING.md](CONTRIBUTING.md), [docs/ARCHITECTURE
 - Audio and text go only to the provider you choose, or nowhere at all in local mode.
 - History is stored locally on your machine.
 
+## Credits
+
+- Local transcription uses [Parakeet TDT 0.6B v2](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) by NVIDIA, licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) and converted to ONNX by the [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) project (Apache-2.0), which also runs it.
+
 ## License
 
 [GPL-3.0](LICENSE) © Indrajit Sahani

@@ -3,14 +3,25 @@ package main
 import (
 	"embed"
 	"log"
+	"os"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+
+	"github.com/sahaniindrajit/voocl/internal/provider/parakeet"
 )
 
 //go:embed all:frontend/dist
 var assets embed.FS
 
 func main() {
+	// The local model runs in a second process of this executable.
+	if len(os.Args) > 1 && os.Args[1] == parakeet.WorkerArg {
+		if err := parakeet.RunWorker(os.Args[2:], os.Stdin, os.Stdout); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+
 	app := application.New(application.Options{
 		Name:        "Voocl",
 		Description: "Open-source BYOK voice dictation",

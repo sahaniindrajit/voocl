@@ -9,6 +9,7 @@ Short records of significant design decisions: what was decided, why, and what i
 | [0003](0003-native-floating-bar.md) | Native floating bar instead of a webview | Accepted |
 | [0004](0004-local-storage-and-keys.md) | Local storage and OS keyring for API keys | Accepted |
 | [0005](0005-gpl-license.md) | GPL-3.0 license | Accepted |
+| [0006](0006-local-model-process.md) | Run the local model in a helper process | Accepted |
 
 ## Template
 

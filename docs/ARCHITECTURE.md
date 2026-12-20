@@ -102,7 +102,7 @@ voocl/
 │   ├── provider/           # shared types, errors and HTTP retry helper
 │   │   ├── openai/         # transcription + completions
 │   │   ├── anthropic/      # completions
-│   │   └── parakeet/       # Transcriber via sherpa-onnx
+│   │   └── parakeet/       # Transcriber via sherpa-onnx, in a helper process
 │   ├── cleanup/            # styles, prompts, checks on replies
 │   ├── database/           # opens the SQLite file, migrations
 │   ├── textrules/          # dictionary, snippets and replacements
@@ -157,7 +157,8 @@ voocl/
 
 - NVIDIA Parakeet TDT 0.6B (English, INT8 ONNX), run through `sherpa-onnx`.
 - Downloaded on demand from Voocl's Hugging Face mirror, pinned to a commit, verified with SHA-256, with GitHub Releases as a fallback.
-- Loaded on first use, unloaded after 5 minutes of inactivity. Never loaded at startup.
+- Runs in a helper process: Voocl's own executable started as `voocl speech-worker` ([0006](decisions/0006-local-model-process.md)). It starts when a recording starts and ends after 5 minutes of inactivity. Never started with the app.
+- The app sends audio over stdin and gets text over stdout. Long recordings are split at pauses, into pieces of at most 20 seconds.
 - Stored in `%LOCALAPPDATA%\Voocl\models\`.
 
 ## Storage
