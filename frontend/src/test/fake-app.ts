@@ -1,5 +1,6 @@
 import { Mode, Style } from "@bindings/internal/settings";
 import { State } from "@bindings/internal/localmodel";
+import { Permission } from "@bindings/internal/paste";
 import type { Dictation, SettingsState } from "@bindings/services";
 import { vi } from "vitest";
 
@@ -12,6 +13,7 @@ export function createFakeApp() {
     hasOpenaiKey: true,
     hasAnthropicKey: false,
     desktop: null,
+    accessibility: Permission.PermissionNone,
     settings: {
       version: 2,
       mode: Mode.ModeOpenAI,
@@ -74,6 +76,7 @@ export function createFakeApp() {
         DeleteKey: vi.fn(nothing),
         CaptureShortcut: vi.fn(),
         AskDesktop: vi.fn(nothing),
+        AskAccessibility: vi.fn(nothing),
         ConfigureShortcuts: vi.fn(nothing),
         Microphones: vi.fn(() => Promise.resolve([])),
         StartMicrophoneTest: vi.fn(nothing),

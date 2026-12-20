@@ -65,25 +65,15 @@ func TestEveryNamedKeyRoundTrips(t *testing.T) {
 	}
 }
 
-func TestUsedFor(t *testing.T) {
-	tests := []struct {
-		text string
-		want string
-	}{
-		{"Ctrl+C", "Copy"},
-		{"Win+H", "Windows voice typing"},
-		{"Ctrl+Win+D", "New desktop"},
-		{"Ctrl+Alt", ""},
-		{"Ctrl+Alt+Space", ""},
-		{"Alt+Shift+Z", ""},
-	}
-	for _, tt := range tests {
-		s, err := Parse(tt.text)
+func testUsedFor(t *testing.T, tests map[string]string) {
+	t.Helper()
+	for text, want := range tests {
+		s, err := Parse(text)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := s.UsedFor(); got != tt.want {
-			t.Errorf("UsedFor(%s) = %q, want %q", tt.text, got, tt.want)
+		if got := s.UsedFor(); got != want {
+			t.Errorf("UsedFor(%s) = %q, want %q", text, got, want)
 		}
 	}
 }

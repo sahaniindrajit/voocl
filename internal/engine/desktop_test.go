@@ -81,3 +81,34 @@ func TestChangedDesktopShortcutsReachTheWindow(t *testing.T) {
 		t.Errorf("event = %v, want %v", e.Kind, EventSettings)
 	}
 }
+
+func TestAccessibility(t *testing.T) {
+	h := start(t, nil)
+	if got := h.Accessibility(); got != paste.PermissionNone {
+		t.Errorf("Accessibility() = %q where nothing is asked", got)
+	}
+
+	// macOS: Voocl manages the shortcuts, but one permission covers them and
+	// pressing keys.
+	h = start(t, func(h *harness) { h.sys.permission = paste.PermissionUnasked })
+	if got := h.Accessibility(); got != paste.PermissionUnasked {
+		t.Errorf("Accessibility() = %q, want unasked", got)
+	}
+	for len(h.events) > 0 {
+		<-h.events
+	}
+	if err := h.AskAccessibility(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if got := h.Accessibility(); got != paste.PermissionGranted {
+		t.Errorf("Accessibility() = %q after asking", got)
+	}
+	if e := <-h.events; e.Kind != EventSettings {
+		t.Errorf("event = %v, want %v", e.Kind, EventSettings)
+	}
+
+	// Where the desktop decides, DesktopAccess has the permission.
+	if got := startOnDesktop(t, false).Accessibility(); got != paste.PermissionNone {
+		t.Errorf("Accessibility() = %q on a desktop that asks", got)
+	}
+}

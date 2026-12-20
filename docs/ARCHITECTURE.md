@@ -124,6 +124,7 @@ voocl/
 │   ├── x11/                # X server connection, keys and windows shared by Linux code
 │   ├── portal/             # desktop portals on Wayland: shortcuts and key presses over D-Bus
 │   ├── wayland/            # Wayland protocol in Go: the clipboard through data control
+│   ├── macos/              # Accessibility, key presses and the apps in front, on macOS
 │   └── logging/            # slog setup, rotating file
 ├── desktop/                # Wails app: tray icon and menu, main window, autostart, updates
 ├── services/               # thin services bound to the UI by Wails
@@ -171,10 +172,13 @@ Works in X11 sessions ([0007](decisions/0007-linux-x11.md)), and in Wayland sess
 
 ## Platform layer (macOS)
 
-Work in progress (ROADMAP.md, M7).
+The floating bar is still missing (ROADMAP.md, M7).
 
 | Concern | Approach |
 |---|---|
+| Hotkeys | An event tap (`CGEventTapCreate`) on the session sees keys and the extra mouse buttons, and drops the ones that are Voocl's. Modifiers come as changes of the flags. A tap needs **Accessibility**; `hotkey` waits for it. |
+| Paste | The general pasteboard (AppKit), and `Command+V` pressed with `CGEventPost`, which also needs Accessibility. `internal/macos` holds what both packages call: the permission, pressing keys, and the apps in front. |
+| Active app | The front app's bundle identifier (`NSWorkspace`), and the windows on screen front to back (`CGWindowListCopyInfo`) for the apps a style can be chosen for. |
 | Menu bar | Voocl runs as an accessory app (`LSUIElement`): an icon in the menu bar, none in the Dock. The idle icon is a template image that macOS colors to suit the menu bar. |
 | Folders | Settings, history, logs and models all live in `~/Library/Application Support/Voocl`. Caches would be the usual place for models, but macOS may empty it. |
 | Sounds | Played with `malgo`, as on Linux. Speakers are muted with AppleScript (`set volume output muted`), the way the volume keys do. |

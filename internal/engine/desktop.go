@@ -58,3 +58,23 @@ func (e *Engine) checkDesktop(ctx context.Context) {
 func (e *Engine) ConfigureShortcuts(ctx context.Context) error {
 	return e.parts.hotkeys.Configure(ctx)
 }
+
+// Accessibility says whether macOS lets Voocl watch the keyboard and press
+// keys, which one permission covers there. It's PermissionNone elsewhere.
+func (e *Engine) Accessibility() paste.Permission {
+	if e.parts.hotkeys.Desktop() != nil {
+		return paste.PermissionNone // the desktop asks about each, in DesktopAccess
+	}
+	return e.parts.paster.Permission()
+}
+
+// AskAccessibility makes macOS ask for Accessibility and returns when the user
+// has allowed it, or after a while. Accessibility has the answer.
+func (e *Engine) AskAccessibility(ctx context.Context) error {
+	err := e.parts.paster.AskPermission(ctx)
+	e.emit(Event{Kind: EventSettings})
+	if err != nil {
+		return fmt.Errorf("ask for Accessibility: %w", err)
+	}
+	return nil
+}
