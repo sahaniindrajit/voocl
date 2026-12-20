@@ -2,7 +2,7 @@
 
 **Open-source, bring-your-own-key voice dictation.** Hold a hotkey, speak, and clean text is pasted into whatever app you're using. No subscription, no word limits — you pay your AI provider directly, or run everything locally for free.
 
-> **Status:** early development. Windows first, then Linux, then macOS.
+> **Status:** getting ready for the first release on Windows. Linux comes next, then macOS.
 
 ## Install
 
@@ -28,15 +28,17 @@ scoop install https://github.com/sahaniindrajit/voocl/releases/latest/download/v
 
 Tools like Wispr Flow and Typeless are great, but they're subscriptions, and the ones that let you bring your own API key usually put it behind a paid plan. Voocl is free and open source: plug in your own key and pay only for what you actually use.
 
-## Planned features
+## What it does
 
-- **Push-to-talk** and **hands-free** dictation modes
-- Works in any app: transcribed text is pasted at your cursor
-- **Bring your own key:** OpenAI for transcription, Claude or OpenAI for cleanup
-- **Local mode:** on-device transcription (NVIDIA Parakeet), no key or internet needed
-- AI cleanup: removes filler words, fixes punctuation, handles self-corrections
-- Local history, nothing stored in the cloud
-- Lightweight: lives in the tray, no window running when idle
+- **Works in any app.** Hold `Ctrl+Alt`, speak, let go: the text appears at your cursor. For longer texts there's a hands-free mode.
+- **Cleans up what you say.** Filler words, repeats and slips disappear, punctuation and lists come out right. Or get a formal version, or every word exactly as you said it.
+- **Your own key, or none.** OpenAI, Claude, or fully local with NVIDIA Parakeet: free, and without internet.
+- **Edits by voice.** Select text and say "make this shorter".
+- **Knows your words.** A dictionary for names, snippets for texts you need often, and a style for each app.
+- **Translates.** Speak English and get the text in another language.
+- **Stays out of the way.** It lives in the tray, with no window open while you don't need one. History stays on your computer.
+
+The [user guide](docs/GUIDE.md) explains everything.
 
 ## Roadmap
 
@@ -75,9 +77,9 @@ Before contributing, read [CONTRIBUTING.md](CONTRIBUTING.md), [docs/ARCHITECTURE
 
 ## Privacy
 
-- Your API keys will be stored in your OS's secure credential store.
+- Your API keys are stored in your system's secure credential store.
 - Audio and text go only to the provider you choose, or nowhere at all in local mode.
-- History is stored locally on your machine.
+- History is stored on your computer only, as text.
 - Released versions look for updates on GitHub. They can also count installs, once a day: a random ID, the version of Voocl and of Windows, and nothing else. First-run setup tells you about it, and you can switch it off in Settings.
 
 ## Credits

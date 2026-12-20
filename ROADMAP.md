@@ -62,8 +62,10 @@ Hold a key, speak, get text pasted.
 - [x] Anonymous install ping, documented, can be switched off (#45)
 - [x] Scoop manifest with every release
 - [ ] winget, after the first release is out
-- [ ] User documentation and landing page
-- [ ] Performance check against targets: under 40 MB idle, under 1 s cloud, under 2 s local
+- [x] User documentation ([docs/GUIDE.md](docs/GUIDE.md))
+- [ ] Landing page (needs a domain, see Open inputs)
+- [x] Performance check on Windows: 35 MB with the window closed, 1.2–1.4 s locally (targets: 40 MB, 2 s)
+- [ ] Performance check with a real OpenAI key (target: 1 s). Voocl itself adds about 0.1 s
 
 ## M5: Windows parity
 

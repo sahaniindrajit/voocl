@@ -9,6 +9,7 @@ Guidelines for anyone (people or tools) writing code in this repository. Follow 
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the app is structured and where code belongs |
 | [docs/CODING_GUIDELINES.md](docs/CODING_GUIDELINES.md) | Full Go and TypeScript conventions |
 | [docs/DESIGN.md](docs/DESIGN.md) | How the window looks and why |
+| [docs/GUIDE.md](docs/GUIDE.md) | What users are told. Update it when behaviour they see changes |
 | [docs/SPEC.md](docs/SPEC.md) | Exact behaviour, defaults, models, prompts and messages |
 | [docs/FEATURES.md](docs/FEATURES.md) | Feature scope and targets (v1, Win+, Later, Skip) |
 | [ROADMAP.md](ROADMAP.md) | Milestones and what to work on next |
