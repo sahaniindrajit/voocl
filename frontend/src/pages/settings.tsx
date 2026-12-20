@@ -57,6 +57,14 @@ export function SettingsPage() {
         <MicrophonePicker />
       </Setting>
       <SwitchSetting
+        name="Enter key"
+        does="End with “press enter” to press it after the text, for example to send a message"
+        on={settings.pressEnter}
+        onChange={(pressEnter) => {
+          set({ pressEnter });
+        }}
+      />
+      <SwitchSetting
         name="Sounds"
         does="Play a tone when recording starts and stops"
         on={settings.sounds}

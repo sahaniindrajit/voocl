@@ -114,6 +114,23 @@ func TestPasteIntoRealWindow(t *testing.T) {
 	}
 }
 
+func TestPressEnterInRealWindow(t *testing.T) {
+	wintest.LockDesktop(t)
+	hwnd := wintest.OpenTextBox(t)
+	p, err := New(Options{Clock: clock.Real()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close(t.Context())
+	if _, err := p.Paste(t.Context(), "one"); err != nil {
+		t.Fatal(err)
+	}
+	if err := p.PressEnter(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "the line break after the text", func() bool { return wintest.Text(hwnd) == "one\r\n" })
+}
+
 func TestPasteWhileShortcutIsHeld(t *testing.T) {
 	wintest.LockDesktop(t)
 	hwnd := wintest.OpenTextBox(t)

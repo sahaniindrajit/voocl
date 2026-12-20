@@ -184,6 +184,8 @@ type fakePaster struct {
 	copiedOnly bool
 	err        error
 	copyErr    error
+	enterErr   error
+	enters     int
 	pasted     []string
 	copied     []string
 	ctxErr     error
@@ -203,6 +205,13 @@ func (f *fakePaster) Paste(ctx context.Context, text string) (paste.Result, erro
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return paste.Result{CopiedOnly: f.copiedOnly}, f.err
+}
+
+func (f *fakePaster) PressEnter(context.Context) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.enters++
+	return f.enterErr
 }
 
 func (f *fakePaster) Copy(_ context.Context, text string) error {

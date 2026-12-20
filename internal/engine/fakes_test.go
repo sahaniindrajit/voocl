@@ -31,6 +31,7 @@ type fakeSystem struct {
 	devices  []audio.Device
 	pasted   []string
 	copied   []string
+	enters   int
 	focused  int
 	bindings hotkey.Bindings
 	active   bool
@@ -80,6 +81,10 @@ func (f fakePaster) Paste(_ context.Context, text string) (paste.Result, error) 
 	defer f.mu.Unlock()
 	f.pasted = append(f.pasted, text)
 	return paste.Result{}, f.pasteErr
+}
+func (f fakePaster) PressEnter(context.Context) error {
+	f.with(func() { f.enters++ })
+	return nil
 }
 func (f fakePaster) Copy(_ context.Context, text string) error {
 	f.with(func() { f.copied = append(f.copied, text) })

@@ -132,3 +132,5 @@ func (s *winSystem) sendPaste() error {
 		win32.KeyEvent{VK: win32.VKLCtrl, Up: true},
 	)
 }
+
+func (s *winSystem) sendEnter() error { return win32.SendKeys(win32.Press(win32.VKReturn)...) }

@@ -76,6 +76,11 @@ func (f *fakeSystem) sendPaste() error {
 	return nil
 }
 
+func (f *fakeSystem) sendEnter() error {
+	f.focused = append(f.focused, "\n")
+	return f.pasteErr
+}
+
 func newTestPaster(f *fakeSystem) (*Paster, *clock.Fake) {
 	c := clock.NewFake(time.Date(2026, 1, 1, 9, 0, 0, 0, time.UTC))
 	return &Paster{
@@ -252,6 +257,23 @@ func TestFocusLastApp(t *testing.T) {
 		p := &Paster{sys: sys, clock: clock.NewFake(time.Unix(0, 0)), log: slog.New(slog.DiscardHandler), sleep: func(context.Context, time.Duration) error { return nil }}
 		if got := p.FocusLastApp(t.Context()); got != hasApp {
 			t.Errorf("FocusLastApp() = %v, want %v", got, hasApp)
+		}
+	}
+}
+
+func TestPressEnter(t *testing.T) {
+	f := &fakeSystem{heldPolls: 3}
+	p, _ := newTestPaster(f)
+	if err := p.PressEnter(t.Context()); err != nil || len(f.focused) != 1 || f.heldPolls != 0 {
+		t.Errorf("PressEnter() = %v, sent %q with %d polls left", err, f.focused, f.heldPolls)
+	}
+	for name, f := range map[string]*fakeSystem{
+		"no usable window": {blocked: "desktop or taskbar is focused"},
+		"stuck modifier":   {heldPolls: 1000, releaseErr: errFake},
+	} {
+		p, _ := newTestPaster(f)
+		if err := p.PressEnter(t.Context()); err == nil || len(f.focused) != 0 {
+			t.Errorf("%s: PressEnter() = %v, sent %q", name, err, f.focused)
 		}
 	}
 }

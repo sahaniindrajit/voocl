@@ -45,6 +45,7 @@ type Settings struct {
 	AppStyles            []AppStyle `json:"appStyles"` // instead of Style in these apps
 	Programming          bool       `json:"programming"`
 	TranslateTo          string     `json:"translateTo"` // a Language code, or "" for no translation
+	PressEnter           bool       `json:"pressEnter"`
 	Models               Models     `json:"models"`
 	Shortcuts            Shortcuts  `json:"shortcuts"`
 	MicrophoneID         string     `json:"microphoneId"`
