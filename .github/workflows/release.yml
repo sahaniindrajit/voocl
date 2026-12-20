@@ -63,7 +63,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.tag.outputs.version }}
         run: |
-          New-Item -ItemType Directory release | Out-Null
-          Copy-Item bin/voocl.exe release/voocl-windows-amd64.exe
-          scripts/checksums.ps1 -Folder release
+          scripts/release.ps1 -Exe bin/voocl.exe -Version $env:VERSION -Folder release
           gh release create "v$env:VERSION" --draft --verify-tag --generate-notes --title "Voocl $env:VERSION" (Get-ChildItem release).FullName
