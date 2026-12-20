@@ -12,7 +12,7 @@ Things only the maintainer can provide. Work that needs one of these stops until
 | M1 | OpenAI API key for the maintainer's own testing (never committed) | Pending |
 | M1 | Approval of the floating bar look (screenshot or GIF from the maintainer's test) | Pending |
 | M2 | Anthropic API key for testing | Pending |
-| M2 | Hugging Face account and mirror repo for the Parakeet model (name, revision) | Pending |
+| M2 | Hugging Face mirror for the Parakeet model | Not needed: the original is pinned by revision and checksum |
 | M4 | App icon and logo (replacing the Wails template icons) | Pending |
 | M4 | Domain for the install script and landing page (`voocl.…`) | Pending |
 | M4 | Install-ping endpoint: Cloudflare account and Worker URL | Pending |
@@ -41,7 +41,7 @@ Hold a key, speak, get text pasted.
 - [x] OpenAI cleanup
 - [ ] Claude mode: Parakeet transcription + Claude Haiku cleanup
 - [ ] Local mode: Parakeet transcription, raw output
-- [ ] Local model download from the Hugging Face mirror, checksum, lazy load and idle unload
+- [x] Local model download from Hugging Face, checksum, lazy load and idle unload
 - [ ] Mode switching in settings and tray
 
 ## M3: Personalization and the app
