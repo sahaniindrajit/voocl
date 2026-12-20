@@ -73,6 +73,14 @@ export function SettingsPage() {
         }}
       />
       <SwitchSetting
+        name="Mute"
+        does="Silence music and videos while you speak"
+        on={settings.muteMedia}
+        onChange={(muteMedia) => {
+          set({ muteMedia });
+        }}
+      />
+      <SwitchSetting
         name="Floating bar"
         does="Keep it on screen between dictations"
         on={settings.alwaysShowBar}

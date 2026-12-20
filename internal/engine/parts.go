@@ -12,6 +12,7 @@ import (
 	"github.com/sahaniindrajit/voocl/internal/hotkey"
 	"github.com/sahaniindrajit/voocl/internal/keystore"
 	"github.com/sahaniindrajit/voocl/internal/localmodel"
+	"github.com/sahaniindrajit/voocl/internal/mute"
 	"github.com/sahaniindrajit/voocl/internal/overlay"
 	"github.com/sahaniindrajit/voocl/internal/paste"
 	"github.com/sahaniindrajit/voocl/internal/provider/parakeet"
@@ -55,6 +56,11 @@ type (
 		Unload(ctx context.Context) error
 		Close()
 	}
+	speakers interface {
+		Run(ctx context.Context)
+		Mute()
+		Restore(then func())
+	}
 	modelFiles interface {
 		Status() localmodel.Status
 		Ready() bool
@@ -73,6 +79,7 @@ type parts struct {
 	speech   speech
 	model    modelFiles
 	play     func(sound.Tone)
+	speakers speakers
 	// currentApp returns the app the user works in, or an empty App.
 	currentApp func() activeapp.App
 	openApps   func() []activeapp.App
@@ -85,7 +92,7 @@ type parts struct {
 // Run. If one fails, the ones before it are returned with the error, to be
 // closed.
 func systemParts(e *Engine, modelDir string, c clock.Clock, log *slog.Logger) (parts, error) {
-	p := parts{keys: keystore.New(keystore.Service), play: sound.NewPlayer().Play}
+	p := parts{keys: keystore.New(keystore.Service), play: sound.NewPlayer().Play, speakers: mute.New(log)}
 	p.currentApp = func() activeapp.App { app, _ := activeapp.Current(); return app }
 	p.openApps = activeapp.Open
 	p.newTest = func(id string) (recorder, error) {

@@ -85,3 +85,19 @@ func TestPressEnterSetting(t *testing.T) {
 		t.Errorf("pasted %q and pressed Enter %d times, want %q and once", h.sys.pasted, h.sys.enters, want)
 	}
 }
+
+func TestMuteMediaSetting(t *testing.T) {
+	h := start(t, nil)
+	h.dictate()
+	if want := []string{"tone 0", "restore", "tone 1"}; !slices.Equal(h.sys.sounds, want) {
+		t.Errorf("switched off: %q, want %q", h.sys.sounds, want)
+	}
+	h.sys.sounds = nil
+	if err := h.UpdateSettings(t.Context(), func(s *settings.Settings) { s.MuteMedia = true }); err != nil {
+		t.Fatal(err)
+	}
+	h.dictate()
+	if want := []string{"tone 0", "mute", "restore", "tone 1"}; !slices.Equal(h.sys.sounds, want) {
+		t.Errorf("switched on: %q, want %q", h.sys.sounds, want)
+	}
+}
