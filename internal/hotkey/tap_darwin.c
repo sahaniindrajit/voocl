@@ -30,6 +30,15 @@ void removeTap(CFMachPortRef tap, CFRunLoopSourceRef source) {
 	CFRelease(tap);
 }
 
+// stopLoop stops a run loop, also one that isn't running at the moment: then
+// it stops as soon as it runs again.
+void stopLoop(CFRunLoopRef loop) {
+	CFRunLoopPerformBlock(loop, kCFRunLoopDefaultMode, ^{
+		CFRunLoopStop(CFRunLoopGetCurrent());
+	});
+	CFRunLoopWakeUp(loop);
+}
+
 void runFor(double seconds) {
 	CFRunLoopRunInMode(kCFRunLoopDefaultMode, seconds, false);
 }

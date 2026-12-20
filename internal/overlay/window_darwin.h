@@ -14,7 +14,7 @@ typedef struct {
 } BarState;
 
 void *barCreate(uintptr_t handle, double seconds); // NULL if the main thread didn't answer in time
-bool barDestroy(void *panel, double seconds);       // false if the main thread didn't answer in time
+void barDestroy(void *panel, uintptr_t handle);     // later, then barGone frees the handle
 Screen barScreen(double seconds);                   // width 0 if there's none
 void barShow(void *panel, const void *pixels, int width, int height, double x, double y, double scale);
 void barHide(void *panel);
@@ -24,4 +24,5 @@ void barPointer(double *x, double *y);
 // For tests.
 void *barFind(void);
 BarState barState(void *panel);
+void barBusyMain(double seconds);
 void runAppKit(void);
