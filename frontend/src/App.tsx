@@ -3,6 +3,7 @@ import { Route, Router, Switch } from "wouter";
 import { useHashLocation } from "wouter/use-hash-location";
 import { AppShell } from "@/components/app-shell";
 import { SettingsProvider } from "@/hooks/settings-provider";
+import { HistoryPage } from "@/pages/history";
 import { SettingsPage } from "@/pages/settings";
 import { StylePage } from "@/pages/style";
 
@@ -30,7 +31,8 @@ function Pages() {
       <AppShell>
         <Switch>
           <Route path="/style" component={StylePage} />
-          <Route component={SettingsPage} />
+          <Route path="/settings" component={SettingsPage} />
+          <Route component={HistoryPage} />
         </Switch>
       </AppShell>
     </Router>
