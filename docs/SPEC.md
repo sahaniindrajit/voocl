@@ -260,7 +260,7 @@ Stored in SQLite. One row per completed dictation:
 2. **Microphone:** pick a device and show a live level meter.
 3. **Mode:** paste an OpenAI key, paste an Anthropic key, or choose Local.
    - Keys are checked with a minimal API call before saving, with a clear error if rejected.
-   - Claude and Local start the model download (~480 MB) with progress. The user can continue while it downloads.
+   - Claude and Local start the model download (~670 MB) with progress. The user can continue while it downloads.
 4. **Shortcuts:** show the defaults with an option for the Wispr Flow preset.
 5. **Try it:** "Hold Ctrl+Alt and say something", with the result shown in a text box.
 6. Set `onboardingDone` and close the window to the tray.
@@ -268,11 +268,12 @@ Stored in SQLite. One row per completed dictation:
 ## 15. Local model
 
 - NVIDIA Parakeet TDT 0.6B v2, English, INT8 ONNX, run with `sherpa-onnx`.
-- Downloaded from Voocl's Hugging Face mirror (see Open inputs in [ROADMAP.md](../ROADMAP.md)) at a pinned revision, with SHA-256 checksums stored in the code. GitHub Releases is the fallback source.
+- Downloaded from Hugging Face (`csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8`, the conversion by sherpa-onnx's maintainer) at a pinned revision, with SHA-256 checksums stored in the code. The archive on sherpa-onnx's GitHub Releases is the fallback source. The runtime's two DLLs are downloaded with it.
 - Stored in `%LOCALAPPDATA%\Voocl\models\parakeet-tdt-0.6b-v2-int8\`.
 - Recordings over 20 seconds are split at pauses. Silent pieces are skipped.
 - If the model crashes or hangs (2 minutes), it's started again once before the dictation fails.
 - Downloads resume after interruption. A failed checksum deletes the file and retries once.
+- A download that stops making progress is continued up to 5 times, then it fails with a message and can be started again.
 - Credit NVIDIA (CC-BY-4.0) in the README and the About screen.
 
 ## 16. Telemetry

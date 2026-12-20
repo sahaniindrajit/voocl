@@ -113,7 +113,7 @@ voocl/
 │   ├── usage/              # price table, cost and stats
 │   ├── settings/           # settings file, defaults, migrations
 │   ├── keystore/           # API keys in the OS keyring
-│   ├── localmodel/         # model download, checksum, load/unload lifecycle
+│   ├── localmodel/         # model and runtime download, checksums
 │   ├── telemetry/          # anonymous install ping
 │   ├── clock/              # time abstraction, with a fake for tests
 │   ├── win32/              # Win32 key input shared by Windows code
@@ -156,7 +156,7 @@ voocl/
 ## Local model
 
 - NVIDIA Parakeet TDT 0.6B (English, INT8 ONNX), run through `sherpa-onnx`.
-- Downloaded on demand from Voocl's Hugging Face mirror, pinned to a commit, verified with SHA-256, with GitHub Releases as a fallback.
+- Downloaded on demand from Hugging Face, pinned to a commit, with the archive on sherpa-onnx's GitHub Releases as a fallback. The runtime (8 MB) comes from GitHub Releases as well. Everything is verified with SHA-256 before it's used.
 - Runs in a helper process: Voocl's own executable started as `voocl speech-worker` ([0006](decisions/0006-local-model-process.md)). It starts when a recording starts and ends after 5 minutes of inactivity. Never started with the app.
 - The app sends audio over stdin and gets text over stdout. Long recordings are split at pauses, into pieces of at most 20 seconds.
 - Stored in `%LOCALAPPDATA%\Voocl\models\`.
@@ -168,7 +168,7 @@ voocl/
 | Settings | `%APPDATA%\Voocl\settings.json` | JSON with a `version` field and migrations |
 | History, dictionary, snippets, usage | `%APPDATA%\Voocl\voocl.db` | SQLite (pure-Go driver) with migrations |
 | API keys | Windows Credential Manager | via `go-keyring` |
-| Models | `%LOCALAPPDATA%\Voocl\models\` | ONNX files |
+| Local model and its runtime | `%LOCALAPPDATA%\Voocl\models\` | ONNX files, DLLs |
 | Logs | `%LOCALAPPDATA%\Voocl\logs\` | Rotating text files |
 
 History stores text only, never audio. Entries older than the retention setting (default 30 days) are deleted on startup and once a day.
