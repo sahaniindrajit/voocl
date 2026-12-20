@@ -77,7 +77,10 @@ Other rules:
 
 ## 5. Cleanup
 
-Applies in OpenAI and Claude modes. Temperature 0. Output is plain text only.
+Applies in OpenAI and Claude modes. Output is plain text only.
+
+- Reasoning is switched off, because the user is waiting: `reasoning_effort: none` for OpenAI, `thinking: disabled` with `effort: low` for Claude Haiku 5.5. No temperature is sent; current models reject it.
+- OpenAI is asked not to store the request (`store: false`).
 
 ### Styles
 
@@ -101,7 +104,7 @@ The transcript goes in the user message, wrapped in clear delimiters (e.g. `<dic
 
 ### Failure
 
-If cleanup fails or times out (15 s), paste the **raw transcript** and notify the user: "Cleanup failed, pasted the raw transcript." Never lose the dictation.
+If cleanup fails, times out (15 s, plus 1 s for every 50 words), is refused, or returns something that can't be the edited dictation (empty for a real sentence, cut off, or far longer than the transcript), paste the **raw transcript** and notify the user: "Cleanup failed, pasted the raw transcript." Never lose the dictation.
 
 ## 6. Text rules
 

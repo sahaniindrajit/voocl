@@ -37,8 +37,8 @@ Hold a key, speak, get text pasted.
 
 ## M2: Cleanup and provider modes
 
-- [ ] Cleanup prompt builder with Raw / Clean / Formal styles (#16–21, #24)
-- [ ] OpenAI cleanup
+- [x] Cleanup prompt builder with Raw / Clean / Formal styles (#16–21, #24)
+- [x] OpenAI cleanup
 - [ ] Claude mode: Parakeet transcription + Claude Haiku cleanup
 - [ ] Local mode: Parakeet transcription, raw output
 - [ ] Local model download from the Hugging Face mirror, checksum, lazy load and idle unload
