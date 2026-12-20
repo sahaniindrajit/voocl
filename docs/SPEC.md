@@ -193,6 +193,7 @@ Applied after cleanup, by our code (not the LLM), in Raw style as well.
 ### On macOS
 
 - Voocl presses `Command+V` (and `Command+C` to copy a selection). The keys carry their own modifiers, so keys the user still holds don't change them, and Voocl doesn't release them.
+- It presses the key that types V (or C) with Command in the keyboard layout macOS uses for shortcuts, so pasting works with Dvorak too. If no key does, it uses the place of V on a US keyboard.
 - Pressing keys needs **Accessibility**. Without it the text stays on the clipboard with "Copied. Press Command+V to paste."
 - The temporary text stays on this Mac (no Universal Clipboard) and is marked for clipboard managers ([nspasteboard.org](http://nspasteboard.org)): transient, concealed, auto-generated.
 - The clipboard is saved with all its items and types, except types macOS makes from others (`dyn.…`, extra text encodings, and all images but one).

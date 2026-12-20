@@ -63,8 +63,8 @@ func (s *macSystem) setText(_ context.Context, text string, temporary bool) erro
 // modifiers, whatever the user holds.
 func (s *macSystem) releaseModifiers() error { return nil }
 
-func (s *macSystem) sendPaste() error { return pressWithCommand(macos.KeyV) }
-func (s *macSystem) sendCopy() error  { return pressWithCommand(macos.KeyC) }
+func (s *macSystem) sendPaste() error { return pressWithCommand(macos.KeyFor('v', macos.KeyV)) }
+func (s *macSystem) sendCopy() error  { return pressWithCommand(macos.KeyFor('c', macos.KeyC)) }
 
 func (s *macSystem) sendEnter() error {
 	return macos.SendKeys(macos.KeyEvent{Code: macos.KeyReturn}, macos.KeyEvent{Code: macos.KeyReturn, Up: true})
