@@ -135,7 +135,8 @@ voocl/
 │   ├── hooks/              # one hook per service or event stream
 │   └── lib/                # small utilities
 ├── docs/
-├── scripts/                # install and uninstall scripts with their test, icon drawing
+├── scripts/                # install and uninstall scripts with their test, icon drawing,
+│                           # e2e/: a dictation from start to finish on macOS, in CI
 └── .github/workflows/
 ```
 

@@ -145,7 +145,7 @@ jobs:
         run: go install github.com/wailsapp/wails/v3/cmd/wails3@${{ env.WAILS_VERSION }}
 
       - name: Build app
-        run: wails3 build VERSION=0.0.1
+        run: wails3 task darwin:package VERSION=0.0.1
 
       - name: Go vet
         run: go vet ./...
@@ -157,3 +157,18 @@ jobs:
 
       - name: Go tests
         run: go test -race ./...
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/Library/Application Support/Voocl/models
+          key: speech-model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('internal/localmodel/files.go') }}
+
+      - name: Dictate end to end
+        run: scripts/e2e/macos.sh bin/voocl.app e2e
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e
+          path: e2e/
+          retention-days: 7
