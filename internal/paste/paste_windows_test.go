@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"log/slog"
 	"os"
 	"strings"
 	"testing"
@@ -28,7 +29,7 @@ func waitFor(t *testing.T, what string, ok func() bool) {
 
 func realSystem(t *testing.T) *winSystem {
 	t.Helper()
-	sys, err := newSystem()
+	sys, err := newSystem(t.Context(), slog.New(slog.DiscardHandler))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,7 +97,7 @@ func TestClipboardRoundTrip(t *testing.T) {
 func TestPasteIntoRealWindow(t *testing.T) {
 	wintest.LockDesktop(t)
 	hwnd := wintest.OpenTextBox(t)
-	p, err := New(Options{Clock: clock.Real()})
+	p, err := New(t.Context(), Options{Clock: clock.Real()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -118,7 +119,7 @@ func TestPasteIntoRealWindow(t *testing.T) {
 func TestSelectionOfRealWindow(t *testing.T) {
 	wintest.LockDesktop(t)
 	hwnd := wintest.OpenTextBox(t)
-	p, err := New(Options{Clock: clock.Real()})
+	p, err := New(t.Context(), Options{Clock: clock.Real()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -150,7 +151,7 @@ func TestSelectionOfRealWindow(t *testing.T) {
 func TestPasteLineBreaks(t *testing.T) {
 	wintest.LockDesktop(t)
 	hwnd := wintest.OpenTextBox(t)
-	p, err := New(Options{Clock: clock.Real()})
+	p, err := New(t.Context(), Options{Clock: clock.Real()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -164,7 +165,7 @@ func TestPasteLineBreaks(t *testing.T) {
 func TestPressEnterInRealWindow(t *testing.T) {
 	wintest.LockDesktop(t)
 	hwnd := wintest.OpenTextBox(t)
-	p, err := New(Options{Clock: clock.Real()})
+	p, err := New(t.Context(), Options{Clock: clock.Real()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -181,7 +182,7 @@ func TestPressEnterInRealWindow(t *testing.T) {
 func TestPasteWhileShortcutIsHeld(t *testing.T) {
 	wintest.LockDesktop(t)
 	hwnd := wintest.OpenTextBox(t)
-	p, err := New(Options{Clock: clock.Real()})
+	p, err := New(t.Context(), Options{Clock: clock.Real()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -202,7 +203,7 @@ func TestFocusLastAppSwitchesBack(t *testing.T) {
 	wintest.LockDesktop(t)
 	other := wintest.StartTextBoxProcess(t)
 	own := wintest.OpenTextBox(t)
-	p, err := New(Options{Clock: clock.Real()})
+	p, err := New(t.Context(), Options{Clock: clock.Real()})
 	if err != nil {
 		t.Fatal(err)
 	}

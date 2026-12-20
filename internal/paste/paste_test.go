@@ -62,6 +62,8 @@ func (f *fakeSystem) releaseModifiers() error {
 	return f.releaseErr
 }
 
+func (f *fakeSystem) close(context.Context) {}
+
 func (f *fakeSystem) focusLastApp() bool {
 	if f.lastApp {
 		f.blocked = ""

@@ -1,5 +1,10 @@
-//go:build !windows
+//go:build !windows && !linux
 
 package paste
 
-func newSystem() (system, error) { return nil, ErrUnsupported }
+import (
+	"context"
+	"log/slog"
+)
+
+func newSystem(context.Context, *slog.Logger) (system, error) { return nil, ErrUnsupported }

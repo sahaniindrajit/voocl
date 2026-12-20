@@ -101,7 +101,7 @@ type Engine struct {
 // if Run isn't called.
 func New(ctx context.Context, opts Options) (*Engine, error) {
 	return create(ctx, opts, clock.Real(), func(e *Engine) (parts, error) {
-		return systemParts(e, opts.ModelDir, e.clock, e.log)
+		return systemParts(ctx, e, opts.ModelDir, e.clock, e.log)
 	})
 }
 

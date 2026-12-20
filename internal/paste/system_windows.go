@@ -1,8 +1,10 @@
 package paste
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"slices"
 	"unsafe"
 
@@ -17,7 +19,7 @@ type winSystem struct {
 	integrity uint32 // our own integrity level
 }
 
-func newSystem() (system, error) {
+func newSystem(context.Context, *slog.Logger) (system, error) {
 	formats, err := registerPrivateFormats()
 	if err != nil {
 		return nil, err
@@ -103,6 +105,9 @@ func integrityLevel(token windows.Token) (uint32, error) {
 	}
 	return id.subAuthority[id.count-1], nil
 }
+
+// close does nothing: Windows keeps what's on the clipboard.
+func (s *winSystem) close(context.Context) {}
 
 var modifierKeys = []uint16{
 	win32.VKLCtrl, win32.VKRCtrl, win32.VKLAlt, win32.VKRAlt,

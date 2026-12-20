@@ -91,7 +91,7 @@ type parts struct {
 // systemParts creates the real parts. They call back into e, but not before
 // Run. If one fails, the ones before it are returned with the error, to be
 // closed.
-func systemParts(e *Engine, modelDir string, c clock.Clock, log *slog.Logger) (parts, error) {
+func systemParts(ctx context.Context, e *Engine, modelDir string, c clock.Clock, log *slog.Logger) (parts, error) {
 	p := parts{keys: keystore.New(keystore.Service), play: sound.NewPlayer().Play, speakers: mute.New(log)}
 	p.currentApp = func() activeapp.App { app, _ := activeapp.Current(); return app }
 	p.openApps = activeapp.Open
@@ -123,7 +123,7 @@ func systemParts(e *Engine, modelDir string, c clock.Clock, log *slog.Logger) (p
 		return p, err
 	}
 	p.speech = transcriber
-	clipboard, err := paste.New(paste.Options{Clock: c, Logger: log})
+	clipboard, err := paste.New(ctx, paste.Options{Clock: c, Logger: log})
 	if err != nil {
 		return p, err
 	}
