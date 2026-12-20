@@ -6,6 +6,7 @@ import { SettingsProvider } from "@/hooks/settings-provider";
 import { HistoryPage } from "@/pages/history";
 import { SettingsPage } from "@/pages/settings";
 import { StylePage } from "@/pages/style";
+import { UsagePage } from "@/pages/usage";
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function Pages() {
       <AppShell>
         <Switch>
           <Route path="/style" component={StylePage} />
+          <Route path="/usage" component={UsagePage} />
           <Route path="/settings" component={SettingsPage} />
           <Route component={HistoryPage} />
         </Switch>

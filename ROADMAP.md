@@ -50,7 +50,7 @@ Hold a key, speak, get text pasted.
 - [ ] Snippets / text replacements (#27)
 - [x] History with search, copy, paste again, retention (#37–38)
 - [x] Retry failed transcription (#39)
-- [ ] Usage and cost screen (#40)
+- [x] Usage and cost screen (#40)
 - [x] Settings: microphone, sounds, launch at startup, floating bar, shortcuts, Wispr preset (#6–7, #41–43)
 - [ ] First-run setup (#44)
 
