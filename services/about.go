@@ -13,17 +13,22 @@ type Updates interface {
 // About describes this copy of Voocl and offers new versions.
 type About struct {
 	Base
-	version string
-	updates Updates
+	version        string
+	countsInstalls bool
+	updates        Updates
 }
 
 // NewAbout returns the About service.
-func NewAbout(base Base, version string, updates Updates) *About {
-	return &About{base, version, updates}
+func NewAbout(base Base, version string, countsInstalls bool, updates Updates) *About {
+	return &About{base, version, countsInstalls, updates}
 }
 
 // Version returns the version, such as "0.1.0", or "dev" for a local build.
 func (a *About) Version() string { return a.version }
+
+// CountsInstalls reports whether this build counts installs, unless the user
+// switches it off.
+func (a *About) CountsInstalls() bool { return a.countsInstalls }
 
 // UpdateReady returns the version that can be installed now, or "".
 func (a *About) UpdateReady() string { return a.updates.UpdateReady() }

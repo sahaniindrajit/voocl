@@ -72,6 +72,7 @@ Before contributing, read [CONTRIBUTING.md](CONTRIBUTING.md), [docs/ARCHITECTURE
 - Your API keys will be stored in your OS's secure credential store.
 - Audio and text go only to the provider you choose, or nowhere at all in local mode.
 - History is stored locally on your machine.
+- Released versions look for updates on GitHub. They can also count installs, once a day: a random ID, the version of Voocl and of Windows, and nothing else. First-run setup tells you about it, and you can switch it off in Settings.
 
 ## Credits
 

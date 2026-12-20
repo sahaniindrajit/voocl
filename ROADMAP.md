@@ -15,7 +15,7 @@ Things only the maintainer can provide. Work that needs one of these stops until
 | M2 | Hugging Face mirror for the Parakeet model | Not needed: the original is pinned by revision and checksum |
 | M4 | App icon and logo | Drawn by `scripts/icons`, maintainer can still change it |
 | M4 | Domain for the install script and landing page (`voocl.…`) | Pending |
-| M4 | Install-ping endpoint: Cloudflare account and Worker URL | Pending |
+| M4 | Install-ping endpoint: Cloudflare account and Worker URL, set as the repository variable `VOOCL_PING_URL` | Pending, off until then |
 | M4 | Scoop bucket repository and winget submission | Pending |
 | M4 | Decision: landing page now or README only | Pending |
 | Later | Code signing (SignPath Foundation application) | Not started |
@@ -59,7 +59,7 @@ Hold a key, speak, get text pasted.
 - [x] Install script (`install.ps1`) and uninstall
 - [x] Release workflow: build, checksums, GitHub Release on tag
 - [x] Auto-updater
-- [ ] Anonymous install ping, documented, can be switched off (#45)
+- [x] Anonymous install ping, documented, can be switched off (#45)
 - [ ] Scoop bucket, then winget
 - [ ] User documentation and landing page
 - [ ] Performance check against targets: under 40 MB idle, under 1 s cloud, under 2 s local
