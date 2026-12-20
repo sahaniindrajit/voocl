@@ -88,7 +88,7 @@ Hold a key, speak, get text pasted.
 ## M7: macOS
 
 - [x] Hotkeys, paste via Accessibility, overlay, menu bar
-- [ ] Keychain key storage
+- [x] Keychain key storage
 - [ ] Homebrew tap, install script
 
 ## Later
