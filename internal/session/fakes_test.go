@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/sahaniindrajit/voocl/internal/cleanup"
+
 	"github.com/sahaniindrajit/voocl/internal/audio"
 	"github.com/sahaniindrajit/voocl/internal/clock"
 	"github.com/sahaniindrajit/voocl/internal/provider"
@@ -149,7 +151,7 @@ type fakeCleaner struct {
 	ctxErr error
 }
 
-func (f *fakeCleaner) Clean(ctx context.Context, text string, opts provider.CleanOptions) (provider.CleanResult, error) {
+func (f *fakeCleaner) Clean(ctx context.Context, text string, opts cleanup.Options) (cleanup.Result, error) {
 	f.mu.Lock()
 	f.inputs = append(f.inputs, text)
 	f.styles = append(f.styles, opts.Style)
@@ -159,11 +161,11 @@ func (f *fakeCleaner) Clean(ctx context.Context, text string, opts provider.Clea
 		f.mu.Lock()
 		f.ctxErr = err
 		f.mu.Unlock()
-		return provider.CleanResult{}, err
+		return cleanup.Result{}, err
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return provider.CleanResult{Text: f.text, Model: "fake-clean"}, f.err
+	return cleanup.Result{Text: f.text, Model: "fake-clean"}, f.err
 }
 
 func (f *fakeCleaner) set(fn func(f *fakeCleaner)) {

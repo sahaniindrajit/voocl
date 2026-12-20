@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/sahaniindrajit/voocl/internal/cleanup"
+
 	"github.com/sahaniindrajit/voocl/internal/audio"
 	"github.com/sahaniindrajit/voocl/internal/provider"
 )
@@ -116,7 +118,7 @@ type Transcriber interface {
 
 // Cleaner cleans up a transcript in the selected style.
 type Cleaner interface {
-	Clean(ctx context.Context, text string, opts provider.CleanOptions) (provider.CleanResult, error)
+	Clean(ctx context.Context, text string, opts cleanup.Options) (cleanup.Result, error)
 }
 
 // PasteResult reports how text reached the user.

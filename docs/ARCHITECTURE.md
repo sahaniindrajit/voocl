@@ -72,21 +72,23 @@ type Transcriber interface {
 }
 
 type Cleaner interface {
-    Clean(ctx context.Context, text string, opts provider.CleanOptions) (provider.CleanResult, error)
+    Clean(ctx context.Context, text string, opts cleanup.Options) (cleanup.Result, error)
 }
 ```
+
+`internal/cleanup` implements `Cleaner`: it owns the prompts and checks the replies. Cloud providers only implement its small `Completer` interface (send instructions and text, get a reply).
 
 Exactly one mode is active at a time:
 
 | Mode | Transcriber | Cleaner |
 |---|---|---|
-| OpenAI | `provider/openai` | `provider/openai` |
-| Claude | `provider/parakeet` | `provider/anthropic` (Claude Haiku) |
-| Local | `provider/parakeet` | `cleanup.Raw` (returns input unchanged) |
+| OpenAI | `provider/openai` | `cleanup` with `provider/openai` |
+| Claude | `provider/parakeet` | `cleanup` with `provider/anthropic` (Claude Haiku) |
+| Local | `provider/parakeet` | None (always Raw) |
 
 Modes are assembled in one place (`internal/session/modes.go`). Adding a provider means a new package under `internal/provider/` plus one registration there.
 
-`Transcript` and `CleanResult` carry usage data (audio seconds, input/output tokens, model) so cost can be computed without provider-specific code elsewhere.
+`provider.Transcript` and `cleanup.Result` carry usage data (audio seconds, input/output tokens, model) so cost can be computed without provider-specific code elsewhere.
 
 ## Packages
 
@@ -98,10 +100,10 @@ voocl/
 │   ├── hotkey/             # global shortcuts (hotkey_windows.go: low-level hook)
 │   ├── audio/              # microphone capture, device list, WAV encoding
 │   ├── provider/           # shared types, errors and HTTP retry helper
-│   │   ├── openai/         # Transcriber + Cleaner
-│   │   ├── anthropic/      # Cleaner
+│   │   ├── openai/         # transcription + completions
+│   │   ├── anthropic/      # completions
 │   │   └── parakeet/       # Transcriber via sherpa-onnx
-│   ├── cleanup/            # styles, prompt builder, Raw cleaner
+│   ├── cleanup/            # styles, prompts, checks on replies
 │   ├── textrules/          # snippets and replacements
 │   ├── paste/              # clipboard + key injection (paste_windows.go)
 │   ├── overlay/            # native floating bar (overlay_windows.go)

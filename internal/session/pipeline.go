@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/sahaniindrajit/voocl/internal/cleanup"
+
 	"github.com/sahaniindrajit/voocl/internal/audio"
 	"github.com/sahaniindrajit/voocl/internal/provider"
 	"github.com/sahaniindrajit/voocl/internal/settings"
@@ -48,7 +50,7 @@ func (s *Session) clean(ctx context.Context, raw string) {
 	s.state = StateCleaning
 	s.publish(Update{})
 	gen := s.gen
-	opts := provider.CleanOptions{Style: s.opts.Style}
+	opts := cleanup.Options{Style: s.opts.Style}
 	s.work(ctx, func(ctx context.Context) {
 		res, err := s.opts.Cleaner.Clean(ctx, raw, opts)
 		s.deliver(cleaned{gen: gen, raw: raw, res: res, err: err})

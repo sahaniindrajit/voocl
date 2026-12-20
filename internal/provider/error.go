@@ -37,6 +37,8 @@ const (
 	KindModel Kind = "model"
 	// KindRefused means the model declined to process the text.
 	KindRefused Kind = "refused"
+	// KindCutOff means the reply was longer than allowed and is incomplete.
+	KindCutOff Kind = "cut-off"
 )
 
 // Error is a failed provider call. It never contains audio, text, keys or

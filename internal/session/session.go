@@ -9,6 +9,8 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/sahaniindrajit/voocl/internal/cleanup"
+
 	"github.com/sahaniindrajit/voocl/internal/audio"
 	"github.com/sahaniindrajit/voocl/internal/clock"
 	"github.com/sahaniindrajit/voocl/internal/provider"
@@ -72,7 +74,7 @@ type (
 	cleaned struct {
 		gen uint64
 		raw string
-		res provider.CleanResult
+		res cleanup.Result
 		err error
 	}
 	pasted struct {

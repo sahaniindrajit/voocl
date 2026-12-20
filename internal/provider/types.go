@@ -1,6 +1,6 @@
 package provider
 
-import "github.com/sahaniindrajit/voocl/internal/settings"
+import "time"
 
 // TranscribeOptions are passed to a transcriber.
 type TranscribeOptions struct {
@@ -14,15 +14,19 @@ type Transcript struct {
 	Model string
 }
 
-// CleanOptions are passed to a cleaner.
-type CleanOptions struct {
-	Style settings.Style
-	// Dictionary holds words to spell exactly as written.
-	Dictionary []string
+// CompletionRequest asks a language model for one reply.
+type CompletionRequest struct {
+	// System holds the instructions and User the text to work on.
+	System string
+	User   string
+	// MaxTokens limits the length of the reply.
+	MaxTokens int
+	// Timeout covers the whole call, including a retry.
+	Timeout time.Duration
 }
 
-// CleanResult is the result of cleanup.
-type CleanResult struct {
+// Completion is a language model's reply.
+type Completion struct {
 	Text         string
 	Model        string
 	InputTokens  int
