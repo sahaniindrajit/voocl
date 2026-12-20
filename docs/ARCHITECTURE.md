@@ -128,7 +128,7 @@ voocl/
 │   ├── hooks/              # one hook per service or event stream
 │   └── lib/                # small utilities
 ├── docs/
-├── scripts/                # install scripts (M4)
+├── scripts/                # install and uninstall scripts with their test, icon drawing
 └── .github/workflows/
 ```
 

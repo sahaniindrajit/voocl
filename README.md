@@ -4,6 +4,20 @@
 
 > **Status:** early development. Windows first, then Linux, then macOS.
 
+## Install
+
+> The first release is being prepared. Until it's out, [build Voocl yourself](#development).
+
+On Windows 10 or 11, open PowerShell and run:
+
+```powershell
+irm https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install.ps1 | iex
+```
+
+This installs Voocl for your user account, without administrator rights, and starts it. Run it again to update. To remove Voocl, go to Windows **Settings → Apps → Installed apps**.
+
+The script checks the download against the release's checksums. You can [read it first](scripts/install.ps1).
+
 ## Why Voocl
 
 Tools like Wispr Flow and Typeless are great, but they're subscriptions, and the ones that let you bring your own API key usually put it behind a paid plan. Voocl is free and open source: plug in your own key and pay only for what you actually use.
