@@ -1,0 +1,134 @@
+# Using Voocl
+
+Voocl types what you say. Hold a shortcut, speak, let go, and the text appears where your cursor is, in any app.
+
+- [Install](#install)
+- [Set up](#set-up)
+- [Dictate](#dictate)
+- [Edit text by voice](#edit-text-by-voice)
+- [Choose how text is cleaned up](#choose-how-text-is-cleaned-up)
+- [Dictionary and snippets](#dictionary-and-snippets)
+- [Shortcuts](#shortcuts)
+- [Costs](#costs)
+- [Privacy](#privacy)
+- [When something doesn't work](#when-something-doesnt-work)
+- [Update and uninstall](#update-and-uninstall)
+
+## Install
+
+You need Windows 10 (version 1809 or newer) or Windows 11.
+
+1. Press the Windows key, type `PowerShell` and press Enter.
+2. Paste this line and press Enter:
+
+   ```powershell
+   irm https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install.ps1 | iex
+   ```
+
+Voocl starts when it's done. It's installed for your user account only and needs no administrator rights. Releases aren't signed yet, so if you download `voocl.exe` with a browser instead, Windows may warn you about an unknown publisher.
+
+## Set up
+
+The first start takes you through a few steps: a microphone test, the mode, the shortcuts and a first dictation. Everything can be changed later in **Settings**.
+
+**Pick a mode:**
+
+| Mode | What happens to your speech | You need |
+|---|---|---|
+| **OpenAI** | OpenAI writes it down and cleans it up | An [OpenAI API key](https://platform.openai.com/api-keys) |
+| **Claude** | It's written down on your computer. Only the text goes to Claude, for cleanup | An [Anthropic API key](https://platform.claude.com/settings/keys) |
+| **Local** | Nothing leaves your computer. The text stays as you said it | Nothing |
+
+Voocl understands English in all three.
+
+An API key isn't the same as a ChatGPT or Claude subscription: you pay the provider for what you use. Claude and Local mode download a speech model once, about 670 MB.
+
+After setup the window closes and Voocl waits in the tray, next to the clock. Windows may hide the icon behind the **^** arrow; drag it out to always see it. Click it to open Voocl.
+
+## Dictate
+
+**Push-to-talk:** click into a text field, hold `Ctrl+Alt`, speak, and let go.
+
+**Hands-free:** press `Ctrl+Alt+Space`, speak, and press it again when you're done. It stops by itself after 5 minutes.
+
+**Change your mind:** press `Esc`. Nothing is pasted.
+
+A small bar at the bottom of the screen shows that Voocl is listening. If you started with push-to-talk and want to keep going without holding the keys, press `Space`.
+
+- **Paste it again:** `Alt+Shift+Z` pastes your last dictation once more.
+- **Send a message right away:** switch on **Enter key** in Settings. If you end with "press enter", Voocl presses it after the text.
+- **Music while you dictate:** switch on **Mute** in Settings.
+
+## Edit text by voice
+
+In OpenAI and Claude mode, Voocl can change text that's already there.
+
+1. Select the text.
+2. Hold `Alt+Shift+E` and say what to change: "make this shorter", "turn this into a list", "translate it into French".
+3. Let go. The new text replaces the selection.
+
+If it isn't what you wanted, `Ctrl+Z` brings the old text back in most apps.
+
+## Choose how text is cleaned up
+
+On the **Style** page:
+
+- **Raw:** exactly as you said it.
+- **Clean:** without filler words, repeats and slips. "Tuesday, no wait, Thursday" becomes "Thursday".
+- **Formal:** in complete, professional sentences.
+
+You can also give single apps their own style, such as Raw for a chat and Formal for email, have the text written in another language, and switch on programming terms, so "camel case user name" becomes `userName`.
+
+All of this needs OpenAI or Claude mode. Local mode always writes what you said.
+
+## Dictionary and snippets
+
+**Dictionary:** add names and words Voocl gets wrong. If a word is always heard as something else, add that too, for example `Supabase`, sounds like "super base".
+
+**Snippets:** say a short phrase and get a longer text, for example "my address". Snippets can have several lines and are inserted exactly as you wrote them.
+
+## Shortcuts
+
+| Action | Shortcut |
+|---|---|
+| Dictate while holding | `Ctrl+Alt` |
+| Start and stop hands-free | `Ctrl+Alt+Space` |
+| Edit the selected text while holding | `Alt+Shift+E` |
+| Paste the last dictation | `Alt+Shift+Z` |
+| Copy the last dictation | Not set |
+| Cancel | `Esc` |
+
+Change them in **Settings**. Extra mouse buttons work too, and push-to-talk and hands-free can have more than one shortcut. Coming from Wispr Flow? Choose **Use Wispr Flow's shortcuts**.
+
+## Costs
+
+Voocl is free. In OpenAI and Claude mode you pay the provider directly, usually a fraction of a cent per dictation. The **Usage** page shows an estimate for each period, and every entry in **History** shows its own. Local mode costs nothing.
+
+## Privacy
+
+- Your speech and text go only to the provider you chose. In Local mode they go nowhere.
+- Recordings are never saved to disk. If a dictation fails, Voocl keeps that one recording in memory so that you can try again.
+- The history is stored on your computer only, as text, for 30 days. Change that or clear it in **Settings**.
+- API keys are stored in Windows Credential Manager.
+- To edit a selection, Voocl lets the app copy it for a moment. If you use the clipboard history (`Win+V`), the selected text can show up there.
+- Released versions look for updates on GitHub. They can also count installs: once a day a random ID, the version of Voocl and of Windows, and nothing else. You can switch that off in **Settings**.
+
+## When something doesn't work
+
+**"Copied. Press Ctrl+V to paste."** Windows doesn't let Voocl type into apps that run as administrator, and there has to be an app to paste into. The text is on your clipboard.
+
+**"Your OpenAI key was rejected."** Check that the key is complete and still active on the provider's website, then replace it in Settings.
+
+**"OpenAI rate limit or quota reached."** Usually your account has no credit left. Add some on the provider's website, then press **Retry**: your recording is still there.
+
+**"No microphone found", or nothing is written:** open Windows **Settings → Privacy & security → Microphone** and allow desktop apps to use it. Then test it in Voocl's Settings.
+
+**The shortcut does nothing:** another app may use it. Choose a different one in Settings.
+
+**Anything else:** [report a problem](https://github.com/sahaniindrajit/voocl/issues) and attach the log files from `%LOCALAPPDATA%\Voocl\logs`. They never contain your text or your keys.
+
+## Update and uninstall
+
+If you installed Voocl with the command above, it downloads new versions by itself and installs them when you choose **Restart to update** in the tray menu. Running the command again updates it too.
+
+To remove it, go to Windows **Settings → Apps → Installed apps**, find Voocl and choose **Uninstall**. It asks whether to delete your settings, history and keys as well.
