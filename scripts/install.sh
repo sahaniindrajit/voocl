@@ -142,12 +142,20 @@ install_mac() {
 	fetch "$mac_file"
 	stop_app
 	app=$(mac_app)
+	updating=
+	[ ! -d "$app" ] || updating=1
 	mkdir -p "$(dirname "$app")"
 	rm -rf "$app"
 	ditto -x -k "$temp/$mac_file" "$(dirname "$app")"
 	xattr -dr com.apple.quarantine "$app" 2>/dev/null || true
+	if [ -n "$updating" ]; then
+		# macOS doesn't apply the old Accessibility switch to a new version, but
+		# keeps showing it on. Without it, macOS asks again.
+		tccutil reset Accessibility "$id" >/dev/null 2>&1 || true
+	fi
 	[ -n "${VOOCL_NO_START:-}" ] || open "$app"
 	echo "Voocl is installed in $(dirname "$app"). It's in the menu bar while it runs."
+	[ -z "$updating" ] || echo "macOS asks for Accessibility again after an update: in Voocl's settings, click Open System Settings and switch on Voocl."
 }
 
 uninstall_mac() {

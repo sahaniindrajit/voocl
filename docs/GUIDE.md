@@ -180,7 +180,7 @@ Voocl is free. In OpenAI and Claude mode you pay the provider directly, usually 
 
 ## Update and uninstall
 
-On Windows, and as an AppImage on Linux, Voocl downloads new versions by itself and installs them when you choose **Restart to update** in the tray menu. Running the install command again updates it too. The packages for Debian, Ubuntu, Fedora and openSUSE, and Voocl on a Mac, are only updated that way. After an update on a Mac, switch Voocl off and on again under **Privacy & Security → Accessibility**: macOS doesn't know the new version yet.
+On Windows, and as an AppImage on Linux, Voocl downloads new versions by itself and installs them when you choose **Restart to update** in the tray menu. Running the install command again updates it too. The packages for Debian, Ubuntu, Fedora and openSUSE, and Voocl on a Mac, are only updated that way. After an update on a Mac, allow Accessibility again: macOS doesn't know the new version yet. In Voocl, open **Settings**, click **Open System Settings** and switch on **Voocl**.
 
 To remove it on Windows, go to **Settings → Apps → Installed apps**, find Voocl and choose **Uninstall**. It asks whether to delete your settings, history and keys as well.
 
