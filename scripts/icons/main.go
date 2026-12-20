@@ -46,6 +46,7 @@ func main() {
 		{"desktop/icons/tray-dark.png", draw(64, trayMargin, ink, nil)},
 		{"desktop/icons/tray-light.png", draw(64, trayMargin, paper, nil)},
 		{"desktop/icons/tray-recording.png", draw(64, trayMargin, red, nil)},
+		{"desktop/icons/tray-recording-mac.png", cutOut(64, tileMargin)},
 		{"desktop/icons/tile.png", draw(64, tileMargin, paper, &green)},
 		{"desktop/icons/tile-recording.png", draw(64, tileMargin, paper, &red)},
 		{"build/appicon.png", draw(1024, 0.23, paper, &green)},
@@ -104,6 +105,20 @@ func draw(size int, margin float64, bars color.NRGBA, background *color.NRGBA) i
 				c.A = uint8(inTile*255 + 0.5)
 			}
 			img.SetNRGBA(x, y, c)
+		}
+	}
+	return img
+}
+
+// cutOut returns a tile with the bars cut out of it. Menu bar icons on macOS
+// have one color, which macOS picks, so the filled icon shows that Voocl is
+// listening.
+func cutOut(size int, margin float64) image.Image {
+	img := image.NewNRGBA(image.Rect(0, 0, size, size))
+	for y := range size {
+		for x := range size {
+			inBars, inTile := coverage(x, y, float64(size), margin)
+			img.SetNRGBA(x, y, color.NRGBA{ink.R, ink.G, ink.B, uint8(max(inTile-inBars, 0)*255 + 0.5)})
 		}
 	}
 	return img

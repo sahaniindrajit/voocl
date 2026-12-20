@@ -232,7 +232,7 @@ Left click opens the main window. Right-click menu:
 - Microphone ▸ (device list)
 - Quit
 
-The tray icon is red while recording.
+The tray icon is red while recording. On macOS, where menu bar icons have one color, it's filled instead: the bars are cut out of a tile.
 
 - The window opens when the user starts Voocl, and also if it's running already. When the system starts Voocl (`--background`), only the tray icon appears, unless first-run setup isn't finished.
 - Closing the window destroys it. Voocl keeps running until the user picks Quit.
