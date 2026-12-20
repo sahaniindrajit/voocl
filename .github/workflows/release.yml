@@ -112,9 +112,53 @@ jobs:
           path: bin/voocl-linux-amd64.*
           if-no-files-found: error
 
+  macos:
+    name: macOS
+    needs: tag
+    runs-on: macos-latest
+    env:
+      VERSION: ${{ needs.tag.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Wails CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@${{ env.WAILS_VERSION }}
+
+      # One app for Apple silicon and Intel, signed ad hoc: there's no Apple
+      # developer account yet.
+      - name: Build
+        run: |
+          for key in CFBundleVersion CFBundleShortVersionString; do
+            /usr/libexec/PlistBuddy -c "Set :$key $VERSION" build/darwin/Info.plist
+          done
+          wails3 task darwin:package:universal VERSION="$VERSION" PING_URL="$PING_URL"
+          mv bin/voocl.app bin/Voocl.app
+          lipo -archs bin/Voocl.app/Contents/MacOS/voocl
+          codesign --verify --deep --strict bin/Voocl.app
+          ditto -c -k --keepParent bin/Voocl.app bin/voocl-macos.zip
+
+      - name: Test the installer
+        run: scripts/install_test.sh bin macos
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: bin/voocl-macos.zip
+          if-no-files-found: error
+
   draft:
     name: Create the draft
-    needs: [tag, windows, linux]
+    needs: [tag, windows, linux, macos]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

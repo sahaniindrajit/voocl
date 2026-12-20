@@ -3,16 +3,21 @@
 # install.sh. It changes the system, so it's for CI and containers:
 #
 #   scripts/install_test.sh bin [deb|rpm|appimage ...]
+#   scripts/install_test.sh bin macos
 set -euo pipefail
 
 folder=$(mktemp -d)
-cp "$1"/voocl-linux-amd64.* "$folder"
+cp "$1"/voocl-* "$folder"
 shift
-(cd "$folder" && sha256sum voocl-linux-amd64.* >checksums.txt)
+sum() { if [ "$(uname -s)" = Darwin ]; then shasum -a 256 "$@"; else sha256sum "$@"; fi; }
+(cd "$folder" && sum voocl-* >checksums.txt)
 export VOOCL_DOWNLOAD_URL="file://$folder" VOOCL_NO_START=1
 script=$(dirname "$0")/install.sh
 log=$HOME/.local/share/Voocl/logs/voocl.log
 autostart=$HOME/.config/autostart/io.github.sahaniindrajit.voocl.desktop
+if [ "$(uname -s)" = Darwin ]; then
+	log="$HOME/Library/Application Support/Voocl/logs/voocl.log"
+fi
 
 fail() {
 	echo "FAILED: $1" >&2
@@ -32,15 +37,25 @@ eventually() {
 # start runs an app and waits until its window shows a page.
 start() {
 	rm -f "$log"
-	xvfb-run -a dbus-run-session -- "$1" &
-	eventually pgrep -x WebKitWebProces || fail "$1 doesn't show its window"
-	eventually grep -q "^Exec=\"$1\" --background" "$autostart" || fail "$1 doesn't start with the system"
+	if [ "$kind" = macos ]; then
+		open "$1"
+		eventually pgrep -f com.apple.WebKit.WebContent || fail "$1 doesn't show its window"
+	else
+		xvfb-run -a dbus-run-session -- "$1" &
+		eventually pgrep -x WebKitWebProces || fail "$1 doesn't show its window"
+		eventually grep -q "^Exec=\"$1\" --background" "$autostart" || fail "$1 doesn't start with the system"
+	fi
 	sleep 2 # a crash of the window takes a moment
 	pgrep -x voocl >/dev/null || fail "$1 ended by itself"
+	! grep -q "starting with the system" "$log" || fail "$1 doesn't start with the system"
 }
 
 check_stopped() {
-	wait || true
+	if [ "$kind" = macos ]; then
+		eventually sh -c '! pgrep -x voocl' || fail "Voocl is still running"
+	else
+		wait || true
+	fi
 	grep -q "msg=stopped" "$log" || fail "the script didn't let Voocl finish"
 }
 
@@ -49,9 +64,10 @@ for kind in "$@"; do
 	export VOOCL_KIND=$kind
 	app=/usr/bin/voocl
 	[ "$kind" != appimage ] || app=$HOME/.local/bin/voocl
+	[ "$kind" != macos ] || app=/Applications/Voocl.app
 
-	cp "$folder/checksums.txt" "$folder/right.txt"
-	sed -i 's/^......../00000000/' "$folder/checksums.txt"
+	mv "$folder/checksums.txt" "$folder/right.txt"
+	sed 's/^......../00000000/' "$folder/right.txt" >"$folder/checksums.txt"
 	if sh "$script" 2>/dev/null; then fail "a damaged download was installed"; fi
 	[ ! -e "$app" ] || fail "a damaged download left files"
 	mv "$folder/right.txt" "$folder/checksums.txt"

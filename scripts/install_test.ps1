@@ -19,6 +19,7 @@ $release = Join-Path ([IO.Path]::GetTempPath()) "voocl-release-$([Guid]::NewGuid
 $builds = New-Item -ItemType Directory -Path "$release-builds"
 Copy-Item $Exe (Join-Path $builds 'voocl.exe')
 foreach ($type in 'AppImage', 'deb', 'rpm') { Set-Content (Join-Path $builds "voocl-linux-amd64.$type") 'for Linux' }
+Set-Content (Join-Path $builds 'voocl-macos.zip') 'for macOS'
 & "$PSScriptRoot\release.ps1" -Builds $builds -Version '0.0.0' -Folder $release
 $scoop = Get-Content "$release\voocl.json" -Raw | ConvertFrom-Json
 Assert 'the Scoop manifest has the right checksum' ($scoop.architecture.'64bit'.hash -eq (Get-FileHash $Exe).Hash)

@@ -1,8 +1,8 @@
-# Puts the files of a release into a folder: the builds for Windows and Linux,
-# the uninstall script, a manifest for Scoop and checksums.txt in the format of
-# sha256sum.
+# Puts the files of a release into a folder: the builds for Windows, Linux and
+# macOS, the uninstall script, a manifest for Scoop and checksums.txt in the
+# format of sha256sum.
 param(
-    # The folder with voocl.exe and the packages for Linux.
+    # The folder with voocl.exe, the packages for Linux and the app for macOS.
     [Parameter(Mandatory)][string]$Builds,
     [Parameter(Mandatory)][string]$Version,
     [Parameter(Mandatory)][string]$Folder
@@ -15,6 +15,7 @@ $app = 'voocl-windows-amd64.exe'
 New-Item -ItemType Directory -Path $Folder -Force | Out-Null
 Copy-Item (Join-Path $Builds 'voocl.exe') (Join-Path $Folder $app)
 foreach ($type in 'AppImage', 'deb', 'rpm') { Copy-Item (Join-Path $Builds "voocl-linux-amd64.$type") $Folder }
+Copy-Item (Join-Path $Builds 'voocl-macos.zip') $Folder
 Copy-Item (Join-Path $PSScriptRoot 'uninstall.ps1') $Folder
 
 function Get-Hash($file) { (Get-FileHash $file -Algorithm SHA256).Hash.ToLower() }
