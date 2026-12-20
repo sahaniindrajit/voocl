@@ -39,10 +39,10 @@ Hold a key, speak, get text pasted.
 
 - [x] Cleanup prompt builder with Raw / Clean / Formal styles (#16–21, #24)
 - [x] OpenAI cleanup
-- [ ] Claude mode: Parakeet transcription + Claude Haiku cleanup
-- [ ] Local mode: Parakeet transcription, raw output
+- [x] Claude mode: Parakeet transcription + Claude Haiku cleanup
+- [x] Local mode: Parakeet transcription, raw output
 - [x] Local model download from Hugging Face, checksum, lazy load and idle unload
-- [ ] Mode switching in settings and tray
+- [x] Mode switching in settings and tray
 
 ## M3: Personalization and the app
 
@@ -51,7 +51,7 @@ Hold a key, speak, get text pasted.
 - [ ] History with search, copy, paste again, retention (#37–38)
 - [ ] Retry failed transcription (#39)
 - [ ] Usage and cost screen (#40)
-- [ ] Settings: microphone, sounds, launch at startup, floating bar, shortcuts, Wispr preset (#6–7, #41–43)
+- [x] Settings: microphone, sounds, launch at startup, floating bar, shortcuts, Wispr preset (#6–7, #41–43)
 - [ ] First-run setup (#44)
 
 ## M4: Public v1.0 for Windows

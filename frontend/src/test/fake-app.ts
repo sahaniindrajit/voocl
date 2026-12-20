@@ -1,0 +1,102 @@
+import { Mode, Style } from "@bindings/internal/settings";
+import { State } from "@bindings/internal/localmodel";
+import type { Dictation, SettingsState } from "@bindings/services";
+import { vi } from "vitest";
+
+type Handler = (event: { data: unknown }) => void;
+
+/** A stand-in for the Go side. Tests change its data and check its calls. */
+export function createFakeApp() {
+  const handlers = new Map<string, Set<Handler>>();
+  const state: SettingsState = {
+    hasOpenaiKey: true,
+    hasAnthropicKey: false,
+    settings: {
+      version: 1,
+      mode: Mode.ModeOpenAI,
+      style: Style.StyleClean,
+      models: { openaiTranscribe: "t", openaiCleanup: "c", anthropicCleanup: "a" },
+      shortcuts: {
+        pushToTalk: "Ctrl+Alt",
+        handsFree: "Ctrl+Alt+Space",
+        pasteLast: "",
+        copyLast: "",
+      },
+      microphoneId: "",
+      sounds: true,
+      launchAtStartup: true,
+      alwaysShowBar: false,
+      historyRetentionDays: 30,
+      telemetry: true,
+      onboardingDone: true,
+    },
+  };
+  const data = { state, history: [] as Dictation[] };
+  const emit = (name: string, payload?: unknown) => {
+    handlers.get(name)?.forEach((h) => {
+      h({ data: payload });
+    });
+  };
+  const nothing = () => Promise.resolve();
+
+  return {
+    data,
+    emit,
+    runtime: {
+      Events: {
+        On: (name: string, handler: Handler) => {
+          const set = handlers.get(name) ?? new Set();
+          handlers.set(name, set.add(handler));
+          return () => set.delete(handler);
+        },
+      },
+      Browser: { OpenURL: vi.fn(nothing) },
+      Window: { Close: vi.fn(nothing) },
+      Create: {},
+    },
+    services: {
+      Settings: {
+        Get: vi.fn(() => Promise.resolve(structuredClone(data.state))),
+        Update: vi.fn((settings: SettingsState["settings"]) => {
+          data.state = { ...data.state, settings };
+          return Promise.resolve();
+        }),
+        UseShortcutPreset: vi.fn(nothing),
+        SaveKey: vi.fn(nothing),
+        DeleteKey: vi.fn(nothing),
+        CaptureShortcut: vi.fn(),
+        Microphones: vi.fn(() => Promise.resolve([])),
+        StartMicrophoneTest: vi.fn(nothing),
+        StopMicrophoneTest: vi.fn(nothing),
+        MicrophoneLevel: vi.fn(() => Promise.resolve(0)),
+      },
+      Model: {
+        Status: vi.fn(() => Promise.resolve({ state: State.StateMissing, done: 0, total: 670e6 })),
+        Download: vi.fn(nothing),
+        Pause: vi.fn(nothing),
+        Remove: vi.fn(nothing),
+      },
+      History: {
+        List: vi.fn((search: string, _before: number, limit: number) =>
+          Promise.resolve(data.history.filter((d) => d.text.includes(search)).slice(0, limit)),
+        ),
+        Copy: vi.fn(nothing),
+        Paste: vi.fn(nothing),
+        Delete: vi.fn(nothing),
+        Clear: vi.fn(nothing),
+      },
+      Vocabulary: {
+        Words: vi.fn(() =>
+          Promise.resolve([{ id: 1, word: "Supabase", soundsLike: "super base" }]),
+        ),
+        SaveWord: vi.fn(nothing),
+        DeleteWord: vi.fn(nothing),
+        Snippets: vi.fn(() => Promise.resolve([])),
+        SaveSnippet: vi.fn(nothing),
+        DeleteSnippet: vi.fn(nothing),
+      },
+      Usage: { Summary: vi.fn() },
+      About: { Version: vi.fn(() => Promise.resolve("1.0.0")) },
+    },
+  };
+}

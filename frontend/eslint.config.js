@@ -43,7 +43,7 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ["**/bindings/**"],
+              group: ["**/bindings/**", "@bindings/**"],
               message:
                 "Call Go through a hook in src/hooks instead of importing bindings directly.",
             },

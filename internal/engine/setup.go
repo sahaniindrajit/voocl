@@ -123,6 +123,9 @@ func (e *Engine) SaveKey(ctx context.Context, a keystore.Account, key string) er
 		return err
 	}
 	if err := checker.CheckKey(ctx); err != nil {
+		if e, ok := errors.AsType[*provider.Error](err); ok && e.Kind == provider.KindKeyRejected {
+			return fmt.Errorf("%w: %w", errNewKeyRejected, err)
+		}
 		return fmt.Errorf("check key: %w", err)
 	}
 	if err := e.parts.keys.Set(a, key); err != nil {

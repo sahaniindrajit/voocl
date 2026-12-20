@@ -19,6 +19,7 @@ func (e *Engine) UpdateSettings(ctx context.Context, change func(*settings.Setti
 	defer e.mu.Unlock()
 	st := e.Settings()
 	change(&st)
+	st.Models = st.Models.WithDefaults()
 	if _, err := bindings(st.Shortcuts); err != nil {
 		return err
 	}

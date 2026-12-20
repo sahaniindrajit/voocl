@@ -41,7 +41,7 @@ jobs:
         run: npm ci
 
       - name: Generate bindings
-        run: wails3 generate bindings -ts
+        run: wails3 generate bindings -ts -i
 
       - name: Frontend lint
         working-directory: frontend

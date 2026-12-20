@@ -8,6 +8,7 @@ Guidelines for anyone (people or tools) writing code in this repository. Follow 
 |---|---|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the app is structured and where code belongs |
 | [docs/CODING_GUIDELINES.md](docs/CODING_GUIDELINES.md) | Full Go and TypeScript conventions |
+| [docs/DESIGN.md](docs/DESIGN.md) | How the window looks and why |
 | [docs/SPEC.md](docs/SPEC.md) | Exact behaviour, defaults, models, prompts and messages |
 | [docs/FEATURES.md](docs/FEATURES.md) | Feature scope and targets (v1, Win+, Later, Skip) |
 | [ROADMAP.md](ROADMAP.md) | Milestones and what to work on next |
@@ -40,7 +41,7 @@ Remote sessions usually run on Linux, but Voocl is Windows-first, and building t
 - Checks to run on Linux:
 
   ```bash
-  wails3 generate bindings -ts                 # works on Linux
+  wails3 generate bindings -ts -i              # works on Linux
   GOOS=windows go vet ./...                    # type-checks the Windows code paths
   GOOS=windows golangci-lint run ./...
   golangci-lint fmt --diff ./...
@@ -89,7 +90,7 @@ Voocl is an open-source, bring-your-own-key voice dictation app for desktop. The
 ```bash
 wails3 dev                      # run with hot reload
 wails3 build                    # production build into bin/
-wails3 generate bindings -ts    # regenerate Go → TS bindings
+wails3 generate bindings -ts -i # regenerate Go → TS bindings
 
 go vet ./...
 golangci-lint run
