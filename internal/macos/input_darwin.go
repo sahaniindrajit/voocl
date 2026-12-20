@@ -23,6 +23,21 @@ static bool post(CGKeyCode code, bool down, bool modifier, CGEventFlags flags, i
 	return true;
 }
 
+static void postMouse(CGEventType type, double x, double y) {
+	CGEventSourceRef source = CGEventSourceCreate(kCGEventSourceStatePrivate);
+	CGEventRef e = CGEventCreateMouseEvent(source, type, CGPointMake(x, y), kCGMouseButtonLeft);
+	if (source) {
+		CFRelease(source);
+	}
+	if (e) {
+		if (type != kCGEventMouseMoved) {
+			CGEventSetIntegerValueField(e, kCGMouseEventClickState, 1);
+		}
+		CGEventPost(kCGHIDEventTap, e);
+		CFRelease(e);
+	}
+}
+
 static CGEventFlags flagsState(void) {
 	return CGEventSourceFlagsState(kCGEventSourceStateCombinedSessionState);
 }
@@ -80,6 +95,16 @@ func SendKeys(events ...KeyEvent) error { return post(InputTag, events) }
 
 // SimulateUserKeys presses keys as if the user did. Only for tests.
 func SimulateUserKeys(events ...KeyEvent) error { return post(0, events) }
+
+// SimulatePointer moves the pointer to x, y, in points from the top left of
+// the main screen, as if the user moved it. It's for tests.
+func SimulatePointer(x, y float64) { C.postMouse(C.kCGEventMouseMoved, C.double(x), C.double(y)) }
+
+// SimulateClick clicks the left mouse button at x, y, like SimulatePointer.
+func SimulateClick(x, y float64) {
+	C.postMouse(C.kCGEventLeftMouseDown, C.double(x), C.double(y))
+	C.postMouse(C.kCGEventLeftMouseUp, C.double(x), C.double(y))
+}
 
 func post(tag int64, events []KeyEvent) error {
 	for _, e := range events {
