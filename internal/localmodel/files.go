@@ -61,6 +61,14 @@ func runtimes() map[string]archive {
 			download{runtimeSource + "v1.13.8/sherpa-onnx-v1.13.8-linux-x64-shared-no-tts-lib.tar.bz2", 9249201, "bf2d998c8b07012cd5098f3b92673bc1333fd9b927767d7cb664be8190d8bc0b"},
 			map[string]int64{"libonnxruntime.so": 27026609, "libsherpa-onnx-c-api.so": 3626056},
 		},
+		"darwin/arm64": {
+			download{runtimeSource + "v1.13.8/sherpa-onnx-v1.13.8-osx-arm64-shared-no-tts-lib.tar.bz2", 8292111, "f3e0cbd86cc3f38dad30c97921b40e9a8bcc6f2c943777eb76ad77176993e417"},
+			map[string]int64{"libonnxruntime.dylib": 28775120, "libsherpa-onnx-c-api.dylib": 2999920},
+		},
+		"darwin/amd64": {
+			download{runtimeSource + "v1.13.8/sherpa-onnx-v1.13.8-osx-x64-shared-no-tts-lib.tar.bz2", 9538955, "c4d94cce92b6e04df1f17d247c3ac4e61b21359be80e940a0408e039e36a4d7e"},
+			map[string]int64{"libonnxruntime.dylib": 32315856, "libsherpa-onnx-c-api.dylib": 3249776},
+		},
 	}
 }
 

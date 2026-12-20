@@ -318,8 +318,10 @@ func TestPinnedFiles(t *testing.T) {
 			t.Errorf("incomplete: %+v", d)
 		}
 	}
-	if _, ok := archives["windows/amd64"]; !ok {
-		t.Error("no runtime for Windows")
+	for _, system := range []string{"windows/amd64", "linux/amd64", "darwin/arm64", "darwin/amd64"} {
+		if _, ok := archives[system]; !ok {
+			t.Errorf("no runtime for %s", system)
+		}
 	}
 }
 

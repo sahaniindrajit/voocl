@@ -8,7 +8,7 @@
         <key>CFBundleExecutable</key>
             <string>voocl</string>
         <key>CFBundleIdentifier</key>
-            <string>com.sahaniindrajit.voocl</string>
+            <string>io.github.sahaniindrajit.voocl</string>
         <key>CFBundleVersion</key>
             <string>0.1.0</string>
         <key>CFBundleGetInfoString</key>
@@ -23,6 +23,10 @@
             <string>12.0.0</string>
         <key>NSHighResolutionCapable</key>
             <string>true</string>
+        <key>LSUIElement</key>
+            <true/>
+        <key>NSMicrophoneUsageDescription</key>
+            <string>Voocl listens while you hold your shortcut, and turns what you say into text.</string>
         <key>NSHumanReadableCopyright</key>
             <string>© 2026 Indrajit Sahani</string>
         <key>NSAppTransportSecurity</key>

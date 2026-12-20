@@ -169,6 +169,17 @@ Works in X11 sessions ([0007](decisions/0007-linux-x11.md)), and in Wayland sess
 | Overlay | A window the window manager doesn't handle (override-redirect), so it never gets the focus. It has an alpha channel if a compositor runs, and the shape of the pill otherwise. Clicks outside of its buttons go to the app below (input shape). |
 | Wayland | `portal.Needed()` decides. `hotkey` binds Voocl's actions with the GlobalShortcuts portal instead of reading keys, and `paste` presses `Shift+Insert` with the RemoteDesktop portal. The clipboard is the desktop's own through data control where it's offered (KDE Plasma, wlroots), and the X clipboard otherwise (GNOME keeps both in step). The overlay and sounds stay on X11 through Xwayland. The engine asks the desktop when the setup asks (`AskDesktop`) and checks quietly at start. The RemoteDesktop token lives in `desktop-permission.json`. |
 
+## Platform layer (macOS)
+
+Work in progress (ROADMAP.md, M7).
+
+| Concern | Approach |
+|---|---|
+| Menu bar | Voocl runs as an accessory app (`LSUIElement`): an icon in the menu bar, none in the Dock. The idle icon is a template image that macOS colors to suit the menu bar. |
+| Folders | Settings, history, logs and models all live in `~/Library/Application Support/Voocl`. Caches would be the usual place for models, but macOS may empty it. |
+| Sounds | Played with `malgo`, as on Linux. Speakers are muted with AppleScript (`set volume output muted`), the way the volume keys do. |
+| Local model | The `sherpa-onnx` runtime for Apple silicon or Intel, downloaded like on other systems. |
+
 ## Audio
 
 - Capture with `malgo` (miniaudio) at 16 kHz, mono, 16-bit PCM.
@@ -192,7 +203,7 @@ Voocl has two folders. On Windows they are `%APPDATA%\Voocl` (config) and `%LOCA
 |---|---|---|
 | Settings | config, `settings.json` | JSON with a `version` field and migrations |
 | History, dictionary, snippets, usage | config, `voocl.db` | SQLite (pure-Go driver) with migrations |
-| API keys | Windows Credential Manager, Secret Service on Linux | via `go-keyring` |
+| API keys | Windows Credential Manager, Secret Service on Linux, Keychain on macOS | via `go-keyring` |
 | Local model and its runtime | local data, `models` | ONNX files, libraries |
 | Logs | local data, `logs` | Rotating text files |
 
