@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"sync"
@@ -29,11 +30,11 @@ const (
 )
 
 // waylandSystem pastes in a Wayland session, where apps don't see each other.
-// The desktop presses the keys, if the user allows it. The clipboard is the one
-// of the X server that runs there for older apps.
+// The desktop presses the keys, if the user allows it.
 type waylandSystem struct {
-	*x11System
+	store
 
+	log      *slog.Logger
 	path     string // the permission file
 	keysHeld func() bool
 
@@ -68,8 +69,12 @@ func (k *keyboard) close() {
 	k.conn.Close()
 }
 
-func newWaylandSystem(x *x11System, opts Options) *waylandSystem {
-	s := &waylandSystem{x11System: x, path: filepath.Join(opts.Dir, permissionFile), keysHeld: opts.KeysHeld}
+func newWaylandSystem(ctx context.Context, opts Options) (*waylandSystem, error) {
+	board, err := newStore(ctx, opts.Logger)
+	if err != nil {
+		return nil, err
+	}
+	s := &waylandSystem{store: board, log: opts.Logger, path: filepath.Join(opts.Dir, permissionFile), keysHeld: opts.KeysHeld}
 	if s.keysHeld == nil {
 		s.keysHeld = func() bool { return false }
 	}
@@ -80,7 +85,7 @@ func newWaylandSystem(x *x11System, opts Options) *waylandSystem {
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		s.log.Warn("read the permission to paste", "err", err)
 	}
-	return s
+	return s, nil
 }
 
 func (s *waylandSystem) permission() Permission {
@@ -210,44 +215,11 @@ func (s *waylandSystem) releaseModifiers() error {
 	return errors.New("the keys of a shortcut are still held")
 }
 
-// waylandSnapshot is the user's clipboard, and the text that's selected
-// elsewhere.
-type waylandSnapshot struct {
-	clipboard snapshot
-	selected  []item
-}
-
-func (s *waylandSystem) save(ctx context.Context) (snapshot, error) {
-	saved, err := s.x11System.save(ctx)
-	if err != nil {
-		return nil, err
-	}
-	ctx, cancel := context.WithTimeout(ctx, saveBudget)
-	defer cancel()
-	var selected []item
-	if got, err := s.clip.read(ctx, selPrimary, utf8Text); err == nil { // losing it doesn't hurt much
-		selected, _ = s.clip.textItems(string(got.data), false)
-	}
-	return waylandSnapshot{saved, selected}, nil
-}
-
-func (s *waylandSystem) restore(ctx context.Context, saved snapshot) error {
-	w, ok := saved.(waylandSnapshot)
-	if !ok {
-		return errors.New("restore the clipboard: not a snapshot")
-	}
-	return errors.Join(s.x11System.restore(ctx, w.clipboard), s.clip.offer(selPrimary, w.selected))
-}
-
 // sendPaste presses Shift+Insert, which pastes in apps and terminals alike.
 // Some terminals take the text that's selected instead of the clipboard's, so
 // the text is in both.
 func (s *waylandSystem) sendPaste() error {
-	items, err := s.clip.save(context.Background()) // our own text, so this doesn't wait for anyone
-	if err != nil {
-		return err
-	}
-	if err := s.clip.offer(selPrimary, items); err != nil {
+	if err := s.selectToo(); err != nil {
 		return err
 	}
 	return s.pressCodes(codeLeftShift, codeInsert)
@@ -267,5 +239,5 @@ func (s *waylandSystem) close(ctx context.Context) {
 		s.open = nil
 	}
 	s.mu.Unlock()
-	s.x11System.close(ctx)
+	s.store.close(ctx)
 }

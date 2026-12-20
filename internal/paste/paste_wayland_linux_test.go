@@ -112,6 +112,7 @@ func TestWaylandPermissionRefused(t *testing.T) {
 	}{
 		"user says no":   {&portaltest.Desktop{Answer: 1}, PermissionDenied},
 		"no key presses": {&portaltest.Desktop{NoKeyboard: true}, PermissionMissing},
+		"broken":         {&portaltest.Desktop{Broken: true}, PermissionMissing},
 	}
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -122,6 +123,9 @@ func TestWaylandPermissionRefused(t *testing.T) {
 				t.Error(err)
 			}
 			expectPermission(t, p, tt.want)
+			if err := p.AskPermission(t.Context()); err != nil {
+				t.Errorf("AskPermission() = %v", err)
+			}
 			if res, err := p.Paste(t.Context(), "text"); err != nil || !res.CopiedOnly {
 				t.Errorf("Paste() = %+v, %v, want only copied", res, err)
 			}

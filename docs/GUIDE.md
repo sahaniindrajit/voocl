@@ -122,8 +122,8 @@ Change them in **Settings**. Extra mouse buttons work too, and push-to-talk and 
 
 In a Wayland session your desktop decides which apps get shortcuts. During the setup, Voocl asks it, and it shows you two questions:
 
-1. **Add Keyboard Shortcuts.** Voocl suggests `Alt+Shift+D` for dictating, because a shortcut there needs a letter next to `Ctrl`, `Alt` or `Shift`. Change any of them right there, then click **Add**.
-2. **Remote Desktop.** This lets Voocl press `Shift+Insert` to paste. Turn on **Allow Remote Interaction** and click **Share**. Leave **Remember This Selection** on, or the desktop asks again every time. A sharing icon flashes in the top bar while Voocl pastes.
+1. **Shortcuts** (GNOME: "Add Keyboard Shortcuts", KDE: "Global Shortcuts Requested"). Voocl suggests `Alt+Shift+D` for dictating, because a shortcut there needs a letter next to `Ctrl`, `Alt` or `Shift`. Change any of them right there, then click **Add** or **OK**.
+2. **Remote control.** This lets Voocl press `Shift+Insert` to paste. On GNOME, turn on **Allow Remote Interaction** and click **Share**, and leave **Remember This Selection** on, or the desktop asks again every time. A sharing icon flashes in the top bar while Voocl pastes.
 
 To change a shortcut later, open your desktop's settings: on GNOME, **Settings → Apps → Voocl**; on KDE, in System Settings under **Shortcuts**. Voocl's Settings shows the ones in use. `Esc` doesn't cancel on Wayland: click the ✕ on the floating bar.
 

@@ -22,14 +22,10 @@ type x11System struct {
 }
 
 func newSystem(ctx context.Context, opts Options) (system, error) {
-	x, err := newX11System(ctx, opts.Logger)
-	if err != nil {
-		return nil, err
-	}
 	if portal.Needed() {
-		return newWaylandSystem(x, opts), nil
+		return newWaylandSystem(ctx, opts)
 	}
-	return x, nil
+	return newX11System(ctx, opts.Logger)
 }
 
 func newX11System(ctx context.Context, log *slog.Logger) (*x11System, error) {

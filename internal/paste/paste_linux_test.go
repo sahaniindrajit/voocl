@@ -217,7 +217,7 @@ func TestWorthKeeping(t *testing.T) {
 		"x-special/gnome-copied-files text/uri-list UTF8_STRING":                  "UTF8_STRING text/uri-list x-special/gnome-copied-files",
 	}
 	for formats, want := range tests {
-		if got := strings.Join(worthKeeping(strings.Fields(formats)), " "); got != want {
+		if got := strings.Join(worthKeeping(strings.Fields(formats), utf8Text), " "); got != want {
 			t.Errorf("worthKeeping(%s) = %s, want %s", formats, got, want)
 		}
 	}

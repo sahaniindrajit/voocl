@@ -31,6 +31,7 @@ const (
 	selClipboard = "CLIPBOARD"
 	selPrimary   = "PRIMARY" // what's selected; the middle mouse button pastes it
 	utf8Text     = "UTF8_STRING"
+	textMime     = "text/plain;charset=utf-8"
 	incremental  = "INCR"
 	passwordHint = "x-kde-passwordManagerHint"
 )
@@ -207,8 +208,7 @@ func (c *clipboard) textItems(text string, temporary bool) ([]item, error) {
 		}
 		latin1 = append(latin1, byte(r))
 	}
-	const mime = "text/plain;charset=utf-8"
-	err := errors.Join(add(utf8Text, utf8Text, []byte(text)), add(mime, mime, []byte(text)),
+	err := errors.Join(add(utf8Text, utf8Text, []byte(text)), add(textMime, textMime, []byte(text)),
 		add("text/plain", "text/plain", []byte(text)), add("TEXT", utf8Text, []byte(text)), add("STRING", "STRING", latin1))
 	if temporary {
 		// Clipboard managers don't keep what has this mark.
@@ -429,7 +429,7 @@ func (c *clipboard) save(ctx context.Context) ([]item, error) {
 	}
 	var items []item
 	size := 0
-	for _, format := range worthKeeping(formats) {
+	for _, format := range worthKeeping(formats, utf8Text) {
 		got, readErr := c.read(ctx, selClipboard, format)
 		if readErr != nil {
 			err = readErr
@@ -456,13 +456,14 @@ func (c *clipboard) save(ctx context.Context) ([]item, error) {
 
 // worthKeeping returns the formats to save, the most important ones first.
 // What can be made from another format is left out: plain text has five names,
-// and apps offer an image in every format they can write.
-func worthKeeping(formats []string) []string {
+// and apps offer an image in every format they can write. Of the text, only the
+// format main is kept.
+func worthKeeping(formats []string, main string) []string {
 	var keep []string
 	isText := func(f string) bool {
-		return slices.Contains([]string{"STRING", "TEXT", "COMPOUND_TEXT"}, f) || strings.HasPrefix(f, "text/plain")
+		return f != main && (slices.Contains([]string{"STRING", "TEXT", "COMPOUND_TEXT", utf8Text}, f) || strings.HasPrefix(f, "text/plain"))
 	}
-	hasText := slices.Contains(formats, utf8Text)
+	hasText := main != "" && slices.Contains(formats, main)
 	image := "image/png"
 	if !slices.Contains(formats, image) {
 		i := slices.IndexFunc(formats, func(f string) bool { return strings.HasPrefix(f, "image/") })
@@ -481,7 +482,7 @@ func worthKeeping(formats []string) []string {
 		keep = append(keep, f)
 	}
 	rank := func(f string) int {
-		return slices.Index([]string{"text/uri-list", "text/html", utf8Text}, f)
+		return slices.Index([]string{"text/uri-list", "text/html", main}, f)
 	}
 	slices.SortStableFunc(keep, func(a, b string) int { return rank(b) - rank(a) })
 	return keep
