@@ -71,6 +71,14 @@ npm run build
 - CI must pass before review.
 - Changes that may affect idle RAM or dictation latency include before/after measurements.
 
+## Releasing
+
+For maintainers:
+
+1. Tag a commit on `main` and push the tag: `git tag v0.1.0 && git push origin v0.1.0`.
+2. The [release workflow](.github/workflows/release.yml) builds the app with that version, tests the installer and creates a **draft** release with the app, `uninstall.ps1` and `checksums.txt`.
+3. Try the app from the draft, edit the notes, and publish it. From then on the install script offers it.
+
 ## Reporting bugs
 
 Include your Windows version, Voocl version, provider mode, and steps to reproduce. Attach logs from `%LOCALAPPDATA%\Voocl\logs\` if relevant. Logs never contain your dictated text or API keys.

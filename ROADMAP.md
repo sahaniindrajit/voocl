@@ -57,7 +57,7 @@ Hold a key, speak, get text pasted.
 ## M4: Public v1.0 for Windows
 
 - [x] Install script (`install.ps1`) and uninstall
-- [ ] Release workflow: build, checksums, GitHub Release on tag
+- [x] Release workflow: build, checksums, GitHub Release on tag
 - [ ] Auto-updater
 - [ ] Anonymous install ping, documented, can be switched off (#45)
 - [ ] Scoop bucket, then winget
