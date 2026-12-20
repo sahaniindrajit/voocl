@@ -231,7 +231,7 @@ func (d *desktop) onEvent(ev engine.Event) {
 	case engine.EventSession:
 		d.app.Event.Emit(name, ev.State)
 		if d.tray != nil {
-			go d.tray.showState(ev.State)
+			d.tray.setState(ev.State)
 		}
 	case engine.EventModel:
 		d.app.Event.Emit(name, services.ModelStatusOf(ev.Model))

@@ -3,6 +3,7 @@ package desktop
 import (
 	"context"
 	"sync"
+	"sync/atomic"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
@@ -14,6 +15,7 @@ import (
 type tray struct {
 	desktop *desktop
 	icon    *application.SystemTray
+	state   atomic.Value // the latest session.State
 
 	mu        sync.Mutex
 	recording bool
@@ -86,10 +88,19 @@ func (t *tray) addMicrophones(m *application.Menu, chosen string, click func(fun
 	}
 }
 
+// setState shows a session state in the background: the engine mustn't wait
+// for the UI thread. Each update shows the latest state, so an update that
+// runs late doesn't undo a newer one.
+func (t *tray) setState(s session.State) {
+	t.state.Store(s)
+	go t.showState()
+}
+
 // showState changes the icon while recording.
-func (t *tray) showState(s session.State) {
+func (t *tray) showState() {
 	t.mu.Lock()
 	defer t.mu.Unlock()
+	s, _ := t.state.Load().(session.State)
 	recording := s == session.StateRecording
 	if recording == t.recording {
 		return
