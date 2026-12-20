@@ -2,6 +2,7 @@ package desktop
 
 import (
 	"time"
+	"unsafe"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -18,6 +19,9 @@ const (
 
 // settleTime is how long starting and closing the window take at most.
 const settleTime = 10 * time.Second
+
+// closeTime is how long calls to a closed window may still be on their way.
+const closeTime = 2 * time.Second
 
 // openWindow opens the main window, or brings it to the front.
 func (d *desktop) openWindow() {
@@ -38,6 +42,7 @@ func (d *desktop) openWindow() {
 	if d.app.Env.IsDarkMode() {
 		background = application.NewRGB(0x17, 0x1D, 0x19)
 	}
+	configureWebView()
 	d.window = d.app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:  "main",
 		Title: appName,
@@ -47,6 +52,9 @@ func (d *desktop) openWindow() {
 		// Shown until the page is loaded.
 		BackgroundColour:           background,
 		DefaultContextMenuDisabled: true,
+		// The page is still most of the time. Drawing it without the graphics card
+		// takes a third of the memory and avoids trouble with some drivers.
+		Linux: application.LinuxWindow{WebviewGpuPolicy: application.WebviewGpuPolicyNever},
 		Windows: application.WindowsWindow{
 			Theme: application.SystemDefault,
 			CustomTheme: application.ThemeSettings{
@@ -54,11 +62,15 @@ func (d *desktop) openWindow() {
 			},
 		},
 	})
-	d.window.OnWindowEvent(events.Common.WindowClosing, func(*application.WindowEvent) {
+	window := d.window
+	var native unsafe.Pointer
+	window.RegisterHook(events.Common.WindowClosing, func(*application.WindowEvent) { native = window.NativeWindow() })
+	window.OnWindowEvent(events.Common.WindowClosing, func(*application.WindowEvent) {
 		d.mu.Lock()
 		d.window = nil
 		d.mu.Unlock()
 		d.engine.StopMicrophoneTest()
+		time.AfterFunc(closeTime, func() { releaseWindow(native) })
 		d.freeMemorySoon()
 	})
 }
