@@ -52,11 +52,11 @@ func (g *gate) waitEntered(t *testing.T) {
 }
 
 // clipOf returns a recording of length d whose first sample is id, so tests
-// can tell recordings apart.
+// can tell recordings apart. The second sample is loud, so it isn't silent.
 func clipOf(d time.Duration, id int16) audio.Clip {
-	n := max(int(d*audio.SampleRate/time.Second), 1)
+	n := max(int(d*audio.SampleRate/time.Second), 2)
 	samples := make([]int16, n)
-	samples[0] = id
+	samples[0], samples[1] = id, 5000
 	return audio.Clip{Samples: samples, SampleRate: audio.SampleRate}
 }
 

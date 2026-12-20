@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/sahaniindrajit/voocl/internal/audio"
 	"github.com/sahaniindrajit/voocl/internal/clock"
 	"github.com/sahaniindrajit/voocl/internal/settings"
 )
@@ -103,19 +104,20 @@ func TestPushToTalkCleanStyle(t *testing.T) {
 	}
 }
 
-func TestShortRecordingsAreDiscarded(t *testing.T) {
+func TestShortAndSilentRecordingsAreDiscarded(t *testing.T) {
 	tests := []struct {
 		name string
 		held time.Duration
-		clip time.Duration
+		clip audio.Clip
 	}{
-		{"short press", 499 * time.Millisecond, 2 * time.Second},
-		{"short clip", time.Second, 499 * time.Millisecond},
+		{"short press", 499 * time.Millisecond, clipOf(2*time.Second, 1)},
+		{"short clip", time.Second, clipOf(499*time.Millisecond, 1)},
+		{"silence", 2 * time.Second, audio.Clip{Samples: make([]int16, 2*audio.SampleRate), SampleRate: audio.SampleRate}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			h := newHarness(t, settings.StyleRaw)
-			h.rec.set(func(r *fakeRecorder) { r.clip = clipOf(tt.clip, 1) })
+			h.rec.set(func(r *fakeRecorder) { r.clip = tt.clip })
 			h.send(InputPushToTalkDown)
 			h.expect(StateRecording, OutcomeNone)
 			h.clock.Advance(tt.held)

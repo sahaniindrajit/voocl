@@ -30,7 +30,7 @@ Windows reaches full feature parity first, then Linux, then macOS. See [ROADMAP.
 
 ## Development
 
-**Prerequisites:** Go 1.26+, Node.js 22+, and the Wails CLI:
+**Prerequisites:** Go 1.26+, Node.js 22+, a C compiler (on Windows: `winget install BrechtSanders.WinLibs.POSIX.UCRT`, then open a new terminal), and the Wails CLI:
 
 ```bash
 go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0

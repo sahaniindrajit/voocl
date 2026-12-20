@@ -283,7 +283,7 @@ func (s *Session) finishRecording(ctx context.Context) {
 		s.fail(fmt.Errorf("stop recording: %w", err))
 		return
 	}
-	if (pushToTalk && held < MinRecording) || clip.Duration() < MinRecording {
+	if (pushToTalk && held < MinRecording) || clip.Duration() < MinRecording || clip.IsSilent() {
 		s.toIdle(Update{Outcome: OutcomeDiscarded})
 		return
 	}
