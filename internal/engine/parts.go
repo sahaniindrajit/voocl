@@ -1,0 +1,119 @@
+package engine
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"os/exec"
+
+	"github.com/sahaniindrajit/voocl/internal/audio"
+	"github.com/sahaniindrajit/voocl/internal/clock"
+	"github.com/sahaniindrajit/voocl/internal/hotkey"
+	"github.com/sahaniindrajit/voocl/internal/keystore"
+	"github.com/sahaniindrajit/voocl/internal/localmodel"
+	"github.com/sahaniindrajit/voocl/internal/overlay"
+	"github.com/sahaniindrajit/voocl/internal/paste"
+	"github.com/sahaniindrajit/voocl/internal/provider/parakeet"
+	"github.com/sahaniindrajit/voocl/internal/session"
+	"github.com/sahaniindrajit/voocl/internal/sound"
+)
+
+// The parts that touch the system are used through interfaces, so tests can
+// replace them.
+type (
+	recorder interface {
+		session.Recorder
+		Devices() ([]audio.Device, error)
+		Level() float32
+		Close()
+	}
+	paster interface {
+		session.Paster
+		FocusLastApp(ctx context.Context) bool
+		Close(ctx context.Context)
+	}
+	hotkeys interface {
+		Run(ctx context.Context) error
+		SetBindings(b hotkey.Bindings)
+		SetSessionActive(active bool)
+		Capture(ctx context.Context) (hotkey.Shortcut, error)
+	}
+	bar interface {
+		Run(ctx context.Context) error
+		Show(v overlay.View)
+		SetAlwaysShow(on bool)
+	}
+	keys interface {
+		Get(a keystore.Account) (string, error)
+		Set(a keystore.Account, key string) error
+		Delete(a keystore.Account) error
+	}
+	speech interface {
+		session.Transcriber
+		session.Preparer
+		Unload(ctx context.Context) error
+		Close()
+	}
+	modelFiles interface {
+		Status() localmodel.Status
+		Ready() bool
+		Download(ctx context.Context) error
+		Remove() error
+	}
+)
+
+// parts are the system-facing parts of an Engine.
+type parts struct {
+	recorder recorder
+	paster   paster
+	hotkeys  hotkeys
+	bar      bar
+	keys     keys
+	speech   speech
+	model    modelFiles
+	play     func(sound.Tone)
+}
+
+// systemParts creates the real parts. They call back into e, but not before
+// Run. If one fails, the ones before it are returned with the error, to be
+// closed.
+func systemParts(e *Engine, modelDir string, c clock.Clock, log *slog.Logger) (parts, error) {
+	p := parts{keys: keystore.New(keystore.Service), play: sound.NewPlayer().Play}
+	model, err := localmodel.New(localmodel.Options{Dir: modelDir, OnChange: e.onModelChange, Logger: log})
+	if err != nil {
+		return p, err
+	}
+	p.model = model
+	transcriber, err := parakeet.New(parakeet.Options{
+		Command: func() (*exec.Cmd, error) { return parakeet.WorkerCommand(model.RuntimeDir(), model.ModelDir()) },
+		Clock:   c, Logger: log,
+	})
+	if err != nil {
+		return p, err
+	}
+	p.speech = transcriber
+	microphone, err := audio.NewRecorder(audio.RecorderOptions{
+		DeviceID:   func() string { return e.Settings().MicrophoneID },
+		OnFallback: e.onMicrophoneFallback, Logger: log,
+	})
+	if err != nil {
+		return p, fmt.Errorf("set up microphone: %w", err)
+	}
+	p.recorder = microphone
+	clipboard, err := paste.New(paste.Options{Clock: c, Logger: log})
+	if err != nil {
+		return p, err
+	}
+	p.paster = clipboard
+	listener, err := hotkey.New(hotkey.Options{OnEvent: e.onHotkey, Logger: log})
+	if err != nil {
+		return p, err
+	}
+	p.hotkeys = listener
+	floating, err := overlay.New(overlay.Options{Level: microphone.Level, OnAction: e.onBarAction, Logger: log})
+	if err != nil {
+		return p, err
+	}
+	p.bar = floating
+	return p, nil
+}

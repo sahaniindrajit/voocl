@@ -9,9 +9,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/sahaniindrajit/voocl/internal/cleanup"
-
 	"github.com/sahaniindrajit/voocl/internal/audio"
+	"github.com/sahaniindrajit/voocl/internal/cleanup"
 	"github.com/sahaniindrajit/voocl/internal/clock"
 	"github.com/sahaniindrajit/voocl/internal/paste"
 	"github.com/sahaniindrajit/voocl/internal/provider"
@@ -91,6 +90,10 @@ type (
 		res paste.Result
 		err error
 	}
+	// pasteText asks to paste an older text again.
+	pasteText struct{ text string }
+	// setLast replaces the text of Paste last and Copy last.
+	setLast struct{ text string }
 	// flush closes done once every earlier event has been handled.
 	flush struct{ done chan struct{} }
 )
@@ -124,17 +127,27 @@ func New(opts Options) (*Session, error) {
 
 // Send queues an input. It never blocks: if the queue is full or the session
 // has stopped, the input is dropped and Send returns false.
-func (s *Session) Send(in Input) bool {
+func (s *Session) Send(in Input) bool { return s.queue(in) }
+
+// PasteText queues pasting an older text, such as one from history. Like
+// InputPasteLast, it's ignored unless the session is idle.
+func (s *Session) PasteText(text string) bool { return s.queue(pasteText{text}) }
+
+// SetLastText replaces what Paste last and Copy last use, after history was
+// changed. Empty means there's nothing to paste.
+func (s *Session) SetLastText(text string) bool { return s.queue(setLast{text}) }
+
+func (s *Session) queue(ev any) bool {
 	select {
 	case <-s.done:
 		return false
 	default:
 	}
 	select {
-	case s.events <- in:
+	case s.events <- ev:
 		return true
 	default:
-		s.log.Warn("session input dropped, queue full", "input", in)
+		s.log.Warn("session input dropped, queue full", "type", fmt.Sprintf("%T", ev))
 		return false
 	}
 }
@@ -193,6 +206,13 @@ func (s *Session) handle(ctx context.Context, ev any) {
 		if e.gen == s.gen && s.state == StatePasting {
 			s.onPasted(e)
 		}
+	case pasteText:
+		if s.state == StateIdle && e.text != "" {
+			s.gen++
+			s.paste(ctx, e.text)
+		}
+	case setLast:
+		s.lastText = e.text
 	case flush:
 		close(e.done)
 	}

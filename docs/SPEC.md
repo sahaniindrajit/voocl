@@ -207,7 +207,7 @@ Stored in `%APPDATA%\Voocl\settings.json`. Missing fields take defaults; unknown
 
 ## 11. Errors
 
-User-facing messages are short and say what to do. Show them in the floating bar (and as a notification when the main window is closed).
+User-facing messages are short and say what to do. They're shown in the floating bar, which is on top of every app, so there are no system notifications on top of that.
 
 | Situation | Message |
 |---|---|
@@ -219,6 +219,11 @@ User-facing messages are short and say what to do. Show them in the floating bar
 | Local model not downloaded | "Download the local model in Settings first." |
 | Paste blocked | "Copied. Press Ctrl+V to paste." |
 | Cleanup failed | "Cleanup failed, pasted the raw transcript." |
+| Local model still downloading | "The local model is still downloading." |
+| Provider has a problem (HTTP 5xx) | "OpenAI has a problem right now. Try again shortly." (Retry available) |
+| Model not available to the account | "Your OpenAI account can't use this model. Check it in Settings." |
+| Picked microphone is missing | "Your microphone is missing, used the default one." (after pasting) |
+| Anything else | "That didn't work. Try again." |
 
 Use the matching provider name (OpenAI/Anthropic) in each message.
 

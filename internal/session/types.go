@@ -6,13 +6,11 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/sahaniindrajit/voocl/internal/paste"
-	"github.com/sahaniindrajit/voocl/internal/settings"
-
-	"github.com/sahaniindrajit/voocl/internal/cleanup"
-
 	"github.com/sahaniindrajit/voocl/internal/audio"
+	"github.com/sahaniindrajit/voocl/internal/cleanup"
+	"github.com/sahaniindrajit/voocl/internal/paste"
 	"github.com/sahaniindrajit/voocl/internal/provider"
+	"github.com/sahaniindrajit/voocl/internal/settings"
 )
 
 // Timing rules from docs/SPEC.md §2 and §3.

@@ -221,3 +221,21 @@ func TestLastTextFromBefore(t *testing.T) {
 		t.Errorf("pasted %q, want the text from history", got)
 	}
 }
+
+func TestPasteOlderText(t *testing.T) {
+	h := newHarness(t, settings.StyleRaw)
+	h.dictateRaw()
+	h.s.PasteText("from history")
+	h.expect(StatePasting, OutcomeNone)
+	h.expect(StateIdle, OutcomePasted)
+	h.send(InputPasteLast) // still the last dictation
+	h.expect(StatePasting, OutcomeNone)
+	h.expect(StateIdle, OutcomePasted)
+	if got, want := h.paster.pastedTexts(), []string{"hello world", "from history", "hello world"}; !slices.Equal(got, want) {
+		t.Errorf("pasted %q, want %q", got, want)
+	}
+	h.s.SetLastText("")
+	h.send(InputPasteLast)
+	h.s.PasteText("")
+	h.expectNoUpdate()
+}

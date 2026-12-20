@@ -56,6 +56,8 @@ type system interface {
 	releaseModifiers() error
 	// sendPaste presses Ctrl+V.
 	sendPaste() error
+	// focusLastApp asks to switch to the topmost window of another app.
+	focusLastApp() bool
 }
 
 // Options configures a Paster.

@@ -3,7 +3,7 @@ package paste
 import (
 	"bytes"
 	"context"
-	"runtime"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -13,87 +13,8 @@ import (
 
 	"github.com/sahaniindrajit/voocl/internal/clock"
 	"github.com/sahaniindrajit/voocl/internal/win32"
+	"github.com/sahaniindrajit/voocl/internal/win32/wintest"
 )
-
-const (
-	wsOverlappedWindow = 0x00CF0000
-	wsVisible          = 0x10000000
-	esMultiline        = 0x0004
-	wmGetText          = 0x000D
-	wmQuit             = 0x0012
-)
-
-var (
-	procCreateWindowEx      = user32.NewProc("CreateWindowExW")
-	procDestroyWindow       = user32.NewProc("DestroyWindow")
-	procSetForegroundWindow = user32.NewProc("SetForegroundWindow")
-	procSetFocus            = user32.NewProc("SetFocus")
-	procGetMessage          = user32.NewProc("GetMessageW")
-	procTranslateMessage    = user32.NewProc("TranslateMessage")
-	procDispatchMessage     = user32.NewProc("DispatchMessageW")
-	procSendMessage         = user32.NewProc("SendMessageW")
-	procPostThreadMessage   = user32.NewProc("PostThreadMessageW")
-)
-
-// openTextBox shows a focused top-level text box, like a tiny Notepad, and
-// returns its window.
-func openTextBox(t *testing.T) uintptr {
-	t.Helper()
-	type opened struct {
-		hwnd   uintptr
-		thread uint32
-		err    error
-	}
-	ready, closed := make(chan opened, 1), make(chan struct{})
-	go func() {
-		defer close(closed)
-		runtime.LockOSThread()
-		defer runtime.UnlockOSThread()
-		class, _ := windows.UTF16PtrFromString("EDIT")
-		hwnd, _, err := procCreateWindowEx.Call(0, uintptr(unsafe.Pointer(class)), 0,
-			wsOverlappedWindow|wsVisible|esMultiline, 100, 100, 400, 200, 0, 0, 0, 0)
-		if hwnd != 0 {
-			_, _, _ = procSetForegroundWindow.Call(hwnd)
-			_, _, _ = procSetFocus.Call(hwnd)
-		}
-		ready <- opened{hwnd, windows.GetCurrentThreadId(), err}
-		var msg [64]byte // larger than MSG
-		for {
-			r, _, _ := procGetMessage.Call(uintptr(unsafe.Pointer(&msg)), 0, 0, 0)
-			if int32(r) <= 0 {
-				break
-			}
-			_, _, _ = procTranslateMessage.Call(uintptr(unsafe.Pointer(&msg)))
-			_, _, _ = procDispatchMessage.Call(uintptr(unsafe.Pointer(&msg)))
-		}
-		_, _, _ = procDestroyWindow.Call(hwnd)
-	}()
-	o := <-ready
-	if o.hwnd == 0 {
-		t.Fatalf("create text box: %v", o.err)
-	}
-	t.Cleanup(func() {
-		_, _, _ = procPostThreadMessage.Call(uintptr(o.thread), wmQuit, 0, 0)
-		<-closed
-	})
-	deadline := time.Now().Add(5 * time.Second)
-	for uintptr(windows.GetForegroundWindow()) != o.hwnd {
-		if time.Now().After(deadline) {
-			t.Skipf("the text box can't get focus here; %q has it", className(windows.GetForegroundWindow()))
-		}
-		// Windows only lets the process that got the last input take focus.
-		_ = win32.SendKeys(win32.Press(win32.VKMask)...)
-		_, _, _ = procSetForegroundWindow.Call(o.hwnd)
-		time.Sleep(50 * time.Millisecond)
-	}
-	return o.hwnd
-}
-
-func windowText(hwnd uintptr) string {
-	var buf [4096]uint16
-	_, _, _ = procSendMessage.Call(hwnd, wmGetText, uintptr(len(buf)), uintptr(unsafe.Pointer(&buf[0])))
-	return windows.UTF16ToString(buf[:])
-}
 
 func waitFor(t *testing.T, what string, ok func() bool) {
 	t.Helper()
@@ -130,6 +51,7 @@ func clipboardText(t *testing.T) string {
 }
 
 func TestClipboardRoundTrip(t *testing.T) {
+	wintest.LockDesktop(t)
 	s := realSystem(t)
 	name, _ := windows.UTF16PtrFromString("HTML Format")
 	html, _, _ := procRegisterClipboardFormat.Call(uintptr(unsafe.Pointer(name)))
@@ -171,7 +93,8 @@ func TestClipboardRoundTrip(t *testing.T) {
 }
 
 func TestPasteIntoRealWindow(t *testing.T) {
-	hwnd := openTextBox(t)
+	wintest.LockDesktop(t)
+	hwnd := wintest.OpenTextBox(t)
 	p, err := New(Options{Clock: clock.Real()})
 	if err != nil {
 		t.Fatal(err)
@@ -184,15 +107,16 @@ func TestPasteIntoRealWindow(t *testing.T) {
 	if err != nil || res.CopiedOnly {
 		t.Fatalf("Paste() = %+v, %v", res, err)
 	}
-	waitFor(t, "the text to arrive", func() bool { return strings.Contains(windowText(hwnd), text) })
+	waitFor(t, "the text to arrive", func() bool { return strings.Contains(wintest.Text(hwnd), text) })
 	waitFor(t, "the clipboard to be restored", func() bool { return clipboardText(t) == "mine" })
-	if got := windowText(hwnd); got != text {
+	if got := wintest.Text(hwnd); got != text {
 		t.Errorf("text box = %q, want %q", got, text)
 	}
 }
 
 func TestPasteWhileShortcutIsHeld(t *testing.T) {
-	hwnd := openTextBox(t)
+	wintest.LockDesktop(t)
+	hwnd := wintest.OpenTextBox(t)
 	p, err := New(Options{Clock: clock.Real()})
 	if err != nil {
 		t.Fatal(err)
@@ -206,6 +130,38 @@ func TestPasteWhileShortcutIsHeld(t *testing.T) {
 	if res, err := p.Paste(t.Context(), "held"); err != nil || res.CopiedOnly {
 		t.Fatalf("Paste() = %+v, %v", res, err)
 	}
-	waitFor(t, "the text to arrive", func() bool { return windowText(hwnd) == "held" })
+	waitFor(t, "the text to arrive", func() bool { return wintest.Text(hwnd) == "held" })
 	p.Close(t.Context())
+}
+
+func TestFocusLastAppSwitchesBack(t *testing.T) {
+	wintest.LockDesktop(t)
+	other := wintest.StartTextBoxProcess(t)
+	own := wintest.OpenTextBox(t)
+	p, err := New(Options{Clock: clock.Real()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := uintptr(windows.GetForegroundWindow()); got != own {
+		t.Fatalf("foreground window is %#x, want our own %#x", got, own)
+	}
+	if !p.FocusLastApp(t.Context()) {
+		t.Fatal("FocusLastApp() = false")
+	}
+	if got := uintptr(windows.GetForegroundWindow()); got != other {
+		t.Errorf("foreground window is %#x (%s), want the other app's %#x", got, className(windows.HWND(got)), other)
+	}
+	if _, err := p.Paste(t.Context(), "back again"); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "the text in the other app", func() bool { return wintest.Text(other) == "back again" })
+	p.Close(t.Context())
+}
+
+func TestMain(m *testing.M) {
+	if wintest.IsTextBoxProcess() {
+		wintest.RunTextBoxProcess()
+		return
+	}
+	os.Exit(m.Run())
 }

@@ -86,7 +86,7 @@ Exactly one mode is active at a time:
 | Claude | `provider/parakeet` | `cleanup` with `provider/anthropic` (Claude Haiku) |
 | Local | `provider/parakeet` | None (always Raw) |
 
-Modes are assembled in one place (`internal/session/modes.go`). Adding a provider means a new package under `internal/provider/` plus one registration there.
+Modes are assembled in one place (`internal/engine/setup.go`), again for every dictation, so changed settings apply to the next one. Adding a provider means a new package under `internal/provider/` plus one registration there.
 
 `provider.Transcript` and `cleanup.Result` carry usage data (audio seconds, input/output tokens, model) so cost can be computed without provider-specific code elsewhere.
 
@@ -96,7 +96,8 @@ Modes are assembled in one place (`internal/session/modes.go`). Adding a provide
 voocl/
 ├── main.go                 # wiring only
 ├── internal/
-│   ├── session/            # state machine, pipeline orchestration, mode assembly
+│   ├── engine/             # connects all parts, mode assembly, user-facing messages
+│   ├── session/            # state machine and dictation pipeline
 │   ├── hotkey/             # global shortcuts (hotkey_windows.go: low-level hook)
 │   ├── audio/              # microphone capture, device list, WAV encoding
 │   ├── provider/           # shared types, errors and HTTP retry helper
@@ -108,7 +109,7 @@ voocl/
 │   ├── textrules/          # dictionary, snippets and replacements
 │   ├── paste/              # clipboard + key injection (paste_windows.go)
 │   ├── overlay/            # native floating bar (overlay_windows.go)
-│   ├── tray/               # tray icon and menu
+│   ├── sound/              # start, stop and error tones
 │   ├── history/            # SQLite store, retention cleanup
 │   ├── usage/              # price table, cost and stats
 │   ├── settings/           # settings file, defaults, migrations
@@ -118,6 +119,7 @@ voocl/
 │   ├── clock/              # time abstraction, with a fake for tests
 │   ├── win32/              # Win32 key input shared by Windows code
 │   └── logging/            # slog setup, rotating file
+├── desktop/                # Wails app: tray icon and menu, main window, autostart
 ├── services/               # thin services bound to the UI by Wails
 ├── frontend/src/
 │   ├── pages/              # home, dictionary, snippets, style, usage, settings, onboarding
@@ -132,8 +134,9 @@ voocl/
 
 ### Dependency rules
 
-- Imports flow one way: `main → services → session → everything else in internal/`.
-- `internal/` packages never import `services`, `main` or any Wails package. Core logic can be tested without the GUI.
+- Imports flow one way: `main → desktop → services → engine → everything else in internal/`.
+- `engine` is the app without its windows. It holds no Wails code, so whole dictations are tested without the UI. Tests replace the parts that touch the system.
+- `internal/` packages never import `services`, `desktop`, `main` or any Wails package. Core logic can be tested without the GUI.
 - Providers never import each other or `session`.
 - OS-specific code lives in `_windows.go`, `_linux.go`, `_darwin.go` files inside the package that needs it. Each package exposes the same API on every OS. Unsupported platforms return `ErrUnsupported`.
 

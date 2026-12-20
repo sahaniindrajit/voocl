@@ -87,13 +87,13 @@ func (s *Session) deliverText(ctx context.Context, text string) {
 		return
 	}
 	s.result.Final = text
+	s.lastText = text
 	s.paste(ctx, text)
 }
 
 // paste remembers text for paste/copy last before pasting, so it's
 // available even if pasting fails.
 func (s *Session) paste(ctx context.Context, text string) {
-	s.lastText = text
 	s.state = StatePasting
 	s.publish(Update{})
 	gen := s.gen
