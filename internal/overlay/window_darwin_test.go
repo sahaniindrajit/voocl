@@ -180,3 +180,28 @@ func TestBarLetsClicksThrough(t *testing.T) {
 		t.Errorf("the bar reacted with %s", <-actions)
 	}
 }
+
+func TestBarStopsWhileTheMainThreadWaits(t *testing.T) {
+	if _, _, width, _ := visibleArea(); width == 0 {
+		t.Skip("no screen")
+	}
+	b, err := New(Options{Level: func() float32 { return 0 }, OnAction: func(Action) {}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	done := make(chan error, 1)
+	go func() { done <- b.Run(ctx) }()
+	waitFor(t, "the panel", func() bool { return findPanel() != nil })
+
+	busyMain(2 * time.Second)
+	time.Sleep(100 * time.Millisecond) // the main thread is busy now
+	stopAt := time.Now()
+	cancel()
+	if err := <-done; err != nil {
+		t.Errorf("Run() = %v", err)
+	}
+	if took := time.Since(stopAt); took > 500*time.Millisecond {
+		t.Errorf("Run took %v to stop: it waited for the main thread", took)
+	}
+}

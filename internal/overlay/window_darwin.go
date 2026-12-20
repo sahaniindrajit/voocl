@@ -24,7 +24,7 @@ const (
 	// startWait is how long Run waits for AppKit, which starts after the bar.
 	startWait = 30 * time.Second
 	// mainWait is how long the bar waits for the main thread otherwise. The
-	// main thread may be waiting for the bar to stop.
+	// main thread may be waiting for the app to stop.
 	mainWait = time.Second
 )
 
@@ -53,12 +53,7 @@ func (b *Bar) Run(ctx context.Context) error {
 		handle.Delete()
 		return errors.New("create floating bar: AppKit didn't answer")
 	}
-	defer func() {
-		// Clicks on the panel carry the handle until it's gone.
-		if C.barDestroy(w.panel, C.double(mainWait.Seconds())) {
-			handle.Delete()
-		}
-	}()
+	defer C.barDestroy(w.panel, C.uintptr_t(handle))
 
 	wake := make(chan struct{}, 1)
 	b.setWake(func() {
@@ -88,6 +83,9 @@ func (b *Bar) Run(ctx context.Context) error {
 		}
 	}
 }
+
+//export barGone
+func barGone(handle C.uintptr_t) { cgo.Handle(handle).Delete() }
 
 //export barButton
 func barButton(handle C.uintptr_t, down C.bool) {

@@ -8,6 +8,7 @@ CFMachPortRef createTap(uintptr_t handle);
 CFRunLoopSourceRef addTap(CFMachPortRef tap);
 void removeTap(CFMachPortRef tap, CFRunLoopSourceRef source);
 void runFor(double seconds);
+void stopLoop(CFRunLoopRef loop);
 */
 import "C"
 
@@ -62,7 +63,7 @@ func (l *Listener) Run(ctx context.Context) error {
 	if source == 0 {
 		return errors.New("watch the keyboard: no run loop source")
 	}
-	stop := context.AfterFunc(ctx, func() { C.CFRunLoopStop(t.loop) })
+	stop := context.AfterFunc(ctx, func() { C.stopLoop(t.loop) })
 	defer stop()
 	l.log.Info("watching the keyboard")
 

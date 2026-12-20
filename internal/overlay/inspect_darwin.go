@@ -3,7 +3,10 @@ package overlay
 // #include "window_darwin.h"
 import "C"
 
-import "unsafe"
+import (
+	"time"
+	"unsafe"
+)
 
 // What tests need to see the bar as the user does. Go's tests can't call C.
 
@@ -35,6 +38,10 @@ func visibleArea() (x, y, width, height float64) {
 	s := C.barScreen(C.double(mainWait.Seconds()))
 	return float64(s.x), float64(s.y), float64(s.width), float64(s.height)
 }
+
+// busyMain keeps the main thread busy for a while, as the app does when it
+// quits: it waits for everything to stop.
+func busyMain(d time.Duration) { C.barBusyMain(C.double(d.Seconds())) }
 
 // runAppKit runs AppKit's main loop on the calling thread, which must be the
 // main thread, until the process ends. Wails runs it in the app; tests that

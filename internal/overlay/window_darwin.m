@@ -2,8 +2,9 @@
 #import <QuartzCore/QuartzCore.h>
 #include "window_darwin.h"
 
-// barButton is in window_darwin.go.
+// barButton and barGone are in window_darwin.go.
 extern void barButton(uintptr_t handle, bool down);
+extern void barGone(uintptr_t handle);
 
 // onMain runs block on the main thread, where AppKit wants its windows
 // handled, and waits for it, but at most the given seconds: the main thread
@@ -74,12 +75,16 @@ void *barCreate(uintptr_t handle, double seconds) {
 	return ok ? panel : NULL; // made too late, the panel stays hidden and unused
 }
 
-bool barDestroy(void *p, double seconds) {
-	return onMain(seconds, ^{
+// barDestroy removes the panel later, without waiting: the main thread may be
+// waiting for the bar to stop, when the app quits. Clicks carry the handle
+// until the panel is gone, so only then may Go free it.
+void barDestroy(void *p, uintptr_t handle) {
+	later(^{
 		NSPanel *panel = (NSPanel *)p;
 		((VooclBarView *)panel.contentView).handle = 0; // no more clicks to Go
 		[panel orderOut:nil];
 		[panel release];
+		barGone(handle);
 	});
 }
 
@@ -168,6 +173,12 @@ BarState barState(void *p) {
 			main ? main.frame.size.height : 0};
 	});
 	return s;
+}
+
+void barBusyMain(double seconds) {
+	later(^{
+		[NSThread sleepForTimeInterval:seconds];
+	});
 }
 
 void runAppKit(void) {
