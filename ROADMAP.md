@@ -71,7 +71,7 @@ Hold a key, speak, get text pasted.
 - [x] Translation mode (#32)
 - [x] Per-app styles (#25)
 - [x] Developer formatting (#22)
-- [ ] Multiple shortcuts, mouse buttons, "press enter" (#8–9)
+- [x] Multiple shortcuts, mouse buttons, "press enter" (#8–9)
 - [ ] Mute media while dictating (#46)
 
 ## M6: Linux

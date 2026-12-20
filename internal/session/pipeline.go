@@ -9,6 +9,7 @@ import (
 	"github.com/sahaniindrajit/voocl/internal/cleanup"
 
 	"github.com/sahaniindrajit/voocl/internal/audio"
+	"github.com/sahaniindrajit/voocl/internal/paste"
 	"github.com/sahaniindrajit/voocl/internal/provider"
 	"github.com/sahaniindrajit/voocl/internal/settings"
 )
@@ -43,6 +44,13 @@ func (s *Session) onTranscribed(ctx context.Context, e transcribed) {
 	}
 	s.result.Raw = text
 	s.result.TranscribeModel = e.res.Model
+	if s.setup.PressEnter {
+		text, s.enter = cutEnter(text)
+	}
+	if text == "" {
+		s.deliverText(ctx, "")
+		return
+	}
 	if s.setup.Style == settings.StyleRaw {
 		s.deliverText(ctx, text)
 		return
@@ -85,6 +93,11 @@ func (s *Session) deliverText(ctx context.Context, text string) {
 		text = s.setup.Rewrite(text)
 	}
 	if strings.TrimSpace(text) == "" {
+		if s.enter {
+			s.result = nil // nothing to keep
+			s.paste(ctx, "")
+			return
+		}
 		s.toIdle(Update{Outcome: OutcomeDiscarded})
 		return
 	}
@@ -93,14 +106,23 @@ func (s *Session) deliverText(ctx context.Context, text string) {
 	s.paste(ctx, text)
 }
 
-// paste remembers text for paste/copy last before pasting, so it's
-// available even if pasting fails.
+// paste puts text into the focused app, and presses Enter if the user said so.
+// Without text it only presses Enter.
 func (s *Session) paste(ctx context.Context, text string) {
 	s.state = StatePasting
 	s.publish(Update{})
-	gen := s.gen
+	gen, enter := s.gen, s.enter
 	s.work(ctx, func(ctx context.Context) {
-		res, err := s.opts.Paster.Paste(ctx, text)
+		var res paste.Result
+		var err error
+		if text != "" {
+			res, err = s.opts.Paster.Paste(ctx, text)
+		}
+		if enter && err == nil && !res.CopiedOnly {
+			if err := s.opts.Paster.PressEnter(ctx); err != nil {
+				s.log.Warn("press Enter", "err", err) // the text has arrived
+			}
+		}
 		s.deliver(pasted{gen: gen, res: res, err: err})
 	})
 }

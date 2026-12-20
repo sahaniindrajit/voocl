@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -70,5 +71,17 @@ func TestStylePerApp(t *testing.T) {
 	}
 	if e := entries[0]; e.Style != settings.StyleClean || e.AppName != "Word" {
 		t.Errorf("in Word: style %q, app %q", e.Style, e.AppName)
+	}
+}
+
+func TestPressEnterSetting(t *testing.T) {
+	h := start(t, func(h *harness) { h.sys.spoken = "Sounds good. Press enter." })
+	h.dictate()
+	if err := h.UpdateSettings(t.Context(), func(s *settings.Settings) { s.PressEnter = true }); err != nil {
+		t.Fatal(err)
+	}
+	h.dictate()
+	if want := []string{"Sounds good. Press enter.", "Sounds good."}; !slices.Equal(h.sys.pasted, want) || h.sys.enters != 1 {
+		t.Errorf("pasted %q and pressed Enter %d times, want %q and once", h.sys.pasted, h.sys.enters, want)
 	}
 }

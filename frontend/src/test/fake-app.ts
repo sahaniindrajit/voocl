@@ -18,6 +18,7 @@ export function createFakeApp() {
       appStyles: [],
       programming: false,
       translateTo: "",
+      pressEnter: false,
       models: { openaiTranscribe: "t", openaiCleanup: "c", anthropicCleanup: "a" },
       shortcuts: {
         pushToTalk: ["Ctrl+Alt"],

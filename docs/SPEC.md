@@ -146,6 +146,7 @@ Applied after cleanup, by our code (not the LLM), in Raw style as well.
 - Before `Ctrl+V`, wait up to 1 s for the user to release shortcut keys, then release them on their behalf. A held `Alt` would change the shortcut.
 - The temporary clipboard text is marked so clipboard history, cloud sync and clipboard managers ignore it.
 - Clipboard contents over 128 MB aren't restored.
+- **"Press enter":** off by default (`pressEnter`). If the transcript ends with "press enter", in any capitalization, that part is removed before cleanup, and Voocl presses Enter 150 ms after `Ctrl+V`. Saying only "press enter" just presses the key. If the text could only be copied, Enter isn't pressed. "Press enter" anywhere else in the text is normal text.
 - If no app is focused (the desktop or taskbar is), or the target runs as Administrator (Windows blocks input), **leave the text on the clipboard** and show "Copied. Press Ctrl+V to paste." Don't restore the old clipboard in this case.
 - The last transcript is always available through Paste last / Copy last until the next dictation.
 
@@ -200,6 +201,7 @@ Stored in `%APPDATA%\Voocl\settings.json`. Missing fields take defaults; unknown
   "appStyles": [],
   "programming": false,
   "translateTo": "",
+  "pressEnter": false,
   "models": {
     "openaiTranscribe": "gpt-transcribe",
     "openaiCleanup": "gpt-6-luna",

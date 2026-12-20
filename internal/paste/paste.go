@@ -23,6 +23,8 @@ const (
 	// keys. A held Alt would turn Ctrl+V into Ctrl+Alt+V.
 	releaseTimeout = time.Second
 	releasePoll    = 10 * time.Millisecond
+	// enterDelay gives the app time to insert the text before Enter.
+	enterDelay = 150 * time.Millisecond
 )
 
 // Result reports how text reached the user.
@@ -56,6 +58,8 @@ type system interface {
 	releaseModifiers() error
 	// sendPaste presses Ctrl+V.
 	sendPaste() error
+	// sendEnter presses Enter.
+	sendEnter() error
 	// focusLastApp asks to switch to the topmost window of another app.
 	focusLastApp() bool
 }
@@ -128,6 +132,26 @@ func (p *Paster) Paste(ctx context.Context, text string) (Result, error) {
 		p.scheduleRestore(ctx, saved, seq)
 	}
 	return Result{}, nil
+}
+
+// PressEnter presses Enter in the focused app, shortly after a paste.
+func (p *Paster) PressEnter(ctx context.Context) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if err := p.sleep(ctx, enterDelay); err != nil {
+		return err
+	}
+	if ok, reason := p.sys.canPaste(); !ok {
+		return fmt.Errorf("press Enter: %s", reason)
+	}
+	// A held Shift or Ctrl would mean something else to the app.
+	if err := p.waitForRelease(ctx); err != nil {
+		return fmt.Errorf("press Enter: %w", err)
+	}
+	if err := p.sys.sendEnter(); err != nil {
+		return fmt.Errorf("press Enter: %w", err)
+	}
+	return nil
 }
 
 // Copy puts text on the clipboard.

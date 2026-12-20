@@ -63,6 +63,7 @@ type Session struct {
 	capTimer      clock.Timer
 	cancelWork    context.CancelFunc
 	cleanupFailed bool
+	enter         bool        // press Enter after pasting
 	setup         Setup       // of the current dictation
 	stopped       time.Time   // when the current recording ended
 	result        *Result     // of the current dictation, nil while pasting an old text
@@ -415,7 +416,7 @@ func (s *Session) toIdle(u Update) {
 	s.result = nil
 	s.setup = Setup{}
 	u.CleanupFailed = s.cleanupFailed
-	s.cleanupFailed = false
+	s.cleanupFailed, s.enter = false, false
 	s.publish(u)
 }
 

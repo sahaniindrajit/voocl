@@ -126,6 +126,8 @@ type Setup struct {
 	Programming bool
 	// TranslateTo is the language to translate into during cleanup, if any.
 	TranslateTo string
+	// PressEnter presses Enter if the user ends with "press enter".
+	PressEnter bool
 	// Rewrite applies the user's text rules to the final text. Optional.
 	Rewrite func(string) string
 }
@@ -189,6 +191,8 @@ type Paster interface {
 	// Paste pastes text into the focused app, falling back to leaving it on
 	// the clipboard when pasting isn't possible.
 	Paste(ctx context.Context, text string) (paste.Result, error)
+	// PressEnter presses the Enter key in the focused app, after its paste.
+	PressEnter(ctx context.Context) error
 	// Copy puts text on the clipboard.
 	Copy(ctx context.Context, text string) error
 }
