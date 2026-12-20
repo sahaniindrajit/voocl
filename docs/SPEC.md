@@ -242,13 +242,16 @@ Stored in SQLite. One row per completed dictation:
 
 - Never stores audio.
 - Rows older than `historyRetentionDays` are deleted on startup and once a day.
-- "Clear history" deletes everything immediately.
+- "Clear history" deletes everything immediately. Deleted text is overwritten in the file, not just hidden.
+- Search finds text anywhere in `final_text`, ignoring case.
+- A dictation is saved even if pasting it failed.
 
 ## 13. Usage and cost
 
 - The cost of each dictation is shown **inside the app only**: in the history entry details and on the Usage page. Never as a popup after dictating.
 - Cost = audio minutes × transcription price + tokens × cleanup prices. Local transcription costs $0.
 - The Usage page shows today, the last 7 days, the last 30 days and all time: dictations, words, audio minutes, estimated cost, average words per minute, and estimated time saved (words ÷ 40 wpm typing − audio time).
+- Totals are kept per day in a separate table with numbers only, so they stay when history expires or is cleared.
 - All money is labelled **"Estimated"**, with the date the price table was last updated.
 
 ## 14. First-run setup
