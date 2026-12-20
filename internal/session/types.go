@@ -122,6 +122,8 @@ type Setup struct {
 	Dictionary []string
 	// Programming turns spoken code into code during cleanup.
 	Programming bool
+	// TranslateTo is the language to translate into during cleanup, if any.
+	TranslateTo string
 	// Rewrite applies the user's text rules to the final text. Optional.
 	Rewrite func(string) string
 }

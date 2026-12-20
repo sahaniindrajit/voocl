@@ -32,6 +32,7 @@ func TestCleanupSettings(t *testing.T) {
 		says   string
 	}{
 		{"programming", func(s *settings.Settings) { s.Programming = true }, "camel case"},
+		{"translation", func(s *settings.Settings) { s.TranslateTo = "es" }, "into Spanish"},
 	}
 	normal := cleanupRequest(t, func(*settings.Settings) {})
 	for _, tt := range tests {
