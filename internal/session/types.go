@@ -2,7 +2,12 @@ package session
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"time"
+
+	"github.com/sahaniindrajit/voocl/internal/paste"
+	"github.com/sahaniindrajit/voocl/internal/settings"
 
 	"github.com/sahaniindrajit/voocl/internal/cleanup"
 
@@ -18,6 +23,9 @@ const (
 	// HandsFreeCap is the longest a hands-free recording can run before it
 	// stops automatically.
 	HandsFreeCap = 5 * time.Minute
+	// PushToTalkCap stops a push-to-talk recording whose key got stuck. The
+	// audio still fits OpenAI's 25 MB upload limit.
+	PushToTalkCap = 10 * time.Minute
 )
 
 // State is where the session is in the dictation lifecycle.
@@ -103,12 +111,61 @@ type Update struct {
 	CanRetry bool
 }
 
+// Setup is what one dictation works with. It's requested again for every
+// dictation, so changed settings apply to the next one.
+type Setup struct {
+	Mode        settings.Mode
+	Transcriber Transcriber
+	// Style is the style to apply. settings.StyleRaw skips the Cleaner.
+	Style settings.Style
+	// Cleaner is required unless Style is settings.StyleRaw.
+	Cleaner Cleaner
+	// Dictionary holds the user's words, as hints for both steps.
+	Dictionary []string
+	// Rewrite applies the user's text rules to the final text. Optional.
+	Rewrite func(string) string
+}
+
+func (s Setup) validate() error {
+	if s.Transcriber == nil {
+		return errors.New("setup: transcriber is required")
+	}
+	if s.Style != settings.StyleRaw && s.Cleaner == nil {
+		return fmt.Errorf("setup: cleaner is required for style %q", s.Style)
+	}
+	return nil
+}
+
+// Result describes a finished dictation, for history and usage.
+type Result struct {
+	// Raw is the transcript and Final the text the user got.
+	Raw, Final string
+	Mode       settings.Mode
+	// Style is the style that was applied: raw if cleanup failed.
+	Style settings.Style
+	// TranscribeModel and CleanupModel are the models used. CleanupModel is
+	// empty without cleanup.
+	TranscribeModel, CleanupModel string
+	// Audio is the length of the recording.
+	Audio time.Duration
+	// InputTokens and OutputTokens were used by cleanup.
+	InputTokens, OutputTokens int
+	// Latency is the time from the end of the recording to the paste.
+	Latency time.Duration
+}
+
 // Recorder captures audio from the microphone.
 type Recorder interface {
 	// Start begins capturing.
 	Start(ctx context.Context) error
 	// Stop ends capturing and returns what was recorded.
 	Stop(ctx context.Context) (audio.Clip, error)
+}
+
+// Preparer is implemented by transcribers and cleaners that can get ready
+// while the user is still speaking, such as by loading a model.
+type Preparer interface {
+	Prepare(ctx context.Context)
 }
 
 // Transcriber turns audio into text.
@@ -121,18 +178,11 @@ type Cleaner interface {
 	Clean(ctx context.Context, text string, opts cleanup.Options) (cleanup.Result, error)
 }
 
-// PasteResult reports how text reached the user.
-type PasteResult struct {
-	// CopiedOnly is true when pasting wasn't possible and the text was left
-	// on the clipboard instead.
-	CopiedOnly bool
-}
-
 // Paster puts text into the focused app.
 type Paster interface {
 	// Paste pastes text into the focused app, falling back to leaving it on
 	// the clipboard when pasting isn't possible.
-	Paste(ctx context.Context, text string) (PasteResult, error)
+	Paste(ctx context.Context, text string) (paste.Result, error)
 	// Copy puts text on the clipboard.
 	Copy(ctx context.Context, text string) error
 }

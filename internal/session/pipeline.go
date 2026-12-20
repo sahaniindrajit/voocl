@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"sync"
 
 	"github.com/sahaniindrajit/voocl/internal/cleanup"
 
@@ -19,9 +20,10 @@ import (
 func (s *Session) transcribe(ctx context.Context, clip audio.Clip) {
 	s.state = StateTranscribing
 	s.publish(Update{})
-	gen := s.gen
+	s.result = &Result{Mode: s.setup.Mode, Style: settings.StyleRaw, Audio: clip.Duration()}
+	gen, setup := s.gen, s.setup
 	s.work(ctx, func(ctx context.Context) {
-		res, err := s.opts.Transcriber.Transcribe(ctx, clip, provider.TranscribeOptions{})
+		res, err := setup.Transcriber.Transcribe(ctx, clip, provider.TranscribeOptions{Dictionary: setup.Dictionary})
 		s.deliver(transcribed{gen: gen, clip: clip, res: res, err: err})
 	})
 }
@@ -39,8 +41,10 @@ func (s *Session) onTranscribed(ctx context.Context, e transcribed) {
 		s.toIdle(Update{Outcome: OutcomeDiscarded})
 		return
 	}
-	if s.opts.Style == settings.StyleRaw {
-		s.paste(ctx, text, false)
+	s.result.Raw = text
+	s.result.TranscribeModel = e.res.Model
+	if s.setup.Style == settings.StyleRaw {
+		s.deliverText(ctx, text)
 		return
 	}
 	s.clean(ctx, text)
@@ -49,10 +53,10 @@ func (s *Session) onTranscribed(ctx context.Context, e transcribed) {
 func (s *Session) clean(ctx context.Context, raw string) {
 	s.state = StateCleaning
 	s.publish(Update{})
-	gen := s.gen
-	opts := cleanup.Options{Style: s.opts.Style}
+	gen, setup := s.gen, s.setup
+	opts := cleanup.Options{Style: setup.Style, Dictionary: setup.Dictionary}
 	s.work(ctx, func(ctx context.Context) {
-		res, err := s.opts.Cleaner.Clean(ctx, raw, opts)
+		res, err := setup.Cleaner.Clean(ctx, raw, opts)
 		s.deliver(cleaned{gen: gen, raw: raw, res: res, err: err})
 	})
 }
@@ -63,22 +67,33 @@ func (s *Session) onCleaned(ctx context.Context, e cleaned) {
 	s.endWork()
 	if e.err != nil {
 		s.log.Warn("cleanup failed, pasting raw transcript", "err", e.err)
-		s.paste(ctx, e.raw, true)
+		s.cleanupFailed = true
+		s.deliverText(ctx, e.raw)
 		return
 	}
-	text := strings.TrimSpace(e.res.Text)
-	if text == "" {
+	s.result.Style = s.setup.Style
+	s.result.CleanupModel = e.res.Model
+	s.result.InputTokens, s.result.OutputTokens = e.res.InputTokens, e.res.OutputTokens
+	s.deliverText(ctx, strings.TrimSpace(e.res.Text))
+}
+
+// deliverText applies the user's text rules and pastes what's left.
+func (s *Session) deliverText(ctx context.Context, text string) {
+	if text != "" && s.setup.Rewrite != nil {
+		text = s.setup.Rewrite(text)
+	}
+	if strings.TrimSpace(text) == "" {
 		s.toIdle(Update{Outcome: OutcomeDiscarded})
 		return
 	}
-	s.paste(ctx, text, false)
+	s.result.Final = text
+	s.paste(ctx, text)
 }
 
 // paste remembers text for paste/copy last before pasting, so it's
 // available even if pasting fails.
-func (s *Session) paste(ctx context.Context, text string, cleanupFailed bool) {
+func (s *Session) paste(ctx context.Context, text string) {
 	s.lastText = text
-	s.cleanupFailed = cleanupFailed
 	s.state = StatePasting
 	s.publish(Update{})
 	gen := s.gen
@@ -90,6 +105,11 @@ func (s *Session) paste(ctx context.Context, text string, cleanupFailed bool) {
 
 func (s *Session) onPasted(e pasted) {
 	s.endWork()
+	if s.result != nil && s.opts.OnResult != nil {
+		// Reported even when pasting failed, so the text ends up in history.
+		s.result.Latency = s.opts.Clock.Now().Sub(s.stopped)
+		s.opts.OnResult(*s.result)
+	}
 	switch {
 	case e.err != nil:
 		s.fail(fmt.Errorf("paste: %w", e.err))
@@ -113,4 +133,15 @@ func (s *Session) endWork() {
 		s.cancelWork()
 		s.cancelWork = nil
 	}
+}
+
+// prepare lets the providers get ready while the user is still speaking.
+func (s Setup) prepare(ctx context.Context) {
+	var wg sync.WaitGroup
+	for _, v := range []any{s.Transcriber, s.Cleaner} {
+		if p, ok := v.(Preparer); ok {
+			wg.Go(func() { p.Prepare(ctx) })
+		}
+	}
+	wg.Wait()
 }

@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/sahaniindrajit/voocl/internal/paste"
+
 	"github.com/sahaniindrajit/voocl/internal/cleanup"
 
 	"github.com/sahaniindrajit/voocl/internal/audio"
@@ -104,12 +106,14 @@ type fakeTranscriber struct {
 	text   string
 	err    error
 	clips  []audio.Clip
+	words  []string // dictionary of the last call
 	ctxErr error
 }
 
-func (f *fakeTranscriber) Transcribe(ctx context.Context, clip audio.Clip, _ provider.TranscribeOptions) (provider.Transcript, error) {
+func (f *fakeTranscriber) Transcribe(ctx context.Context, clip audio.Clip, opts provider.TranscribeOptions) (provider.Transcript, error) {
 	f.mu.Lock()
 	f.clips = append(f.clips, clip)
+	f.words = opts.Dictionary
 	g := f.gate
 	f.mu.Unlock()
 	if err := g.wait(ctx); err != nil {
@@ -165,7 +169,7 @@ func (f *fakeCleaner) Clean(ctx context.Context, text string, opts cleanup.Optio
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return cleanup.Result{Text: f.text, Model: "fake-clean"}, f.err
+	return cleanup.Result{Text: f.text, Model: "fake-clean", InputTokens: 30, OutputTokens: 10}, f.err
 }
 
 func (f *fakeCleaner) set(fn func(f *fakeCleaner)) {
@@ -185,7 +189,7 @@ type fakePaster struct {
 	ctxErr     error
 }
 
-func (f *fakePaster) Paste(ctx context.Context, text string) (PasteResult, error) {
+func (f *fakePaster) Paste(ctx context.Context, text string) (paste.Result, error) {
 	f.mu.Lock()
 	f.pasted = append(f.pasted, text)
 	g := f.gate
@@ -194,11 +198,11 @@ func (f *fakePaster) Paste(ctx context.Context, text string) (PasteResult, error
 		f.mu.Lock()
 		f.ctxErr = err
 		f.mu.Unlock()
-		return PasteResult{}, err
+		return paste.Result{}, err
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return PasteResult{CopiedOnly: f.copiedOnly}, f.err
+	return paste.Result{CopiedOnly: f.copiedOnly}, f.err
 }
 
 func (f *fakePaster) Copy(_ context.Context, text string) error {
@@ -236,8 +240,29 @@ type harness struct {
 	cl      *fakeCleaner
 	paster  *fakePaster
 	updates chan Update
+	results chan Result
 	stop    context.CancelFunc
 	runErr  chan error
+
+	setupMu  sync.Mutex
+	setup    Setup
+	setupErr error
+}
+
+func (h *harness) nextSetup(context.Context) (Setup, error) {
+	h.setupMu.Lock()
+	defer h.setupMu.Unlock()
+	return h.setup, h.setupErr
+}
+
+// changeSetup changes what the next dictation works with.
+func (h *harness) changeSetup(setup func(*Setup), err error) {
+	h.setupMu.Lock()
+	defer h.setupMu.Unlock()
+	if setup != nil {
+		setup(&h.setup)
+	}
+	h.setupErr = err
 }
 
 func newHarness(t *testing.T, style settings.Style) *harness {
@@ -250,16 +275,17 @@ func newHarness(t *testing.T, style settings.Style) *harness {
 		cl:      &fakeCleaner{text: "Hello world."},
 		paster:  &fakePaster{},
 		updates: make(chan Update, 100),
+		results: make(chan Result, 100),
 		runErr:  make(chan error, 1),
 	}
+	h.setup = Setup{Mode: settings.ModeOpenAI, Transcriber: h.tr, Cleaner: h.cl, Style: style}
 	s, err := New(Options{
-		Recorder:    h.rec,
-		Transcriber: h.tr,
-		Cleaner:     h.cl,
-		Paster:      h.paster,
-		Style:       style,
-		Clock:       h.clock,
-		OnUpdate:    func(u Update) { h.updates <- u },
+		Recorder: h.rec,
+		Paster:   h.paster,
+		Setup:    h.nextSetup,
+		Clock:    h.clock,
+		OnUpdate: func(u Update) { h.updates <- u },
+		OnResult: func(r Result) { h.results <- r },
 	})
 	if err != nil {
 		t.Fatalf("New() = %v", err)
