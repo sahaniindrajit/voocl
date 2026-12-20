@@ -76,3 +76,7 @@ jobs:
 
       - name: Build app
         run: wails3 build
+
+      - name: Install, update and uninstall
+        shell: powershell # what Windows comes with
+        run: scripts/install_test.ps1 -Exe bin/voocl.exe
