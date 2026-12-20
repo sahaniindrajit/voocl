@@ -120,7 +120,7 @@ voocl/
 │   ├── clock/              # time abstraction, with a fake for tests
 │   ├── win32/              # Win32 key input shared by Windows code
 │   └── logging/            # slog setup, rotating file
-├── desktop/                # Wails app: tray icon and menu, main window, autostart
+├── desktop/                # Wails app: tray icon and menu, main window, autostart, updates
 ├── services/               # thin services bound to the UI by Wails
 ├── frontend/src/
 │   ├── pages/              # home, dictionary, snippets, style, usage, settings, onboarding
@@ -162,7 +162,7 @@ voocl/
 - NVIDIA Parakeet TDT 0.6B (English, INT8 ONNX), run through `sherpa-onnx`.
 - Downloaded on demand from Hugging Face, pinned to a commit, with the archive on sherpa-onnx's GitHub Releases as a fallback. The runtime (8 MB) comes from GitHub Releases as well. Everything is verified with SHA-256 before it's used.
 - Runs in a helper process: Voocl's own executable started as `voocl speech-worker` ([0006](decisions/0006-local-model-process.md)). It starts when a recording starts and ends after 5 minutes of inactivity. Never started with the app.
-- The app sends audio over stdin and gets text over stdout. Long recordings are split at pauses, into pieces of at most 20 seconds.
+- The app sends audio over stdin and gets text over stdout. Long recordings are split at pauses, into pieces of at most 20 seconds. Finished pieces are transcribed while the recording goes on, so the wait at the end stays short.
 - Stored in `%LOCALAPPDATA%\Voocl\models\`.
 
 ## Storage

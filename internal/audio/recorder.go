@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -153,6 +154,17 @@ func (r *Recorder) Stop(ctx context.Context) (Clip, error) {
 	return Clip{Samples: r.samples.take(), SampleRate: SampleRate}, nil
 }
 
+// Recorded returns a copy of the running recording from the given sample on,
+// and false when not recording.
+func (r *Recorder) Recorded(from int) ([]int16, bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.stream == nil {
+		return nil, false
+	}
+	return r.samples.from(from), true
+}
+
 // Level returns the current loudness from 0 to 1, or 0 when not recording.
 func (r *Recorder) Level() float32 {
 	return math.Float32frombits(r.level.Load())
@@ -210,6 +222,12 @@ func (b *sampleBuffer) append(s []int16) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	b.data = append(b.data, s...)
+}
+
+func (b *sampleBuffer) from(i int) []int16 {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return slices.Clone(b.data[min(i, len(b.data)):])
 }
 
 func (b *sampleBuffer) take() []int16 {

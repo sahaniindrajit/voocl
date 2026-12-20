@@ -34,6 +34,10 @@ type Options struct {
 	// WorkerCommand.
 	Command func() (*exec.Cmd, error)
 	Clock   clock.Clock
+	// Recorded returns a copy of the running recording from an offset on, and
+	// false if nothing is being recorded. With it, Prepare transcribes
+	// finished parts while the user is still speaking. Optional.
+	Recorded func(from int) ([]int16, bool)
 	// Logger is optional.
 	Logger *slog.Logger
 }
@@ -52,6 +56,7 @@ type Transcriber struct {
 	proc   *process // nil if not running
 	idle   clock.Timer
 	closed bool
+	ahead  parts
 }
 
 // New returns a Transcriber. It doesn't start anything yet.
@@ -66,7 +71,8 @@ func New(opts Options) (*Transcriber, error) {
 	return &Transcriber{opts: opts, log: log, busy: make(chan struct{}, 1)}, nil
 }
 
-// Prepare loads the model, so it's ready when the recording ends.
+// Prepare loads the model, so it's ready when the recording ends, and works
+// ahead until then.
 func (t *Transcriber) Prepare(ctx context.Context) {
 	err := t.job(ctx, func() error {
 		_, err := t.helper()
@@ -75,6 +81,9 @@ func (t *Transcriber) Prepare(ctx context.Context) {
 	if err != nil && ctx.Err() == nil {
 		// Transcribe tries again and reports the error if it persists.
 		t.log.Warn("prepare local model", "error", err)
+	}
+	if err == nil && t.opts.Recorded != nil {
+		t.workAhead(ctx)
 	}
 }
 
@@ -86,20 +95,17 @@ func (t *Transcriber) Transcribe(ctx context.Context, clip audio.Clip, _ provide
 	}
 	var texts []string
 	err := t.job(ctx, func() error {
-		for _, piece := range split(clip.Samples) {
-			if !worthTranscribing(piece) {
-				continue
-			}
+		done, rest := t.takeParts(clip.Samples)
+		texts = done
+		for _, piece := range split(rest) {
 			if err := ctx.Err(); err != nil {
 				return err
 			}
-			text, err := t.transcribePiece(piece)
+			text, err := t.transcribeLoud(piece)
 			if err != nil {
 				return err
 			}
-			if text = strings.TrimSpace(text); text != "" {
-				texts = append(texts, text)
-			}
+			texts = append(texts, text)
 		}
 		return nil
 	})
@@ -107,7 +113,17 @@ func (t *Transcriber) Transcribe(ctx context.Context, clip audio.Clip, _ provide
 		// texts may still be in use by the job if ctx was canceled.
 		return provider.Transcript{}, err
 	}
-	return provider.Transcript{Text: strings.Join(texts, " "), Model: Model}, nil
+	return provider.Transcript{Text: join(texts), Model: Model}, nil
+}
+
+// transcribeLoud returns "" for silent pieces, for which the model tends to
+// invent words.
+func (t *Transcriber) transcribeLoud(piece []int16) (string, error) {
+	if (audio.Clip{Samples: piece, SampleRate: sampleRate}).IsSilent() {
+		return "", nil
+	}
+	text, err := t.transcribePiece(piece)
+	return strings.TrimSpace(text), err
 }
 
 // transcribePiece tries a second time with a new helper if the first failed.

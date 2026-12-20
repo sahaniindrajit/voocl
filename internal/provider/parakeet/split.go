@@ -1,7 +1,5 @@
 package parakeet
 
-import "github.com/sahaniindrajit/voocl/internal/audio"
-
 // Memory use grows steeply with the length of what's transcribed at once
 // (5 minutes take over 5 GB), so longer recordings are split where the
 // speaker pauses.
@@ -11,13 +9,16 @@ const (
 	minRest   = 2 * sampleRate
 	frame     = sampleRate / 50 // 20 ms
 	pauseSize = 10              // frames: look for 200 ms of quiet
+	// A clear pause is 400 ms long and much quieter than the speech around it.
+	clearPause = 20
+	quietRatio = 6
 )
 
 // split cuts samples into pieces the model can handle.
 func split(samples []int16) [][]int16 {
 	var pieces [][]int16
 	for len(samples) > maxPiece {
-		cut := quietest(samples, minPiece, min(maxPiece, len(samples)-minRest))
+		cut, _ := quietest(samples, minPiece, min(maxPiece, len(samples)-minRest), pauseSize)
 		pieces = append(pieces, samples[:cut])
 		samples = samples[cut:]
 	}
@@ -27,32 +28,50 @@ func split(samples []int16) [][]int16 {
 	return pieces
 }
 
-// quietest returns the middle of the quietest 200 ms between two offsets.
-func quietest(samples []int16, from, to int) int {
+// finishedPart returns where to end the part that can be transcribed while
+// the recording goes on, or 0 if it's too early. Up to the longest piece it
+// waits for a clear pause: cut elsewhere, the model ends a sentence too soon.
+func finishedPart(samples []int16) int {
+	to := min(maxPiece, len(samples)-minRest)
+	if to < minPiece+clearPause*frame {
+		return 0
+	}
+	if cut, level := quietest(samples, minPiece, to, clearPause); level <= loudnessOf(samples[:to])/quietRatio {
+		return cut
+	}
+	if to < maxPiece {
+		return 0
+	}
+	cut, _ := quietest(samples, minPiece, to, pauseSize)
+	return cut
+}
+
+// quietest looks for the quietest place between two offsets that's size frames
+// long. It returns its middle and its average level.
+func quietest(samples []int16, from, to, size int) (middle, level int) {
 	var levels []int
 	for i := from; i+frame <= to; i += frame {
-		sum := 0
-		for _, s := range samples[i : i+frame] {
-			sum += max(int(s), -int(s))
-		}
-		levels = append(levels, sum)
+		levels = append(levels, loudnessOf(samples[i:i+frame]))
 	}
 	best, bestSum := 0, -1
 	sum := 0
 	for i, l := range levels {
 		sum += l
-		if i >= pauseSize {
-			sum -= levels[i-pauseSize]
+		if i >= size {
+			sum -= levels[i-size]
 		}
-		if i >= pauseSize-1 && (bestSum < 0 || sum < bestSum) {
-			best, bestSum = i-pauseSize+1, sum
+		if i >= size-1 && (bestSum < 0 || sum < bestSum) {
+			best, bestSum = i-size+1, sum
 		}
 	}
-	return from + (best+pauseSize/2)*frame
+	return from + (best+size/2)*frame, bestSum / size
 }
 
-// worthTranscribing is false for silent pieces, for which the model tends to
-// invent words.
-func worthTranscribing(piece []int16) bool {
-	return !audio.Clip{Samples: piece, SampleRate: sampleRate}.IsSilent()
+// loudnessOf returns the average level of samples.
+func loudnessOf(samples []int16) int {
+	sum := 0
+	for _, s := range samples {
+		sum += max(int(s), -int(s))
+	}
+	return sum / max(len(samples), 1)
 }

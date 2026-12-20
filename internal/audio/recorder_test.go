@@ -60,6 +60,12 @@ func TestRecorderReturnsWhatWasRecorded(t *testing.T) {
 		d.feed(buf)
 		buf[0] = -1 // the driver reuses its buffer
 		d.feed(want[2:])
+		if soFar, ok := r.Recorded(1); !ok || !slices.Equal(soFar, want[1:]) {
+			t.Errorf("Recorded(1) = %v, %v, want %v", soFar, ok, want[1:])
+		}
+		if soFar, ok := r.Recorded(9); !ok || len(soFar) != 0 {
+			t.Errorf("Recorded(9) = %v, %v, want nothing yet", soFar, ok)
+		}
 		clip, err := r.Stop(t.Context())
 		if err != nil {
 			t.Fatalf("Stop() = %v", err)
@@ -69,6 +75,9 @@ func TestRecorderReturnsWhatWasRecorded(t *testing.T) {
 		}
 		if d.streams != 0 {
 			t.Errorf("%d streams still open after Stop", d.streams)
+		}
+		if _, ok := r.Recorded(0); ok {
+			t.Error("Recorded() still has a recording after Stop")
 		}
 	}
 }

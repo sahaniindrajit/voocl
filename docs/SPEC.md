@@ -282,6 +282,7 @@ Stored in SQLite. One row per completed dictation:
 - Downloaded from Hugging Face (`csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8`, the conversion by sherpa-onnx's maintainer) at a pinned revision, with SHA-256 checksums stored in the code. The archive on sherpa-onnx's GitHub Releases is the fallback source. The runtime's two DLLs are downloaded with it.
 - Stored in `%LOCALAPPDATA%\Voocl\models\parakeet-tdt-0.6b-v2-int8\`.
 - Recordings over 20 seconds are split at pauses. Silent pieces are skipped.
+- Longer recordings are transcribed while the user is still speaking: a part of at least 8 seconds that ends with a clear pause (400 ms), or 20 seconds without one. After the end only the rest is left to do.
 - If the model crashes or hangs (2 minutes), it's started again once before the dictation fails.
 - Downloads resume after interruption. A failed checksum deletes the file and retries once.
 - A download that stops making progress is continued up to 5 times, then it fails with a message and can be started again.

@@ -153,6 +153,7 @@ func (d *desktop) run(dirs folders) error {
 	if !slices.Contains(d.opts.Args, BackgroundArg) || !d.engine.Settings().OnboardingDone {
 		d.openWindow()
 	}
+	d.freeMemorySoon()
 	err = d.app.Run()
 	stop()
 	return errors.Join(err, <-stopped)
