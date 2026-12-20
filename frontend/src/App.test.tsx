@@ -1,6 +1,7 @@
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { State } from "@bindings/internal/localmodel";
 import { Mode, Style } from "@bindings/internal/settings";
 import type { Dictation } from "@bindings/services";
 import App from "./App";
@@ -204,6 +205,26 @@ describe("updates", () => {
 });
 
 describe("first-run setup", () => {
+  it("doesn't ask to speak before the model is there", async () => {
+    Object.assign(app.data.state.settings, { onboardingDone: false, mode: Mode.ModeLocal });
+    const downloading = { state: State.StateDownloading, done: 100e6, total: 670e6 };
+    app.services.Model.Status.mockResolvedValueOnce(downloading).mockResolvedValueOnce(downloading);
+    const user = await open("/");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    const next = await screen.findByRole("button", { name: "Continue" });
+    await waitFor(() => {
+      expect(next).toHaveProperty("disabled", false);
+    });
+    await user.click(next);
+    const status = Promise.withResolvers<typeof downloading>();
+    app.services.Model.Status.mockReturnValueOnce(status.promise);
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByLabelText("Your first dictation")).toBeTruthy();
+    expect(screen.queryByText(/say something/)).toBeNull();
+    status.resolve(downloading);
+    expect(await screen.findByText(/still downloading: 100 of 670 MB/)).toBeTruthy();
+  });
+
   it("leads through all steps", async () => {
     Object.assign(app.data.state, { hasOpenaiKey: false });
     app.data.state.settings.onboardingDone = false;

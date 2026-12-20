@@ -13,18 +13,17 @@ export function TryIt({ onFinish }: { onFinish: () => void }) {
   const countsInstalls = useCountsInstalls();
   const { status } = useModel();
   const [text, setText] = useState("");
-  const waiting =
-    settings.mode !== Mode.ModeOpenAI &&
-    status !== undefined &&
-    status.state !== ModelState.StateReady;
+  const ready = settings.mode === Mode.ModeOpenAI || status?.state === ModelState.StateReady;
+  let hint = "\u00a0"; // until the model's status is known
+  if (ready) {
+    hint = `Hold ${anyOf(settings.shortcuts.pushToTalk)} and say something.`;
+  } else if (status !== undefined) {
+    hint = `The speech model is still downloading: ${megabytes(status.done)} of ${megabytes(status.total)} MB. Wait a moment, or finish and try it later.`;
+  }
 
   return (
     <>
-      <p className="pt-1.5">
-        {waiting
-          ? `The speech model is still downloading: ${megabytes(status.done)} of ${megabytes(status.total)} MB. Wait a moment, or finish and try it later.`
-          : `Hold ${anyOf(settings.shortcuts.pushToTalk)} and say something.`}
-      </p>
+      <p className="pt-1.5">{hint}</p>
       <textarea
         autoFocus
         rows={4}
