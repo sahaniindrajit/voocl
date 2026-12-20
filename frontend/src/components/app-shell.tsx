@@ -3,8 +3,9 @@ import { Link } from "wouter";
 import { StatusHint } from "@/components/status-hint";
 
 const pages = [
+  ["/", "History"],
   ["/style", "Style"],
-  ["/", "Settings"],
+  ["/settings", "Settings"],
 ] as const;
 
 /** The window with its navigation. */

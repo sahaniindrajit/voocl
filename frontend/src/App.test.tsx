@@ -1,7 +1,8 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { Mode } from "@bindings/internal/settings";
+import { Mode, Style } from "@bindings/internal/settings";
+import type { Dictation } from "@bindings/services";
 import App from "./App";
 import { createFakeApp } from "./test/fake-app";
 
@@ -11,6 +12,23 @@ const app = await vi.hoisted(async () => {
 });
 vi.mock("@wailsio/runtime", () => app.runtime);
 vi.mock("@bindings/services", () => app.services);
+
+function dictation(id: number, text: string): Dictation {
+  return {
+    id,
+    text,
+    raw: `um ${text}`,
+    createdAt: Date.now(),
+    mode: Mode.ModeOpenAI,
+    style: Style.StyleClean,
+    transcribeModel: "gpt-transcribe",
+    cleanupModel: "gpt-6-luna",
+    audioSeconds: 3,
+    costUsd: 0.0005,
+    words: 3,
+    latencyMs: 800,
+  };
+}
 
 async function open(page: string) {
   window.location.hash = page;
@@ -35,6 +53,30 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 afterEach(cleanup);
+
+describe("history", () => {
+  it("shows new dictations, searches, and copies", async () => {
+    const user = await open("/");
+    expect(await screen.findByText(/hold Ctrl \+ Alt and speak/)).toBeTruthy();
+
+    app.data.history = [dictation(2, "Move the launch"), dictation(1, "Book the dentist")];
+    act(() => {
+      app.emit("history:changed");
+    });
+    expect(await screen.findAllByRole("article")).toHaveLength(2);
+
+    await user.type(screen.getByRole("searchbox"), "dentist");
+    await waitFor(() => {
+      expect(screen.getAllByRole("article")).toHaveLength(1);
+    });
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    expect(app.services.History.Copy).toHaveBeenCalledWith(1);
+    expect(await screen.findByText("Copied.")).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "More" }));
+    expect(screen.getByText("um Book the dentist")).toBeTruthy();
+  });
+});
 
 describe("settings", () => {
   it("goes back to the old value if saving fails", async () => {

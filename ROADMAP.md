@@ -48,8 +48,8 @@ Hold a key, speak, get text pasted.
 
 - [ ] Personal dictionary (#26)
 - [ ] Snippets / text replacements (#27)
-- [ ] History with search, copy, paste again, retention (#37–38)
-- [ ] Retry failed transcription (#39)
+- [x] History with search, copy, paste again, retention (#37–38)
+- [x] Retry failed transcription (#39)
 - [ ] Usage and cost screen (#40)
 - [x] Settings: microphone, sounds, launch at startup, floating bar, shortcuts, Wispr preset (#6–7, #41–43)
 - [ ] First-run setup (#44)
