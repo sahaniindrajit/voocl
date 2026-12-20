@@ -125,6 +125,20 @@ func (m *matcher) handle(key Key, down bool, now time.Time) result {
 	return m.handleKeyUp(key)
 }
 
+// handleRepeat handles a key-down that the keyboard repeats while the key is
+// held. It's hidden from apps if the first press was, and changes nothing
+// else. Only macOS marks repeats; elsewhere repeatWindow tells them apart.
+func (m *matcher) handleRepeat(key Key, now time.Time) result {
+	if m.capture != nil {
+		return result{swallow: true}
+	}
+	_, ok := m.swallow[key]
+	if ok {
+		m.swallow[key] = now
+	}
+	return result{swallow: ok}
+}
+
 func (m *matcher) handleModifier(key Key, mod Modifiers, down bool, now time.Time) result {
 	var r result
 	_, wasHeld := m.held[key]
