@@ -49,6 +49,7 @@ type Settings struct {
 	Version              int       `json:"version"`
 	Mode                 Mode      `json:"mode"`
 	Style                Style     `json:"style"`
+	Programming          bool      `json:"programming"`
 	Models               Models    `json:"models"`
 	Shortcuts            Shortcuts `json:"shortcuts"`
 	MicrophoneID         string    `json:"microphoneId"`

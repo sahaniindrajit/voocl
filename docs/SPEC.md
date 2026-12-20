@@ -92,6 +92,10 @@ Applies in OpenAI and Claude modes. Output is plain text only.
 | **Clean** (default) | Remove filler words and stutters, remove accidental repetitions, apply self-corrections, fix punctuation and capitalisation, turn spoken lists into lists, format numbers, emails and phone numbers, convert spoken punctuation ("comma", "new line"). **Keep the user's words and tone.** Don't rephrase, summarise or add content. |
 | **Formal** | Everything in Clean, plus rewrite into clear, professional, grammatically complete sentences. Keep meaning and all facts. Don't add greetings, sign-offs or new information. |
 
+### Programming terms
+
+Off by default, on the Style page. Adds a rule to the prompt, for Clean and Formal: spoken code is typed the way it's written. "Camel case user name" becomes `userName`, "git commit dash m" becomes `git commit -m`, "index dot ts" becomes `index.ts`. Ordinary sentences stay as they are. Needs an AI mode, like all cleanup.
+
 ### Prompt rules (both Clean and Formal)
 
 The system prompt must state:
@@ -182,6 +186,7 @@ Stored in `%APPDATA%\Voocl\settings.json`. Missing fields take defaults; unknown
   "version": 1,
   "mode": "local",
   "style": "clean",
+  "programming": false,
   "models": {
     "openaiTranscribe": "gpt-transcribe",
     "openaiCleanup": "gpt-6-luna",
