@@ -5,6 +5,7 @@ go 1.26.0
 require (
 	github.com/ebitengine/purego v0.11.3
 	github.com/gen2brain/malgo v0.11.28
+	github.com/jezek/xgb v1.3.1
 	github.com/wailsapp/wails/v3 v3.0.0
 	github.com/zalando/go-keyring v0.2.9
 	golang.org/x/image v0.49.0

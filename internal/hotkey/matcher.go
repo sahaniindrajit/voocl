@@ -57,6 +57,11 @@ type result struct {
 
 func (r *result) emit(e Event) { r.events = append(r.events, e) }
 
+// all returns the shortcuts of every action.
+func (b Bindings) all() []Shortcut {
+	return slices.Concat(b.PushToTalk, b.HandsFree, b.PasteLast, b.CopyLast, b.EditSelection)
+}
+
 // matcher decides what key events mean. It isn't safe for concurrent use.
 type matcher struct {
 	bindings      Bindings
@@ -93,10 +98,8 @@ func (m *matcher) needsMouse() bool {
 	if m.capture != nil {
 		return true
 	}
-	for _, list := range [][]Shortcut{m.bindings.PushToTalk, m.bindings.HandsFree, m.bindings.PasteLast, m.bindings.CopyLast, m.bindings.EditSelection} {
-		if slices.ContainsFunc(list, func(s Shortcut) bool { return s.Key.IsMouse() }) {
-			return true
-		}
+	if slices.ContainsFunc(m.bindings.all(), func(s Shortcut) bool { return s.Key.IsMouse() }) {
+		return true
 	}
 	for key := range m.swallow {
 		if key.IsMouse() {

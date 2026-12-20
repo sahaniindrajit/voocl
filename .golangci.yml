@@ -42,8 +42,9 @@ linters:
     rules:
       - path: _test\.go
         linters: [gosec]
-      # Win32 calls need unsafe pointers and fixed-size integers.
-      - path: _windows(_test)?\.go
+      # Win32 calls need unsafe pointers and fixed-size integers, and so does
+      # the X protocol.
+      - path: _(windows|linux)(_test)?\.go
         linters: [gosec]
         text: "G103|G115"
     paths:

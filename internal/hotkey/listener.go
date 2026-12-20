@@ -16,15 +16,15 @@ var ErrCaptureCanceled = errors.New("shortcut capture canceled")
 // Options configures a Listener.
 type Options struct {
 	Bindings Bindings
-	// OnEvent is called for every event, on the hook's thread. It must return
+	// OnEvent is called for every event, one at a time. It must return
 	// immediately: Windows drops hooks that are slow.
 	OnEvent func(Event)
 	// Logger is optional. Nil discards logs.
 	Logger *slog.Logger
 }
 
-// Listener watches the keyboard, and the mouse if needed, for shortcuts. Create it with New and start
-// it with Run.
+// Listener watches the keyboard, and the mouse if needed, for shortcuts.
+// Create it with New and start it with Run.
 type Listener struct {
 	onEvent func(Event)
 	log     *slog.Logger
@@ -32,7 +32,7 @@ type Listener struct {
 	mu      sync.Mutex // guards matcher
 	matcher *matcher
 
-	// wake makes a running hook look again whether it needs the mouse.
+	// wake makes a running listener look again at what it has to watch.
 	wake func()
 }
 
@@ -61,8 +61,10 @@ func (l *Listener) SetBindings(b Bindings) {
 // intercepted while one is.
 func (l *Listener) SetSessionActive(active bool) {
 	l.mu.Lock()
-	defer l.mu.Unlock()
 	l.matcher.sessionActive = active
+	wake := l.wake
+	l.mu.Unlock()
+	wake()
 }
 
 // Capture waits for the user to press a shortcut and returns it. Keys pressed
