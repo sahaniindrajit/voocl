@@ -3,8 +3,10 @@ import { Route, Router, Switch } from "wouter";
 import { useHashLocation } from "wouter/use-hash-location";
 import { AppShell } from "@/components/app-shell";
 import { SettingsProvider } from "@/hooks/settings-provider";
+import { useSettings } from "@/hooks/use-settings";
 import { DictionaryPage } from "@/pages/dictionary";
 import { HistoryPage } from "@/pages/history";
+import { OnboardingPage } from "@/pages/onboarding";
 import { SettingsPage } from "@/pages/settings";
 import { SnippetsPage } from "@/pages/snippets";
 import { StylePage } from "@/pages/style";
@@ -29,6 +31,8 @@ function App() {
 }
 
 function Pages() {
+  const { settings } = useSettings();
+  if (!settings.onboardingDone) return <OnboardingPage />;
   return (
     <Router hook={useHashLocation}>
       <AppShell>

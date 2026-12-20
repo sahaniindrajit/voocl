@@ -133,3 +133,31 @@ describe("dictionary", () => {
     });
   });
 });
+
+describe("first-run setup", () => {
+  it("leads through all steps", async () => {
+    Object.assign(app.data.state, { hasOpenaiKey: false });
+    app.data.state.settings.onboardingDone = false;
+    const user = await open("/");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    const next = await screen.findByRole("button", { name: "Continue" });
+    expect(next).toHaveProperty("disabled", true); // no key yet
+
+    app.services.Settings.SaveKey.mockImplementationOnce(() => {
+      app.data.state.hasOpenaiKey = true;
+      return Promise.resolve();
+    });
+    await user.type(screen.getByLabelText("OpenAI key", { selector: "input" }), "sk-test");
+    await user.click(screen.getByRole("button", { name: "Save key" }));
+    await waitFor(() => {
+      expect(next).toHaveProperty("disabled", false);
+    });
+    await user.click(next);
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(screen.getByRole("button", { name: "Finish" }));
+    await waitFor(() => {
+      expect(app.runtime.Window.Close).toHaveBeenCalled();
+    });
+    expect(app.data.state.settings.onboardingDone).toBe(true);
+  });
+});

@@ -52,7 +52,7 @@ Hold a key, speak, get text pasted.
 - [x] Retry failed transcription (#39)
 - [x] Usage and cost screen (#40)
 - [x] Settings: microphone, sounds, launch at startup, floating bar, shortcuts, Wispr preset (#6–7, #41–43)
-- [ ] First-run setup (#44)
+- [x] First-run setup (#44)
 
 ## M4: Public v1.0 for Windows
 
