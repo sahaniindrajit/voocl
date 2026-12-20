@@ -28,6 +28,7 @@ export function createFakeApp() {
       },
       microphoneId: "",
       sounds: true,
+      muteMedia: false,
       launchAtStartup: true,
       alwaysShowBar: false,
       historyRetentionDays: 30,

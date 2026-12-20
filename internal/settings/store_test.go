@@ -159,7 +159,7 @@ func TestSaveWritesSpecFormat(t *testing.T) {
 		t.Fatalf("saved file isn't valid JSON: %v", err)
 	}
 	keys := []string{
-		"version", "mode", "style", "appStyles", "programming", "translateTo", "pressEnter", "models", "shortcuts", "microphoneId", "sounds",
+		"version", "mode", "style", "appStyles", "programming", "translateTo", "pressEnter", "models", "shortcuts", "microphoneId", "sounds", "muteMedia",
 		"launchAtStartup", "alwaysShowBar", "historyRetentionDays", "telemetry", "onboardingDone",
 	}
 	for _, k := range keys {

@@ -48,11 +48,31 @@ func (e *Engine) onUpdate(u session.Update) {
 		e.log.Warn("dictation failed", "error", u.Err)
 	}
 	e.parts.bar.Show(e.view(u))
-	if tone, ok := toneOf(u, e.previous); ok && e.Settings().Sounds {
-		e.parts.play(tone)
-	}
+	e.playTone(u)
 	e.previous = u.State
 	e.emit(Event{Kind: EventSession, State: u.State})
+}
+
+// playTone plays the sound for an update, and silences other sounds while
+// recording if the user wants that.
+func (e *Engine) playTone(u session.Update) {
+	st := e.Settings()
+	tone, ok := toneOf(u, e.previous)
+	play := func() {
+		if ok && st.Sounds {
+			e.parts.play(tone)
+		}
+	}
+	recording, before := u.State == session.StateRecording, e.previous == session.StateRecording
+	switch {
+	case recording && !before && st.MuteMedia:
+		play()
+		e.parts.speakers.Mute()
+	case !recording && before:
+		e.parts.speakers.Restore(play)
+	default:
+		play()
+	}
 }
 
 // view translates an update for the floating bar.

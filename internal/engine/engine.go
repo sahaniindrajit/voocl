@@ -166,6 +166,7 @@ func (e *Engine) Run(ctx context.Context) error {
 		}
 	})
 	wg.Go(func() { e.expireHistory(running) })
+	wg.Go(func() { e.parts.speakers.Run(running) })
 	e.continueDownload(running)
 	err := e.session.Run(running)
 	stop()

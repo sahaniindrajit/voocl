@@ -2,6 +2,7 @@ package engine
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -39,6 +40,8 @@ type fakeSystem struct {
 	always   bool
 	saved    map[keystore.Account]string
 	tones    []sound.Tone
+	sounds   []string // tones and muting, in order
+	late     sync.WaitGroup
 	model    localmodel.Status
 	download func(ctx context.Context) error
 	unloaded int
@@ -103,6 +106,21 @@ func (f fakeHotkeys) SetBindings(b hotkey.Bindings) { f.with(func() { f.bindings
 func (f fakeHotkeys) SetSessionActive(active bool)  { f.with(func() { f.active = active }) }
 func (f fakeHotkeys) Capture(context.Context) (hotkey.Shortcut, error) {
 	return f.captured, f.captured.Validate()
+}
+
+// fakeSpeakers records muting among the tones.
+type fakeSpeakers struct{ *fakeSystem }
+
+func (f fakeSpeakers) Run(ctx context.Context) { <-ctx.Done() }
+func (f fakeSpeakers) Mute()                   { f.with(func() { f.sounds = append(f.sounds, "mute") }) }
+
+// Restore calls then later and from elsewhere, like the real one.
+func (f fakeSpeakers) Restore(then func()) {
+	f.with(func() { f.sounds = append(f.sounds, "restore") })
+	f.late.Go(func() {
+		time.Sleep(5 * time.Millisecond)
+		then()
+	})
 }
 
 type fakeBar struct{ *fakeSystem }
@@ -237,10 +255,12 @@ func start(t *testing.T, prepare func(h *harness)) *harness {
 		f := h.sys
 		return parts{
 			recorder: fakeRecorder{f}, paster: fakePaster{f}, hotkeys: fakeHotkeys{f}, bar: fakeBar{f},
-			keys: fakeKeys{f}, speech: fakeSpeech{f}, model: fakeModel{f},
+			speakers: fakeSpeakers{f}, keys: fakeKeys{f}, speech: fakeSpeech{f}, model: fakeModel{f},
 			currentApp: func() activeapp.App { return f.app },
 			openApps:   func() []activeapp.App { return []activeapp.App{f.app} },
-			play:       func(tone sound.Tone) { f.with(func() { f.tones = append(f.tones, tone) }) },
+			play: func(tone sound.Tone) {
+				f.with(func() { f.tones, f.sounds = append(f.tones, tone), append(f.sounds, fmt.Sprint("tone ", int(tone))) })
+			},
 		}, nil
 	})
 	if err != nil {
@@ -273,6 +293,7 @@ func (h *harness) dictate() overlay.View {
 	h.t.Helper()
 	h.onHotkey(hotkey.EventHandsFree)
 	h.onHotkey(hotkey.EventHandsFree)
+	defer h.sys.late.Wait()
 	return h.waitIdle()
 }
 

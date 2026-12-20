@@ -50,6 +50,7 @@ type Settings struct {
 	Shortcuts            Shortcuts  `json:"shortcuts"`
 	MicrophoneID         string     `json:"microphoneId"`
 	Sounds               bool       `json:"sounds"`
+	MuteMedia            bool       `json:"muteMedia"`
 	LaunchAtStartup      bool       `json:"launchAtStartup"`
 	AlwaysShowBar        bool       `json:"alwaysShowBar"`
 	HistoryRetentionDays int        `json:"historyRetentionDays"`

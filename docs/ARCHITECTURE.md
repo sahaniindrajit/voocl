@@ -110,6 +110,7 @@ voocl/
 │   ├── textrules/          # dictionary, snippets and replacements
 │   ├── paste/              # clipboard + key injection (paste_windows.go)
 │   ├── overlay/            # native floating bar (overlay_windows.go)
+│   ├── mute/               # silences the speakers while recording
 │   ├── sound/              # start, stop and error tones
 │   ├── history/            # SQLite store, retention cleanup
 │   ├── usage/              # price table, cost and stats
