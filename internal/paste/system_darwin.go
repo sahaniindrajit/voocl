@@ -23,9 +23,16 @@ const trustWait = 3 * time.Minute
 
 // macSystem implements system with AppKit and Quartz. The Accessibility
 // permission lets it press keys, and macOS asks for it once.
-type macSystem struct{ clipboard pasteboard }
+type macSystem struct {
+	clipboard pasteboard
+	// pasteKey and copyKey are the keys found last time, for when the
+	// keyboard layout can't be read.
+	pasteKey, copyKey uint16
+}
 
-func newSystem(context.Context, Options) (system, error) { return &macSystem{}, nil }
+func newSystem(context.Context, Options) (system, error) {
+	return &macSystem{pasteKey: macos.KeyV, copyKey: macos.KeyC}, nil
+}
 
 // canPaste checks that Voocl may press keys and that another app is in front.
 func (s *macSystem) canPaste() (ok bool, reason string) {
@@ -63,8 +70,15 @@ func (s *macSystem) setText(_ context.Context, text string, temporary bool) erro
 // modifiers, whatever the user holds.
 func (s *macSystem) releaseModifiers() error { return nil }
 
-func (s *macSystem) sendPaste() error { return pressWithCommand(macos.KeyFor('v', macos.KeyV)) }
-func (s *macSystem) sendCopy() error  { return pressWithCommand(macos.KeyFor('c', macos.KeyC)) }
+func (s *macSystem) sendPaste() error {
+	s.pasteKey = macos.KeyFor('v', s.pasteKey)
+	return pressWithCommand(s.pasteKey)
+}
+
+func (s *macSystem) sendCopy() error {
+	s.copyKey = macos.KeyFor('c', s.copyKey)
+	return pressWithCommand(s.copyKey)
+}
 
 func (s *macSystem) sendEnter() error {
 	return macos.SendKeys(macos.KeyEvent{Code: macos.KeyReturn}, macos.KeyEvent{Code: macos.KeyReturn, Up: true})
