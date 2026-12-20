@@ -11,7 +11,13 @@ Before writing code, read:
 
 ## Setup
 
-**Requirements:** Windows 10 (1809+) or 11, Go 1.26+, Node.js 22+, Git.
+**Requirements:** Windows 10 (1809+) or 11, Go 1.26+, Node.js 22+, Git, and a C compiler for the audio code.
+
+To install the C compiler, run this and then open a new terminal. `gcc --version` should print a version.
+
+```powershell
+winget install BrechtSanders.WinLibs.POSIX.UCRT
+```
 
 ```bash
 go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0

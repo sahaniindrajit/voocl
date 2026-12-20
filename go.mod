@@ -3,6 +3,7 @@ module github.com/sahaniindrajit/voocl
 go 1.26.0
 
 require (
+	github.com/gen2brain/malgo v0.11.28
 	github.com/wailsapp/wails/v3 v3.0.0
 	golang.org/x/sys v0.51.0
 )

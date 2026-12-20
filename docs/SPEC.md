@@ -63,7 +63,8 @@ Other rules:
 
 - Default system microphone unless the user picked one. If the picked device is missing, fall back to the default device and notify the user.
 - Capture 16 kHz, mono, 16-bit PCM, in memory only.
-- Discard recordings under 0.5 s or containing only silence (peak level below a threshold), with no request sent and no error shown.
+- Recording continues for 80 ms after stop, because people release the key while finishing the last word.
+- Discard recordings under 0.5 s or containing only silence (peak level at or below 200 of 32767, about -44 dBFS), with no request sent and no error shown.
 - Keep the **last failed recording** in memory for Retry. Drop it on the next successful recording, when the user dismisses it, when the user cancels its retry, or on exit. A new recording that fails replaces it; one that is cancelled or too short doesn't affect it.
 
 ## 4. Transcription

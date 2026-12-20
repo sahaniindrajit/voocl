@@ -27,7 +27,7 @@ Hold a key, speak, get text pasted.
 - [x] Remove the Wails template demo and its lint/format exclusions (`frontend/eslint.config.js`, `frontend/.prettierignore`)
 - [x] Settings file with defaults and versioning
 - [x] Global hotkeys via low-level keyboard hook: push-to-talk, hands-free, lock, cancel, short-tap ignore (#1–6)
-- [ ] Microphone capture, 16 kHz mono, in memory
+- [x] Microphone capture, 16 kHz mono, in memory
 - [x] Session state machine with tests
 - [ ] OpenAI transcription
 - [ ] Paste with clipboard save/restore, paste last, copy last, clipboard fallback (#12–15)
