@@ -1,49 +1,33 @@
+// Voocl is a voice dictation app: hold a key, speak, and the text appears in
+// the app you're working in.
 package main
 
 import (
 	"embed"
-	"log"
+	"fmt"
 	"os"
 
-	"github.com/wailsapp/wails/v3/pkg/application"
-
+	"github.com/sahaniindrajit/voocl/desktop"
 	"github.com/sahaniindrajit/voocl/internal/provider/parakeet"
 )
 
 //go:embed all:frontend/dist
 var assets embed.FS
 
+// version is set by the release build.
+var version = desktop.DevVersion
+
 func main() {
-	// The local model runs in a second process of this executable.
-	if len(os.Args) > 1 && os.Args[1] == parakeet.WorkerArg {
-		if err := parakeet.RunWorker(os.Args[2:], os.Stdin, os.Stdout); err != nil {
-			log.Fatal(err)
-		}
-		return
+	args := os.Args[1:]
+	var err error
+	if len(args) > 0 && args[0] == parakeet.WorkerArg {
+		// The local model runs in a second process of this executable.
+		err = parakeet.RunWorker(args[1:], os.Stdin, os.Stdout)
+	} else if err = desktop.Run(desktop.Options{Assets: assets, Version: version, Args: args}); err != nil {
+		desktop.ShowFatal(err)
 	}
-
-	app := application.New(application.Options{
-		Name:        "Voocl",
-		Description: "Open-source BYOK voice dictation",
-		Assets: application.AssetOptions{
-			Handler: application.AssetFileServerFS(assets),
-		},
-		Mac: application.MacOptions{
-			ApplicationShouldTerminateAfterLastWindowClosed: true,
-		},
-	})
-
-	// Placeholder window until the tray icon exists (see ROADMAP.md, M1).
-	app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:  "Voocl",
-		Width:  480,
-		Height: 320,
-		// Without a colour the window is black, hiding the page's black text.
-		BackgroundColour: application.NewRGB(255, 255, 255),
-		URL:              "/",
-	})
-
-	if err := app.Run(); err != nil {
-		log.Fatal(err)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
 }

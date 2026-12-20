@@ -1,0 +1,90 @@
+package services
+
+import (
+	"context"
+	"errors"
+
+	"github.com/sahaniindrajit/voocl/internal/hotkey"
+	"github.com/sahaniindrajit/voocl/internal/keystore"
+	"github.com/sahaniindrajit/voocl/internal/settings"
+)
+
+// Settings reads and changes the settings and API keys.
+type Settings struct{ Base }
+
+// SettingsState is everything the Settings page shows.
+type SettingsState struct {
+	Settings        settings.Settings `json:"settings"`
+	HasOpenAIKey    bool              `json:"hasOpenaiKey"`
+	HasAnthropicKey bool              `json:"hasAnthropicKey"`
+}
+
+// Get returns the current settings, and which keys are saved. Keys themselves
+// never leave the app's core.
+func (s *Settings) Get() (SettingsState, error) {
+	openAI, err := s.engine.HasKey(keystore.OpenAI)
+	anthropic, err2 := s.engine.HasKey(keystore.Anthropic)
+	return SettingsState{s.engine.Settings(), openAI, anthropic}, s.message(errors.Join(err, err2))
+}
+
+// Update saves changed settings.
+func (s *Settings) Update(ctx context.Context, changed settings.Settings) error {
+	return s.message(s.engine.UpdateSettings(ctx, func(st *settings.Settings) { *st = changed }))
+}
+
+// SaveKey checks an API key and saves it if the provider accepts it. provider
+// is "openai" or "anthropic".
+func (s *Settings) SaveKey(ctx context.Context, provider keystore.Account, key string) error {
+	return s.message(s.engine.SaveKey(ctx, provider, key))
+}
+
+// DeleteKey removes a saved API key.
+func (s *Settings) DeleteKey(provider keystore.Account) error {
+	return s.message(s.engine.DeleteKey(provider))
+}
+
+// CapturedShortcut is a shortcut the user pressed.
+type CapturedShortcut struct {
+	// Shortcut is empty if the user pressed Esc.
+	Shortcut string `json:"shortcut"`
+	// UsedFor says what else uses it, if anything.
+	UsedFor string `json:"usedFor"`
+}
+
+// CaptureShortcut waits for the user to press a shortcut. Cancel the call to
+// stop waiting.
+func (s *Settings) CaptureShortcut(ctx context.Context) (CapturedShortcut, error) {
+	shortcut, usedFor, err := s.engine.CaptureShortcut(ctx)
+	if errors.Is(err, hotkey.ErrCaptureCanceled) {
+		return CapturedShortcut{}, nil
+	}
+	return CapturedShortcut{shortcut, usedFor}, s.message(err)
+}
+
+// Microphone is a connected microphone.
+type Microphone struct {
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Default bool   `json:"default"`
+}
+
+// Microphones lists the connected microphones.
+func (s *Settings) Microphones() ([]Microphone, error) {
+	devices, err := s.engine.Microphones()
+	list := make([]Microphone, 0, len(devices))
+	for _, d := range devices {
+		list = append(list, Microphone{d.ID, d.Name, d.Default})
+	}
+	return list, s.message(err)
+}
+
+// StartMicrophoneTest starts listening to a microphone to show its level.
+func (s *Settings) StartMicrophoneTest(ctx context.Context, id string) error {
+	return s.message(s.engine.StartMicrophoneTest(ctx, id))
+}
+
+// MicrophoneLevel returns the level of the tested microphone from 0 to 1.
+func (s *Settings) MicrophoneLevel() float32 { return s.engine.MicrophoneLevel() }
+
+// StopMicrophoneTest stops listening.
+func (s *Settings) StopMicrophoneTest() { s.engine.StopMicrophoneTest() }

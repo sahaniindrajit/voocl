@@ -13,7 +13,7 @@ Things only the maintainer can provide. Work that needs one of these stops until
 | M1 | Approval of the floating bar look (screenshot or GIF from the maintainer's test) | Pending |
 | M2 | Anthropic API key for testing | Pending |
 | M2 | Hugging Face mirror for the Parakeet model | Not needed: the original is pinned by revision and checksum |
-| M4 | App icon and logo (replacing the Wails template icons) | Pending |
+| M4 | App icon and logo | Drawn by `scripts/icons`, maintainer can still change it |
 | M4 | Domain for the install script and landing page (`voocl.…`) | Pending |
 | M4 | Install-ping endpoint: Cloudflare account and Worker URL | Pending |
 | M4 | Scoop bucket repository and winget submission | Pending |
@@ -32,7 +32,7 @@ Hold a key, speak, get text pasted.
 - [x] OpenAI transcription
 - [x] Paste with clipboard save/restore, paste last, copy last, clipboard fallback (#12–15)
 - [x] Native floating bar overlay (#35)
-- [ ] Tray icon and menu (#36)
+- [x] Tray icon and menu (#36)
 - [x] API key stored in Windows Credential Manager
 
 ## M2: Cleanup and provider modes

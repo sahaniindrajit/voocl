@@ -94,6 +94,7 @@ type Engine struct {
 	mu             sync.Mutex // guards the fields below and saving settings
 	cancelDownload context.CancelFunc
 	closing        bool
+	micTest        recorder // nil while no microphone test is running
 }
 
 // New opens the settings and the database and prepares everything. Call Close
@@ -186,6 +187,7 @@ func (e *Engine) Close(ctx context.Context) error {
 	if cancel != nil {
 		cancel()
 	}
+	e.StopMicrophoneTest()
 	if e.parts.speech != nil {
 		e.parts.speech.Close()
 	}
