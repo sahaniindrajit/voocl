@@ -43,4 +43,4 @@ Text has a contrast of at least 4.5:1, outlines at least 3:1.
 
 ## Logo
 
-Five sound level bars that hang from one line and form a V. `go run ./scripts/icons` draws the app and tray icons. In the window, the mark turns red while Voocl listens.
+Five sound level bars that hang from one line and form a V. `go run ./scripts/icons` draws the app and tray icons. In the window, the mark turns red while Voocl listens, and so does the tray icon. The macOS menu bar shows icons in one color, so there the icon becomes a filled tile with the bars cut out.
