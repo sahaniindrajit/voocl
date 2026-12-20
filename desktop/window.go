@@ -1,6 +1,8 @@
 package desktop
 
 import (
+	"time"
+
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 )
@@ -13,6 +15,9 @@ const (
 	paperDark  uint32 = 0x00191D17
 	inkDark    uint32 = 0x00E1E8E2
 )
+
+// settleTime is how long starting and closing the window take at most.
+const settleTime = 10 * time.Second
 
 // openWindow opens the main window, or brings it to the front.
 func (d *desktop) openWindow() {
@@ -54,5 +59,22 @@ func (d *desktop) openWindow() {
 		d.window = nil
 		d.mu.Unlock()
 		d.engine.StopMicrophoneTest()
+		d.freeMemorySoon()
+	})
+}
+
+// freeMemorySoon waits until the web view has ended, or the app has started,
+// and then frees what the tray doesn't need.
+func (d *desktop) freeMemorySoon() {
+	time.AfterFunc(settleTime, func() {
+		d.mu.Lock()
+		open := d.window != nil
+		d.mu.Unlock()
+		if open {
+			return
+		}
+		if err := freeMemory(); err != nil {
+			d.log.Warn("free memory", "error", err)
+		}
 	})
 }

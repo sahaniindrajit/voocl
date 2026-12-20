@@ -94,14 +94,6 @@ func systemParts(e *Engine, modelDir string, c clock.Clock, log *slog.Logger) (p
 		return p, err
 	}
 	p.model = model
-	transcriber, err := parakeet.New(parakeet.Options{
-		Command: func() (*exec.Cmd, error) { return parakeet.WorkerCommand(model.RuntimeDir(), model.ModelDir()) },
-		Clock:   c, Logger: log,
-	})
-	if err != nil {
-		return p, err
-	}
-	p.speech = transcriber
 	microphone, err := audio.NewRecorder(audio.RecorderOptions{
 		DeviceID:   func() string { return e.Settings().MicrophoneID },
 		OnFallback: e.onMicrophoneFallback, Logger: log,
@@ -110,6 +102,14 @@ func systemParts(e *Engine, modelDir string, c clock.Clock, log *slog.Logger) (p
 		return p, fmt.Errorf("set up microphone: %w", err)
 	}
 	p.recorder = microphone
+	transcriber, err := parakeet.New(parakeet.Options{
+		Command: func() (*exec.Cmd, error) { return parakeet.WorkerCommand(model.RuntimeDir(), model.ModelDir()) },
+		Clock:   c, Recorded: microphone.Recorded, Logger: log,
+	})
+	if err != nil {
+		return p, err
+	}
+	p.speech = transcriber
 	clipboard, err := paste.New(paste.Options{Clock: c, Logger: log})
 	if err != nil {
 		return p, err
