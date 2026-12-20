@@ -58,6 +58,11 @@
     height: 100%;
   }
 
+  html {
+    scrollbar-color: var(--line) transparent;
+    scrollbar-width: thin;
+  }
+
   body {
     background: var(--color-paper);
     color: var(--color-ink);
