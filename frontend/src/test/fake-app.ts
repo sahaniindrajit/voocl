@@ -16,6 +16,7 @@ export function createFakeApp() {
       mode: Mode.ModeOpenAI,
       style: Style.StyleClean,
       programming: false,
+      translateTo: "",
       models: { openaiTranscribe: "t", openaiCleanup: "c", anthropicCleanup: "a" },
       shortcuts: {
         pushToTalk: "Ctrl+Alt",
@@ -62,6 +63,7 @@ export function createFakeApp() {
           data.state = { ...data.state, settings };
           return Promise.resolve();
         }),
+        Languages: vi.fn(() => Promise.resolve([{ code: "es", name: "Spanish" }])),
         UseShortcutPreset: vi.fn(nothing),
         SaveKey: vi.fn(nothing),
         DeleteKey: vi.fn(nothing),

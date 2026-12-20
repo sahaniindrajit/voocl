@@ -1,6 +1,7 @@
 package cleanup
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/sahaniindrajit/voocl/internal/settings"
@@ -32,8 +33,14 @@ const formalRule = `- Then rewrite the result in clear, professional, grammatica
 const programmingRule = `- The speaker writes software. Type spoken code the way it's written: "camel case user name" becomes "userName", "snake case max retries" becomes "max_retries", "git commit dash m" becomes "git commit -m", "index dot ts" becomes "index.ts", "dash dash force" becomes "--force". Use the usual spelling of tools and languages, such as "PostgreSQL" and "npm". Leave ordinary sentences alone.
 `
 
-const outro = `- Keep the language the speaker used.
+const keepLanguage = `- Keep the language the speaker used.
+`
 
+// translate takes the name of a language.
+const translate = `- Then translate the result into %[1]s, the way a native speaker would write it. Keep names, code and the meaning. Reply in %[1]s only.
+`
+
+const outro = `
 Reply with the edited text only: no introduction, quotation marks, tags, explanations or notes, and no Markdown apart from a dictated list. If only filler words were spoken, reply with an empty message.`
 
 // systemPrompt returns the instructions for the model.
@@ -47,6 +54,11 @@ func systemPrompt(o Options) string {
 	}
 	if o.Programming {
 		b.WriteString(programmingRule)
+	}
+	if o.TranslateTo != "" {
+		fmt.Fprintf(&b, translate, o.TranslateTo)
+	} else {
+		b.WriteString(keepLanguage)
 	}
 	b.WriteString(outro)
 	writeDictionary(&b, o.Dictionary)

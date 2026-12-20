@@ -50,6 +50,7 @@ type Settings struct {
 	Mode                 Mode      `json:"mode"`
 	Style                Style     `json:"style"`
 	Programming          bool      `json:"programming"`
+	TranslateTo          string    `json:"translateTo"` // a Language code, or "" for no translation
 	Models               Models    `json:"models"`
 	Shortcuts            Shortcuts `json:"shortcuts"`
 	MicrophoneID         string    `json:"microphoneId"`
@@ -118,6 +119,9 @@ func (s Settings) Validate() error {
 	default:
 		return fmt.Errorf("%w: unknown style %q", ErrInvalid, s.Style)
 	}
+	if s.TranslateTo != "" && LanguageName(s.TranslateTo) == "" {
+		return fmt.Errorf("%w: unknown language %q", ErrInvalid, s.TranslateTo)
+	}
 	if s.HistoryRetentionDays < 1 {
 		return fmt.Errorf("%w: history retention must be at least 1 day, got %d", ErrInvalid, s.HistoryRetentionDays)
 	}
@@ -137,6 +141,9 @@ func (s Settings) normalize() Settings {
 	case StyleRaw, StyleClean, StyleFormal:
 	default:
 		s.Style = d.Style
+	}
+	if LanguageName(s.TranslateTo) == "" {
+		s.TranslateTo = d.TranslateTo
 	}
 	if s.HistoryRetentionDays < 1 {
 		s.HistoryRetentionDays = d.HistoryRetentionDays

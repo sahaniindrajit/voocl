@@ -60,6 +60,8 @@ func TestValidate(t *testing.T) {
 		{"unknown mode", func(s *Settings) { s.Mode = "gemini" }, true},
 		{"empty mode", func(s *Settings) { s.Mode = "" }, true},
 		{"unknown style", func(s *Settings) { s.Style = "casual" }, true},
+		{"translation", func(s *Settings) { s.TranslateTo = "es" }, false},
+		{"unknown language", func(s *Settings) { s.TranslateTo = "xx" }, true},
 		{"zero retention", func(s *Settings) { s.HistoryRetentionDays = 0 }, true},
 		{"negative retention", func(s *Settings) { s.HistoryRetentionDays = -5 }, true},
 	}
@@ -87,6 +89,8 @@ func TestNormalize(t *testing.T) {
 		{"valid values are kept", func(s *Settings) { s.Mode = ModeClaude; s.Style = StyleFormal }, func(s *Settings) { s.Mode = ModeClaude; s.Style = StyleFormal }},
 		{"unknown mode becomes local", func(s *Settings) { s.Mode = "gemini" }, func(*Settings) {}},
 		{"unknown style becomes clean", func(s *Settings) { s.Style = "casual" }, func(*Settings) {}},
+		{"unknown language is dropped", func(s *Settings) { s.TranslateTo = "xx" }, func(*Settings) {}},
+		{"known language is kept", func(s *Settings) { s.TranslateTo = "hi" }, func(s *Settings) { s.TranslateTo = "hi" }},
 		{"bad retention becomes 30", func(s *Settings) { s.HistoryRetentionDays = 0 }, func(*Settings) {}},
 		{"version becomes current", func(s *Settings) { s.Version = 7 }, func(*Settings) {}},
 	}

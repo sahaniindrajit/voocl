@@ -68,7 +68,7 @@ Hold a key, speak, get text pasted.
 ## M5: Windows parity
 
 - [ ] Edit selected text by voice (#31)
-- [ ] Translation mode (#32)
+- [x] Translation mode (#32)
 - [ ] Per-app styles (#25)
 - [x] Developer formatting (#22)
 - [ ] Multiple shortcuts, mouse buttons, "press enter" (#8–9)

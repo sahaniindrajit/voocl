@@ -54,7 +54,9 @@ func (s *Session) clean(ctx context.Context, raw string) {
 	s.state = StateCleaning
 	s.publish(Update{})
 	gen, setup := s.gen, s.setup
-	opts := cleanup.Options{Style: setup.Style, Dictionary: setup.Dictionary, Programming: setup.Programming}
+	opts := cleanup.Options{
+		Style: setup.Style, Dictionary: setup.Dictionary, Programming: setup.Programming, TranslateTo: setup.TranslateTo,
+	}
 	s.work(ctx, func(ctx context.Context) {
 		res, err := setup.Cleaner.Clean(ctx, raw, opts)
 		s.deliver(cleaned{gen: gen, raw: raw, res: res, err: err})

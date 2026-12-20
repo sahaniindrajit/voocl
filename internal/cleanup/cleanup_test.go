@@ -104,6 +104,21 @@ func TestSystemPrompt(t *testing.T) {
 	}
 }
 
+func TestTranslation(t *testing.T) {
+	m := &fakeModel{reply: "Traslada el lanzamiento al jueves."}
+	got, err := New(m).Clean(t.Context(), "move the launch to thursday", Options{Style: settings.StyleClean, TranslateTo: "Spanish"})
+	if err != nil || got.Text != m.reply {
+		t.Fatalf("Clean() = %+v, %v", got, err)
+	}
+	if p := m.got.System; !strings.Contains(p, "into Spanish") || strings.Contains(p, keepLanguage) || strings.Contains(p, "%!") {
+		t.Errorf("the prompt doesn't ask for Spanish only:\n%s", p)
+	}
+	tokens := m.got.MaxTokens
+	if _, err := New(m).Clean(t.Context(), "move the launch to thursday", Options{}); err != nil || m.got.MaxTokens >= tokens {
+		t.Errorf("a translation gets %d tokens, no translation %d (%v)", tokens, m.got.MaxTokens, err)
+	}
+}
+
 func TestSystemPromptDictionary(t *testing.T) {
 	p := systemPrompt(Options{Dictionary: []string{"Supabase", " ", "two\nlines"}})
 	if !strings.HasSuffix(p, ":\n- Supabase\n- two lines") {

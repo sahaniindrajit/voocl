@@ -32,6 +32,9 @@ func (s *Settings) Update(ctx context.Context, changed settings.Settings) error 
 	return s.message(s.engine.UpdateSettings(ctx, func(st *settings.Settings) { *st = changed }))
 }
 
+// Languages lists the languages that text can be translated into.
+func (s *Settings) Languages() []settings.Language { return settings.Languages() }
+
 // UseShortcutPreset replaces all shortcuts. preset is "voocl" or "wispr".
 func (s *Settings) UseShortcutPreset(ctx context.Context, preset string) error {
 	shortcuts := settings.DefaultShortcuts()

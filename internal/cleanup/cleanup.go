@@ -27,6 +27,9 @@ type Options struct {
 	Dictionary []string
 	// Programming turns spoken code into code, such as "userName".
 	Programming bool
+	// TranslateTo is the name of the language to write in, such as "Spanish".
+	// Empty keeps the speaker's language.
+	TranslateTo string
 }
 
 // Result is cleaned-up text and what it took to make it.
@@ -60,12 +63,16 @@ func (c *Cleaner) Prepare(ctx context.Context) {
 // Clean cleans up text in the given style.
 func (c *Cleaner) Clean(ctx context.Context, text string, opts Options) (Result, error) {
 	words := len(strings.Fields(text))
+	perWord := 4
+	if opts.TranslateTo != "" {
+		perWord = 12 // some writing systems take many more tokens than English
+	}
 	res, err := c.model.Complete(ctx, provider.CompletionRequest{
 		System: systemPrompt(opts),
 		User:   userMessage(text),
 		// A cleaned-up text is about as long as the original. A word is one
 		// to two tokens; the rest is room for numbers, names and lists.
-		MaxTokens: 256 + 4*words,
+		MaxTokens: 256 + perWord*words,
 		Timeout:   timeout + time.Duration(words)*20*time.Millisecond,
 	})
 	if err != nil {

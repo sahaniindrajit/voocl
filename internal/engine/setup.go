@@ -27,7 +27,8 @@ func (e *Engine) setup(context.Context) (session.Setup, error) {
 	st := e.Settings()
 	r := e.compiled.Load()
 	s := session.Setup{
-		Mode: st.Mode, Style: st.Style, Programming: st.Programming, Dictionary: r.dictionary, Rewrite: r.rules.Apply,
+		Mode: st.Mode, Style: st.Style, Programming: st.Programming, TranslateTo: settings.LanguageName(st.TranslateTo),
+		Dictionary: r.dictionary, Rewrite: r.rules.Apply,
 	}
 	switch st.Mode {
 	case settings.ModeOpenAI:
