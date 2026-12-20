@@ -134,6 +134,19 @@ describe("dictionary", () => {
   });
 });
 
+describe("updates", () => {
+  it("offers a new version once it is ready", async () => {
+    const user = await open("/");
+    expect(screen.queryByRole("button", { name: "Restart to update" })).toBeNull();
+    app.services.About.UpdateReady.mockResolvedValue("1.1.0");
+    act(() => {
+      app.emit("update:ready", "1.1.0");
+    });
+    await user.click(await screen.findByRole("button", { name: "Restart to update" }));
+    expect(app.services.About.RestartToUpdate).toHaveBeenCalledOnce();
+  });
+});
+
 describe("first-run setup", () => {
   it("leads through all steps", async () => {
     Object.assign(app.data.state, { hasOpenaiKey: false });

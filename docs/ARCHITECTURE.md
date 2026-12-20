@@ -116,6 +116,7 @@ voocl/
 │   ├── keystore/           # API keys in the OS keyring
 │   ├── localmodel/         # model and runtime download, checksums
 │   ├── telemetry/          # anonymous install ping
+│   ├── update/             # keeps the newest version ready to install
 │   ├── clock/              # time abstraction, with a fake for tests
 │   ├── win32/              # Win32 key input shared by Windows code
 │   └── logging/            # slog setup, rotating file

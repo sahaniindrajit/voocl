@@ -159,6 +159,7 @@ Only the buttons are clickable. The rest of the bar is click-through.
 
 Left click opens the main window. Right-click menu:
 
+- Restart to update to … (only if a new version is ready, §17)
 - Open Voocl
 - Paste last transcript
 - Copy last transcript
@@ -297,3 +298,11 @@ Stored in SQLite. One row per completed dictation:
 
 - Never sent when `telemetry` is `false`. Failures are ignored silently.
 - Disclosed in the README and first-run setup, with the switch in Settings.
+
+## 17. Updates
+
+- Applies to released versions installed with the install script. Other copies are updated the way they were installed.
+- One minute after the start and then every 6 hours, Voocl asks GitHub for the latest release. The request contains nothing about the user.
+- A newer version is downloaded in the background and checked against the release's `checksums.txt`. A version without a checksum is refused. Failures are logged and tried again at the next check.
+- Once it's ready, the tray menu starts with "Restart to update to 0.2.0" and the window shows "Restart to update". Voocl never restarts by itself.
+- Updating ends Voocl, replaces its file and starts it again with the window open. If that fails, the old version stays.
