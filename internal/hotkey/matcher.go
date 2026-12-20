@@ -25,6 +25,8 @@ const (
 	// after push-to-talk, which means the user wanted a different shortcut
 	// (such as Ctrl+Alt+T in another app).
 	EventCancel Event = "cancel"
+	// EventDesktopChanged means that Listener.Desktop returns something new.
+	EventDesktopChanged Event = "desktop-changed"
 )
 
 const (

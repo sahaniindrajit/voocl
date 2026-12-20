@@ -6,6 +6,7 @@ import (
 
 	"github.com/sahaniindrajit/voocl/internal/hotkey"
 	"github.com/sahaniindrajit/voocl/internal/keystore"
+	"github.com/sahaniindrajit/voocl/internal/paste"
 	"github.com/sahaniindrajit/voocl/internal/settings"
 )
 
@@ -17,6 +18,18 @@ type SettingsState struct {
 	Settings        settings.Settings `json:"settings"`
 	HasOpenAIKey    bool              `json:"hasOpenaiKey"`
 	HasAnthropicKey bool              `json:"hasAnthropicKey"`
+	// Desktop is null where Voocl doesn't have to ask the user's desktop.
+	Desktop *DesktopAccess `json:"desktop"`
+}
+
+// DesktopAccess is what the user's desktop lets Voocl do.
+type DesktopAccess struct {
+	Status hotkey.DesktopStatus `json:"status"`
+	// Shortcuts are the shortcuts by action, such as "pushToTalk".
+	Shortcuts map[hotkey.Action]string `json:"shortcuts"`
+	// Configurable is true if ConfigureShortcuts works.
+	Configurable bool             `json:"configurable"`
+	Pasting      paste.Permission `json:"pasting"`
 }
 
 // Get returns the current settings, and which keys are saved. Keys themselves
@@ -24,7 +37,22 @@ type SettingsState struct {
 func (s *Settings) Get() (SettingsState, error) {
 	openAI, err := s.engine.HasKey(keystore.OpenAI)
 	anthropic, err2 := s.engine.HasKey(keystore.Anthropic)
-	return SettingsState{s.engine.Settings(), openAI, anthropic}, s.message(errors.Join(err, err2))
+	state := SettingsState{Settings: s.engine.Settings(), HasOpenAIKey: openAI, HasAnthropicKey: anthropic}
+	if d := s.engine.DesktopAccess(); d != nil {
+		state.Desktop = &DesktopAccess{d.Shortcuts.Status, d.Shortcuts.Shortcuts, d.Shortcuts.Configurable, d.Pasting}
+	}
+	return state, s.message(errors.Join(err, err2))
+}
+
+// AskDesktop makes the desktop ask the user what Voocl may do, and returns when
+// they have answered.
+func (s *Settings) AskDesktop(ctx context.Context) error {
+	return s.message(s.engine.AskDesktop(ctx))
+}
+
+// ConfigureShortcuts opens the desktop's settings for Voocl's shortcuts.
+func (s *Settings) ConfigureShortcuts(ctx context.Context) error {
+	return s.message(s.engine.ConfigureShortcuts(ctx))
 }
 
 // Update saves changed settings.

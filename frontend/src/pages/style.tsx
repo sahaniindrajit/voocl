@@ -26,7 +26,7 @@ const examples = [
 ] as const;
 
 export function StylePage() {
-  const { settings, update } = useSettings();
+  const { settings, update, desktop } = useSettings();
   const local = settings.mode === Mode.ModeLocal;
   const chosen = local ? Style.StyleRaw : settings.style;
 
@@ -72,7 +72,15 @@ export function StylePage() {
       {!local && (
         <>
           <div className="h-6" />
-          <AppStyles />
+          {desktop === null ? (
+            <AppStyles />
+          ) : (
+            <Row className="py-2" margin={<h2 className="py-1.5 text-pencil">Other style in</h2>}>
+              <p className="max-w-[30rem] py-1.5 text-pencil">
+                Wayland doesn’t tell apps which app you’re in, so one style applies everywhere.
+              </p>
+            </Row>
+          )}
           <div className="h-4" />
           <Translation />
           <SwitchSetting

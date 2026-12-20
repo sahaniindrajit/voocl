@@ -41,7 +41,7 @@ curl -fsSL https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/i
 
 Debian, Ubuntu, Fedora and openSUSE get a package, which asks for your password. Other systems get an AppImage in `~/.local/bin`.
 
-Voocl works in desktop sessions that use X11. Many systems start a Wayland session by default, where apps can't see shortcuts yet. If your system has both, sign out, click the gear or the session menu on the sign-in screen, and choose the one with **Xorg** or **X11** in its name.
+Voocl works in X11 sessions, and in Wayland sessions on GNOME 48, KDE Plasma 6 and newer. Older Wayland desktops don't let apps have shortcuts: sign out, click the gear or the session menu on the sign-in screen, and choose the session with **Xorg** or **X11** in its name.
 
 On GNOME, the icon next to the clock needs the extension [AppIndicator](https://extensions.gnome.org/extension/615/appindicator-support/). Ubuntu comes with it. Without it, open Voocl from your apps.
 
@@ -118,6 +118,17 @@ All of this needs OpenAI or Claude mode. Local mode always writes what you said.
 
 Change them in **Settings**. Extra mouse buttons work too, and push-to-talk and hands-free can have more than one shortcut. Coming from Wispr Flow? Choose **Use Wispr Flow's shortcuts**.
 
+### On Wayland
+
+In a Wayland session your desktop decides which apps get shortcuts. During the setup, Voocl asks it, and it shows you two questions:
+
+1. **Add Keyboard Shortcuts.** Voocl suggests `Alt+Shift+D` for dictating, because a shortcut there needs a letter next to `Ctrl`, `Alt` or `Shift`. Change any of them right there, then click **Add**.
+2. **Remote Desktop.** This lets Voocl press `Shift+Insert` to paste. Turn on **Allow Remote Interaction** and click **Share**. Leave **Remember This Selection** on, or the desktop asks again every time. A sharing icon flashes in the top bar while Voocl pastes.
+
+To change a shortcut later, open your desktop's settings: on GNOME, **Settings → Apps → Voocl**; on KDE, in System Settings under **Shortcuts**. Voocl's Settings shows the ones in use. `Esc` doesn't cancel on Wayland: click the ✕ on the floating bar.
+
+Voocl can't tell which app you're in on Wayland, so one style applies everywhere.
+
 ## Costs
 
 Voocl is free. In OpenAI and Claude mode you pay the provider directly, usually a fraction of a cent per dictation. The **Usage** page shows an estimate for each period, and every entry in **History** shows its own. Local mode costs nothing.
@@ -141,7 +152,9 @@ Voocl is free. In OpenAI and Claude mode you pay the provider directly, usually 
 
 **"No microphone found", or nothing is written:** on Windows, open **Settings → Privacy & security → Microphone** and allow desktop apps to use it. On Linux, check the input in your sound settings. Then test it in Voocl's Settings.
 
-**The shortcut does nothing:** another app may use it. Choose a different one in Settings. On Linux, also check that your session uses X11: `echo $XDG_SESSION_TYPE` says `x11`.
+**The shortcut does nothing:** another app may use it. Choose a different one in Settings. On Wayland, open Voocl's Settings: if something is missing, it says so, and **Ask now** asks your desktop again.
+
+**"Copied. Press Ctrl+V to paste." every time, on Wayland:** Voocl may not press keys. Open Settings and click **Ask now**, then turn on **Allow Remote Interaction** and click **Share**.
 
 **Anything else:** [report a problem](https://github.com/sahaniindrajit/voocl/issues) and attach the log files from `%LOCALAPPDATA%\Voocl\logs` (Linux: `~/.local/share/Voocl/logs`). They never contain your text or your keys.
 

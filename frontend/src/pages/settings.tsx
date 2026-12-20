@@ -6,8 +6,7 @@ import { ModeNeeds } from "@/components/settings/mode-needs";
 import { ModePicker } from "@/components/settings/mode-picker";
 import { ModelNames } from "@/components/settings/model-names";
 import { Setting } from "@/components/settings/setting";
-import { ShortcutField } from "@/components/settings/shortcut-field";
-import { ShortcutPresets } from "@/components/settings/shortcut-presets";
+import { ShortcutSettings } from "@/components/settings/shortcut-settings";
 import { SwitchSetting } from "@/components/settings/switch-setting";
 import { useCountsInstalls } from "@/hooks/use-counts-installs";
 import { Mode, type Settings, useSettings } from "@/hooks/use-settings";
@@ -33,30 +32,7 @@ export function SettingsPage() {
       )}
 
       <div className="h-6" />
-      <Setting
-        name="Push-to-talk"
-        hint="Hold, speak, let go. Press Space meanwhile to go hands-free."
-      >
-        <ShortcutField action="pushToTalk" name="push-to-talk" several />
-      </Setting>
-      <Setting name="Hands-free" hint="Press to start, press again to stop. Stops after 5 minutes.">
-        <ShortcutField action="handsFree" name="hands-free" optional several />
-      </Setting>
-      <Setting
-        name="Edit selection"
-        hint="Select text, hold, and say what to change. Needs OpenAI or Claude mode."
-      >
-        <ShortcutField action="editSelection" name="edit selection" optional />
-      </Setting>
-      <Setting name="Paste last">
-        <ShortcutField action="pasteLast" name="paste last" optional />
-      </Setting>
-      <Setting name="Copy last">
-        <ShortcutField action="copyLast" name="copy last" optional />
-      </Setting>
-      <Setting name="All shortcuts">
-        <ShortcutPresets />
-      </Setting>
+      <ShortcutSettings />
 
       <div className="h-6" />
       <Setting name="Microphone">

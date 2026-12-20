@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"log/slog"
 	"os"
 	"strings"
 	"testing"
@@ -29,7 +28,7 @@ func waitFor(t *testing.T, what string, ok func() bool) {
 
 func realSystem(t *testing.T) *winSystem {
 	t.Helper()
-	sys, err := newSystem(t.Context(), slog.New(slog.DiscardHandler))
+	sys, err := newSystem(t.Context(), Options{})
 	if err != nil {
 		t.Fatal(err)
 	}

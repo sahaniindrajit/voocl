@@ -82,7 +82,7 @@ Hold a key, speak, get text pasted.
 - [x] Hotkeys, paste, overlay, tray on X11
 - [x] Secret Service key storage
 - [x] AppImage, .deb, .rpm, install script
-- [ ] Hotkeys and paste on Wayland, through portals
+- [x] Hotkeys and paste on Wayland, through portals
 - [ ] Flathub (needs an account, see Open inputs)
 
 ## M7: macOS

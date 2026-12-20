@@ -11,6 +11,7 @@ export function createFakeApp() {
   const state: SettingsState = {
     hasOpenaiKey: true,
     hasAnthropicKey: false,
+    desktop: null,
     settings: {
       version: 2,
       mode: Mode.ModeOpenAI,
@@ -72,6 +73,8 @@ export function createFakeApp() {
         SaveKey: vi.fn(nothing),
         DeleteKey: vi.fn(nothing),
         CaptureShortcut: vi.fn(),
+        AskDesktop: vi.fn(nothing),
+        ConfigureShortcuts: vi.fn(nothing),
         Microphones: vi.fn(() => Promise.resolve([])),
         StartMicrophoneTest: vi.fn(nothing),
         StopMicrophoneTest: vi.fn(nothing),

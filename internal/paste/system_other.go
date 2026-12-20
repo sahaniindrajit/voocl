@@ -2,9 +2,6 @@
 
 package paste
 
-import (
-	"context"
-	"log/slog"
-)
+import "context"
 
-func newSystem(context.Context, *slog.Logger) (system, error) { return nil, ErrUnsupported }
+func newSystem(context.Context, Options) (system, error) { return nil, ErrUnsupported }

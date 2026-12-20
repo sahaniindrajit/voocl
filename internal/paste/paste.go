@@ -73,6 +73,11 @@ type system interface {
 // Options configures a Paster.
 type Options struct {
 	Clock clock.Clock
+	// Dir is for the user's permission to paste, where that's needed.
+	Dir string
+	// KeysHeld reports whether keys of a shortcut may still be down. It's used
+	// where Voocl can't see the keys. Optional.
+	KeysHeld func() bool
 	// Logger is optional. Nil discards logs.
 	Logger *slog.Logger
 }
@@ -100,15 +105,14 @@ func New(ctx context.Context, opts Options) (*Paster, error) {
 	if opts.Clock == nil {
 		return nil, errors.New("new paster: clock is required")
 	}
-	log := opts.Logger
-	if log == nil {
-		log = slog.New(slog.DiscardHandler)
+	if opts.Logger == nil {
+		opts.Logger = slog.New(slog.DiscardHandler)
 	}
-	sys, err := newSystem(ctx, log)
+	sys, err := newSystem(ctx, opts)
 	if err != nil {
 		return nil, fmt.Errorf("new paster: %w", err)
 	}
-	return &Paster{sys: sys, clock: opts.Clock, log: log, sleep: sleep}, nil
+	return &Paster{sys: sys, clock: opts.Clock, log: opts.Logger, sleep: sleep}, nil
 }
 
 // Paste pastes text into the focused app and restores the clipboard shortly

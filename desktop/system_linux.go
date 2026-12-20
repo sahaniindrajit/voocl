@@ -52,7 +52,8 @@ func checkSandbox() error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	reason := exec.CommandContext(ctx, "bwrap", "--unshare-user", "--unshare-pid", "--ro-bind", "/", "/", "true").Run()
+	// What WebKit does first. In some containers, the new /proc fails.
+	reason := exec.CommandContext(ctx, "bwrap", "--unshare-user", "--unshare-pid", "--ro-bind", "/", "/", "--proc", "/proc", "true").Run()
 	if reason == nil {
 		return nil
 	}

@@ -2,7 +2,7 @@
 
 **Open-source, bring-your-own-key voice dictation.** Hold a hotkey, speak, and clean text is pasted into whatever app you're using. No subscription, no word limits — you pay your AI provider directly, or run everything locally for free.
 
-> **Status:** getting ready for the first release on Windows and Linux (X11). Wayland and macOS come next.
+> **Status:** getting ready for the first release on Windows and Linux. macOS comes next.
 
 ## Install
 
@@ -28,7 +28,7 @@ On Linux, open a terminal and run:
 curl -fsSL https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install.sh | sh
 ```
 
-Debian, Ubuntu, Fedora and openSUSE get a package, which asks for your password. Other systems get an AppImage in `~/.local/bin`. Run it again to update, or with `| sh -s -- --uninstall` to remove Voocl. It needs Ubuntu 24.04, Debian 13, Fedora 40 or something as new, and a desktop session that uses X11 (Xorg).
+Debian, Ubuntu, Fedora and openSUSE get a package, which asks for your password. Other systems get an AppImage in `~/.local/bin`. Run it again to update, or with `| sh -s -- --uninstall` to remove Voocl. It needs Ubuntu 24.04, Debian 13, Fedora 40 or something as new, and an X11 session or a Wayland session on GNOME 48, KDE Plasma 6 or newer.
 
 Both scripts check the download against the release's checksums. You can read them first: [Windows](scripts/install.ps1), [Linux](scripts/install.sh).
 
