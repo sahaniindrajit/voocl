@@ -8,27 +8,38 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   WAILS_VERSION: v3.0.0
+  # A repository variable. Installs aren't counted while it's empty.
+  PING_URL: ${{ vars.VOOCL_PING_URL }}
 
 jobs:
-  windows:
-    name: Windows
-    runs-on: windows-latest
+  tag:
+    name: Check the tag
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Check the tag
-        id: tag
-        shell: bash
+      - id: tag
         run: |
           [[ "$GITHUB_REF_NAME" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]] || { echo "::error::Tags look like v1.2.3"; exit 1; }
           echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
           git merge-base --is-ancestor HEAD origin/main || { echo "::error::Only commits on main can be released"; exit 1; }
+
+  windows:
+    name: Windows
+    needs: tag
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.tag.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-go@v7
         with:
@@ -45,10 +56,6 @@ jobs:
 
       - name: Build
         shell: bash
-        env:
-          VERSION: ${{ steps.tag.outputs.version }}
-          # A repository variable. Installs aren't counted while it's empty.
-          PING_URL: ${{ vars.VOOCL_PING_URL }}
         run: |
           sed -i -E "s/\"(file_version|ProductVersion)\": \"[^\"]*\"/\"\1\": \"$VERSION\"/" build/windows/info.json
           wails3 build VERSION="$VERSION" PING_URL="$PING_URL"
@@ -57,11 +64,74 @@ jobs:
         shell: powershell
         run: scripts/install_test.ps1 -Exe bin/voocl.exe
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: bin/voocl.exe
+          if-no-files-found: error
+
+  linux:
+    name: Linux
+    needs: tag
+    # The packages need this system's version of the C library or a newer one.
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: ${{ needs.tag.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev xvfb fuse3
+
+      - name: Install Wails CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@${{ env.WAILS_VERSION }}
+
+      - name: Build
+        run: |
+          wails3 build VERSION="$VERSION" PING_URL="$PING_URL"
+          wails3 package VERSION="$VERSION"
+
+      - name: Test the installer
+        run: scripts/install_test.sh bin deb appimage
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: bin/voocl-linux-amd64.*
+          if-no-files-found: error
+
+  draft:
+    name: Create the draft
+    needs: [tag, windows, linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.tag.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: bin
+          merge-multiple: true
+
       - name: Create the draft
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.tag.outputs.version }}
         run: |
-          scripts/release.ps1 -Exe bin/voocl.exe -Version $env:VERSION -Folder release
+          scripts/release.ps1 -Builds bin -Version $env:VERSION -Folder release
           gh release create "v$env:VERSION" --draft --verify-tag --generate-notes --title "Voocl $env:VERSION" (Get-ChildItem release).FullName

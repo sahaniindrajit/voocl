@@ -18,6 +18,7 @@ Things only the maintainer can provide. Work that needs one of these stops until
 | M4 | Install-ping endpoint: Cloudflare account and Worker URL, set as the repository variable `VOOCL_PING_URL` | Pending, off until then |
 | M4 | winget submission, possible once a release is published | Pending |
 | M4 | Decision: landing page now or README only | Pending |
+| M6 | Flathub submission, possible once a release is published | Pending |
 | Later | Code signing (SignPath Foundation application) | Not started |
 
 ## M1: Core loop (Windows)
@@ -78,9 +79,11 @@ Hold a key, speak, get text pasted.
 
 ## M6: Linux
 
-- [ ] Hotkeys (X11 + Wayland portals), paste, overlay, tray
-- [ ] Secret Service key storage
-- [ ] AppImage, .deb, .rpm, Flathub, install script
+- [x] Hotkeys, paste, overlay, tray on X11
+- [x] Secret Service key storage
+- [x] AppImage, .deb, .rpm, install script
+- [ ] Hotkeys and paste on Wayland, through portals
+- [ ] Flathub (needs an account, see Open inputs)
 
 ## M7: macOS
 

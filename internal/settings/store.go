@@ -55,8 +55,9 @@ func New(opts Options) (*Store, error) {
 	return &Store{path: path, migrations: defaultMigrations()}, nil
 }
 
-// DefaultPath returns the settings file path in the user's config directory
-// (%APPDATA%\Voocl\settings.json on Windows).
+// DefaultPath returns the settings file path in the user's config directory:
+// %APPDATA%\Voocl\settings.json on Windows, ~/.config/Voocl/settings.json on
+// Linux.
 func DefaultPath() (string, error) {
 	dir, err := os.UserConfigDir()
 	if err != nil {

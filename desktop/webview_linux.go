@@ -5,9 +5,10 @@ package desktop
 #include <malloc.h>
 #include <webkit/webkit.h>
 
-// Without this, WebKit keeps the process of a closed page for half an hour, in
-// case it's needed again.
-static void keep_no_processes(void) {
+static void configure(const char *icon) {
+	gtk_window_set_default_icon_name(icon);
+	// Otherwise WebKit keeps the process of a closed page for half an hour, in
+	// case it's needed again.
 	webkit_web_context_set_cache_model(webkit_web_context_get_default(), WEBKIT_CACHE_MODEL_DOCUMENT_VIEWER);
 }
 
@@ -31,7 +32,11 @@ import (
 )
 
 // configureWebView prepares WebKit for the next window.
-func configureWebView() { application.InvokeSync(func() { C.keep_no_processes() }) }
+func configureWebView() {
+	icon := C.CString(appID)
+	defer C.free(unsafe.Pointer(icon))
+	application.InvokeSync(func() { C.configure(icon) })
+}
 
 // releaseWindow ends the page of a closed window. Wails keeps the window in
 // memory, and the page would stay with it.

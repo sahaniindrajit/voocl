@@ -2,7 +2,7 @@
 
 **Open-source, bring-your-own-key voice dictation.** Hold a hotkey, speak, and clean text is pasted into whatever app you're using. No subscription, no word limits — you pay your AI provider directly, or run everything locally for free.
 
-> **Status:** getting ready for the first release on Windows. Linux comes next, then macOS.
+> **Status:** getting ready for the first release on Windows and Linux (X11). Wayland and macOS come next.
 
 ## Install
 
@@ -16,13 +16,21 @@ irm https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install.
 
 This installs Voocl for your user account, without administrator rights, and starts it. Run it again to update. To remove Voocl, go to Windows **Settings → Apps → Installed apps**.
 
-The script checks the download against the release's checksums. You can [read it first](scripts/install.ps1).
-
 With [Scoop](https://scoop.sh):
 
 ```powershell
 scoop install https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl.json
 ```
+
+On Linux, open a terminal and run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install.sh | sh
+```
+
+Debian, Ubuntu, Fedora and openSUSE get a package, which asks for your password. Other systems get an AppImage in `~/.local/bin`. Run it again to update, or with `| sh -s -- --uninstall` to remove Voocl. It needs Ubuntu 24.04, Debian 13, Fedora 40 or something as new, and a desktop session that uses X11 (Xorg).
+
+Both scripts check the download against the release's checksums. You can read them first: [Windows](scripts/install.ps1), [Linux](scripts/install.sh).
 
 ## Why Voocl
 
@@ -52,7 +60,7 @@ Windows reaches full feature parity first, then Linux, then macOS. See [ROADMAP.
 
 ## Development
 
-**Prerequisites:** Go 1.26+, Node.js 22+, a C compiler (on Windows: `winget install BrechtSanders.WinLibs.POSIX.UCRT`, then open a new terminal), and the Wails CLI:
+**Prerequisites:** Go 1.26+, Node.js 22+, a C compiler (on Windows: `winget install BrechtSanders.WinLibs.POSIX.UCRT`, then open a new terminal), on Linux the packages `libgtk-4-dev` and `libwebkitgtk-6.0-dev`, and the Wails CLI:
 
 ```bash
 go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
@@ -80,7 +88,7 @@ Before contributing, read [CONTRIBUTING.md](CONTRIBUTING.md), [docs/ARCHITECTURE
 - Your API keys are stored in your system's secure credential store.
 - Audio and text go only to the provider you choose, or nowhere at all in local mode.
 - History is stored on your computer only, as text.
-- Released versions look for updates on GitHub. They can also count installs, once a day: a random ID, the version of Voocl and of Windows, and nothing else. First-run setup tells you about it, and you can switch it off in Settings.
+- Released versions look for updates on GitHub. They can also count installs, once a day: a random ID, the version of Voocl and of your operating system, and nothing else. First-run setup tells you about it, and you can switch it off in Settings.
 
 ## Credits
 

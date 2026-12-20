@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.sahaniindrajit.voocl</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>Voocl</name>
+  <summary>Voice dictation for every app</summary>
+  <description>
+    <p>Hold a key, speak, and what you said appears where your cursor is, in any app. Voocl removes filler words and fixes punctuation.</p>
+    <p>Use your own OpenAI or Anthropic key, or a local model that needs no account and keeps everything on your computer.</p>
+  </description>
+  <launchable type="desktop-id">io.github.sahaniindrajit.voocl.desktop</launchable>
+  <url type="homepage">https://github.com/sahaniindrajit/voocl</url>
+  <url type="bugtracker">https://github.com/sahaniindrajit/voocl/issues</url>
+  <developer id="io.github.sahaniindrajit">
+    <name>Voocl contributors</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+</component>

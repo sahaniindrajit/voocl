@@ -100,13 +100,13 @@ jobs:
       - name: Install libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev xvfb
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev xvfb fuse3
 
       - name: Install Wails CLI
         run: go install github.com/wailsapp/wails/v3/cmd/wails3@${{ env.WAILS_VERSION }}
 
       - name: Build app
-        run: wails3 build
+        run: wails3 build VERSION=0.0.1
 
       - name: Go vet
         run: go vet ./...
@@ -118,3 +118,9 @@ jobs:
 
       - name: Go tests
         run: go test -race ./...
+
+      - name: Create the packages
+        run: wails3 package VERSION=0.0.1
+
+      - name: Install, update and uninstall
+        run: scripts/install_test.sh bin deb appimage

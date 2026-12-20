@@ -16,6 +16,8 @@ Voocl types what you say. Hold a shortcut, speak, let go, and the text appears w
 
 ## Install
 
+### Windows
+
 You need Windows 10 (version 1809 or newer) or Windows 11.
 
 1. Press the Windows key, type `PowerShell` and press Enter.
@@ -26,6 +28,22 @@ You need Windows 10 (version 1809 or newer) or Windows 11.
    ```
 
 Voocl starts when it's done. It's installed for your user account only and needs no administrator rights. Releases aren't signed yet, so if you download `voocl.exe` with a browser instead, Windows may warn you about an unknown publisher.
+
+### Linux
+
+You need Ubuntu 24.04, Debian 13, Fedora 40 or something as new, with a 64-bit Intel or AMD processor.
+
+Open a terminal, paste this line and press Enter:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install.sh | sh
+```
+
+Debian, Ubuntu, Fedora and openSUSE get a package, which asks for your password. Other systems get an AppImage in `~/.local/bin`.
+
+Voocl works in desktop sessions that use X11. Many systems start a Wayland session by default, where apps can't see shortcuts yet. If your system has both, sign out, click the gear or the session menu on the sign-in screen, and choose the one with **Xorg** or **X11** in its name.
+
+On GNOME, the icon next to the clock needs the extension [AppIndicator](https://extensions.gnome.org/extension/615/appindicator-support/). Ubuntu comes with it. Without it, open Voocl from your apps.
 
 ## Set up
 
@@ -109,26 +127,34 @@ Voocl is free. In OpenAI and Claude mode you pay the provider directly, usually 
 - Your speech and text go only to the provider you chose. In Local mode they go nowhere.
 - Recordings are never saved to disk. If a dictation fails, Voocl keeps that one recording in memory so that you can try again.
 - The history is stored on your computer only, as text, for 30 days. Change that or clear it in **Settings**.
-- API keys are stored in Windows Credential Manager.
+- API keys are stored in Windows Credential Manager, or on Linux in your keyring (GNOME Keyring, KWallet or KeePassXC).
 - To edit a selection, Voocl lets the app copy it for a moment. If you use the clipboard history (`Win+V`), the selected text can show up there.
-- Released versions look for updates on GitHub. They can also count installs: once a day a random ID, the version of Voocl and of Windows, and nothing else. You can switch that off in **Settings**.
+- Released versions look for updates on GitHub. They can also count installs: once a day a random ID, the version of Voocl and of your operating system, and nothing else. You can switch that off in **Settings**.
 
 ## When something doesn't work
 
-**"Copied. Press Ctrl+V to paste."** Windows doesn't let Voocl type into apps that run as administrator, and there has to be an app to paste into. The text is on your clipboard.
+**"Copied. Press Ctrl+V to paste."** There has to be an app to paste into, and Windows doesn't let Voocl type into apps that run as administrator. The text is on your clipboard.
 
 **"Your OpenAI key was rejected."** Check that the key is complete and still active on the provider's website, then replace it in Settings.
 
 **"OpenAI rate limit or quota reached."** Usually your account has no credit left. Add some on the provider's website, then press **Retry**: your recording is still there.
 
-**"No microphone found", or nothing is written:** open Windows **Settings → Privacy & security → Microphone** and allow desktop apps to use it. Then test it in Voocl's Settings.
+**"No microphone found", or nothing is written:** on Windows, open **Settings → Privacy & security → Microphone** and allow desktop apps to use it. On Linux, check the input in your sound settings. Then test it in Voocl's Settings.
 
-**The shortcut does nothing:** another app may use it. Choose a different one in Settings.
+**The shortcut does nothing:** another app may use it. Choose a different one in Settings. On Linux, also check that your session uses X11: `echo $XDG_SESSION_TYPE` says `x11`.
 
-**Anything else:** [report a problem](https://github.com/sahaniindrajit/voocl/issues) and attach the log files from `%LOCALAPPDATA%\Voocl\logs`. They never contain your text or your keys.
+**Anything else:** [report a problem](https://github.com/sahaniindrajit/voocl/issues) and attach the log files from `%LOCALAPPDATA%\Voocl\logs` (Linux: `~/.local/share/Voocl/logs`). They never contain your text or your keys.
 
 ## Update and uninstall
 
-If you installed Voocl with the command above, it downloads new versions by itself and installs them when you choose **Restart to update** in the tray menu. Running the command again updates it too.
+On Windows, and as an AppImage on Linux, Voocl downloads new versions by itself and installs them when you choose **Restart to update** in the tray menu. Running the install command again updates it too. The packages for Debian, Ubuntu, Fedora and openSUSE are only updated that way.
 
-To remove it, go to Windows **Settings → Apps → Installed apps**, find Voocl and choose **Uninstall**. It asks whether to delete your settings, history and keys as well.
+To remove it on Windows, go to **Settings → Apps → Installed apps**, find Voocl and choose **Uninstall**. It asks whether to delete your settings, history and keys as well.
+
+On Linux, run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install.sh | sh -s -- --uninstall
+```
+
+Your settings, history and the speech model stay, and the script shows how to delete them.

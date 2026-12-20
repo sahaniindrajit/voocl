@@ -34,11 +34,12 @@ This file is the summary. When it and the documents above disagree, the document
 
 ### Developing from Linux
 
-Remote sessions usually run on Linux, but Voocl is Windows-first, and building the full app on Linux needs GTK/WebKit, which isn't installed.
+Remote sessions usually run on Linux without GTK and WebKit, which the full app needs (`libgtk-4-dev`, `libwebkitgtk-6.0-dev`). Core logic builds and runs without them.
 
-- **Can't run the app.** Never claim something was tested by hand. Manual testing is done by the maintainer on Windows.
+- **Never claim something was tested by hand** if it wasn't. Manual testing on Windows is done by the maintainer.
+- Tests of X11 code need `Xvfb` and start their own server.
 - Every package with OS-specific code must also compile on Linux: add a `_other.go` file (`//go:build !windows`) whose functions return `ErrUnsupported`, so tests for shared logic run anywhere.
-- Install the Wails CLI without cgo, since GTK isn't available: `CGO_ENABLED=0 go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0`.
+- Without GTK, install the Wails CLI without cgo: `CGO_ENABLED=0 go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0`.
 - Checks to run on Linux:
 
   ```bash

@@ -5,9 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"os"
-	"path/filepath"
-	"strings"
+	"slices"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/updater"
@@ -33,9 +31,7 @@ func newReleases(u *updater.Updater, version string) (*releases, error) {
 		BaseURL:       testURL("VOOCL_UPDATE_URL"),
 		ChecksumAsset: checksums,
 		HTTPClient:    &http.Client{Timeout: updateLimit},
-		AssetMatcher: func(req updater.CheckRequest, assets []github.ReleaseAsset) int {
-			return findAsset(req.Platform, assets)
-		},
+		AssetMatcher:  func(_ updater.CheckRequest, assets []github.ReleaseAsset) int { return findAsset(assets) },
 	})
 	if err != nil {
 		return nil, fmt.Errorf("set up updates: %w", err)
@@ -48,13 +44,8 @@ func newReleases(u *updater.Updater, version string) (*releases, error) {
 
 // findAsset returns the index of the app for this system, or -1. Releases are
 // built for 64-bit Intel and AMD; Windows on ARM runs those too.
-func findAsset(platform string, assets []github.ReleaseAsset) int {
-	for i, a := range assets {
-		if strings.HasPrefix(a.Name, "voocl-"+platform+"-amd64") {
-			return i
-		}
-	}
-	return -1
+func findAsset(assets []github.ReleaseAsset) int {
+	return slices.IndexFunc(assets, func(a github.ReleaseAsset) bool { return a.Name == updateFile })
 }
 
 // Check implements update.Source.
@@ -80,10 +71,10 @@ func (r *releases) Download(ctx context.Context) error {
 	return nil
 }
 
-// startUpdates looks for new versions until ctx is canceled. Only for copies
-// from the install script: others are updated the way they were installed.
+// startUpdates looks for new versions until ctx is canceled, if this copy
+// updates itself.
 func (d *desktop) startUpdates(ctx context.Context) {
-	if d.opts.Version == DevVersion || !installedByScript() {
+	if d.opts.Version == DevVersion || !updatesItself() {
 		return
 	}
 	source, err := newReleases(d.app.Updater, d.opts.Version)
@@ -103,17 +94,6 @@ func (d *desktop) onUpdateReady(version string) {
 	d.tray.changed()
 }
 
-// installedByScript reports whether this is the copy that scripts/install.ps1
-// puts in place.
-func installedByScript() bool {
-	exe, err := os.Executable()
-	if err != nil {
-		return false
-	}
-	local, err := os.UserCacheDir()
-	return err == nil && strings.EqualFold(exe, filepath.Join(local, "Programs", appName, "voocl.exe"))
-}
-
 // UpdateReady returns the version that RestartToUpdate installs, or "".
 func (d *desktop) UpdateReady() string {
 	if d.updates == nil {
@@ -125,7 +105,7 @@ func (d *desktop) UpdateReady() string {
 // RestartToUpdate ends Voocl, installs the new version and starts it.
 func (d *desktop) RestartToUpdate(ctx context.Context) error {
 	d.log.Info("updating", "version", d.UpdateReady())
-	if err := d.app.Updater.Restart(ctx); err != nil {
+	if err := startOutside(func() error { return d.app.Updater.Restart(ctx) }); err != nil {
 		return fmt.Errorf("restart to update: %w", err)
 	}
 	return nil

@@ -1,0 +1,10 @@
+# Ubuntu only lets programs with a profile create sandboxes, which WebKit does
+# for Voocl's window. This one allows that and restricts nothing.
+abi <abi/4.0>,
+include <tunables/global>
+
+profile voocl /usr/bin/voocl flags=(unconfined) {
+  userns,
+
+  include if exists <local/voocl>
+}

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Voocl
+GenericName=Voice dictation
+Comment=Hold a key, speak, and the text appears in any app
+Exec=voocl
+Icon=io.github.sahaniindrajit.voocl
+Terminal=false
+Categories=Utility;Accessibility;
+Keywords=dictation;voice;speech;transcribe;microphone;
+StartupWMClass=io.github.sahaniindrajit.voocl
