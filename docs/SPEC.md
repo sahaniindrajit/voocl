@@ -92,6 +92,10 @@ Applies in OpenAI and Claude modes. Output is plain text only.
 | **Clean** (default) | Remove filler words and stutters, remove accidental repetitions, apply self-corrections, fix punctuation and capitalisation, turn spoken lists into lists, format numbers, emails and phone numbers, convert spoken punctuation ("comma", "new line"). **Keep the user's words and tone.** Don't rephrase, summarise or add content. |
 | **Formal** | Everything in Clean, plus rewrite into clear, professional, grammatically complete sentences. Keep meaning and all facts. Don't add greetings, sign-offs or new information. |
 
+### Styles for apps
+
+An app can have its own style (`appStyles`), chosen on the Style page from the apps that are open. Voocl looks at which app has the focus when the recording starts, and only at the program, never at what's in its window. Store apps count as themselves, not as the window frame Windows puts around them. All other apps get the general style.
+
 ### Programming terms
 
 Off by default, on the Style page. Adds a rule to the prompt, for Clean and Formal: spoken code is typed the way it's written. "Camel case user name" becomes `userName`, "git commit dash m" becomes `git commit -m`, "index dot ts" becomes `index.ts`. Ordinary sentences stay as they are. Needs an AI mode, like all cleanup.
@@ -190,6 +194,7 @@ Stored in `%APPDATA%\Voocl\settings.json`. Missing fields take defaults; unknown
   "version": 1,
   "mode": "local",
   "style": "clean",
+  "appStyles": [],
   "programming": false,
   "translateTo": "",
   "models": {
@@ -215,6 +220,7 @@ Stored in `%APPDATA%\Voocl\settings.json`. Missing fields take defaults; unknown
 
 - `mode` defaults to `local`, and first-run setup changes it when the user adds a key.
 - A value outside the allowed set (unknown `mode`, `style` or `translateTo`, retention under 1 day) is replaced with its default when loading.
+- An entry of `appStyles` without a program or with an unknown style is dropped.
 - An empty model ID is replaced with the default, also when the user clears the field in Settings.
 - If the file isn't valid JSON, the app starts with defaults and logs the problem. The broken file is replaced on the next save.
 - A file from a newer version of Voocl is read as far as possible. Saving writes the current version.
@@ -259,7 +265,7 @@ Stored in SQLite. One row per completed dictation:
 | `cost_usd` | Estimated, computed at save time from the price table |
 | `words` | Word count of `final_text` |
 | `latency_ms` | Release to paste |
-| `app_name` | Optional, for per-app styles later; empty in v1 |
+| `app_name` | The app the user dictated into, such as "Slack"; empty if unknown |
 
 - Never stores audio.
 - Rows older than `historyRetentionDays` are deleted on startup and once a day.

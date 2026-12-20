@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -197,7 +198,7 @@ func TestUpdateSettings(t *testing.T) {
 			if err := h.UpdateSettings(t.Context(), tt.change); err == nil || Message(err) != tt.want {
 				t.Errorf("UpdateSettings() = %v, message %q, want %q", err, Message(err), tt.want)
 			}
-			if h.Settings() != before {
+			if !reflect.DeepEqual(h.Settings(), before) {
 				t.Error("the settings changed anyway")
 			}
 		})

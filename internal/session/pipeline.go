@@ -20,7 +20,7 @@ import (
 func (s *Session) transcribe(ctx context.Context, clip audio.Clip) {
 	s.state = StateTranscribing
 	s.publish(Update{})
-	s.result = &Result{Mode: s.setup.Mode, Style: settings.StyleRaw, Audio: clip.Duration()}
+	s.result = &Result{App: s.setup.App, Mode: s.setup.Mode, Style: settings.StyleRaw, Audio: clip.Duration()}
 	gen, setup := s.gen, s.setup
 	s.work(ctx, func(ctx context.Context) {
 		res, err := setup.Transcriber.Transcribe(ctx, clip, provider.TranscribeOptions{Dictionary: setup.Dictionary})

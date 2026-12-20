@@ -15,8 +15,9 @@ export function DictationDetails({ entry }: { entry: Dictation }) {
         </p>
       )}
       <p>
-        {count(entry.words, "word")} in {duration(entry.audioSeconds)}, ready{" "}
-        {(entry.latencyMs / 1000).toFixed(1)} s after you stopped. {modeNames[entry.mode]} mode
+        {count(entry.words, "word")} in {duration(entry.audioSeconds)}
+        {entry.app === "" ? "" : `, in ${entry.app}`}, ready {(entry.latencyMs / 1000).toFixed(1)} s
+        after you stopped. {modeNames[entry.mode]} mode
         {cleaned ? `, ${styleNames[entry.style]} style` : ""}. Estimated cost {cost(entry.costUsd)}.
       </p>
       <p className="select-text">

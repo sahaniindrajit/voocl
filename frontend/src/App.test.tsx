@@ -18,6 +18,7 @@ function dictation(id: number, text: string): Dictation {
     id,
     text,
     raw: `um ${text}`,
+    app: "Slack",
     createdAt: Date.now(),
     mode: Mode.ModeOpenAI,
     style: Style.StyleClean,
@@ -75,6 +76,33 @@ describe("history", () => {
 
     await user.click(screen.getByRole("button", { name: "More" }));
     expect(screen.getByText("um Book the dentist")).toBeTruthy();
+    expect(screen.getByText(/in Slack/)).toBeTruthy();
+  });
+});
+
+describe("style", () => {
+  it("chooses a style for one app and goes back", async () => {
+    const user = await open("/style");
+    await user.click(await screen.findByRole("combobox", { name: "Add an app" }));
+    await user.click(await screen.findByRole("option", { name: "Slack" }));
+    await user.click(await screen.findByRole("combobox", { name: "Style in Slack" }));
+    await user.click(await screen.findByRole("option", { name: "Raw" }));
+    await waitFor(() => {
+      expect(app.data.state.settings.appStyles).toEqual([
+        { app: "slack.exe", name: "Slack", style: Style.StyleRaw },
+      ]);
+    });
+    await user.click(screen.getByRole("button", { name: "Use the normal style in Slack" }));
+    await waitFor(() => {
+      expect(app.data.state.settings.appStyles).toEqual([]);
+    });
+  });
+
+  it("offers nothing that needs AI in Local mode", async () => {
+    app.data.state.settings.mode = Mode.ModeLocal;
+    await open("/style");
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.queryByRole("switch")).toBeNull();
   });
 });
 

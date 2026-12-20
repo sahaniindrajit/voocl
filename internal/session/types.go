@@ -112,7 +112,9 @@ type Update struct {
 // Setup is what one dictation works with. It's requested again for every
 // dictation, so changed settings apply to the next one.
 type Setup struct {
-	Mode        settings.Mode
+	Mode settings.Mode
+	// App is the name of the app the user dictates into, if known.
+	App         string
 	Transcriber Transcriber
 	// Style is the style to apply. settings.StyleRaw skips the Cleaner.
 	Style settings.Style
@@ -142,7 +144,9 @@ func (s Setup) validate() error {
 type Result struct {
 	// Raw is the transcript and Final the text the user got.
 	Raw, Final string
-	Mode       settings.Mode
+	// App is the name of the app the user dictated into, if known.
+	App  string
+	Mode settings.Mode
 	// Style is the style that was applied: raw if cleanup failed.
 	Style settings.Style
 	// TranscribeModel and CleanupModel are the models used. CleanupModel is

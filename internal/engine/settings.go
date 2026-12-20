@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/sahaniindrajit/voocl/internal/activeapp"
 	"github.com/sahaniindrajit/voocl/internal/hotkey"
 	"github.com/sahaniindrajit/voocl/internal/settings"
 )
@@ -126,3 +127,6 @@ func (e *Engine) CaptureShortcut(ctx context.Context) (shortcut, usedFor string,
 	}
 	return s.String(), s.UsedFor(), nil
 }
+
+// OpenApps returns the apps with a window, to choose a style for.
+func (e *Engine) OpenApps() []activeapp.App { return e.parts.openApps() }

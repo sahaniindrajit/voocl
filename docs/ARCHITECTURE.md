@@ -104,6 +104,7 @@ voocl/
 │   │   ├── openai/         # transcription + completions
 │   │   ├── anthropic/      # completions
 │   │   └── parakeet/       # Transcriber via sherpa-onnx, in a helper process
+│   ├── activeapp/          # which app has the focus, which are open
 │   ├── cleanup/            # styles, prompts, checks on replies
 │   ├── database/           # opens the SQLite file, migrations
 │   ├── textrules/          # dictionary, snippets and replacements

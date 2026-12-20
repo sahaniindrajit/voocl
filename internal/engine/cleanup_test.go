@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sahaniindrajit/voocl/internal/activeapp"
+	"github.com/sahaniindrajit/voocl/internal/history"
 	"github.com/sahaniindrajit/voocl/internal/settings"
 )
 
@@ -44,5 +46,29 @@ func TestCleanupSettings(t *testing.T) {
 				t.Errorf("the prompt doesn't say %q", tt.says)
 			}
 		})
+	}
+}
+
+func TestStylePerApp(t *testing.T) {
+	h := start(t, func(h *harness) {
+		useMode(settings.ModeOpenAI)(h)
+		h.sys.app = activeapp.App{ID: "slack.exe", Name: "Slack"}
+	})
+	styles := []settings.AppStyle{{App: "slack.exe", Name: "Slack", Style: settings.StyleRaw}}
+	if err := h.UpdateSettings(t.Context(), func(s *settings.Settings) { s.AppStyles = styles }); err != nil {
+		t.Fatal(err)
+	}
+	h.dictate()
+	h.sys.with(func() { h.sys.app = activeapp.App{ID: "word.exe", Name: "Word"} })
+	h.dictate()
+	entries, err := h.History(t.Context(), history.Query{Limit: 10})
+	if err != nil || len(entries) != 2 {
+		t.Fatalf("history = %+v, %v", entries, err)
+	}
+	if e := entries[1]; e.Style != settings.StyleRaw || e.AppName != "Slack" {
+		t.Errorf("in Slack: style %q, app %q", e.Style, e.AppName)
+	}
+	if e := entries[0]; e.Style != settings.StyleClean || e.AppName != "Word" {
+		t.Errorf("in Word: style %q, app %q", e.Style, e.AppName)
 	}
 }
