@@ -25,6 +25,7 @@ export function createFakeApp() {
         handsFree: ["Ctrl+Alt+Space"],
         pasteLast: [],
         copyLast: [],
+        editSelection: ["Alt+Shift+E"],
       },
       microphoneId: "",
       sounds: true,

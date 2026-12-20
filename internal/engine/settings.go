@@ -79,10 +79,16 @@ func (e *ShortcutError) message() string {
 	if errors.Is(e.Err, errRequired) {
 		return "Push-to-talk needs a shortcut."
 	}
+	if errors.Is(e.Err, errNeedsKey) {
+		return "Add another key to it, such as a letter or Space."
+	}
 	return "Use at least two of Ctrl, Alt, Shift and Win, or one of them with another key."
 }
 
-var errRequired = errors.New("shortcut is required")
+var (
+	errRequired = errors.New("shortcut is required")
+	errNeedsKey = errors.New("shortcut has only modifiers")
+)
 
 // bindings parses and checks the shortcuts.
 func bindings(s settings.Shortcuts) (hotkey.Bindings, error) {
@@ -92,14 +98,21 @@ func bindings(s settings.Shortcuts) (hotkey.Bindings, error) {
 		name  string
 		texts []string
 		into  *[]hotkey.Shortcut
+		// held actions last while the shortcut is held. Only they can do
+		// with modifiers alone: Ctrl+Shift+T must not count as Ctrl+Shift.
+		held bool
 	}{
-		{"pushToTalk", s.PushToTalk, &b.PushToTalk},
-		{"handsFree", s.HandsFree, &b.HandsFree},
-		{"pasteLast", s.PasteLast, &b.PasteLast},
-		{"copyLast", s.CopyLast, &b.CopyLast},
+		{"pushToTalk", s.PushToTalk, &b.PushToTalk, true},
+		{"handsFree", s.HandsFree, &b.HandsFree, false},
+		{"pasteLast", s.PasteLast, &b.PasteLast, false},
+		{"copyLast", s.CopyLast, &b.CopyLast, false},
+		{"editSelection", s.EditSelection, &b.EditSelection, true},
 	} {
 		for _, text := range a.texts {
 			shortcut, err := hotkey.Parse(text)
+			if err == nil && shortcut.Key == 0 && !a.held {
+				err = errNeedsKey
+			}
 			if err != nil {
 				return b, &ShortcutError{Action: a.name, Err: err}
 			}

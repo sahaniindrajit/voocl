@@ -7,6 +7,8 @@ import (
 
 	"github.com/sahaniindrajit/voocl/internal/activeapp"
 	"github.com/sahaniindrajit/voocl/internal/history"
+	"github.com/sahaniindrajit/voocl/internal/hotkey"
+	"github.com/sahaniindrajit/voocl/internal/overlay"
 	"github.com/sahaniindrajit/voocl/internal/settings"
 )
 
@@ -99,5 +101,37 @@ func TestMuteMediaSetting(t *testing.T) {
 	h.dictate()
 	if want := []string{"tone 0", "mute", "restore", "tone 1"}; !slices.Equal(h.sys.sounds, want) {
 		t.Errorf("switched on: %q, want %q", h.sys.sounds, want)
+	}
+}
+
+func TestEditSelection(t *testing.T) {
+	edit := func(h *harness) overlay.View {
+		h.onHotkey(hotkey.EventEditDown)
+		h.onHotkey(hotkey.EventLock) // fakes have no time to hold a key
+		h.onHotkey(hotkey.EventHandsFree)
+		return h.waitIdle()
+	}
+	for _, mode := range []settings.Mode{settings.ModeOpenAI, settings.ModeClaude} {
+		h := start(t, useMode(mode))
+		if v := edit(h); v.Message != "Select some text first." || !v.CanRetry {
+			t.Errorf("%s without a selection: %+v", mode, v)
+		}
+		h.sys.with(func() { h.sys.selected = "The old text." })
+		if v := edit(h); v.Phase != overlay.Done {
+			t.Errorf("%s: %+v, want done", mode, v)
+		}
+		request := h.server.requests[len(h.server.requests)-1]
+		if !strings.Contains(request, "The old text.") || !strings.Contains(request, "You edit text") {
+			t.Errorf("%s: the model got %s", mode, request)
+		}
+		entries, err := h.History(t.Context(), history.Query{Limit: 1})
+		if err != nil || len(entries) != 1 || entries[0].Style != settings.StyleEdit {
+			t.Errorf("%s: history = %+v, %v", mode, entries, err)
+		}
+	}
+	local := start(t, nil)
+	local.onHotkey(hotkey.EventEditDown)
+	if v := local.waitIdle(); v.Message != "Editing by voice needs OpenAI or Claude mode." {
+		t.Errorf("local mode: %+v", v)
 	}
 }

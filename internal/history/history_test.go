@@ -168,3 +168,11 @@ func TestDeleteAndClearLeaveNoText(t *testing.T) {
 		}
 	}
 }
+
+func TestEditsCountSpokenWords(t *testing.T) {
+	s, _, _ := testStore(t)
+	e, err := s.Add(t.Context(), Entry{Raw: "make it shorter", Final: strings.Repeat("word ", 50), Style: settings.StyleEdit})
+	if err != nil || e.Words != 3 {
+		t.Errorf("Add() counts %d words, %v, want the 3 spoken ones", e.Words, err)
+	}
+}

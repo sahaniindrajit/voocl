@@ -41,7 +41,8 @@ func (e *Engine) setup(context.Context) (session.Setup, error) {
 		if err != nil {
 			return s, err
 		}
-		s.Transcriber, s.Cleaner = client, cleanup.New(client)
+		cleaner := cleanup.New(client)
+		s.Transcriber, s.Cleaner, s.Editor = client, cleaner, cleaner
 	case settings.ModeClaude:
 		key, err := e.key(keystore.Anthropic)
 		if err != nil {
@@ -54,7 +55,8 @@ func (e *Engine) setup(context.Context) (session.Setup, error) {
 		if err != nil {
 			return s, err
 		}
-		s.Transcriber, s.Cleaner = e.parts.speech, cleanup.New(client)
+		cleaner := cleanup.New(client)
+		s.Transcriber, s.Cleaner, s.Editor = e.parts.speech, cleaner, cleaner
 	default:
 		if err := e.localReady(); err != nil {
 			return s, err

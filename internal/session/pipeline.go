@@ -22,17 +22,29 @@ func (s *Session) transcribe(ctx context.Context, clip audio.Clip) {
 	s.state = StateTranscribing
 	s.publish(Update{})
 	s.result = &Result{App: s.setup.App, Mode: s.setup.Mode, Style: settings.StyleRaw, Audio: clip.Duration()}
-	gen, setup := s.gen, s.setup
+	e, setup, editing := transcribed{gen: s.gen, clip: clip}, s.setup, s.editing
 	s.work(ctx, func(ctx context.Context) {
-		res, err := setup.Transcriber.Transcribe(ctx, clip, provider.TranscribeOptions{Dictionary: setup.Dictionary})
-		s.deliver(transcribed{gen: gen, clip: clip, res: res, err: err})
+		ctx, cancel := context.WithCancel(ctx)
+		defer cancel()
+		var selecting sync.WaitGroup
+		if editing {
+			selecting.Go(func() { e.selection, e.selectErr = s.readSelection(ctx, cancel) })
+		}
+		e.res, e.err = setup.Transcriber.Transcribe(ctx, clip, provider.TranscribeOptions{Dictionary: setup.Dictionary})
+		selecting.Wait()
+		s.deliver(e)
 	})
 }
 
 func (s *Session) onTranscribed(ctx context.Context, e transcribed) {
 	s.endWork()
+	if e.selectErr != nil {
+		s.keep(e.clip)
+		s.fail(e.selectErr)
+		return
+	}
 	if e.err != nil {
-		s.kept = &e.clip
+		s.keep(e.clip)
 		s.fail(fmt.Errorf("transcribe: %w", e.err))
 		return
 	}
@@ -44,6 +56,10 @@ func (s *Session) onTranscribed(ctx context.Context, e transcribed) {
 	}
 	s.result.Raw = text
 	s.result.TranscribeModel = e.res.Model
+	if s.editing {
+		s.edit(ctx, e, text)
+		return
+	}
 	if s.setup.PressEnter {
 		text, s.enter = cutEnter(text)
 	}

@@ -47,7 +47,11 @@ func NewStore(db *sql.DB, c clock.Clock) *Store { return &Store{db: db, clock: c
 // word count and cost.
 func (s *Store) Add(ctx context.Context, e Entry) (Entry, error) {
 	e.CreatedAt = s.clock.Now()
-	e.Words = len(strings.Fields(e.Final))
+	spoken := e.Final
+	if e.Style == settings.StyleEdit {
+		spoken = e.Raw // the rest was there before
+	}
+	e.Words = len(strings.Fields(spoken))
 	e.CostUSD, _ = usage.Cost(e.TranscribeModel, e.Audio, e.CleanupModel, e.InputTokens, e.OutputTokens)
 
 	tx, err := s.db.BeginTx(ctx, nil)

@@ -3,6 +3,7 @@ package paste
 import (
 	"bytes"
 	"context"
+	"errors"
 	"os"
 	"strings"
 	"testing"
@@ -112,6 +113,38 @@ func TestPasteIntoRealWindow(t *testing.T) {
 	if got := wintest.Text(hwnd); got != text {
 		t.Errorf("text box = %q, want %q", got, text)
 	}
+}
+
+func TestSelectionOfRealWindow(t *testing.T) {
+	wintest.LockDesktop(t)
+	hwnd := wintest.OpenTextBox(t)
+	p, err := New(Options{Clock: clock.Real()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close(t.Context())
+	if err := p.sys.setText(t.Context(), "mine", false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.Paste(t.Context(), "Längerer Text\nund mehr"); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "the text", func() bool { return strings.HasSuffix(wintest.Text(hwnd), "mehr") })
+	if got, err := p.Selection(t.Context()); !errors.Is(err, ErrNoSelection) {
+		t.Errorf("Selection() = %q, %v, want ErrNoSelection", got, err)
+	}
+	wintest.SelectAll(hwnd)
+	if got, err := p.Selection(t.Context()); err != nil || got != "Längerer Text\nund mehr" {
+		t.Errorf("Selection() = %q, %v", got, err)
+	}
+	if got := clipboardText(t); got != "mine" {
+		t.Errorf("clipboard = %q, want mine", got)
+	}
+	// Pasting replaces what's selected.
+	if _, err := p.Paste(t.Context(), "Kurz"); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "the new text", func() bool { return wintest.Text(hwnd) == "Kurz" })
 }
 
 func TestPasteLineBreaks(t *testing.T) {

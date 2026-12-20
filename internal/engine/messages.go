@@ -4,10 +4,13 @@ import (
 	"errors"
 
 	"github.com/sahaniindrajit/voocl/internal/audio"
+	"github.com/sahaniindrajit/voocl/internal/cleanup"
 	"github.com/sahaniindrajit/voocl/internal/hotkey"
 	"github.com/sahaniindrajit/voocl/internal/keystore"
 	"github.com/sahaniindrajit/voocl/internal/localmodel"
+	"github.com/sahaniindrajit/voocl/internal/paste"
 	"github.com/sahaniindrajit/voocl/internal/provider"
+	"github.com/sahaniindrajit/voocl/internal/session"
 	"github.com/sahaniindrajit/voocl/internal/textrules"
 )
 
@@ -52,6 +55,10 @@ func Message(err error) string {
 		{textrules.ErrDuplicate, "That's already in the list."},
 		{textrules.ErrEmpty, "Enter at least one letter or digit."},
 		{textrules.ErrNoText, "Enter the text to insert."},
+		{session.ErrNoEditor, "Editing by voice needs OpenAI or Claude mode."},
+		{paste.ErrNoSelection, "Select some text first."},
+		{paste.ErrSelectionTooLong, "Select less text, at most 20,000 characters."},
+		{cleanup.ErrUnusable, "That edit didn't work. Your text is unchanged."},
 		{hotkey.ErrUnsupported, "Shortcuts aren't available on this system yet."},
 	} {
 		if errors.Is(err, m.err) {
