@@ -7,13 +7,15 @@ type Shortcuts struct {
 	HandsFree  []string `json:"handsFree"`
 	PasteLast  []string `json:"pasteLast"`
 	CopyLast   []string `json:"copyLast"`
+	// EditSelection edits the selected text by voice.
+	EditSelection []string `json:"editSelection"`
 }
 
 // DefaultShortcuts returns Voocl's own shortcuts (docs/SPEC.md §2).
 func DefaultShortcuts() Shortcuts {
 	return Shortcuts{
 		PushToTalk: []string{"Ctrl+Alt"}, HandsFree: []string{"Ctrl+Alt+Space"},
-		PasteLast: []string{"Alt+Shift+Z"}, CopyLast: []string{},
+		PasteLast: []string{"Alt+Shift+Z"}, CopyLast: []string{}, EditSelection: []string{"Alt+Shift+E"},
 	}
 }
 

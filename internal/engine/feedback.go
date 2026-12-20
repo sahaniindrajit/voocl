@@ -19,6 +19,8 @@ func (e *Engine) onHotkey(ev hotkey.Event) {
 	inputs := map[hotkey.Event]session.Input{
 		hotkey.EventPushToTalkDown: session.InputPushToTalkDown,
 		hotkey.EventPushToTalkUp:   session.InputPushToTalkUp,
+		hotkey.EventEditDown:       session.InputEditDown,
+		hotkey.EventEditUp:         session.InputEditUp,
 		hotkey.EventLock:           session.InputLock,
 		hotkey.EventHandsFree:      session.InputHandsFree,
 		hotkey.EventPasteLast:      session.InputPasteLast,

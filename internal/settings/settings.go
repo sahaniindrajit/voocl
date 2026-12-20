@@ -28,6 +28,9 @@ const (
 	StyleRaw    Style = "raw"
 	StyleClean  Style = "clean"
 	StyleFormal Style = "formal"
+	// StyleEdit marks edits of selected text in the history. It can't be
+	// chosen.
+	StyleEdit Style = "edit"
 )
 
 // Models holds the model IDs used by each provider.

@@ -42,6 +42,12 @@ export function SettingsPage() {
       <Setting name="Hands-free" hint="Press to start, press again to stop. Stops after 5 minutes.">
         <ShortcutField action="handsFree" name="hands-free" optional several />
       </Setting>
+      <Setting
+        name="Edit selection"
+        hint="Select text, hold, and say what to change. Needs OpenAI or Claude mode."
+      >
+        <ShortcutField action="editSelection" name="edit selection" optional />
+      </Setting>
       <Setting name="Paste last">
         <ShortcutField action="pasteLast" name="paste last" optional />
       </Setting>

@@ -12,6 +12,10 @@ type Event string
 const (
 	EventPushToTalkDown Event = "push-to-talk-down"
 	EventPushToTalkUp   Event = "push-to-talk-up"
+	// EventEditDown and EventEditUp are like push-to-talk, to say how to edit
+	// the selected text.
+	EventEditDown Event = "edit-down"
+	EventEditUp   Event = "edit-up"
 	// EventLock is Space pressed while holding push-to-talk.
 	EventLock      Event = "lock"
 	EventHandsFree Event = "hands-free"
@@ -34,10 +38,11 @@ const (
 
 // Bindings maps actions to shortcuts. An action can have several.
 type Bindings struct {
-	PushToTalk []Shortcut
-	HandsFree  []Shortcut
-	PasteLast  []Shortcut
-	CopyLast   []Shortcut
+	PushToTalk    []Shortcut
+	HandsFree     []Shortcut
+	PasteLast     []Shortcut
+	CopyLast      []Shortcut
+	EditSelection []Shortcut
 }
 
 // result says what to do with a key event.
@@ -61,8 +66,9 @@ type matcher struct {
 	held    map[Key]Modifiers // physical modifier keys currently held
 	swallow map[Key]time.Time // keys hidden from apps until released, with their last key-down
 
-	talking     bool // a push-to-talk shortcut is held
+	talking     bool // a push-to-talk or edit shortcut is held
 	talkWith    Shortcut
+	talkUp      Event // reported when it's released
 	talkStarted time.Time
 
 	capture *capture
@@ -87,7 +93,7 @@ func (m *matcher) needsMouse() bool {
 	if m.capture != nil {
 		return true
 	}
-	for _, list := range [][]Shortcut{m.bindings.PushToTalk, m.bindings.HandsFree, m.bindings.PasteLast, m.bindings.CopyLast} {
+	for _, list := range [][]Shortcut{m.bindings.PushToTalk, m.bindings.HandsFree, m.bindings.PasteLast, m.bindings.CopyLast, m.bindings.EditSelection} {
 		if slices.ContainsFunc(list, func(s Shortcut) bool { return s.Key.IsMouse() }) {
 			return true
 		}
@@ -127,15 +133,14 @@ func (m *matcher) handleModifier(key Key, mod Modifiers, down bool, now time.Tim
 	switch {
 	case m.talking && m.mods&m.talkWith.Mods != m.talkWith.Mods:
 		m.talking = false
-		r.emit(EventPushToTalkUp)
-	case m.talking && down && !wasHeld && m.talkWith.Key == 0 && m.mods != m.talkWith.Mods:
-		m.abortTalk(&r, now)
-	case !m.talking && down && !wasHeld:
-		for _, s := range m.bindings.PushToTalk {
-			if s.Key == 0 && s.Mods == m.mods {
-				m.startTalk(&r, s, now)
-				break
-			}
+		r.emit(m.talkUp)
+	case down && !wasHeld:
+		pressed := Shortcut{Mods: m.mods}
+		if m.talking && m.talkWith.Key == 0 && m.talkWith != pressed {
+			m.abortTalk(&r, now)
+		}
+		if !m.talking {
+			m.startTalk(&r, pressed, now)
 		}
 	}
 	return r
@@ -160,7 +165,11 @@ func (m *matcher) handleKeyDown(key Key, now time.Time) result {
 	case m.talking && key == KeySpace && m.mods == m.talkWith.Mods:
 		r.emit(EventLock)
 		m.talking = false
-	case slices.Contains(m.bindings.PushToTalk, pressed):
+	case slices.Contains(m.bindings.PushToTalk, pressed), slices.Contains(m.bindings.EditSelection, pressed):
+		// The push-to-talk shortcut may be the start of this one.
+		if m.talking && m.talkWith.Key == 0 {
+			m.abortTalk(&r, now)
+		}
 		if !m.talking {
 			m.startTalk(&r, pressed, now)
 		}
@@ -184,7 +193,7 @@ func (m *matcher) handleKeyUp(key Key) result {
 	var r result
 	if m.talking && m.talkWith.Key == key {
 		m.talking = false
-		r.emit(EventPushToTalkUp)
+		r.emit(m.talkUp)
 	}
 	if _, ok := m.swallow[key]; ok {
 		delete(m.swallow, key)
@@ -193,12 +202,22 @@ func (m *matcher) handleKeyUp(key Key) result {
 	return r
 }
 
-func (m *matcher) startTalk(r *result, s Shortcut, now time.Time) {
+// startTalk starts the held action that pressed belongs to, if any.
+func (m *matcher) startTalk(r *result, pressed Shortcut, now time.Time) {
+	switch {
+	case slices.Contains(m.bindings.PushToTalk, pressed):
+		m.talkUp = EventPushToTalkUp
+		r.emit(EventPushToTalkDown)
+	case slices.Contains(m.bindings.EditSelection, pressed):
+		m.talkUp = EventEditUp
+		r.emit(EventEditDown)
+	default:
+		return
+	}
 	m.talking = true
-	m.talkWith = s
+	m.talkWith = pressed
 	m.talkStarted = now
-	r.emit(EventPushToTalkDown)
-	r.mask = s.Mods&(ModAlt|ModWin) != 0
+	r.mask = pressed.Mods&(ModAlt|ModWin) != 0
 }
 
 // abortTalk ends push-to-talk when the held modifiers turn out to belong to

@@ -25,6 +25,7 @@ const (
 	esMultiline        = 0x0004
 	wmGetText          = 0x000D
 	wmQuit             = 0x0012
+	emSetSel           = 0x00B1
 )
 
 var (
@@ -118,6 +119,11 @@ func Text(hwnd uintptr) string {
 	var buf [4096]uint16
 	_, _, _ = procSendMessage.Call(hwnd, wmGetText, uintptr(len(buf)), uintptr(unsafe.Pointer(&buf[0])))
 	return windows.UTF16ToString(buf[:])
+}
+
+// SelectAll selects the text of a text box.
+func SelectAll(hwnd uintptr) {
+	_, _, _ = procSendMessage.Call(hwnd, emSetSel, 0, ^uintptr(0)) // returns nothing
 }
 
 const processVar = "VOOCL_TEST_TEXTBOX"

@@ -126,6 +126,21 @@ func (s *winSystem) save(ctx context.Context) (snapshot, error) {
 	return items, nil
 }
 
+func (s *winSystem) text(ctx context.Context) (string, error) {
+	var text string
+	err := withClipboard(ctx, func() error {
+		data, ok := readFormat(cfUnicodeText, maxSnapshot)
+		if !ok {
+			return errTooLarge
+		}
+		if len(data) >= 2 {
+			text = windows.UTF16ToString(unsafe.Slice((*uint16)(unsafe.Pointer(&data[0])), len(data)/2))
+		}
+		return nil
+	})
+	return text, err
+}
+
 func (s *winSystem) restore(ctx context.Context, snap snapshot) error {
 	items, ok := snap.([]clipboardItem)
 	if !ok {

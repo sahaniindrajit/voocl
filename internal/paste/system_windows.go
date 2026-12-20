@@ -134,3 +134,14 @@ func (s *winSystem) sendPaste() error {
 }
 
 func (s *winSystem) sendEnter() error { return win32.SendKeys(win32.Press(win32.VKReturn)...) }
+
+// sendCopy presses Ctrl+Insert. Unlike Ctrl+C, it doesn't stop programs in a
+// terminal when nothing is selected.
+func (s *winSystem) sendCopy() error {
+	return win32.SendKeys(
+		win32.KeyEvent{VK: win32.VKLCtrl},
+		win32.KeyEvent{VK: win32.VKInsert},
+		win32.KeyEvent{VK: win32.VKInsert, Up: true},
+		win32.KeyEvent{VK: win32.VKLCtrl, Up: true},
+	)
+}

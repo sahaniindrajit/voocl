@@ -13,6 +13,7 @@ const (
 	VKControl = 0x11
 	VKMenu    = 0x12
 	VKReturn  = 0x0D
+	VKInsert  = 0x2D
 	VKC       = 0x43
 	VKV       = 0x56
 	VKLShift  = 0xA0
@@ -98,7 +99,7 @@ func sendInput(tag uintptr, events []KeyEvent) error {
 		if e.Up {
 			flags |= keyeventfKeyUp
 		}
-		if e.VK == VKRCtrl || e.VK == VKRAlt || e.VK == VKLWin || e.VK == VKRWin {
+		if e.VK == VKRCtrl || e.VK == VKRAlt || e.VK == VKLWin || e.VK == VKRWin || e.VK == VKInsert {
 			flags |= keyeventfExtKey
 		}
 		scan, _, _ := procMapVirtualKey.Call(uintptr(e.VK), mapvkVKToVSC)

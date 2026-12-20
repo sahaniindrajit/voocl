@@ -48,6 +48,8 @@ type system interface {
 	// setText replaces the clipboard's contents with text. Temporary text is
 	// kept out of clipboard history and cloud sync.
 	setText(ctx context.Context, text string, temporary bool) error
+	// text returns the text on the clipboard, or "" if there's none.
+	text(ctx context.Context) (string, error)
 	// restore puts saved contents back.
 	restore(ctx context.Context, s snapshot) error
 	// sequence changes whenever anyone changes the clipboard.
@@ -58,6 +60,8 @@ type system interface {
 	releaseModifiers() error
 	// sendPaste presses Ctrl+V.
 	sendPaste() error
+	// sendCopy makes the focused app copy its selection.
+	sendCopy() error
 	// sendEnter presses Enter.
 	sendEnter() error
 	// focusLastApp asks to switch to the topmost window of another app.

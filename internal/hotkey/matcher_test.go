@@ -319,3 +319,26 @@ func TestNeedsMouse(t *testing.T) {
 		t.Error("needsMouse() = false with a mouse shortcut")
 	}
 }
+
+func TestEditShortcut(t *testing.T) {
+	tests := []struct {
+		name, shortcut, script string
+		want                   []Event
+	}{
+		{"held", "Alt+Shift+E", "+alt +shift +e 900 -e -shift -alt", []Event{EventEditDown, EventEditUp}},
+		{"modifier released first", "Alt+Shift+E", "+alt +shift +e 900 -alt -e -shift", []Event{EventEditDown, EventEditUp}},
+		{"starts like push-to-talk", "Ctrl+Alt+E", "+ctrl +alt 100 +e 900 -e -alt -ctrl", []Event{EventPushToTalkDown, EventCancel, EventEditDown, EventEditUp}},
+		{"one more modifier", "Ctrl+Alt+Shift", "+ctrl +alt 100 +shift 900 -shift -alt -ctrl", []Event{EventPushToTalkDown, EventCancel, EventEditDown, EventEditUp}},
+		{"while dictating for longer", "Ctrl+Alt+E", "+ctrl +alt 900 +e -e -alt -ctrl", []Event{EventPushToTalkDown, EventPushToTalkUp}},
+		{"hands-free", "Alt+Shift+E", "+alt +shift +e 900 +space -space -e -shift -alt", []Event{EventEditDown, EventLock}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			b := defaultBindings(t)
+			b.EditSelection = mustParse(t, tt.shortcut)
+			if events, _ := play(t, newMatcher(b), tt.script); !slices.Equal(events, tt.want) {
+				t.Errorf("events = %v, want %v", events, tt.want)
+			}
+		})
+	}
+}

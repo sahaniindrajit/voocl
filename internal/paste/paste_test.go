@@ -15,6 +15,7 @@ var errFake = errors.New("fake failure")
 // fakeSystem is an in-memory clipboard and keyboard. focused records what
 // Ctrl+V put into the focused app.
 type fakeSystem struct {
+	selected   string // in the focused app
 	lastApp    bool   // there's another app to switch to
 	blocked    string // why the focused window can't be pasted into
 	clipboard  string
@@ -74,6 +75,16 @@ func (f *fakeSystem) sendPaste() error {
 	}
 	f.focused = append(f.focused, f.clipboard)
 	return nil
+}
+
+func (f *fakeSystem) text(context.Context) (string, error) { return f.clipboard, nil }
+
+func (f *fakeSystem) sendCopy() error {
+	if f.pasteErr == nil && f.selected != "" {
+		f.clipboard = f.selected
+		f.seq++
+	}
+	return f.pasteErr
 }
 
 func (f *fakeSystem) sendEnter() error {

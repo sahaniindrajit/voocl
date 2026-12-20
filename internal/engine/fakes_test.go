@@ -33,6 +33,7 @@ type fakeSystem struct {
 	pasted   []string
 	copied   []string
 	enters   int
+	selected string // text in the focused app
 	focused  int
 	bindings hotkey.Bindings
 	active   bool
@@ -88,6 +89,12 @@ func (f fakePaster) Paste(_ context.Context, text string) (paste.Result, error) 
 func (f fakePaster) PressEnter(context.Context) error {
 	f.with(func() { f.enters++ })
 	return nil
+}
+func (f fakePaster) Selection(context.Context) (string, error) {
+	if f.selected == "" {
+		return "", paste.ErrNoSelection
+	}
+	return f.selected, nil
 }
 func (f fakePaster) Copy(_ context.Context, text string) error {
 	f.with(func() { f.copied = append(f.copied, text) })

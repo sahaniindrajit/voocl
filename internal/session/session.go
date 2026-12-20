@@ -63,12 +63,19 @@ type Session struct {
 	capTimer      clock.Timer
 	cancelWork    context.CancelFunc
 	cleanupFailed bool
-	enter         bool        // press Enter after pasting
-	setup         Setup       // of the current dictation
-	stopped       time.Time   // when the current recording ended
-	result        *Result     // of the current dictation, nil while pasting an old text
-	kept          *audio.Clip // last failed recording, for Retry
-	lastText      string      // last transcript, for paste/copy last
+	enter         bool       // press Enter after pasting
+	editing       bool       // the recording says how to edit the selected text
+	setup         Setup      // of the current dictation
+	stopped       time.Time  // when the current recording ended
+	result        *Result    // of the current dictation, nil while pasting an old text
+	kept          *recording // last failed recording, for Retry
+	lastText      string     // last transcript, for paste/copy last
+}
+
+// recording is what Retry needs to know about one.
+type recording struct {
+	clip    audio.Clip
+	editing bool
 }
 
 // Internal events delivered to the Run goroutine.
@@ -78,6 +85,15 @@ type (
 		gen  uint64
 		clip audio.Clip
 		res  provider.Transcript
+		err  error
+		// Only for an edit.
+		selection string
+		selectErr error
+	}
+	edited struct {
+		gen  uint64
+		clip audio.Clip
+		res  cleanup.Result
 		err  error
 	}
 	cleaned struct {
@@ -203,6 +219,10 @@ func (s *Session) handle(ctx context.Context, ev any) {
 		if e.gen == s.gen && s.state == StateCleaning {
 			s.onCleaned(ctx, e)
 		}
+	case edited:
+		if e.gen == s.gen && s.state == StateCleaning {
+			s.onEdited(ctx, e)
+		}
 	case pasted:
 		if e.gen == s.gen && s.state == StatePasting {
 			s.onPasted(e)
@@ -226,7 +246,12 @@ func (s *Session) handleInput(ctx context.Context, in Input) {
 		if s.state == StateIdle {
 			s.startRecording(ctx, false)
 		}
-	case InputPushToTalkUp:
+	case InputEditDown:
+		if s.state == StateIdle {
+			s.editing = true
+			s.startRecording(ctx, false)
+		}
+	case InputPushToTalkUp, InputEditUp:
 		if recording && !s.handsFree {
 			s.finishRecording(ctx)
 		}
@@ -302,6 +327,9 @@ func (s *Session) loadSetup(ctx context.Context) error {
 	if err := setup.validate(); err != nil {
 		return err
 	}
+	if s.editing && setup.Editor == nil {
+		return ErrNoEditor
+	}
 	s.setup = setup
 	return nil
 }
@@ -310,15 +338,19 @@ func (s *Session) loadSetup(ctx context.Context) error {
 // recording stays kept if those still don't work.
 func (s *Session) retry(ctx context.Context) {
 	s.gen++
+	s.editing = s.kept.editing
 	if err := s.loadSetup(ctx); err != nil {
 		s.fail(err)
 		return
 	}
-	clip := *s.kept
+	clip := s.kept.clip
 	s.kept = nil
 	s.stopped = s.opts.Clock.Now()
 	s.transcribe(ctx, clip)
 }
+
+// keep holds on to the recording of the current dictation for Retry.
+func (s *Session) keep(clip audio.Clip) { s.kept = &recording{clip: clip, editing: s.editing} }
 
 // lock switches a push-to-talk recording to hands-free. The 5-minute cap
 // counts from when the recording started.
@@ -416,7 +448,7 @@ func (s *Session) toIdle(u Update) {
 	s.result = nil
 	s.setup = Setup{}
 	u.CleanupFailed = s.cleanupFailed
-	s.cleanupFailed, s.enter = false, false
+	s.cleanupFailed, s.enter, s.editing = false, false, false
 	s.publish(u)
 }
 

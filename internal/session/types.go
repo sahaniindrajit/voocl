@@ -48,6 +48,11 @@ const (
 	InputPushToTalkDown Input = "push-to-talk-down"
 	// InputPushToTalkUp stops a push-to-talk recording.
 	InputPushToTalkUp Input = "push-to-talk-up"
+	// InputEditDown starts a recording that says how to edit the selected
+	// text.
+	InputEditDown Input = "edit-down"
+	// InputEditUp stops it.
+	InputEditUp Input = "edit-up"
 	// InputLock switches a push-to-talk recording to hands-free.
 	InputLock Input = "lock"
 	// InputHandsFree starts a hands-free recording, locks a push-to-talk
@@ -120,6 +125,8 @@ type Setup struct {
 	Style settings.Style
 	// Cleaner is required unless Style is settings.StyleRaw.
 	Cleaner Cleaner
+	// Editor edits selected text. Nil if the mode can't do that.
+	Editor Editor
 	// Dictionary holds the user's words, as hints for both steps.
 	Dictionary []string
 	// Programming turns spoken code into code during cleanup.
@@ -144,12 +151,14 @@ func (s Setup) validate() error {
 
 // Result describes a finished dictation, for history and usage.
 type Result struct {
-	// Raw is the transcript and Final the text the user got.
+	// Raw is the transcript and Final the text the user got. For an edit, Raw
+	// is what the user asked for.
 	Raw, Final string
 	// App is the name of the app the user dictated into, if known.
 	App  string
 	Mode settings.Mode
-	// Style is the style that was applied: raw if cleanup failed.
+	// Style is the style that was applied: raw if cleanup failed, or
+	// settings.StyleEdit.
 	Style settings.Style
 	// TranscribeModel and CleanupModel are the models used. CleanupModel is
 	// empty without cleanup.
@@ -186,6 +195,11 @@ type Cleaner interface {
 	Clean(ctx context.Context, text string, opts cleanup.Options) (cleanup.Result, error)
 }
 
+// Editor changes a text the way a spoken instruction says.
+type Editor interface {
+	Edit(ctx context.Context, text, instruction string, dictionary []string) (cleanup.Result, error)
+}
+
 // Paster puts text into the focused app.
 type Paster interface {
 	// Paste pastes text into the focused app, falling back to leaving it on
@@ -193,6 +207,8 @@ type Paster interface {
 	Paste(ctx context.Context, text string) (paste.Result, error)
 	// PressEnter presses the Enter key in the focused app, after its paste.
 	PressEnter(ctx context.Context) error
+	// Selection returns the text selected in the focused app.
+	Selection(ctx context.Context) (string, error)
 	// Copy puts text on the clipboard.
 	Copy(ctx context.Context, text string) error
 }

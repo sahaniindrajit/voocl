@@ -34,6 +34,7 @@ In Local mode the Clean and Formal styles are unavailable. The style picker show
 | Cancel | `Esc` (only while recording or processing) | `Esc` |
 | Paste last transcript | `Alt+Shift+Z` | `Alt+Shift+Z` |
 | Copy last transcript | Not bound by default | Not bound |
+| Edit selected text (hold) | `Alt+Shift+E` | `Alt+Shift+E` |
 
 Every action can have several shortcuts. Settings offers that for push-to-talk and hands-free, where a mouse button next to a key combination is useful. Only the push-to-talk shortcut can't be empty.
 
@@ -44,7 +45,7 @@ Behaviour:
 - The default hands-free shortcut starts with the push-to-talk keys, so `Ctrl+Alt` starts a push-to-talk recording and `Space` turns it into a hands-free one. It's the same recording, so nothing said is lost.
 - **Other shortcuts:** if another key is pressed within 0.5 s of a modifier-only push-to-talk (such as `Ctrl+Alt+T` in another app), the recording is discarded and the key reaches the app. Later key presses are ignored.
 - `AltGr` never counts as `Ctrl+Alt`.
-- Shortcuts need at least two modifiers, or a key with `Ctrl`, `Alt` or `Win`. Function keys, `Pause`, `ScrollLock` and mouse buttons can be used alone. `Esc` can't be used.
+- Shortcuts need at least two modifiers, or a key with `Ctrl`, `Alt` or `Win`. Function keys, `Pause`, `ScrollLock` and mouse buttons can be used alone. `Esc` can't be used. Hands-free and Paste/Copy last always need a key next to the modifiers.
 - The middle, fourth and fifth mouse buttons work like keys, for holding too. Voocl only watches the mouse while one of them is a shortcut or the user is choosing a shortcut.
 - **Hands-free:** press once to start and again to stop. Recording stops automatically at **5 minutes**. The floating bar shows a warning from 4:30.
 - **Cancel:** `Esc` during recording or processing discards everything. `Esc` is only intercepted while a session is active; otherwise it passes through to other apps.
@@ -123,6 +124,19 @@ The transcript goes in the user message, wrapped in clear delimiters (e.g. `<dic
 ### Failure
 
 If cleanup fails, times out (15 s, plus 1 s for every 50 words), is refused, or returns something that can't be the edited dictation (empty for a real sentence, cut off, or far longer than the transcript), paste the **raw transcript** and notify the user: "Cleanup failed, pasted the raw transcript." Never lose the dictation.
+
+### Editing selected text
+
+The user selects text in any app, holds the edit shortcut, says what to change ("make this shorter", "translate it into French") and lets go. The result replaces the selection. It needs an AI mode; in Local mode the bar says "Editing by voice needs OpenAI or Claude mode."
+
+1. The recording works like push-to-talk: same limits, `Space` makes it hands-free, `Esc` cancels.
+2. After it ends, Voocl presses `Ctrl+Insert` in the focused app to copy the selection, reads it, and puts the clipboard back, while the instruction is transcribed. `Ctrl+Insert` copies like `Ctrl+C`, but doesn't stop programs in a terminal. The app makes this copy, so it can show up in the Windows clipboard history.
+3. The cleanup model gets the selection and the instruction, marked as such, and returns the new text only. Dictionary words are spelling hints. Text rules and cleanup styles don't apply: the text is the user's own.
+4. The new text is pasted over the selection.
+
+- If nothing is selected: "Select some text first." A selection can have 20,000 characters.
+- If any step fails, the text in the app is unchanged, and Retry runs the same instruction again.
+- The history keeps the new text, and shows the instruction as what the user asked for. Only the spoken words count toward usage.
 
 ## 6. Text rules
 
@@ -212,7 +226,8 @@ Stored in `%APPDATA%\Voocl\settings.json`. Missing fields take defaults; unknown
     "pushToTalk": ["Ctrl+Alt"],
     "handsFree": ["Ctrl+Alt+Space"],
     "pasteLast": ["Alt+Shift+Z"],
-    "copyLast": []
+    "copyLast": [],
+    "editSelection": ["Alt+Shift+E"]
   },
   "microphoneId": "",
   "sounds": true,
@@ -248,6 +263,9 @@ User-facing messages are short and say what to do. They're shown in the floating
 | Local model not downloaded | "Download the local model in Settings first." |
 | Paste blocked | "Copied. Press Ctrl+V to paste." |
 | Cleanup failed | "Cleanup failed, pasted the raw transcript." |
+| Edit without selected text | "Select some text first." (Retry available) |
+| Edit in Local mode | "Editing by voice needs OpenAI or Claude mode." |
+| The edit returned nothing usable | "That edit didn't work. Your text is unchanged." (Retry available) |
 | Local model still downloading | "The local model is still downloading." |
 | Provider has a problem (HTTP 5xx) | "OpenAI has a problem right now. Try again shortly." (Retry available) |
 | Model not available to the account | "Your OpenAI account can't use this model. Check it in Settings." |
