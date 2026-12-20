@@ -181,6 +181,30 @@ func TestMatcherMasksMenus(t *testing.T) {
 	}
 }
 
+func TestMatcherRepeats(t *testing.T) {
+	m := newMatcher(defaultBindings(t))
+	start := time.Date(2026, 1, 1, 9, 0, 0, 0, time.UTC)
+	play(t, m, "+ctrl +alt")
+	r := m.handle(KeySpace, true, start)
+	if !slices.Equal(r.events, []Event{EventHandsFree}) || !r.swallow {
+		t.Fatalf("pressing the shortcut = %+v, want hands-free, hidden", r)
+	}
+	// Two seconds is longer than repeatWindow: macOS can wait that long
+	// before it repeats a held key.
+	for i := range 3 {
+		r = m.handleRepeat(KeySpace, start.Add(2*time.Second+time.Duration(i)*30*time.Millisecond))
+		if len(r.events) != 0 || !r.swallow {
+			t.Fatalf("repeat %d = %+v, want hidden without events", i, r)
+		}
+	}
+	if r = m.handle(KeySpace, false, start.Add(3*time.Second)); !r.swallow {
+		t.Error("the release of the shortcut's key reached apps")
+	}
+	if r = m.handleRepeat('A', start.Add(4*time.Second)); r.swallow || len(r.events) != 0 {
+		t.Errorf("repeat of a key that isn't a shortcut = %+v, want nothing", r)
+	}
+}
+
 func TestMatcherForgetsMissedReleases(t *testing.T) {
 	m := newMatcher(defaultBindings(t))
 	play(t, m, "+ctrl +alt 900")

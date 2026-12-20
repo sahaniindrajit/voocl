@@ -133,6 +133,23 @@ func TestTapReportsKeyPresses(t *testing.T) {
 	expectNoEvent(t, events)
 }
 
+func TestTapIgnoresRepeats(t *testing.T) {
+	_, k, events := runListener(t, defaultBindings(t))
+	k.press(macos.KeyControl, macos.KeyOption)
+	expectEvent(t, events, EventPushToTalkDown)
+	k.press(macos.KeySpace)
+	expectEvent(t, events, EventHandsFree)
+	// macOS's slowest setting waits about 1.8 seconds before it repeats.
+	time.Sleep(1800 * time.Millisecond)
+	for range 3 {
+		if err := macos.SimulateUserKeys(macos.KeyEvent{Code: macos.KeySpace, Flags: k.flags, Repeat: true}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	k.release(macos.KeySpace, macos.KeyOption, macos.KeyControl)
+	expectNoEvent(t, events)
+}
+
 func TestTapIgnoresVooclInput(t *testing.T) {
 	_, k, events := runListener(t, Bindings{PasteLast: mustParse(t, "F9")})
 	const f9 = 0x65

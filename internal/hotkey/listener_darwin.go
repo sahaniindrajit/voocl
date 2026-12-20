@@ -131,6 +131,9 @@ func (t *tap) handleEvent(kind C.CGEventType, event C.CGEventRef) bool {
 	switch kind {
 	case C.kCGEventKeyDown, C.kCGEventKeyUp:
 		key, down = keyCodes[code], kind == C.kCGEventKeyDown
+		if down && key != 0 && C.CGEventGetIntegerValueField(event, C.kCGKeyboardEventAutorepeat) != 0 {
+			return t.onRepeat(key)
+		}
 	case C.kCGEventFlagsChanged:
 		key = keyOf(code)
 		down = modifierDown(code, uint64(C.CGEventGetFlags(event)))
@@ -165,6 +168,14 @@ func (t *tap) onButton(key Key, down bool) bool {
 		C.CFRunLoopStop(t.loop) // so Run starts checking held keys
 	}
 	return r.swallow
+}
+
+// onRepeat handles a key-down that macOS repeats while the key is held, and
+// reports whether to hide it from apps.
+func (t *tap) onRepeat(key Key) bool {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.matcher.handleRepeat(key, time.Now()).swallow
 }
 
 // checkHeldKeys releases keys the matcher thinks are held but the keyboard

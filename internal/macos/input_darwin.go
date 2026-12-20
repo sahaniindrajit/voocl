@@ -4,7 +4,7 @@ package macos
 #cgo LDFLAGS: -framework CoreGraphics -framework CoreFoundation
 #include <CoreGraphics/CoreGraphics.h>
 
-static bool post(CGKeyCode code, bool down, bool modifier, CGEventFlags flags, int64_t tag) {
+static bool post(CGKeyCode code, bool down, bool repeat, bool modifier, CGEventFlags flags, int64_t tag) {
 	CGEventSourceRef source = CGEventSourceCreate(kCGEventSourceStatePrivate);
 	CGEventRef e = CGEventCreateKeyboardEvent(source, code, down);
 	if (source) {
@@ -17,6 +17,7 @@ static bool post(CGKeyCode code, bool down, bool modifier, CGEventFlags flags, i
 		CGEventSetType(e, kCGEventFlagsChanged);
 	}
 	CGEventSetFlags(e, flags);
+	CGEventSetIntegerValueField(e, kCGKeyboardEventAutorepeat, repeat);
 	CGEventSetIntegerValueField(e, kCGEventSourceUserData, tag);
 	CGEventPost(kCGHIDEventTap, e);
 	CFRelease(e);
@@ -83,6 +84,8 @@ type KeyEvent struct {
 	Code  uint16
 	Up    bool
 	Flags Flags
+	// Repeat marks a press that the keyboard repeats while the key is held.
+	Repeat bool
 }
 
 // IsModifier reports whether code is a modifier key, whose events macOS
@@ -108,7 +111,7 @@ func SimulateClick(x, y float64) {
 
 func post(tag int64, events []KeyEvent) error {
 	for _, e := range events {
-		if !C.post(C.CGKeyCode(e.Code), C.bool(!e.Up), C.bool(IsModifier(e.Code)), C.CGEventFlags(e.Flags), C.int64_t(tag)) {
+		if !C.post(C.CGKeyCode(e.Code), C.bool(!e.Up), C.bool(e.Repeat), C.bool(IsModifier(e.Code)), C.CGEventFlags(e.Flags), C.int64_t(tag)) {
 			return errors.New("press keys: macOS couldn't create the event")
 		}
 	}
