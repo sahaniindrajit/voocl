@@ -12,6 +12,7 @@ import (
 	"sync"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 
 	"github.com/sahaniindrajit/voocl/internal/engine"
 	"github.com/sahaniindrajit/voocl/internal/localmodel"
@@ -30,7 +31,10 @@ const DevVersion = "dev"
 // system starts Voocl.
 const BackgroundArg = "--background"
 
-const appName = "Voocl"
+const (
+	appName = "Voocl"
+	appID   = "io.github.sahaniindrajit.voocl"
+)
 
 // eventUpdate tells the window that a new version is ready to install.
 const eventUpdate = "update:ready"
@@ -49,6 +53,10 @@ type Options struct {
 }
 
 type desktop struct {
+	// started is closed by markStarted, when the app can open windows.
+	started     chan struct{}
+	markStarted func()
+
 	opts   Options
 	log    *slog.Logger
 	app    *application.App
@@ -88,11 +96,16 @@ func Run(opts Options) error {
 	if err != nil {
 		return err
 	}
-	d := &desktop{opts: opts, environment: os.Environ()}
+	d := &desktop{opts: opts, environment: os.Environ(), started: make(chan struct{})}
+	d.markStarted = sync.OnceFunc(func() { close(d.started) })
 	noSandbox := prepareWebView()
 	// This has to come first: if Voocl is running already, it tells that
-	// instance to open its window and ends this process.
-	d.app = application.New(d.appOptions(dirs))
+	// instance to open its window and ends this process. While an update is
+	// installed, it starts the new version and ends this process as well.
+	_ = startOutside(func() error { // without the open files Voocl would only stay mounted longer
+		d.app = application.New(d.appOptions(dirs))
+		return nil
+	})
 
 	log, closeLog, err := logging.New(filepath.Join(dirs.local, "logs"), slog.LevelInfo)
 	if err != nil {
@@ -118,7 +131,7 @@ func (d *desktop) appOptions(dirs folders) application.Options {
 		Description: "Voice dictation for every app",
 		Assets:      application.AssetOptions{Handler: application.AssetFileServerFS(d.opts.Assets)},
 		SingleInstance: &application.SingleInstanceOptions{
-			UniqueID:               "io.github.sahaniindrajit.voocl",
+			UniqueID:               appID,
 			OnSecondInstanceLaunch: func(application.SecondInstanceData) { go d.openWindow() },
 		},
 		Windows: application.WindowsOptions{
@@ -126,7 +139,7 @@ func (d *desktop) appOptions(dirs folders) application.Options {
 			WebviewUserDataPath:           filepath.Join(dirs.local, "webview"),
 			AdditionalBrowserArgs:         testBrowserArgs(),
 		},
-		Linux: application.LinuxOptions{DisableQuitOnLastWindowClosed: true},
+		Linux: application.LinuxOptions{DisableQuitOnLastWindowClosed: true, ApplicationID: appID},
 		Mac:   application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: false},
 	}
 }
@@ -156,8 +169,9 @@ func (d *desktop) run(dirs folders) error {
 		stop()
 		stopped <- <-stopped
 	})
+	d.app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) { d.markStarted() })
 	if !slices.Contains(d.opts.Args, BackgroundArg) || !d.engine.Settings().OnboardingDone {
-		d.openWindow()
+		go d.openWindow()
 	}
 	d.freeMemorySoon()
 	err = d.app.Run()
@@ -243,13 +257,7 @@ func (d *desktop) applyAutostart() {
 		return
 	}
 	d.autostart = &want
-	var err error
-	if want {
-		err = d.app.Autostart.EnableWithOptions(application.AutostartOptions{Identifier: appName, Arguments: []string{BackgroundArg}})
-	} else {
-		err = d.app.Autostart.Disable()
-	}
-	if err != nil {
+	if err := d.setAutostart(want); err != nil {
 		d.log.Error("set up starting with the system", "enabled", want, "error", err)
 	}
 }

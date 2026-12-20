@@ -63,8 +63,8 @@ func checkSandbox() error {
 // what prepareWebView set.
 func (d *desktop) OpenLink(ctx context.Context, url string) error {
 	cmd := exec.CommandContext(context.WithoutCancel(ctx), "xdg-open", url) //nolint:gosec // services.About only lets web addresses through
-	cmd.Env = d.environment
-	if err := cmd.Start(); err != nil {
+	cmd.Env = withoutAppImage(d.environment, os.Getenv("APPDIR"))
+	if err := startOutside(cmd.Start); err != nil {
 		return fmt.Errorf("open a link: %w", err)
 	}
 	go func() {

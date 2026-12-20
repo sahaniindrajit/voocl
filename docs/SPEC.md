@@ -1,6 +1,6 @@
 # Product specification
 
-Exact behaviour, defaults and values for Voocl v1 on Windows. [FEATURES.md](FEATURES.md) says *what* is in scope, [ARCHITECTURE.md](ARCHITECTURE.md) says *where* code goes, and this document says *how it must behave*.
+Exact behaviour, defaults and values for Voocl v1 on Windows and Linux. [FEATURES.md](FEATURES.md) says *what* is in scope, [ARCHITECTURE.md](ARCHITECTURE.md) says *where* code goes, and this document says *how it must behave*.
 
 If something you need isn't specified here, don't invent product behaviour. Stop and ask (see "How to work in this repo" in [AGENTS.md](../AGENTS.md)).
 
@@ -206,7 +206,7 @@ The tray icon is red while recording.
 
 ## 10. Settings
 
-Stored in `%APPDATA%\Voocl\settings.json`. Missing fields take defaults; unknown fields are ignored; `version` drives migrations.
+Stored in `%APPDATA%\Voocl\settings.json` (Linux: `~/.config/Voocl/settings.json`). Missing fields take defaults; unknown fields are ignored; `version` drives migrations.
 
 ```json
 {
@@ -247,7 +247,7 @@ Stored in `%APPDATA%\Voocl\settings.json`. Missing fields take defaults; unknown
 - If the file isn't valid JSON, the app starts with defaults and logs the problem. The broken file is replaced on the next save.
 - A file from a newer version of Voocl is read as far as possible. Saving writes the current version.
 - Saves write a temporary file and rename it over `settings.json`, so a crash never leaves a half-written file.
-- API keys are **never** in this file. They live in Windows Credential Manager under the service name `Voocl` with accounts `openai` and `anthropic`.
+- API keys are **never** in this file. They live in Windows Credential Manager or, on Linux, in the Secret Service (GNOME Keyring, KWallet, KeePassXC) under the service name `Voocl` with accounts `openai` and `anthropic`.
 
 ## 11. Errors
 
@@ -320,8 +320,8 @@ Stored in SQLite. One row per completed dictation:
 ## 15. Local model
 
 - NVIDIA Parakeet TDT 0.6B v2, English, INT8 ONNX, run with `sherpa-onnx`.
-- Downloaded from Hugging Face (`csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8`, the conversion by sherpa-onnx's maintainer) at a pinned revision, with SHA-256 checksums stored in the code. The archive on sherpa-onnx's GitHub Releases is the fallback source. The runtime's two DLLs are downloaded with it.
-- Stored in `%LOCALAPPDATA%\Voocl\models\parakeet-tdt-0.6b-v2-int8\`.
+- Downloaded from Hugging Face (`csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8`, the conversion by sherpa-onnx's maintainer) at a pinned revision, with SHA-256 checksums stored in the code. The archive on sherpa-onnx's GitHub Releases is the fallback source. The runtime's two libraries are downloaded with it.
+- Stored in `%LOCALAPPDATA%\Voocl\models\parakeet-tdt-0.6b-v2-int8\` (Linux: `~/.local/share/Voocl/models/…`).
 - Recordings over 20 seconds are split at pauses. Silent pieces are skipped.
 - Longer recordings are transcribed while the user is still speaking: a part of at least 8 seconds that ends with a clear pause (400 ms), or 20 seconds without one. After the end only the rest is left to do.
 - If the model crashes or hangs (2 minutes), it's started again once before the dictation fails.
@@ -338,13 +338,13 @@ Stored in SQLite. One row per completed dictation:
   { "installId": "<random UUID>", "version": "0.1.0", "os": "windows", "osVersion": "10.0.22631" }
   ```
 
-- The random ID and the time of the last ping are in `%APPDATA%\Voocl\install.json`.
+- The random ID and the time of the last ping are in `%APPDATA%\Voocl\install.json` (Linux: `~/.config/Voocl/install.json`).
 - Never sent when `telemetry` is `false`. Failures are ignored silently and tried again an hour later.
 - Disclosed in the README and first-run setup, with the switch in Settings.
 
 ## 17. Updates
 
-- Applies to released versions installed with the install script. Other copies are updated the way they were installed.
+- Applies to released versions installed with the install script on Windows, and to the AppImage on Linux. Other copies are updated the way they were installed.
 - One minute after the start and then every 6 hours, Voocl asks GitHub for the latest release. The request contains nothing about the user.
 - A newer version is downloaded in the background and checked against the release's `checksums.txt`. A version without a checksum is refused. Failures are logged and tried again at the next check.
 - Once it's ready, the tray menu starts with "Restart to update to 0.2.0" and the window shows "Restart to update". Voocl never restarts by itself.

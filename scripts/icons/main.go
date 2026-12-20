@@ -12,6 +12,7 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 // lengths are the bars from left to right, as a share of the longest one.
@@ -23,6 +24,7 @@ const (
 	gap        = 0.5
 	trayMargin = 1.0 / 16
 	tileMargin = 3.0 / 16
+	tileRadius = 0.22
 )
 
 // samples is how many points per pixel and direction are tested, for smooth
@@ -47,6 +49,7 @@ func main() {
 		{"desktop/icons/tile.png", draw(64, tileMargin, paper, &green)},
 		{"desktop/icons/tile-recording.png", draw(64, tileMargin, paper, &red)},
 		{"build/appicon.png", draw(1024, 0.23, paper, &green)},
+		{linuxIcon + ".png", draw(256, 0.23, paper, &green)},
 	}
 	for _, f := range files {
 		if err := save(f.path, f.img); err != nil {
@@ -54,6 +57,38 @@ func main() {
 			os.Exit(1)
 		}
 	}
+	if err := os.WriteFile(filepath.FromSlash(linuxIcon+".svg"), []byte(vector(0.23, paper, green)), 0o644); err != nil { //nolint:gosec // it's public
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+// linuxIcon is the icon's path without its type. Desktops find it by the app's
+// ID.
+const linuxIcon = "build/linux/io.github.sahaniindrajit.voocl"
+
+// vector returns the icon with a background as an SVG image.
+func vector(margin float64, bars, background color.NRGBA) string {
+	const size = 256.0
+	hex := func(c color.NRGBA) string { return fmt.Sprintf("#%02x%02x%02x", c.R, c.G, c.B) }
+	rounded := func(x, y, width, height, radius float64) string {
+		return fmt.Sprintf(`<rect x="%.5g" y="%.5g" width="%.5g" height="%.5g" rx="%.5g"/>`, x*size, y*size, width*size, height*size, radius*size)
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%g\" height=\"%[1]g\" viewBox=\"0 0 %[1]g %[1]g\">\n", size)
+	fmt.Fprintf(&b, "<g fill=\"%s\">%s</g>\n<g fill=\"%s\">\n", hex(background), rounded(0, 0, 1, 1, tileRadius), hex(bars))
+	width, span := barWidth(margin), 1-2*margin
+	for i, length := range lengths {
+		b.WriteString(rounded(margin+float64(i)*width*(1+gap), margin, width, span*length, width/2) + "\n")
+	}
+	b.WriteString("</g>\n</svg>\n")
+	return b.String()
+}
+
+// barWidth returns the width of one bar as a share of the icon's size.
+func barWidth(margin float64) float64 {
+	n := float64(len(lengths))
+	return (1 - 2*margin) / (n + (n-1)*gap)
 }
 
 // draw returns a square icon. margin is the space around the bars as a share
@@ -83,7 +118,7 @@ func coverage(x, y int, size, margin float64) (bars, tile float64) {
 			if inBars(px, py, margin) {
 				bars++
 			}
-			if inRounded(px, py, 0, 0, 1, 1, 0.22) {
+			if inRounded(px, py, 0, 0, 1, 1, tileRadius) {
 				tile++
 			}
 		}
@@ -93,8 +128,7 @@ func coverage(x, y int, size, margin float64) (bars, tile float64) {
 
 func inBars(x, y, margin float64) bool {
 	span := 1 - 2*margin
-	n := float64(len(lengths))
-	width := span / (n + (n-1)*gap)
+	width := barWidth(margin)
 	for i, length := range lengths {
 		left := margin + float64(i)*width*(1+gap)
 		if inRounded(x, y, left, margin, left+width, margin+span*length, width/2) {

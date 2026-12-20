@@ -23,8 +23,10 @@ const settleTime = 10 * time.Second
 // closeTime is how long calls to a closed window may still be on their way.
 const closeTime = 2 * time.Second
 
-// openWindow opens the main window, or brings it to the front.
+// openWindow opens the main window, or brings it to the front. While the app
+// starts, it waits for that.
 func (d *desktop) openWindow() {
+	<-d.started
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if d.window != nil {

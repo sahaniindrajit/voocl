@@ -162,6 +162,8 @@ Works in X11 sessions ([0007](decisions/0007-linux-x11.md)).
 | Hotkeys | Raw key events from the X input extension. Keys that apps must not see are grabbed while they matter. |
 | Paste | Voocl owns the clipboard (`CLIPBOARD` selection) and hands its contents to apps that ask, in pieces if they're large. `Ctrl+V` is pressed with the XTEST extension; terminals get `Ctrl+Shift+V`, and old ones `Shift+Insert`. Afterwards Voocl offers the previous contents itself. On exit a clipboard manager takes over, if there is one. |
 | Active app | The focused window's `WM_CLASS`, with the name from its desktop entry. |
+| Window | WebKitGTK 6 without the graphics card, which takes half the memory. WebKit runs pages in a sandbox, and some systems forbid that to apps they don't know: the `.deb` brings an AppArmor profile, and where no sandbox can be created, Voocl turns it off instead of crashing. The window only ever shows Voocl's own pages. |
+| Installation | `.deb` and `.rpm` with nfpm, and an AppImage that brings GTK and WebKit (`build/linux`). |
 | Overlay | A window the window manager doesn't handle (override-redirect), so it never gets the focus. It has an alpha channel if a compositor runs, and the shape of the pill otherwise. Clicks outside of its buttons go to the app below (input shape). |
 
 ## Audio
@@ -177,17 +179,19 @@ Works in X11 sessions ([0007](decisions/0007-linux-x11.md)).
 - Downloaded on demand from Hugging Face, pinned to a commit, with the archive on sherpa-onnx's GitHub Releases as a fallback. The runtime (8 MB) comes from GitHub Releases as well. Everything is verified with SHA-256 before it's used.
 - Runs in a helper process: Voocl's own executable started as `voocl speech-worker` ([0006](decisions/0006-local-model-process.md)). It starts when a recording starts and ends after 5 minutes of inactivity. Never started with the app.
 - The app sends audio over stdin and gets text over stdout. Long recordings are split at pauses, into pieces of at most 20 seconds. Finished pieces are transcribed while the recording goes on, so the wait at the end stays short.
-- Stored in `%LOCALAPPDATA%\Voocl\models\`.
+- Stored in the local data folder, see below.
 
 ## Storage
 
+Voocl has two folders. On Windows they are `%APPDATA%\Voocl` (config) and `%LOCALAPPDATA%\Voocl` (local data), on Linux `~/.config/Voocl` and `~/.local/share/Voocl`.
+
 | Data | Location | Format |
 |---|---|---|
-| Settings | `%APPDATA%\Voocl\settings.json` | JSON with a `version` field and migrations |
-| History, dictionary, snippets, usage | `%APPDATA%\Voocl\voocl.db` | SQLite (pure-Go driver) with migrations |
-| API keys | Windows Credential Manager | via `go-keyring` |
-| Local model and its runtime | `%LOCALAPPDATA%\Voocl\models\` | ONNX files, DLLs |
-| Logs | `%LOCALAPPDATA%\Voocl\logs\` | Rotating text files |
+| Settings | config, `settings.json` | JSON with a `version` field and migrations |
+| History, dictionary, snippets, usage | config, `voocl.db` | SQLite (pure-Go driver) with migrations |
+| API keys | Windows Credential Manager, Secret Service on Linux | via `go-keyring` |
+| Local model and its runtime | local data, `models` | ONNX files, libraries |
+| Logs | local data, `logs` | Rotating text files |
 
 History stores text only, never audio. Entries older than the retention setting (default 30 days) are deleted on startup and once a day.
 
