@@ -12,7 +12,7 @@ export function createFakeApp() {
     hasOpenaiKey: true,
     hasAnthropicKey: false,
     settings: {
-      version: 1,
+      version: 2,
       mode: Mode.ModeOpenAI,
       style: Style.StyleClean,
       appStyles: [],
@@ -20,10 +20,10 @@ export function createFakeApp() {
       translateTo: "",
       models: { openaiTranscribe: "t", openaiCleanup: "c", anthropicCleanup: "a" },
       shortcuts: {
-        pushToTalk: "Ctrl+Alt",
-        handsFree: "Ctrl+Alt+Space",
-        pasteLast: "",
-        copyLast: "",
+        pushToTalk: ["Ctrl+Alt"],
+        handsFree: ["Ctrl+Alt+Space"],
+        pasteLast: [],
+        copyLast: [],
       },
       microphoneId: "",
       sounds: true,

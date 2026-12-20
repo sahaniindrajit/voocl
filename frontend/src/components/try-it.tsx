@@ -5,7 +5,7 @@ import { ModelState, useModel } from "@/hooks/use-model";
 import { Mode, useSettings } from "@/hooks/use-settings";
 import { megabytes } from "@/lib/format";
 import { reportError } from "@/lib/report-error";
-import { keys } from "@/lib/shortcuts";
+import { anyOf } from "@/lib/shortcuts";
 
 /** The last step of the setup: a first dictation. */
 export function TryIt({ onFinish }: { onFinish: () => void }) {
@@ -23,7 +23,7 @@ export function TryIt({ onFinish }: { onFinish: () => void }) {
       <p className="pt-1.5">
         {waiting
           ? `The speech model is still downloading: ${megabytes(status.done)} of ${megabytes(status.total)} MB. Wait a moment, or finish and try it later.`
-          : `Hold ${keys(settings.shortcuts.pushToTalk)} and say something.`}
+          : `Hold ${anyOf(settings.shortcuts.pushToTalk)} and say something.`}
       </p>
       <textarea
         autoFocus

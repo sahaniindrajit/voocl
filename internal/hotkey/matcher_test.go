@@ -297,3 +297,25 @@ func TestListenerSetters(t *testing.T) {
 		t.Error("New() without OnEvent succeeded, want an error")
 	}
 }
+
+func TestNeedsMouse(t *testing.T) {
+	m := newMatcher(defaultBindings(t))
+	if m.needsMouse() {
+		t.Error("needsMouse() with keyboard shortcuts only")
+	}
+	m.startCapture(func(Shortcut, bool) {})
+	if !m.needsMouse() {
+		t.Error("needsMouse() = false while the user chooses a shortcut")
+	}
+	m.handle(Mouse4, true, time.Now())
+	if !m.needsMouse() {
+		t.Error("needsMouse() = false before the button's release")
+	}
+	if r := m.handle(Mouse4, false, time.Now()); !r.swallow || m.needsMouse() {
+		t.Errorf("after the release: hidden %v, needsMouse() %v", r.swallow, m.needsMouse())
+	}
+	m.bindings.HandsFree = mustParse(t, "F9", "Ctrl+Mouse5")
+	if !m.needsMouse() {
+		t.Error("needsMouse() = false with a mouse shortcut")
+	}
+}

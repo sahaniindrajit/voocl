@@ -3,6 +3,7 @@ package settings
 import (
 	"errors"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -19,16 +20,16 @@ func TestDefaultMatchesSpec(t *testing.T) {
 		got  any
 		want any
 	}{
-		{"version", d.Version, 1},
+		{"version", d.Version, 2},
 		{"mode", d.Mode, ModeLocal},
 		{"style", d.Style, StyleClean},
 		{"openai transcribe", d.Models.OpenAITranscribe, "gpt-transcribe"},
 		{"openai cleanup", d.Models.OpenAICleanup, "gpt-6-luna"},
 		{"anthropic cleanup", d.Models.AnthropicCleanup, "claude-haiku-5-5"},
-		{"push to talk", d.Shortcuts.PushToTalk, "Ctrl+Alt"},
-		{"hands-free", d.Shortcuts.HandsFree, "Ctrl+Alt+Space"},
-		{"paste last", d.Shortcuts.PasteLast, "Alt+Shift+Z"},
-		{"copy last", d.Shortcuts.CopyLast, ""},
+		{"push to talk", strings.Join(d.Shortcuts.PushToTalk, " "), "Ctrl+Alt"},
+		{"hands-free", strings.Join(d.Shortcuts.HandsFree, " "), "Ctrl+Alt+Space"},
+		{"paste last", strings.Join(d.Shortcuts.PasteLast, " "), "Alt+Shift+Z"},
+		{"copy last", len(d.Shortcuts.CopyLast), 0},
 		{"microphone", d.MicrophoneID, ""},
 		{"sounds", d.Sounds, true},
 		{"launch at startup", d.LaunchAtStartup, true},

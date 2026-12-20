@@ -140,9 +140,23 @@ describe("settings", () => {
     app.services.Settings.CaptureShortcut.mockReturnValueOnce(
       Promise.resolve({ shortcut: "Ctrl+Shift+D", usedFor: "Visual Studio Code" }),
     );
-    await user.click(screen.getByRole("button", { name: "Change the shortcut for push-to-talk" }));
+    await user.click(screen.getByRole("button", { name: /^Change .* for push-to-talk$/ }));
     expect(await screen.findByText(/^Saved\. Visual Studio Code also uses/)).toBeTruthy();
-    expect(app.data.state.settings.shortcuts.pushToTalk).toBe("Ctrl+Shift+D");
+    expect(app.data.state.settings.shortcuts.pushToTalk).toEqual(["Ctrl+Shift+D"]);
+  });
+
+  it("adds a second shortcut and removes the first", async () => {
+    const user = await open("/settings");
+    expect(screen.queryByRole("button", { name: /^Remove .* for push-to-talk$/ })).toBeNull();
+    app.services.Settings.CaptureShortcut.mockReturnValueOnce(
+      Promise.resolve({ shortcut: "Mouse4", usedFor: "" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Add another shortcut for push-to-talk" }));
+    expect(await screen.findByText("mouse button 4")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /^Remove Ctrl.*Alt for push-to-talk$/ }));
+    await waitFor(() => {
+      expect(app.data.state.settings.shortcuts.pushToTalk).toEqual(["Mouse4"]);
+    });
   });
 });
 

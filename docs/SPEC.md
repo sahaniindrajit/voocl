@@ -35,6 +35,8 @@ In Local mode the Clean and Formal styles are unavailable. The style picker show
 | Paste last transcript | `Alt+Shift+Z` | `Alt+Shift+Z` |
 | Copy last transcript | Not bound by default | Not bound |
 
+Every action can have several shortcuts. Settings offers that for push-to-talk and hands-free, where a mouse button next to a key combination is useful. Only the push-to-talk shortcut can't be empty.
+
 Behaviour:
 
 - **Push-to-talk:** recording starts on press and stops on release. A press shorter than **0.5 s** is ignored: nothing is recorded or sent.
@@ -43,6 +45,7 @@ Behaviour:
 - **Other shortcuts:** if another key is pressed within 0.5 s of a modifier-only push-to-talk (such as `Ctrl+Alt+T` in another app), the recording is discarded and the key reaches the app. Later key presses are ignored.
 - `AltGr` never counts as `Ctrl+Alt`.
 - Shortcuts need at least two modifiers, or a key with `Ctrl`, `Alt` or `Win`. Function keys, `Pause`, `ScrollLock` and mouse buttons can be used alone. `Esc` can't be used.
+- The middle, fourth and fifth mouse buttons work like keys, for holding too. Voocl only watches the mouse while one of them is a shortcut or the user is choosing a shortcut.
 - **Hands-free:** press once to start and again to stop. Recording stops automatically at **5 minutes**. The floating bar shows a warning from 4:30.
 - **Cancel:** `Esc` during recording or processing discards everything. `Esc` is only intercepted while a session is active; otherwise it passes through to other apps.
 - Modifier-only shortcuts must not leave stuck keys in the target app (e.g. `Alt` opening a menu bar). Swallow or neutralise them as needed.
@@ -191,7 +194,7 @@ Stored in `%APPDATA%\Voocl\settings.json`. Missing fields take defaults; unknown
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "mode": "local",
   "style": "clean",
   "appStyles": [],
@@ -203,10 +206,10 @@ Stored in `%APPDATA%\Voocl\settings.json`. Missing fields take defaults; unknown
     "anthropicCleanup": "claude-haiku-5-5"
   },
   "shortcuts": {
-    "pushToTalk": "Ctrl+Alt",
-    "handsFree": "Ctrl+Alt+Space",
-    "pasteLast": "Alt+Shift+Z",
-    "copyLast": ""
+    "pushToTalk": ["Ctrl+Alt"],
+    "handsFree": ["Ctrl+Alt+Space"],
+    "pasteLast": ["Alt+Shift+Z"],
+    "copyLast": []
   },
   "microphoneId": "",
   "sounds": true,

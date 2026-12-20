@@ -8,7 +8,7 @@ import (
 )
 
 // CurrentVersion is the settings file version written by this build.
-const CurrentVersion = 1
+const CurrentVersion = 2
 
 // Mode selects the provider mode. Exactly one is active at a time.
 type Mode string
@@ -35,14 +35,6 @@ type Models struct {
 	OpenAITranscribe string `json:"openaiTranscribe"`
 	OpenAICleanup    string `json:"openaiCleanup"`
 	AnthropicCleanup string `json:"anthropicCleanup"`
-}
-
-// Shortcuts holds the hotkey bindings. An empty string means unbound.
-type Shortcuts struct {
-	PushToTalk string `json:"pushToTalk"`
-	HandsFree  string `json:"handsFree"`
-	PasteLast  string `json:"pasteLast"`
-	CopyLast   string `json:"copyLast"`
 }
 
 // Settings is the content of the settings file.
@@ -87,17 +79,6 @@ func Default() Settings {
 		Telemetry:            true,
 		OnboardingDone:       false,
 	}
-}
-
-// DefaultShortcuts returns Voocl's own shortcuts (docs/SPEC.md §2).
-func DefaultShortcuts() Shortcuts {
-	return Shortcuts{PushToTalk: "Ctrl+Alt", HandsFree: "Ctrl+Alt+Space", PasteLast: "Alt+Shift+Z"}
-}
-
-// WisprShortcuts returns the shortcuts of Wispr Flow, for people who are used
-// to them.
-func WisprShortcuts() Shortcuts {
-	return Shortcuts{PushToTalk: "Ctrl+Win", HandsFree: "Ctrl+Win+Space", PasteLast: "Alt+Shift+Z"}
 }
 
 // WithDefaults returns m with defaults for empty model IDs.

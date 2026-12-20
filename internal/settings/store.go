@@ -26,7 +26,7 @@ type migration func(raw map[string]any) error
 // defaultMigrations returns the migrations for this build. Entry i upgrades a
 // file from version i+1 to i+2, so the list grows with CurrentVersion.
 func defaultMigrations() []migration {
-	return []migration{}
+	return []migration{listShortcuts}
 }
 
 // Options configures a Store.

@@ -127,7 +127,7 @@ func TestSaveThenLoad(t *testing.T) {
 	want := Default()
 	want.Mode = ModeOpenAI
 	want.Style = StyleFormal
-	want.Shortcuts.PushToTalk = "Ctrl+Win"
+	want.Shortcuts.PushToTalk = []string{"Ctrl+Win", "Mouse4"}
 	want.MicrophoneID = "mic-123"
 	want.Sounds = false
 	want.HistoryRetentionDays = 7
@@ -375,3 +375,17 @@ func TestDefaultMigrationsCoverCurrentVersion(t *testing.T) {
 }
 
 func ptr(s string) *string { return &s }
+
+func TestShortcutsFromVersion1(t *testing.T) {
+	s := newTestStore(t)
+	writeFile(t, s.Path(), `{"version": 1, "shortcuts": {"pushToTalk": "Ctrl+Win", "pasteLast": ""}}`)
+	got, err := s.Load(context.Background())
+	if err != nil {
+		t.Fatalf("Load() = %v", err)
+	}
+	want := DefaultShortcuts()
+	want.PushToTalk, want.PasteLast = []string{"Ctrl+Win"}, []string{}
+	if !reflect.DeepEqual(got.Shortcuts, want) {
+		t.Errorf("Load() = %q, want %q", got.Shortcuts, want)
+	}
+}

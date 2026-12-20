@@ -37,10 +37,10 @@ export function SettingsPage() {
         name="Push-to-talk"
         hint="Hold, speak, let go. Press Space meanwhile to go hands-free."
       >
-        <ShortcutField action="pushToTalk" name="push-to-talk" optional={false} />
+        <ShortcutField action="pushToTalk" name="push-to-talk" several />
       </Setting>
       <Setting name="Hands-free" hint="Press to start, press again to stop. Stops after 5 minutes.">
-        <ShortcutField action="handsFree" name="hands-free" optional />
+        <ShortcutField action="handsFree" name="hands-free" optional several />
       </Setting>
       <Setting name="Paste last">
         <ShortcutField action="pasteLast" name="paste last" optional />

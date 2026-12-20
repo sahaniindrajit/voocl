@@ -38,6 +38,7 @@ var (
 	procDispatchMessage     = user32.NewProc("DispatchMessageW")
 	procSendMessage         = user32.NewProc("SendMessageW")
 	procPostThreadMessage   = user32.NewProc("PostThreadMessageW")
+	procSendInput           = user32.NewProc("SendInput")
 )
 
 // OpenTextBox shows a focused top-level text box, like a tiny Notepad, and
