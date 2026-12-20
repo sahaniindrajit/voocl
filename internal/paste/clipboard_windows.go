@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"runtime"
+	"strings"
 	"time"
 	"unsafe"
 
@@ -134,6 +135,9 @@ func (s *winSystem) restore(ctx context.Context, snap snapshot) error {
 }
 
 func (s *winSystem) setText(ctx context.Context, text string, temporary bool) error {
+	// Windows ends lines with CR LF. Simple text fields show nothing else as a
+	// line break.
+	text = strings.ReplaceAll(strings.ReplaceAll(text, "\r\n", "\n"), "\n", "\r\n")
 	utf16, err := windows.UTF16FromString(text)
 	if err != nil {
 		return fmt.Errorf("encode text: %w", err)
