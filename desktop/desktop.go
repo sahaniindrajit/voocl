@@ -140,7 +140,8 @@ func (d *desktop) appOptions(dirs folders) application.Options {
 			AdditionalBrowserArgs:         testBrowserArgs(),
 		},
 		Linux: application.LinuxOptions{DisableQuitOnLastWindowClosed: true, ApplicationID: appID},
-		Mac:   application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: false},
+		// Only in the menu bar, not in the Dock.
+		Mac: application.MacOptions{ActivationPolicy: application.ActivationPolicyAccessory},
 	}
 }
 
