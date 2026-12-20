@@ -17,12 +17,10 @@ var errBoom = errors.New("boom")
 func TestNewValidatesOptions(t *testing.T) {
 	valid := func() Options {
 		return Options{
-			Recorder:    &fakeRecorder{},
-			Transcriber: &fakeTranscriber{},
-			Cleaner:     &fakeCleaner{},
-			Paster:      &fakePaster{},
-			Style:       settings.StyleClean,
-			Clock:       clock.NewFake(time.Time{}),
+			Recorder: &fakeRecorder{},
+			Paster:   &fakePaster{},
+			Setup:    func(context.Context) (Setup, error) { return Setup{}, nil },
+			Clock:    clock.NewFake(time.Time{}),
 		}
 	}
 	tests := []struct {
@@ -31,23 +29,17 @@ func TestNewValidatesOptions(t *testing.T) {
 		wantErr bool
 	}{
 		{"valid", func(*Options) {}, false},
-		{"raw style without cleaner", func(o *Options) { o.Style = settings.StyleRaw; o.Cleaner = nil }, false},
-		{"no logger or OnUpdate", func(o *Options) { o.Logger = nil; o.OnUpdate = nil }, false},
 		{"no recorder", func(o *Options) { o.Recorder = nil }, true},
-		{"no transcriber", func(o *Options) { o.Transcriber = nil }, true},
 		{"no paster", func(o *Options) { o.Paster = nil }, true},
+		{"no setup", func(o *Options) { o.Setup = nil }, true},
 		{"no clock", func(o *Options) { o.Clock = nil }, true},
-		{"clean style without cleaner", func(o *Options) { o.Cleaner = nil }, true},
-		{"formal style without cleaner", func(o *Options) { o.Style = settings.StyleFormal; o.Cleaner = nil }, true},
-		{"unknown style", func(o *Options) { o.Style = "casual" }, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			opts := valid()
 			tt.modify(&opts)
-			_, err := New(opts)
-			if tt.wantErr != (err != nil) {
-				t.Errorf("New() = %v, wantErr %v", err, tt.wantErr)
+			if _, err := New(opts); (err != nil) != tt.wantErr {
+				t.Errorf("New() = %v, want error: %v", err, tt.wantErr)
 			}
 		})
 	}
@@ -257,12 +249,14 @@ func TestHandsFreeCapTimerStopsWithRecording(t *testing.T) {
 	}
 }
 
-func TestPushToTalkHasNoCap(t *testing.T) {
+func TestPushToTalkIgnoresTheHandsFreeCap(t *testing.T) {
 	h := newHarness(t, settings.StyleRaw)
 	h.send(InputPushToTalkDown)
 	h.expect(StateRecording, OutcomeNone)
-	h.clock.Advance(2 * HandsFreeCap)
+	h.clock.Advance(HandsFreeCap + time.Minute)
 	h.expectNoUpdate()
+	h.send(InputPushToTalkUp)
+	h.expect(StateTranscribing, OutcomeNone)
 }
 
 func TestCancelWhileRecording(t *testing.T) {
@@ -668,11 +662,10 @@ func TestShutdown(t *testing.T) {
 
 func TestSendDropsWhenQueueIsFull(t *testing.T) {
 	s, err := New(Options{
-		Recorder:    &fakeRecorder{},
-		Transcriber: &fakeTranscriber{},
-		Paster:      &fakePaster{},
-		Style:       settings.StyleRaw,
-		Clock:       clock.NewFake(time.Time{}),
+		Recorder: &fakeRecorder{},
+		Paster:   &fakePaster{},
+		Setup:    func(context.Context) (Setup, error) { return Setup{}, nil },
+		Clock:    clock.NewFake(time.Time{}),
 	})
 	if err != nil {
 		t.Fatal(err)

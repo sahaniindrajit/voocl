@@ -13,8 +13,8 @@ import (
 
 	"github.com/sahaniindrajit/voocl/internal/audio"
 	"github.com/sahaniindrajit/voocl/internal/clock"
+	"github.com/sahaniindrajit/voocl/internal/paste"
 	"github.com/sahaniindrajit/voocl/internal/provider"
-	"github.com/sahaniindrajit/voocl/internal/settings"
 )
 
 // inputBuffer is how many inputs can queue before Send drops one. Hotkey
@@ -26,18 +26,24 @@ var ErrAlreadyRunning = errors.New("session already running")
 
 // Options configures a Session.
 type Options struct {
-	Recorder    Recorder
-	Transcriber Transcriber
-	// Cleaner is required unless Style is settings.StyleRaw.
-	Cleaner Cleaner
-	Paster  Paster
-	Style   settings.Style
-	Clock   clock.Clock
+	Recorder Recorder
+	Paster   Paster
+	// Setup returns what the next dictation works with. It's called on the
+	// session goroutine when a recording starts, so it must be fast. An error
+	// (such as a missing API key) ends the dictation before recording.
+	Setup func(ctx context.Context) (Setup, error)
+	Clock clock.Clock
+	// LastText is what Paste last and Copy last use before the first
+	// dictation, normally the newest history entry.
+	LastText string
 	// Logger is optional. Nil discards logs.
 	Logger *slog.Logger
 	// OnUpdate is called on the session goroutine after every change. It
 	// must return quickly and must not call back into the session.
 	OnUpdate func(Update)
+	// OnResult is called on the session goroutine after a dictation delivered
+	// text, or failed to at the last step. The same rules apply.
+	OnResult func(Result)
 }
 
 // Session runs the dictation state machine. Create it with New, start it
@@ -58,6 +64,9 @@ type Session struct {
 	capTimer      clock.Timer
 	cancelWork    context.CancelFunc
 	cleanupFailed bool
+	setup         Setup       // of the current dictation
+	stopped       time.Time   // when the current recording ended
+	result        *Result     // of the current dictation, nil while pasting an old text
 	kept          *audio.Clip // last failed recording, for Retry
 	lastText      string      // last transcript, for paste/copy last
 }
@@ -79,7 +88,7 @@ type (
 	}
 	pasted struct {
 		gen uint64
-		res PasteResult
+		res paste.Result
 		err error
 	}
 	// flush closes done once every earlier event has been handled.
@@ -91,21 +100,12 @@ func New(opts Options) (*Session, error) {
 	switch {
 	case opts.Recorder == nil:
 		return nil, errors.New("new session: recorder is required")
-	case opts.Transcriber == nil:
-		return nil, errors.New("new session: transcriber is required")
 	case opts.Paster == nil:
 		return nil, errors.New("new session: paster is required")
 	case opts.Clock == nil:
 		return nil, errors.New("new session: clock is required")
-	}
-	switch opts.Style {
-	case settings.StyleRaw:
-	case settings.StyleClean, settings.StyleFormal:
-		if opts.Cleaner == nil {
-			return nil, fmt.Errorf("new session: cleaner is required for style %q", opts.Style)
-		}
-	default:
-		return nil, fmt.Errorf("new session: unknown style %q", opts.Style)
+	case opts.Setup == nil:
+		return nil, errors.New("new session: setup is required")
 	}
 	log := opts.Logger
 	if log == nil {
@@ -117,6 +117,8 @@ func New(opts Options) (*Session, error) {
 		events: make(chan any, inputBuffer),
 		done:   make(chan struct{}),
 		state:  StateIdle,
+
+		lastText: opts.LastText,
 	}, nil
 }
 
@@ -176,7 +178,7 @@ func (s *Session) handle(ctx context.Context, ev any) {
 		s.handleInput(ctx, e)
 	case capReached:
 		if e.gen == s.gen && s.state == StateRecording {
-			s.log.Info("hands-free cap reached")
+			s.log.Info("recording cap reached", "handsFree", s.handsFree)
 			s.finishRecording(ctx)
 		}
 	case transcribed:
@@ -228,10 +230,7 @@ func (s *Session) handleInput(ctx context.Context, in Input) {
 		s.cancel(ctx)
 	case InputRetry:
 		if s.state == StateIdle && s.kept != nil {
-			clip := *s.kept
-			s.kept = nil
-			s.gen++
-			s.transcribe(ctx, clip)
+			s.retry(ctx)
 		}
 	case InputDismissRetry:
 		if s.state == StateIdle && s.kept != nil {
@@ -241,7 +240,7 @@ func (s *Session) handleInput(ctx context.Context, in Input) {
 	case InputPasteLast:
 		if s.state == StateIdle && s.lastText != "" {
 			s.gen++
-			s.paste(ctx, s.lastText, false)
+			s.paste(ctx, s.lastText)
 		}
 	case InputCopyLast:
 		if s.state == StateIdle && s.lastText != "" {
@@ -256,6 +255,10 @@ func (s *Session) handleInput(ctx context.Context, in Input) {
 // microphone, so the floating bar appears as fast as possible.
 func (s *Session) startRecording(ctx context.Context, handsFree bool) {
 	s.gen++
+	if err := s.loadSetup(ctx); err != nil {
+		s.fail(err)
+		return
+	}
 	s.state = StateRecording
 	s.handsFree = handsFree
 	s.started = s.opts.Clock.Now()
@@ -264,9 +267,36 @@ func (s *Session) startRecording(ctx context.Context, handsFree bool) {
 		s.fail(fmt.Errorf("start recording: %w", err))
 		return
 	}
-	if handsFree {
-		s.startCapTimer()
+	s.startCapTimer()
+	setup := s.setup
+	s.workers.Go(func() { setup.prepare(ctx) })
+}
+
+// loadSetup asks for the settings of the next dictation.
+func (s *Session) loadSetup(ctx context.Context) error {
+	setup, err := s.opts.Setup(ctx)
+	if err != nil {
+		return fmt.Errorf("set up dictation: %w", err)
 	}
+	if err := setup.validate(); err != nil {
+		return err
+	}
+	s.setup = setup
+	return nil
+}
+
+// retry transcribes the kept recording again, with the current settings. The
+// recording stays kept if those still don't work.
+func (s *Session) retry(ctx context.Context) {
+	s.gen++
+	if err := s.loadSetup(ctx); err != nil {
+		s.fail(err)
+		return
+	}
+	clip := *s.kept
+	s.kept = nil
+	s.stopped = s.opts.Clock.Now()
+	s.transcribe(ctx, clip)
 }
 
 // lock switches a push-to-talk recording to hands-free. The 5-minute cap
@@ -278,7 +308,8 @@ func (s *Session) lock() {
 }
 
 func (s *Session) finishRecording(ctx context.Context) {
-	held := s.opts.Clock.Now().Sub(s.started)
+	s.stopped = s.opts.Clock.Now()
+	held := s.stopped.Sub(s.started)
 	pushToTalk := !s.handsFree
 	s.stopCapTimer()
 	clip, err := s.opts.Recorder.Stop(ctx)
@@ -321,7 +352,11 @@ func (s *Session) copyLast(ctx context.Context) {
 
 func (s *Session) startCapTimer() {
 	s.stopCapTimer()
-	remaining := max(HandsFreeCap-s.opts.Clock.Now().Sub(s.started), 0)
+	limit := PushToTalkCap
+	if s.handsFree {
+		limit = HandsFreeCap
+	}
+	remaining := max(limit-s.opts.Clock.Now().Sub(s.started), 0)
 	gen := s.gen
 	s.capTimer = s.opts.Clock.AfterFunc(remaining, func() {
 		s.deliver(capReached{gen: gen})
@@ -357,6 +392,8 @@ func (s *Session) toIdle(u Update) {
 	s.state = StateIdle
 	s.handsFree = false
 	s.started = time.Time{}
+	s.result = nil
+	s.setup = Setup{}
 	u.CleanupFailed = s.cleanupFailed
 	s.cleanupFailed = false
 	s.publish(u)

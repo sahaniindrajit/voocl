@@ -55,6 +55,8 @@ While a dictation is being processed (transcribing, cleaning up or pasting):
 
 Other rules:
 
+- Settings are read when a recording starts (and on Retry), so a change applies to the next dictation. If the selected mode isn't ready, such as a missing key, the error is shown right away and nothing is recorded.
+- Push-to-talk stops and transcribes after 10 minutes, in case the key got stuck.
 - Only hands-free recordings have the 5-minute cap. After locking push-to-talk into hands-free, the cap counts from when the recording started.
 - If the transcript or the cleaned text is empty, nothing is pasted and no error is shown.
 - Paste last and Copy last work only while idle.
