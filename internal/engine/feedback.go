@@ -99,7 +99,7 @@ func (e *Engine) onResult(r session.Result) {
 	ctx, cancel := context.WithTimeout(context.Background(), saveLimit)
 	defer cancel()
 	_, err := e.history.Add(ctx, history.Entry{
-		Final: r.Final, Raw: r.Raw, Mode: r.Mode, Style: r.Style,
+		Final: r.Final, Raw: r.Raw, AppName: r.App, Mode: r.Mode, Style: r.Style,
 		TranscribeModel: r.TranscribeModel, CleanupModel: r.CleanupModel,
 		Audio: r.Audio, InputTokens: r.InputTokens, OutputTokens: r.OutputTokens, Latency: r.Latency,
 	})

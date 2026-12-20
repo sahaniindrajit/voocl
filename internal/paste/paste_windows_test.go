@@ -149,7 +149,7 @@ func TestFocusLastAppSwitchesBack(t *testing.T) {
 		t.Fatal("FocusLastApp() = false")
 	}
 	if got := uintptr(windows.GetForegroundWindow()); got != other {
-		t.Errorf("foreground window is %#x (%s), want the other app's %#x", got, className(windows.HWND(got)), other)
+		t.Errorf("foreground window is %#x, want the other app's %#x", got, other)
 	}
 	if _, err := p.Paste(t.Context(), "back again"); err != nil {
 		t.Fatal(err)

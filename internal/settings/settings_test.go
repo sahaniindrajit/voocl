@@ -2,6 +2,7 @@ package settings
 
 import (
 	"errors"
+	"reflect"
 	"testing"
 )
 
@@ -60,6 +61,9 @@ func TestValidate(t *testing.T) {
 		{"unknown mode", func(s *Settings) { s.Mode = "gemini" }, true},
 		{"empty mode", func(s *Settings) { s.Mode = "" }, true},
 		{"unknown style", func(s *Settings) { s.Style = "casual" }, true},
+		{"style for an app", func(s *Settings) { s.AppStyles = []AppStyle{{"slack.exe", "Slack", StyleRaw}} }, false},
+		{"unknown style for an app", func(s *Settings) { s.AppStyles = []AppStyle{{"slack.exe", "Slack", "casual"}} }, true},
+		{"style for no app", func(s *Settings) { s.AppStyles = []AppStyle{{"", "Slack", StyleRaw}} }, true},
 		{"translation", func(s *Settings) { s.TranslateTo = "es" }, false},
 		{"unknown language", func(s *Settings) { s.TranslateTo = "xx" }, true},
 		{"zero retention", func(s *Settings) { s.HistoryRetentionDays = 0 }, true},
@@ -89,6 +93,10 @@ func TestNormalize(t *testing.T) {
 		{"valid values are kept", func(s *Settings) { s.Mode = ModeClaude; s.Style = StyleFormal }, func(s *Settings) { s.Mode = ModeClaude; s.Style = StyleFormal }},
 		{"unknown mode becomes local", func(s *Settings) { s.Mode = "gemini" }, func(*Settings) {}},
 		{"unknown style becomes clean", func(s *Settings) { s.Style = "casual" }, func(*Settings) {}},
+		{"styles for apps", func(s *Settings) {
+			s.AppStyles = []AppStyle{{"a.exe", "A", "casual"}, {"b.exe", "B", StyleRaw}, {"", "C", StyleRaw}}
+		}, func(s *Settings) { s.AppStyles = []AppStyle{{"b.exe", "B", StyleRaw}} }},
+		{"no list of apps", func(s *Settings) { s.AppStyles = nil }, func(*Settings) {}},
 		{"unknown language is dropped", func(s *Settings) { s.TranslateTo = "xx" }, func(*Settings) {}},
 		{"known language is kept", func(s *Settings) { s.TranslateTo = "hi" }, func(s *Settings) { s.TranslateTo = "hi" }},
 		{"bad retention becomes 30", func(s *Settings) { s.HistoryRetentionDays = 0 }, func(*Settings) {}},
@@ -100,7 +108,7 @@ func TestNormalize(t *testing.T) {
 			tt.modify(&in)
 			want := Default()
 			tt.want(&want)
-			if got := in.normalize(); got != want {
+			if got := in.normalize(); !reflect.DeepEqual(got, want) {
 				t.Errorf("normalize() = %+v, want %+v", got, want)
 			}
 		})

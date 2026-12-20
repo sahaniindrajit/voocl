@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"os/exec"
 
+	"github.com/sahaniindrajit/voocl/internal/activeapp"
 	"github.com/sahaniindrajit/voocl/internal/audio"
 	"github.com/sahaniindrajit/voocl/internal/clock"
 	"github.com/sahaniindrajit/voocl/internal/hotkey"
@@ -72,6 +73,9 @@ type parts struct {
 	speech   speech
 	model    modelFiles
 	play     func(sound.Tone)
+	// currentApp returns the app the user works in, or an empty App.
+	currentApp func() activeapp.App
+	openApps   func() []activeapp.App
 	// newTest returns a recorder for testing the microphone with this ID. It's
 	// separate, so dictation works at the same time.
 	newTest func(deviceID string) (recorder, error)
@@ -82,6 +86,8 @@ type parts struct {
 // closed.
 func systemParts(e *Engine, modelDir string, c clock.Clock, log *slog.Logger) (parts, error) {
 	p := parts{keys: keystore.New(keystore.Service), play: sound.NewPlayer().Play}
+	p.currentApp = func() activeapp.App { app, _ := activeapp.Current(); return app }
+	p.openApps = activeapp.Open
 	p.newTest = func(id string) (recorder, error) {
 		r, err := audio.NewRecorder(audio.RecorderOptions{DeviceID: func() string { return id }, Logger: log})
 		if err != nil {

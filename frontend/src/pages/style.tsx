@@ -1,4 +1,5 @@
 import { Page, Row } from "@/components/page";
+import { AppStyles } from "@/components/settings/app-styles";
 import { SwitchSetting } from "@/components/settings/switch-setting";
 import { Translation } from "@/components/settings/translation";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -71,6 +72,8 @@ export function StylePage() {
       {!local && (
         <>
           <div className="h-6" />
+          <AppStyles />
+          <div className="h-4" />
           <Translation />
           <SwitchSetting
             name="Programming"

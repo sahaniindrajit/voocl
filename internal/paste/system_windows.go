@@ -29,10 +29,6 @@ func newSystem() (system, error) {
 	return &winSystem{formats: formats, integrity: level}, nil
 }
 
-// shellClasses are the windows of the desktop and the taskbar, which have
-// focus when no app does.
-var shellClasses = []string{"Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd"}
-
 // canPaste checks the foreground window (GetForegroundWindow). Windows drops
 // input sent to windows of a process with a higher integrity level, such as
 // apps running as Administrator, without reporting an error.
@@ -41,11 +37,11 @@ func (s *winSystem) canPaste() (ok bool, reason string) {
 	if hwnd == 0 {
 		return false, "no focused window"
 	}
-	if slices.Contains(shellClasses, className(hwnd)) {
+	if win32.IsShell(hwnd) {
 		return false, "desktop or taskbar is focused"
 	}
-	var pid uint32
-	if _, err := windows.GetWindowThreadProcessId(hwnd, &pid); err != nil {
+	pid, err := win32.ProcessID(hwnd)
+	if err != nil {
 		return false, "focused window is gone"
 	}
 	level, err := processIntegrity(pid)
@@ -59,15 +55,6 @@ func (s *winSystem) canPaste() (ok bool, reason string) {
 		return false, "focused app runs as Administrator"
 	}
 	return true, ""
-}
-
-func className(hwnd windows.HWND) string {
-	var buf [256]uint16
-	n, err := windows.GetClassName(hwnd, &buf[0], int32(len(buf)))
-	if err != nil {
-		return ""
-	}
-	return windows.UTF16ToString(buf[:n])
 }
 
 // processIntegrity returns the integrity level of a process.

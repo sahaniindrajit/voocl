@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
+	"slices"
 )
 
 // CurrentVersion is the settings file version written by this build.
@@ -46,20 +47,21 @@ type Shortcuts struct {
 
 // Settings is the content of the settings file.
 type Settings struct {
-	Version              int       `json:"version"`
-	Mode                 Mode      `json:"mode"`
-	Style                Style     `json:"style"`
-	Programming          bool      `json:"programming"`
-	TranslateTo          string    `json:"translateTo"` // a Language code, or "" for no translation
-	Models               Models    `json:"models"`
-	Shortcuts            Shortcuts `json:"shortcuts"`
-	MicrophoneID         string    `json:"microphoneId"`
-	Sounds               bool      `json:"sounds"`
-	LaunchAtStartup      bool      `json:"launchAtStartup"`
-	AlwaysShowBar        bool      `json:"alwaysShowBar"`
-	HistoryRetentionDays int       `json:"historyRetentionDays"`
-	Telemetry            bool      `json:"telemetry"`
-	OnboardingDone       bool      `json:"onboardingDone"`
+	Version              int        `json:"version"`
+	Mode                 Mode       `json:"mode"`
+	Style                Style      `json:"style"`
+	AppStyles            []AppStyle `json:"appStyles"` // instead of Style in these apps
+	Programming          bool       `json:"programming"`
+	TranslateTo          string     `json:"translateTo"` // a Language code, or "" for no translation
+	Models               Models     `json:"models"`
+	Shortcuts            Shortcuts  `json:"shortcuts"`
+	MicrophoneID         string     `json:"microphoneId"`
+	Sounds               bool       `json:"sounds"`
+	LaunchAtStartup      bool       `json:"launchAtStartup"`
+	AlwaysShowBar        bool       `json:"alwaysShowBar"`
+	HistoryRetentionDays int        `json:"historyRetentionDays"`
+	Telemetry            bool       `json:"telemetry"`
+	OnboardingDone       bool       `json:"onboardingDone"`
 }
 
 // ErrInvalid is returned when settings contain a value outside the allowed set.
@@ -68,9 +70,10 @@ var ErrInvalid = errors.New("invalid settings")
 // Default returns the default settings (docs/SPEC.md §10).
 func Default() Settings {
 	return Settings{
-		Version: CurrentVersion,
-		Mode:    ModeLocal,
-		Style:   StyleClean,
+		Version:   CurrentVersion,
+		Mode:      ModeLocal,
+		Style:     StyleClean,
+		AppStyles: []AppStyle{},
 		Models: Models{
 			OpenAITranscribe: "gpt-transcribe",
 			OpenAICleanup:    "gpt-6-luna",
@@ -114,10 +117,13 @@ func (s Settings) Validate() error {
 	default:
 		return fmt.Errorf("%w: unknown mode %q", ErrInvalid, s.Mode)
 	}
-	switch s.Style {
-	case StyleRaw, StyleClean, StyleFormal:
-	default:
+	if !s.Style.valid() {
 		return fmt.Errorf("%w: unknown style %q", ErrInvalid, s.Style)
+	}
+	for _, a := range s.AppStyles {
+		if !a.valid() {
+			return fmt.Errorf("%w: style %q for app %q", ErrInvalid, a.Style, a.App)
+		}
 	}
 	if s.TranslateTo != "" && LanguageName(s.TranslateTo) == "" {
 		return fmt.Errorf("%w: unknown language %q", ErrInvalid, s.TranslateTo)
@@ -137,11 +143,11 @@ func (s Settings) normalize() Settings {
 	default:
 		s.Mode = d.Mode
 	}
-	switch s.Style {
-	case StyleRaw, StyleClean, StyleFormal:
-	default:
+	if !s.Style.valid() {
 		s.Style = d.Style
 	}
+	// Never nil, because the window gets this as a list.
+	s.AppStyles = slices.DeleteFunc(append([]AppStyle{}, s.AppStyles...), func(a AppStyle) bool { return !a.valid() })
 	if LanguageName(s.TranslateTo) == "" {
 		s.TranslateTo = d.TranslateTo
 	}

@@ -17,6 +17,7 @@ type Dictation struct {
 	CreatedAt       int64          `json:"createdAt"`
 	Text            string         `json:"text"`
 	Raw             string         `json:"raw"`
+	App             string         `json:"app"` // empty if unknown
 	Mode            settings.Mode  `json:"mode"`
 	Style           settings.Style `json:"style"`
 	TranscribeModel string         `json:"transcribeModel"`
@@ -34,7 +35,7 @@ func (h *History) List(ctx context.Context, search string, before int64, limit i
 	list := make([]Dictation, 0, len(entries))
 	for _, e := range entries {
 		list = append(list, Dictation{
-			ID: e.ID, CreatedAt: e.CreatedAt.UnixMilli(), Text: e.Final, Raw: e.Raw, Mode: e.Mode, Style: e.Style,
+			ID: e.ID, CreatedAt: e.CreatedAt.UnixMilli(), Text: e.Final, Raw: e.Raw, App: e.AppName, Mode: e.Mode, Style: e.Style,
 			TranscribeModel: e.TranscribeModel, CleanupModel: e.CleanupModel, AudioSeconds: e.Audio.Seconds(),
 			CostUSD: e.CostUSD, Words: e.Words, LatencyMS: e.Latency.Milliseconds(),
 		})

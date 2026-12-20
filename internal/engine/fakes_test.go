@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/sahaniindrajit/voocl/internal/activeapp"
 	"github.com/sahaniindrajit/voocl/internal/audio"
 	"github.com/sahaniindrajit/voocl/internal/clock"
 	"github.com/sahaniindrajit/voocl/internal/hotkey"
@@ -43,6 +44,7 @@ type fakeSystem struct {
 	spoken   string // what the local model hears
 	captured hotkey.Shortcut
 	pasteErr error
+	app      activeapp.App // has the focus
 }
 
 func (f *fakeSystem) with(change func()) {
@@ -231,7 +233,9 @@ func start(t *testing.T, prepare func(h *harness)) *harness {
 		return parts{
 			recorder: fakeRecorder{f}, paster: fakePaster{f}, hotkeys: fakeHotkeys{f}, bar: fakeBar{f},
 			keys: fakeKeys{f}, speech: fakeSpeech{f}, model: fakeModel{f},
-			play: func(tone sound.Tone) { f.with(func() { f.tones = append(f.tones, tone) }) },
+			currentApp: func() activeapp.App { return f.app },
+			openApps:   func() []activeapp.App { return []activeapp.App{f.app} },
+			play:       func(tone sound.Tone) { f.with(func() { f.tones = append(f.tones, tone) }) },
 		}, nil
 	})
 	if err != nil {

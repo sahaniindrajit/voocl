@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"testing"
 )
@@ -114,7 +115,7 @@ func TestLoad(t *testing.T) {
 			}
 			want := Default()
 			tt.want(&want)
-			if got != want {
+			if !reflect.DeepEqual(got, want) {
 				t.Errorf("Load() = %+v, want %+v", got, want)
 			}
 		})
@@ -139,7 +140,7 @@ func TestSaveThenLoad(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load() = %v", err)
 	}
-	if got != want {
+	if !reflect.DeepEqual(got, want) {
 		t.Errorf("Load() = %+v, want %+v", got, want)
 	}
 }
@@ -158,7 +159,7 @@ func TestSaveWritesSpecFormat(t *testing.T) {
 		t.Fatalf("saved file isn't valid JSON: %v", err)
 	}
 	keys := []string{
-		"version", "mode", "style", "programming", "translateTo", "models", "shortcuts", "microphoneId", "sounds",
+		"version", "mode", "style", "appStyles", "programming", "translateTo", "models", "shortcuts", "microphoneId", "sounds",
 		"launchAtStartup", "alwaysShowBar", "historyRetentionDays", "telemetry", "onboardingDone",
 	}
 	for _, k := range keys {

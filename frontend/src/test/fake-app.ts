@@ -15,6 +15,7 @@ export function createFakeApp() {
       version: 1,
       mode: Mode.ModeOpenAI,
       style: Style.StyleClean,
+      appStyles: [],
       programming: false,
       translateTo: "",
       models: { openaiTranscribe: "t", openaiCleanup: "c", anthropicCleanup: "a" },
@@ -63,6 +64,7 @@ export function createFakeApp() {
           data.state = { ...data.state, settings };
           return Promise.resolve();
         }),
+        OpenApps: vi.fn(() => Promise.resolve([{ app: "slack.exe", name: "Slack" }])),
         Languages: vi.fn(() => Promise.resolve([{ code: "es", name: "Spanish" }])),
         UseShortcutPreset: vi.fn(nothing),
         SaveKey: vi.fn(nothing),
