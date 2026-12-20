@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useCountsInstalls } from "@/hooks/use-counts-installs";
 import { ModelState, useModel } from "@/hooks/use-model";
 import { Mode, useSettings } from "@/hooks/use-settings";
 import { megabytes } from "@/lib/format";
+import { reportError } from "@/lib/report-error";
 import { keys } from "@/lib/shortcuts";
 
 /** The last step of the setup: a first dictation. */
 export function TryIt({ onFinish }: { onFinish: () => void }) {
-  const { settings } = useSettings();
+  const { settings, update } = useSettings();
+  const countsInstalls = useCountsInstalls();
   const { status } = useModel();
   const [text, setText] = useState("");
   const waiting =
@@ -40,6 +43,21 @@ export function TryIt({ onFinish }: { onFinish: () => void }) {
             : "That’s it. Voocl keeps running next to the clock."}
         </span>
       </p>
+      {countsInstalls && settings.telemetry && (
+        <p className="mt-6 text-sm text-pencil">
+          Once a day, Voocl tells its makers that it’s in use: a random ID, the version and your
+          Windows version. Nothing else.{" "}
+          <Button
+            variant="quiet"
+            className="h-auto text-sm"
+            onClick={() => {
+              update({ telemetry: false }).catch(reportError);
+            }}
+          >
+            Switch off
+          </Button>
+        </p>
+      )}
     </>
   );
 }

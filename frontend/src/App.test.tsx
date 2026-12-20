@@ -118,6 +118,20 @@ describe("settings", () => {
   });
 });
 
+describe("install count", () => {
+  it("has a switch only if this build counts installs", async () => {
+    await open("/settings");
+    expect(screen.queryByRole("switch", { name: "Install count" })).toBeNull();
+    cleanup();
+    app.services.About.CountsInstalls.mockResolvedValueOnce(true);
+    const user = await open("/settings");
+    await user.click(await screen.findByRole("switch", { name: "Install count" }));
+    await waitFor(() => {
+      expect(app.data.state.settings.telemetry).toBe(false);
+    });
+  });
+});
+
 describe("dictionary", () => {
   it("edits a word with the keyboard", async () => {
     const user = await open("/dictionary");

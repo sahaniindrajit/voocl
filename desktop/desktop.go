@@ -18,6 +18,7 @@ import (
 	"github.com/sahaniindrajit/voocl/internal/logging"
 	"github.com/sahaniindrajit/voocl/internal/session"
 	"github.com/sahaniindrajit/voocl/internal/settings"
+	"github.com/sahaniindrajit/voocl/internal/telemetry"
 	"github.com/sahaniindrajit/voocl/internal/update"
 	"github.com/sahaniindrajit/voocl/services"
 )
@@ -40,6 +41,9 @@ type Options struct {
 	Assets fs.FS
 	// Version is DevVersion unless this is a release.
 	Version string
+	// PingURL is where installs are counted (docs/SPEC.md §16). Nothing is
+	// sent if it's empty.
+	PingURL string
 	// Args are the command line arguments.
 	Args []string
 }
@@ -134,6 +138,7 @@ func (d *desktop) run(dirs folders) error {
 	}
 	d.registerServices()
 	d.startUpdates(ctx)
+	d.startPings(ctx, dirs)
 	d.tray = newTray(d)
 
 	stopped := make(chan error, 1)
@@ -160,7 +165,7 @@ func (d *desktop) registerServices() {
 	d.app.RegisterService(application.NewService(&services.History{Base: base}))
 	d.app.RegisterService(application.NewService(&services.Vocabulary{Base: base}))
 	d.app.RegisterService(application.NewService(&services.Usage{Base: base}))
-	d.app.RegisterService(application.NewService(services.NewAbout(base, d.opts.Version, d)))
+	d.app.RegisterService(application.NewService(services.NewAbout(base, d.opts.Version, d.countsInstalls(), d)))
 }
 
 //nolint:gochecknoinits // Wails requires it: the binding generator looks for these calls.
@@ -193,6 +198,27 @@ func (d *desktop) onEvent(ev engine.Event) {
 	default:
 		d.app.Event.Emit(name)
 	}
+}
+
+// countsInstalls reports whether this is a build that counts installs.
+func (d *desktop) countsInstalls() bool {
+	return d.opts.PingURL != "" && d.opts.Version != DevVersion
+}
+
+// startPings counts this install once a day until ctx is canceled. First-run
+// setup tells the user about it, so nothing is sent before that's done.
+func (d *desktop) startPings(ctx context.Context, dirs folders) {
+	if !d.countsInstalls() {
+		return
+	}
+	pinger := telemetry.New(telemetry.Options{
+		URL: d.opts.PingURL, Dir: dirs.config, Version: d.opts.Version, Logger: d.log,
+		Allowed: func() bool {
+			s := d.engine.Settings()
+			return s.Telemetry && s.OnboardingDone
+		},
+	})
+	go pinger.Run(ctx)
 }
 
 // applyAutostart registers Voocl to start with the system, or not. Local

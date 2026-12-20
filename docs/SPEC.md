@@ -289,14 +289,15 @@ Stored in SQLite. One row per completed dictation:
 
 ## 16. Telemetry
 
-- One HTTPS POST on first launch and at most once a day after that, to the endpoint in Open inputs.
+- One HTTPS POST after first-run setup is finished and at most once a day after that. The address is the repository variable `VOOCL_PING_URL`, built into releases. Without it, and in local builds, nothing is sent and nothing about it is shown.
 - Payload, nothing else:
 
   ```json
   { "installId": "<random UUID>", "version": "0.1.0", "os": "windows", "osVersion": "10.0.22631" }
   ```
 
-- Never sent when `telemetry` is `false`. Failures are ignored silently.
+- The random ID and the time of the last ping are in `%APPDATA%\Voocl\install.json`.
+- Never sent when `telemetry` is `false`. Failures are ignored silently and tried again an hour later.
 - Disclosed in the README and first-run setup, with the switch in Settings.
 
 ## 17. Updates

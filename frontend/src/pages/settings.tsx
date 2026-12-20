@@ -9,11 +9,13 @@ import { Setting } from "@/components/settings/setting";
 import { ShortcutField } from "@/components/settings/shortcut-field";
 import { ShortcutPresets } from "@/components/settings/shortcut-presets";
 import { SwitchSetting } from "@/components/settings/switch-setting";
+import { useCountsInstalls } from "@/hooks/use-counts-installs";
 import { Mode, type Settings, useSettings } from "@/hooks/use-settings";
 import { reportError } from "@/lib/report-error";
 
 export function SettingsPage() {
   const { settings, update } = useSettings();
+  const countsInstalls = useCountsInstalls();
   const set = (changes: Partial<Settings>) => {
     update(changes).catch(reportError);
   };
@@ -78,6 +80,17 @@ export function SettingsPage() {
           set({ launchAtStartup });
         }}
       />
+
+      {countsInstalls && (
+        <SwitchSetting
+          name="Install count"
+          does="Once a day, tell Voocl’s makers that it’s in use: a random ID, the version and your Windows version. Nothing else."
+          on={settings.telemetry}
+          onChange={(telemetry) => {
+            set({ telemetry });
+          }}
+        />
+      )}
 
       <div className="h-6" />
       <Setting name="Keep history for">

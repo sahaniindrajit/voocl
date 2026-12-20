@@ -14,8 +14,11 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
-// version is set by the release build.
-var version = desktop.DevVersion
+// Set by the release build.
+var (
+	version = desktop.DevVersion
+	pingURL string // where installs are counted, nowhere if empty
+)
 
 func main() {
 	args := os.Args[1:]
@@ -23,7 +26,7 @@ func main() {
 	if len(args) > 0 && args[0] == parakeet.WorkerArg {
 		// The local model runs in a second process of this executable.
 		err = parakeet.RunWorker(args[1:], os.Stdin, os.Stdout)
-	} else if err = desktop.Run(desktop.Options{Assets: assets, Version: version, Args: args}); err != nil {
+	} else if err = desktop.Run(desktop.Options{Assets: assets, Version: version, PingURL: pingURL, Args: args}); err != nil {
 		desktop.ShowFatal(err)
 	}
 	if err != nil {

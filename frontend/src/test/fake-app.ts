@@ -98,6 +98,7 @@ export function createFakeApp() {
       Usage: { Summary: vi.fn() },
       About: {
         Version: vi.fn(() => Promise.resolve("1.0.0")),
+        CountsInstalls: vi.fn(() => Promise.resolve(false)),
         UpdateReady: vi.fn(() => Promise.resolve("")),
         RestartToUpdate: vi.fn(nothing),
       },

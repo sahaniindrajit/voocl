@@ -47,9 +47,11 @@ jobs:
         shell: bash
         env:
           VERSION: ${{ steps.tag.outputs.version }}
+          # A repository variable. Installs aren't counted while it's empty.
+          PING_URL: ${{ vars.VOOCL_PING_URL }}
         run: |
           sed -i -E "s/\"(file_version|ProductVersion)\": \"[^\"]*\"/\"\1\": \"$VERSION\"/" build/windows/info.json
-          wails3 build VERSION="$VERSION"
+          wails3 build VERSION="$VERSION" PING_URL="$PING_URL"
 
       - name: Test the installer
         shell: powershell
