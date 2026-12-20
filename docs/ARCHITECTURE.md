@@ -120,7 +120,8 @@ voocl/
 │   ├── telemetry/          # anonymous install ping
 │   ├── update/             # keeps the newest version ready to install
 │   ├── clock/              # time abstraction, with a fake for tests
-│   ├── win32/              # Win32 key input shared by Windows code
+│   ├── win32/              # Win32 key input and windows shared by Windows code
+│   ├── x11/                # X server connection, keys and windows shared by Linux code
 │   └── logging/            # slog setup, rotating file
 ├── desktop/                # Wails app: tray icon and menu, main window, autostart, updates
 ├── services/               # thin services bound to the UI by Wails
