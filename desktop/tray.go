@@ -2,23 +2,12 @@ package desktop
 
 import (
 	"context"
-	_ "embed" // tray icons
 	"sync"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"github.com/sahaniindrajit/voocl/internal/session"
 	"github.com/sahaniindrajit/voocl/internal/settings"
-)
-
-// The icons are made by scripts/icons.
-var (
-	//go:embed icons/tray-dark.png
-	iconDark []byte // for a light taskbar
-	//go:embed icons/tray-light.png
-	iconLight []byte // for a dark taskbar
-	//go:embed icons/tray-recording.png
-	iconRecording []byte
 )
 
 // tray is the icon next to the clock and its menu.
@@ -33,11 +22,12 @@ type tray struct {
 func newTray(d *desktop) *tray {
 	t := &tray{desktop: d, icon: d.app.SystemTray.New()}
 	t.icon.SetTooltip(appName)
-	t.icon.SetIcon(iconDark).SetDarkModeIcon(iconLight)
+	t.setIcon(false)
 	t.icon.SetMenu(t.menu())
 	// In the background: opening a window needs the UI thread, which calls this.
 	t.icon.OnClick(func() { go d.openWindow() })
-	// Built anew every time, so it shows the current microphones and mode.
+	// Built anew every time, so it shows the current microphones and mode. Where
+	// the system shows the menu without asking, changed does that.
 	t.icon.OnRightClick(func() {
 		t.icon.SetMenu(t.menu())
 		t.icon.OpenMenu()
@@ -105,9 +95,8 @@ func (t *tray) showState(s session.State) {
 		return
 	}
 	t.recording = recording
-	if recording {
-		t.icon.SetIcon(iconRecording).SetDarkModeIcon(iconRecording)
-	} else {
-		t.icon.SetIcon(iconDark).SetDarkModeIcon(iconLight)
+	t.setIcon(recording)
+	if !recording {
+		t.changed() // there may be another microphone now
 	}
 }

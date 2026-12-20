@@ -54,6 +54,8 @@ type desktop struct {
 	app    *application.App
 	engine *engine.Engine
 	tray   *tray
+	// environment is what Voocl was started with, for other programs.
+	environment []string
 	// updates is nil if this copy doesn't update itself.
 	updates *update.Updater
 
@@ -73,7 +75,7 @@ func findFolders() (folders, error) {
 	if err != nil {
 		return folders{}, fmt.Errorf("find config folder: %w", err)
 	}
-	local, err := os.UserCacheDir()
+	local, err := localFolder()
 	if err != nil {
 		return folders{}, fmt.Errorf("find local data folder: %w", err)
 	}
@@ -86,7 +88,8 @@ func Run(opts Options) error {
 	if err != nil {
 		return err
 	}
-	d := &desktop{opts: opts}
+	d := &desktop{opts: opts, environment: os.Environ()}
+	noSandbox := prepareWebView()
 	// This has to come first: if Voocl is running already, it tells that
 	// instance to open its window and ends this process.
 	d.app = application.New(d.appOptions(dirs))
@@ -97,6 +100,9 @@ func Run(opts Options) error {
 	}
 	d.log = log
 	log.Info("starting", "version", opts.Version)
+	if noSandbox != nil {
+		log.Warn("the window runs without a sandbox", "reason", noSandbox)
+	}
 	err = d.run(dirs)
 	if err != nil {
 		log.Error("stopped", "error", err)
@@ -137,9 +143,9 @@ func (d *desktop) run(dirs folders) error {
 		return err
 	}
 	d.registerServices()
+	d.tray = newTray(d)
 	d.startUpdates(ctx)
 	d.startPings(ctx, dirs)
-	d.tray = newTray(d)
 
 	stopped := make(chan error, 1)
 	go func() { stopped <- d.engine.Run(ctx) }()
@@ -166,7 +172,7 @@ func (d *desktop) registerServices() {
 	d.app.RegisterService(application.NewService(&services.History{Base: base}))
 	d.app.RegisterService(application.NewService(&services.Vocabulary{Base: base}))
 	d.app.RegisterService(application.NewService(&services.Usage{Base: base}))
-	d.app.RegisterService(application.NewService(services.NewAbout(base, d.opts.Version, d.countsInstalls(), d)))
+	d.app.RegisterService(application.NewService(services.NewAbout(base, d.opts.Version, d.countsInstalls(), d, d)))
 }
 
 //nolint:gochecknoinits // Wails requires it: the binding generator looks for these calls.
@@ -195,7 +201,12 @@ func (d *desktop) onEvent(ev engine.Event) {
 		}
 	case engine.EventSettings:
 		d.app.Event.Emit(name)
-		go d.applyAutostart()
+		go func() {
+			d.applyAutostart()
+			if d.tray != nil {
+				d.tray.changed()
+			}
+		}()
 	default:
 		d.app.Event.Emit(name)
 	}

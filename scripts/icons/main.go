@@ -22,6 +22,7 @@ var lengths = []float64{0.36, 0.68, 1, 0.68, 0.36}
 const (
 	gap        = 0.5
 	trayMargin = 1.0 / 16
+	tileMargin = 3.0 / 16
 )
 
 // samples is how many points per pixel and direction are tested, for smooth
@@ -43,6 +44,8 @@ func main() {
 		{"desktop/icons/tray-dark.png", draw(64, trayMargin, ink, nil)},
 		{"desktop/icons/tray-light.png", draw(64, trayMargin, paper, nil)},
 		{"desktop/icons/tray-recording.png", draw(64, trayMargin, red, nil)},
+		{"desktop/icons/tile.png", draw(64, tileMargin, paper, &green)},
+		{"desktop/icons/tile-recording.png", draw(64, tileMargin, paper, &red)},
 		{"build/appicon.png", draw(1024, 0.23, paper, &green)},
 	}
 	for _, f := range files {

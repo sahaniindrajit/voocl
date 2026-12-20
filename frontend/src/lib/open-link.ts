@@ -1,7 +1,7 @@
-import { Browser } from "@wailsio/runtime";
+import { About } from "@bindings/services";
 import { reportError } from "./report-error";
 
 /** Opens a web page in the user's browser. */
 export function openLink(url: string): void {
-  Browser.OpenURL(url).catch(reportError);
+  About.OpenLink(url).catch(reportError);
 }

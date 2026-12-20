@@ -93,9 +93,14 @@ func (d *desktop) startUpdates(ctx context.Context) {
 	}
 	d.updates = update.New(update.Options{
 		Source: source, Logger: d.log, Delay: testDelay("VOOCL_UPDATE_DELAY"),
-		OnReady: func(version string) { d.app.Event.Emit(eventUpdate, version) },
+		OnReady: d.onUpdateReady,
 	})
 	go d.updates.Run(ctx)
+}
+
+func (d *desktop) onUpdateReady(version string) {
+	d.app.Event.Emit(eventUpdate, version)
+	d.tray.changed()
 }
 
 // installedByScript reports whether this is the copy that scripts/install.ps1

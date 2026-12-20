@@ -56,7 +56,6 @@ export function createFakeApp() {
           return () => set.delete(handler);
         },
       },
-      Browser: { OpenURL: vi.fn(nothing) },
       Window: { Close: vi.fn(nothing) },
       Create: {},
     },
@@ -105,6 +104,7 @@ export function createFakeApp() {
       },
       Usage: { Summary: vi.fn() },
       About: {
+        OpenLink: vi.fn(nothing),
         Version: vi.fn(() => Promise.resolve("1.0.0")),
         CountsInstalls: vi.fn(() => Promise.resolve(false)),
         UpdateReady: vi.fn(() => Promise.resolve("")),
