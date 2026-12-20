@@ -162,6 +162,7 @@ Works in X11 sessions ([0007](decisions/0007-linux-x11.md)).
 | Hotkeys | Raw key events from the X input extension. Keys that apps must not see are grabbed while they matter. |
 | Paste | Voocl owns the clipboard (`CLIPBOARD` selection) and hands its contents to apps that ask, in pieces if they're large. `Ctrl+V` is pressed with the XTEST extension; terminals get `Ctrl+Shift+V`, and old ones `Shift+Insert`. Afterwards Voocl offers the previous contents itself. On exit a clipboard manager takes over, if there is one. |
 | Active app | The focused window's `WM_CLASS`, with the name from its desktop entry. |
+| Overlay | A window the window manager doesn't handle (override-redirect), so it never gets the focus. It has an alpha channel if a compositor runs, and the shape of the pill otherwise. Clicks outside of its buttons go to the app below (input shape). |
 
 ## Audio
 
