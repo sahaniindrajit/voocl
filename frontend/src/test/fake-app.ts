@@ -96,7 +96,11 @@ export function createFakeApp() {
         DeleteSnippet: vi.fn(nothing),
       },
       Usage: { Summary: vi.fn() },
-      About: { Version: vi.fn(() => Promise.resolve("1.0.0")) },
+      About: {
+        Version: vi.fn(() => Promise.resolve("1.0.0")),
+        UpdateReady: vi.fn(() => Promise.resolve("")),
+        RestartToUpdate: vi.fn(nothing),
+      },
     },
   };
 }

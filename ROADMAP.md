@@ -58,7 +58,7 @@ Hold a key, speak, get text pasted.
 
 - [x] Install script (`install.ps1`) and uninstall
 - [x] Release workflow: build, checksums, GitHub Release on tag
-- [ ] Auto-updater
+- [x] Auto-updater
 - [ ] Anonymous install ping, documented, can be switched off (#45)
 - [ ] Scoop bucket, then winget
 - [ ] User documentation and landing page

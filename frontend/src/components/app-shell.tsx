@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "wouter";
 import { StatusHint } from "@/components/status-hint";
+import { UpdateNotice } from "@/components/update-notice";
 
 const pages = [
   ["/", "History"],
@@ -30,7 +31,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             </li>
           ))}
         </ul>
-        <StatusHint />
+        <div>
+          <UpdateNotice />
+          <StatusHint />
+        </div>
       </nav>
       <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
     </div>

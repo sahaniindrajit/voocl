@@ -18,6 +18,7 @@ import (
 	"github.com/sahaniindrajit/voocl/internal/logging"
 	"github.com/sahaniindrajit/voocl/internal/session"
 	"github.com/sahaniindrajit/voocl/internal/settings"
+	"github.com/sahaniindrajit/voocl/internal/update"
 	"github.com/sahaniindrajit/voocl/services"
 )
 
@@ -29,6 +30,9 @@ const DevVersion = "dev"
 const BackgroundArg = "--background"
 
 const appName = "Voocl"
+
+// eventUpdate tells the window that a new version is ready to install.
+const eventUpdate = "update:ready"
 
 // Options configures the app.
 type Options struct {
@@ -46,6 +50,8 @@ type desktop struct {
 	app    *application.App
 	engine *engine.Engine
 	tray   *tray
+	// updates is nil if this copy doesn't update itself.
+	updates *update.Updater
 
 	mu        sync.Mutex
 	window    *application.WebviewWindow // nil while closed
@@ -127,6 +133,7 @@ func (d *desktop) run(dirs folders) error {
 		return err
 	}
 	d.registerServices()
+	d.startUpdates(ctx)
 	d.tray = newTray(d)
 
 	stopped := make(chan error, 1)
@@ -153,7 +160,7 @@ func (d *desktop) registerServices() {
 	d.app.RegisterService(application.NewService(&services.History{Base: base}))
 	d.app.RegisterService(application.NewService(&services.Vocabulary{Base: base}))
 	d.app.RegisterService(application.NewService(&services.Usage{Base: base}))
-	d.app.RegisterService(application.NewService(services.NewAbout(d.opts.Version)))
+	d.app.RegisterService(application.NewService(services.NewAbout(base, d.opts.Version, d)))
 }
 
 //nolint:gochecknoinits // Wails requires it: the binding generator looks for these calls.
@@ -162,6 +169,7 @@ func init() {
 	application.RegisterEvent[application.Void](string(engine.EventHistory))
 	application.RegisterEvent[application.Void](string(engine.EventSettings))
 	application.RegisterEvent[services.ModelStatus](string(engine.EventModel))
+	application.RegisterEvent[string](eventUpdate)
 }
 
 // onEvent passes changes on to the window and the tray. The engine must not

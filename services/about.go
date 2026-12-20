@@ -1,10 +1,34 @@
 package services
 
-// About describes this copy of Voocl.
-type About struct{ version string }
+import "context"
+
+// Updates offers a new version that's ready to install.
+type Updates interface {
+	// UpdateReady returns the version, or "" if there's none.
+	UpdateReady() string
+	// RestartToUpdate ends this version and starts the new one.
+	RestartToUpdate(ctx context.Context) error
+}
+
+// About describes this copy of Voocl and offers new versions.
+type About struct {
+	Base
+	version string
+	updates Updates
+}
 
 // NewAbout returns the About service.
-func NewAbout(version string) *About { return &About{version} }
+func NewAbout(base Base, version string, updates Updates) *About {
+	return &About{base, version, updates}
+}
 
 // Version returns the version, such as "0.1.0", or "dev" for a local build.
 func (a *About) Version() string { return a.version }
+
+// UpdateReady returns the version that can be installed now, or "".
+func (a *About) UpdateReady() string { return a.updates.UpdateReady() }
+
+// RestartToUpdate installs the new version and starts it.
+func (a *About) RestartToUpdate(ctx context.Context) error {
+	return a.message(a.updates.RestartToUpdate(ctx))
+}

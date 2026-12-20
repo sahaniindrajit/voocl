@@ -53,6 +53,14 @@ func (t *tray) menu() *application.Menu {
 		return func(*application.Context) { go f() } // never block the UI thread
 	}
 	m := d.app.Menu.New()
+	if version := d.UpdateReady(); version != "" {
+		m.Add("Restart to update to " + version).OnClick(click(func() {
+			if err := d.RestartToUpdate(context.Background()); err != nil {
+				d.log.Error("update from the tray", "error", err)
+			}
+		}))
+		m.AddSeparator()
+	}
 	m.Add("Open Voocl").OnClick(click(d.openWindow))
 	m.AddSeparator()
 	m.Add("Paste last transcript").OnClick(click(func() { d.engine.PasteLast(context.Background()) }))
