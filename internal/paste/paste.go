@@ -66,6 +66,8 @@ type system interface {
 	sendEnter() error
 	// focusLastApp asks to switch to the topmost window of another app.
 	focusLastApp() bool
+	// close ends the connection to the system, if there is one.
+	close(ctx context.Context)
 }
 
 // Options configures a Paster.
@@ -93,18 +95,18 @@ type pendingRestore struct {
 	timer clock.Timer
 }
 
-// New returns a Paster for this system.
-func New(opts Options) (*Paster, error) {
+// New returns a Paster for this system. ctx is for connecting to it.
+func New(ctx context.Context, opts Options) (*Paster, error) {
 	if opts.Clock == nil {
 		return nil, errors.New("new paster: clock is required")
-	}
-	sys, err := newSystem()
-	if err != nil {
-		return nil, fmt.Errorf("new paster: %w", err)
 	}
 	log := opts.Logger
 	if log == nil {
 		log = slog.New(slog.DiscardHandler)
+	}
+	sys, err := newSystem(ctx, log)
+	if err != nil {
+		return nil, fmt.Errorf("new paster: %w", err)
 	}
 	return &Paster{sys: sys, clock: opts.Clock, log: log, sleep: sleep}, nil
 }
@@ -166,7 +168,8 @@ func (p *Paster) Copy(ctx context.Context, text string) error {
 	return err
 }
 
-// Close puts the user's clipboard back right away if that's still pending.
+// Close puts the user's clipboard back right away if that's still pending. The
+// Paster can't be used afterwards.
 func (p *Paster) Close(ctx context.Context) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -174,6 +177,7 @@ func (p *Paster) Close(ctx context.Context) {
 		p.pending.timer.Stop()
 		p.restoreNow(ctx)
 	}
+	p.sys.close(ctx)
 }
 
 func (p *Paster) copyInstead(ctx context.Context, text string) (Result, error) {

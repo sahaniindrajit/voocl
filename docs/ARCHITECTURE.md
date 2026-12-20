@@ -153,6 +153,16 @@ voocl/
 | Overlay | A layered, top-most, non-activating window (`WS_EX_LAYERED \| WS_EX_TOPMOST \| WS_EX_NOACTIVATE \| WS_EX_TOOLWINDOW`) that never takes focus from the target app. Frames are drawn in Go (`golang.org/x/image`) with an embedded font and shown with `UpdateLayeredWindow`; the frame timer only runs while something moves. |
 | Elevated windows | Windows blocks input from a normal process into apps running as Administrator. Paste falls back to the clipboard and the limitation is documented. |
 
+## Platform layer (Linux)
+
+Works in X11 sessions ([0007](decisions/0007-linux-x11.md)).
+
+| Concern | Approach |
+|---|---|
+| Hotkeys | Raw key events from the X input extension. Keys that apps must not see are grabbed while they matter. |
+| Paste | Voocl owns the clipboard (`CLIPBOARD` selection) and hands its contents to apps that ask, in pieces if they're large. `Ctrl+V` is pressed with the XTEST extension; terminals get `Ctrl+Shift+V`, and old ones `Shift+Insert`. Afterwards Voocl offers the previous contents itself. On exit a clipboard manager takes over, if there is one. |
+| Active app | The focused window's `WM_CLASS`, with the name from its desktop entry. |
+
 ## Audio
 
 - Capture with `malgo` (miniaudio) at 16 kHz, mono, 16-bit PCM.
