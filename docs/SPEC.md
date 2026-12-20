@@ -69,9 +69,10 @@ Other rules:
 
 ## 4. Transcription
 
-- **OpenAI:** `POST /v1/audio/transcriptions`, model from settings, WAV upload, language `en`. Dictionary words are sent as vocabulary/keyword hints using whatever parameter the model supports. Check the API reference when implementing.
+- **OpenAI:** `POST /v1/audio/transcriptions`, model from settings, WAV upload. `gpt-transcribe` gets `languages[]=en` and up to 200 dictionary words as `keywords[]` (line breaks and `<` `>` are removed, because the API rejects the whole request otherwise). Older models get `language=en` and the words in `prompt`.
+- The connection is opened while the user is still speaking, so the request doesn't wait for it.
 - **Parakeet:** load on first use and unload after 5 minutes idle. Never send anything over the network.
-- Timeouts: 30 s for requests. Retry once on network errors, 429 and 5xx with backoff. Never retry 4xx.
+- Timeouts: 30 s for requests including the retry, plus 1 s for every 10 s of audio. Retry once on network errors, 429 and 5xx with backoff. A `Retry-After` over 3 s fails right away. Never retry other 4xx or an exhausted quota.
 - On failure, keep the recording for Retry and show the error (see §11).
 
 ## 5. Cleanup

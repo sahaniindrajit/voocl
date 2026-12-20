@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/sahaniindrajit/voocl/internal/audio"
+	"github.com/sahaniindrajit/voocl/internal/provider"
 	"github.com/sahaniindrajit/voocl/internal/settings"
 )
 
@@ -18,7 +19,7 @@ func (s *Session) transcribe(ctx context.Context, clip audio.Clip) {
 	s.publish(Update{})
 	gen := s.gen
 	s.work(ctx, func(ctx context.Context) {
-		res, err := s.opts.Transcriber.Transcribe(ctx, clip, TranscribeOptions{})
+		res, err := s.opts.Transcriber.Transcribe(ctx, clip, provider.TranscribeOptions{})
 		s.deliver(transcribed{gen: gen, clip: clip, res: res, err: err})
 	})
 }
@@ -47,7 +48,7 @@ func (s *Session) clean(ctx context.Context, raw string) {
 	s.state = StateCleaning
 	s.publish(Update{})
 	gen := s.gen
-	opts := CleanOptions{Style: s.opts.Style}
+	opts := provider.CleanOptions{Style: s.opts.Style}
 	s.work(ctx, func(ctx context.Context) {
 		res, err := s.opts.Cleaner.Clean(ctx, raw, opts)
 		s.deliver(cleaned{gen: gen, raw: raw, res: res, err: err})
