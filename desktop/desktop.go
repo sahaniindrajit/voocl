@@ -70,6 +70,13 @@ type desktop struct {
 	mu        sync.Mutex
 	window    *application.WebviewWindow // nil while closed
 	autostart *bool                      // what was last set, nil if nothing was
+
+	// finish logs how Voocl stopped and closes the log, once. It returns
+	// the error of closing the log.
+	finish func(error) error
+	// stopErr is the engine's error, kept for finish when app.Run doesn't
+	// return.
+	stopErr error
 }
 
 // folders are where Voocl keeps its files.
@@ -112,17 +119,31 @@ func Run(opts Options) error {
 		return err
 	}
 	d.log = log
+	d.finish = onceValue(func(err error) error {
+		if err != nil {
+			log.Error("stopped", "error", err)
+		} else {
+			log.Info("stopped")
+		}
+		return closeLog()
+	})
 	log.Info("starting", "version", opts.Version)
 	if noSandbox != nil {
 		log.Warn("the window runs without a sandbox", "reason", noSandbox)
 	}
 	err = d.run(dirs)
-	if err != nil {
-		log.Error("stopped", "error", err)
-	} else {
-		log.Info("stopped")
+	return errors.Join(err, d.finish(err))
+}
+
+// onceValue returns a function that calls f the first time and afterwards
+// returns that result.
+func onceValue(f func(error) error) func(error) error {
+	var once sync.Once
+	var result error
+	return func(err error) error {
+		once.Do(func() { result = f(err) })
+		return result
 	}
-	return errors.Join(err, closeLog())
 }
 
 func (d *desktop) appOptions(dirs folders) application.Options {
@@ -142,6 +163,8 @@ func (d *desktop) appOptions(dirs folders) application.Options {
 		Linux: application.LinuxOptions{DisableQuitOnLastWindowClosed: true, ApplicationID: appID},
 		// Only in the menu bar, not in the Dock.
 		Mac: application.MacOptions{ActivationPolicy: application.ActivationPolicyAccessory},
+		// AppKit ends the process here, so on macOS app.Run never returns.
+		PostShutdown: func() { _ = d.finish(d.stopErr) }, // a log that fails to close has nowhere to say so
 	}
 }
 
@@ -168,7 +191,8 @@ func (d *desktop) run(dirs folders) error {
 	// cut short: after OnShutdown the process may end.
 	d.app.OnShutdown(func() {
 		stop()
-		stopped <- <-stopped
+		d.stopErr = <-stopped
+		stopped <- d.stopErr
 	})
 	d.app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) { d.markStarted() })
 	if !slices.Contains(d.opts.Args, BackgroundArg) || !d.engine.Settings().OnboardingDone {
