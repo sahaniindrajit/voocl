@@ -1,0 +1,143 @@
+package engine
+
+import (
+	"context"
+	"errors"
+	"fmt"
+
+	"github.com/sahaniindrajit/voocl/internal/cleanup"
+	"github.com/sahaniindrajit/voocl/internal/keystore"
+	"github.com/sahaniindrajit/voocl/internal/localmodel"
+	"github.com/sahaniindrajit/voocl/internal/provider"
+	"github.com/sahaniindrajit/voocl/internal/provider/anthropic"
+	"github.com/sahaniindrajit/voocl/internal/provider/openai"
+	"github.com/sahaniindrajit/voocl/internal/session"
+	"github.com/sahaniindrajit/voocl/internal/settings"
+)
+
+// Errors for a local model that can't be used yet.
+var (
+	ErrModelMissing     = errors.New("local model isn't downloaded")
+	ErrModelDownloading = errors.New("local model is still downloading")
+)
+
+// setup puts together what the next dictation works with. This is the only
+// place that knows which mode uses which provider.
+func (e *Engine) setup(context.Context) (session.Setup, error) {
+	st := e.Settings()
+	r := e.compiled.Load()
+	s := session.Setup{Mode: st.Mode, Style: st.Style, Dictionary: r.dictionary, Rewrite: r.rules.Apply}
+	switch st.Mode {
+	case settings.ModeOpenAI:
+		key, err := e.key(keystore.OpenAI)
+		if err != nil {
+			return s, err
+		}
+		client, err := e.openAI(key, st.Models)
+		if err != nil {
+			return s, err
+		}
+		s.Transcriber, s.Cleaner = client, cleanup.New(client)
+	case settings.ModeClaude:
+		key, err := e.key(keystore.Anthropic)
+		if err != nil {
+			return s, err
+		}
+		if err := e.localReady(); err != nil {
+			return s, err
+		}
+		client, err := e.anthropic(key, st.Models)
+		if err != nil {
+			return s, err
+		}
+		s.Transcriber, s.Cleaner = e.parts.speech, cleanup.New(client)
+	default:
+		if err := e.localReady(); err != nil {
+			return s, err
+		}
+		// There's no local cleanup model.
+		s.Transcriber, s.Style = e.parts.speech, settings.StyleRaw
+	}
+	return s, nil
+}
+
+func (e *Engine) localReady() error {
+	switch e.parts.model.Status().State {
+	case localmodel.StateReady:
+		return nil
+	case localmodel.StateDownloading:
+		return ErrModelDownloading
+	default:
+		return ErrModelMissing
+	}
+}
+
+// key returns a saved key, or a provider error if there's none.
+func (e *Engine) key(a keystore.Account) (string, error) {
+	key, err := e.parts.keys.Get(a)
+	if err != nil {
+		return "", err
+	}
+	if key == "" {
+		return "", &provider.Error{Provider: providerOf(a), Kind: provider.KindNoKey}
+	}
+	return key, nil
+}
+
+func providerOf(a keystore.Account) provider.Name {
+	if a == keystore.Anthropic {
+		return provider.Anthropic
+	}
+	return provider.OpenAI
+}
+
+func (e *Engine) openAI(key string, m settings.Models) (*openai.Client, error) {
+	return openai.New(openai.Options{
+		APIKey: key, TranscribeModel: m.OpenAITranscribe, CleanupModel: m.OpenAICleanup, HTTP: e.http, BaseURL: e.opts.OpenAIURL,
+	})
+}
+
+func (e *Engine) anthropic(key string, m settings.Models) (*anthropic.Client, error) {
+	return anthropic.New(anthropic.Options{APIKey: key, Model: m.AnthropicCleanup, HTTP: e.http, BaseURL: e.opts.AnthropicURL})
+}
+
+// HasKey reports whether a key is saved.
+func (e *Engine) HasKey(a keystore.Account) (bool, error) {
+	key, err := e.parts.keys.Get(a)
+	return key != "", err
+}
+
+// SaveKey checks a key with its provider and saves it if it works.
+func (e *Engine) SaveKey(ctx context.Context, a keystore.Account, key string) error {
+	var checker interface {
+		CheckKey(ctx context.Context) error
+	}
+	var err error
+	m := e.Settings().Models
+	if a == keystore.Anthropic {
+		checker, err = e.anthropic(key, m)
+	} else {
+		checker, err = e.openAI(key, m)
+	}
+	if err != nil {
+		return err
+	}
+	if err := checker.CheckKey(ctx); err != nil {
+		return fmt.Errorf("check key: %w", err)
+	}
+	if err := e.parts.keys.Set(a, key); err != nil {
+		return err
+	}
+	e.log.Info("API key saved", "provider", a)
+	e.emit(Event{Kind: EventSettings})
+	return nil
+}
+
+// DeleteKey removes a saved key.
+func (e *Engine) DeleteKey(a keystore.Account) error {
+	if err := e.parts.keys.Delete(a); err != nil {
+		return err
+	}
+	e.emit(Event{Kind: EventSettings})
+	return nil
+}

@@ -48,6 +48,13 @@ type Cleaner struct {
 // New returns a Cleaner that uses model.
 func New(model Completer) *Cleaner { return &Cleaner{model: model} }
 
+// Prepare lets the model get ready while the user is still speaking, if it can.
+func (c *Cleaner) Prepare(ctx context.Context) {
+	if p, ok := c.model.(interface{ Prepare(ctx context.Context) }); ok {
+		p.Prepare(ctx)
+	}
+}
+
 // Clean cleans up text in the given style.
 func (c *Cleaner) Clean(ctx context.Context, text string, opts Options) (Result, error) {
 	words := len(strings.Fields(text))

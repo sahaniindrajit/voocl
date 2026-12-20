@@ -15,6 +15,7 @@ var errFake = errors.New("fake failure")
 // fakeSystem is an in-memory clipboard and keyboard. focused records what
 // Ctrl+V put into the focused app.
 type fakeSystem struct {
+	lastApp    bool   // there's another app to switch to
 	blocked    string // why the focused window can't be pasted into
 	clipboard  string
 	temporary  bool
@@ -58,6 +59,13 @@ func (f *fakeSystem) modifiersHeld() bool {
 func (f *fakeSystem) releaseModifiers() error {
 	f.released = true
 	return f.releaseErr
+}
+
+func (f *fakeSystem) focusLastApp() bool {
+	if f.lastApp {
+		f.blocked = ""
+	}
+	return f.lastApp
 }
 
 func (f *fakeSystem) sendPaste() error {
@@ -235,5 +243,15 @@ func TestCloseRestoresImmediately(t *testing.T) {
 	p.Close(t.Context())
 	if f.clipboard != "mine" {
 		t.Errorf("clipboard = %q after Close, want it restored", f.clipboard)
+	}
+}
+
+func TestFocusLastApp(t *testing.T) {
+	for _, hasApp := range []bool{true, false} {
+		sys := &fakeSystem{blocked: "our own window", lastApp: hasApp}
+		p := &Paster{sys: sys, clock: clock.NewFake(time.Unix(0, 0)), log: slog.New(slog.DiscardHandler), sleep: func(context.Context, time.Duration) error { return nil }}
+		if got := p.FocusLastApp(t.Context()); got != hasApp {
+			t.Errorf("FocusLastApp() = %v, want %v", got, hasApp)
+		}
 	}
 }

@@ -7,6 +7,8 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+
+	"github.com/sahaniindrajit/voocl/internal/win32/wintest"
 )
 
 var (
@@ -39,6 +41,7 @@ func waitFor(t *testing.T, what string, ok func() bool) {
 
 func runBar(t *testing.T) (*Bar, <-chan Action) {
 	t.Helper()
+	wintest.LockDesktop(t)
 	actions := make(chan Action, 8)
 	b, err := New(Options{Level: func() float32 { return 0.5 }, OnAction: func(a Action) { actions <- a }})
 	if err != nil {

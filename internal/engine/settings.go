@@ -1,0 +1,131 @@
+package engine
+
+import (
+	"context"
+	"errors"
+	"fmt"
+
+	"github.com/sahaniindrajit/voocl/internal/audio"
+	"github.com/sahaniindrajit/voocl/internal/hotkey"
+	"github.com/sahaniindrajit/voocl/internal/settings"
+)
+
+// Settings returns the current settings.
+func (e *Engine) Settings() settings.Settings { return *e.current.Load() }
+
+// UpdateSettings changes settings, saves them and puts them into effect. If
+// they're invalid, nothing changes.
+func (e *Engine) UpdateSettings(ctx context.Context, change func(*settings.Settings)) error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	st := e.Settings()
+	change(&st)
+	if _, err := bindings(st.Shortcuts); err != nil {
+		return err
+	}
+	if err := e.store.Save(ctx, st); err != nil {
+		return err
+	}
+	e.current.Store(&st)
+	e.applySettings(st)
+	e.emit(Event{Kind: EventSettings})
+	return nil
+}
+
+// applySettings updates the parts that don't read the settings themselves.
+func (e *Engine) applySettings(st settings.Settings) {
+	b, err := bindings(st.Shortcuts)
+	if err != nil {
+		// Only possible with a settings file that was edited by hand.
+		e.log.Error("using the default shortcuts", "error", err)
+		if b, err = bindings(settings.Default().Shortcuts); err != nil {
+			e.log.Error("default shortcuts", "error", err)
+		}
+	}
+	e.parts.hotkeys.SetBindings(b)
+	e.parts.bar.SetAlwaysShow(st.AlwaysShowBar)
+}
+
+// ShortcutError says what's wrong with a shortcut.
+type ShortcutError struct {
+	// Action is the setting, such as "pushToTalk".
+	Action string
+	// SameAs is the other action that uses the same shortcut, if that's the
+	// problem.
+	SameAs string
+	Err    error
+}
+
+// Error describes the problem for logs.
+func (e *ShortcutError) Error() string {
+	if e.SameAs != "" {
+		return fmt.Sprintf("shortcut for %s is also used for %s", e.Action, e.SameAs)
+	}
+	return fmt.Sprintf("shortcut for %s: %v", e.Action, e.Err)
+}
+
+// Unwrap returns the cause.
+func (e *ShortcutError) Unwrap() error { return e.Err }
+
+func (e *ShortcutError) message() string {
+	if e.SameAs != "" {
+		return "That shortcut is already used for something else in Voocl."
+	}
+	if errors.Is(e.Err, errRequired) {
+		return "Push-to-talk needs a shortcut."
+	}
+	return "Use at least two of Ctrl, Alt, Shift and Win, or one of them with another key."
+}
+
+var errRequired = errors.New("shortcut is required")
+
+// bindings parses and checks the shortcuts.
+func bindings(s settings.Shortcuts) (hotkey.Bindings, error) {
+	var b hotkey.Bindings
+	used := map[hotkey.Shortcut]string{}
+	for _, a := range []struct {
+		name, text string
+		into       *[]hotkey.Shortcut
+	}{
+		{"pushToTalk", s.PushToTalk, &b.PushToTalk},
+		{"handsFree", s.HandsFree, &b.HandsFree},
+		{"pasteLast", s.PasteLast, &b.PasteLast},
+		{"copyLast", s.CopyLast, &b.CopyLast},
+	} {
+		if a.text == "" {
+			if a.name == "pushToTalk" {
+				return b, &ShortcutError{Action: a.name, Err: errRequired}
+			}
+			continue
+		}
+		shortcut, err := hotkey.Parse(a.text)
+		if err == nil {
+			err = shortcut.Validate()
+		}
+		if err != nil {
+			return b, &ShortcutError{Action: a.name, Err: err}
+		}
+		if other, taken := used[shortcut]; taken {
+			return b, &ShortcutError{Action: a.name, SameAs: other}
+		}
+		used[shortcut] = a.name
+		*a.into = []hotkey.Shortcut{shortcut}
+	}
+	return b, nil
+}
+
+// CaptureShortcut waits for the user to press a shortcut. usedFor names what
+// Windows or a well-known app uses it for, if anything.
+func (e *Engine) CaptureShortcut(ctx context.Context) (shortcut, usedFor string, err error) {
+	s, err := e.parts.hotkeys.Capture(ctx)
+	if errors.Is(err, hotkey.ErrCaptureCanceled) || ctx.Err() != nil {
+		return "", "", err
+	}
+	if err != nil {
+		return "", "", &ShortcutError{Action: "captured", Err: err}
+	}
+	return s.String(), s.UsedFor(), nil
+}
+
+// Microphones lists the microphones that are connected.
+func (e *Engine) Microphones() ([]audio.Device, error) { return e.parts.recorder.Devices() }

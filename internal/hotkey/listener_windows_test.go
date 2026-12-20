@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/sahaniindrajit/voocl/internal/win32"
+	"github.com/sahaniindrajit/voocl/internal/win32/wintest"
 )
 
 const eventTimeout = 5 * time.Second
@@ -14,6 +15,7 @@ const eventTimeout = 5 * time.Second
 // the user would, and the channel events arrive on.
 func runListener(t *testing.T, b Bindings) (*Listener, <-chan Event) {
 	t.Helper()
+	wintest.LockDesktop(t)
 	events := make(chan Event, 16)
 	l, err := New(Options{Bindings: b, OnEvent: func(e Event) { events <- e }})
 	if err != nil {

@@ -45,7 +45,7 @@ Conventions for all code in this repository. Tooling enforces what it can (`gola
 - Wrap with context using `%w`: `fmt.Errorf("load settings: %w", err)`. Lowercase, no trailing punctuation.
 - Check with `errors.Is` / `errors.As`, never by comparing strings.
 - No `panic` for recoverable situations. `main` is the only place allowed to exit on startup failure.
-- Errors shown to the user are written for the user ("Your OpenAI key was rejected") and mapped in `services/`, not in core packages.
+- Errors shown to the user are written for the user ("Your OpenAI key was rejected") and mapped in `internal/engine/messages.go`, not in the packages they come from.
 
 ### Context, concurrency and I/O
 
