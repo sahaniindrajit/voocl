@@ -16,9 +16,9 @@ function Assert($what, $ok) {
 function Install { Get-Content "$PSScriptRoot\install.ps1" -Raw | Invoke-Expression }
 
 $release = Join-Path ([IO.Path]::GetTempPath()) "voocl-release-$([Guid]::NewGuid())"
-New-Item -ItemType Directory $release | Out-Null
-Copy-Item $Exe (Join-Path $release 'voocl-windows-amd64.exe')
-& "$PSScriptRoot\checksums.ps1" -Folder $release
+& "$PSScriptRoot\release.ps1" -Exe $Exe -Version '0.0.0' -Folder $release
+$scoop = Get-Content "$release\voocl.json" -Raw | ConvertFrom-Json
+Assert 'the Scoop manifest has the right checksum' ($scoop.architecture.'64bit'.hash -eq (Get-FileHash $Exe).Hash)
 
 $port = 8931
 $server = Start-Job -ArgumentList $release, $port {

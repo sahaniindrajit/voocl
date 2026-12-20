@@ -18,6 +18,12 @@ This installs Voocl for your user account, without administrator rights, and sta
 
 The script checks the download against the release's checksums. You can [read it first](scripts/install.ps1).
 
+With [Scoop](https://scoop.sh):
+
+```powershell
+scoop install https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl.json
+```
+
 ## Why Voocl
 
 Tools like Wispr Flow and Typeless are great, but they're subscriptions, and the ones that let you bring your own API key usually put it behind a paid plan. Voocl is free and open source: plug in your own key and pay only for what you actually use.
