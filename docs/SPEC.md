@@ -131,17 +131,17 @@ Applied after cleanup, by our code (not the LLM), in Raw style as well.
 A native, layered, top-most window that never takes focus (see [decision 0003](decisions/0003-native-floating-bar.md)).
 
 - **Position:** bottom centre of the monitor with the active window, just above the taskbar. DPI-aware.
-- **Size:** a pill roughly 200 × 40 logical pixels. Dark, slightly translucent background, white content, rounded ends.
+- **Look:** a pill 40 logical pixels high with fully rounded ends, dark ink (`#151B17`, slightly translucent) with light content and a soft shadow. It changes width with its content. Red is used only for a live microphone and for problems.
 - **Hidden while idle** unless "Always show floating bar" is on, in which case it shows a small, dim idle pill.
 - Appears within **50 ms** of the hotkey press.
 
 | State | Content |
 |---|---|
-| Listening | Red dot, live microphone level bars. Hands-free also shows elapsed time, a ■ stop button and an ✕ cancel button |
+| Listening | Red dot and the last few seconds of microphone level as scrolling bars. Hands-free also shows elapsed time, a ■ stop button and an ✕ cancel button |
 | Hands-free near cap | Elapsed time turns amber from 4:30 |
-| Processing | Spinner, "Processing…" |
-| Done | Brief check mark (~600 ms), then hide |
-| Error | Red accent and a short message for ~3 s, with **Retry** when a recording is kept |
+| Processing | Five dots with a wave running through them |
+| Done | Brief check mark (~700 ms), then hide |
+| Notice | A short message for 3.5 s, with a red dot if something went wrong. With **Retry** and ✕ buttons when a recording is kept; then it stays 8 s, and as long as the pointer is on a button |
 
 Only the buttons are clickable. The rest of the bar is click-through.
 

@@ -140,7 +140,7 @@ voocl/
 |---|---|
 | Hotkeys | `SetWindowsHookEx(WH_KEYBOARD_LL)` on a dedicated goroutine with `runtime.LockOSThread` and a message loop. Needed for modifier-only shortcuts such as `Ctrl+Alt`. |
 | Paste | Clipboard via Win32 clipboard APIs, `SendInput` for `Ctrl+V`. Previous clipboard content is restored after a short delay. |
-| Overlay | A layered, top-most, non-activating window (`WS_EX_LAYERED \| WS_EX_TOPMOST \| WS_EX_NOACTIVATE \| WS_EX_TOOLWINDOW`) that never takes focus from the target app. |
+| Overlay | A layered, top-most, non-activating window (`WS_EX_LAYERED \| WS_EX_TOPMOST \| WS_EX_NOACTIVATE \| WS_EX_TOOLWINDOW`) that never takes focus from the target app. Frames are drawn in Go (`golang.org/x/image`) with an embedded font and shown with `UpdateLayeredWindow`; the frame timer only runs while something moves. |
 | Elevated windows | Windows blocks input from a normal process into apps running as Administrator. Paste falls back to the clipboard and the limitation is documented. |
 
 ## Audio
