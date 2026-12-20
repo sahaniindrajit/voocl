@@ -73,8 +73,10 @@ func (b *TextBox) key(syms []xproto.Keysym, state uint16) {
 	case len(syms) == 0:
 	case syms[0] == 'v' && (state == ctrl && !b.terminal || state == ctrl|shift && b.terminal):
 		b.paste("CLIPBOARD")
-	case syms[0] == x11.SymInsert && state == shift:
+	case syms[0] == x11.SymInsert && state == shift && b.terminal:
 		b.paste("PRIMARY")
+	case syms[0] == x11.SymInsert && state == shift:
+		b.paste("CLIPBOARD")
 	case syms[0] == x11.SymInsert && state == ctrl:
 		b.copy()
 	case syms[0] == x11.SymReturn && state == 0:

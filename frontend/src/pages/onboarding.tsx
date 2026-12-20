@@ -3,19 +3,20 @@ import { Page, Row } from "@/components/page";
 import { MicrophonePicker } from "@/components/settings/microphone-picker";
 import { ModeNeeds } from "@/components/settings/mode-needs";
 import { ModePicker } from "@/components/settings/mode-picker";
-import { ShortcutPresets } from "@/components/settings/shortcut-presets";
+import { ShortcutsStep } from "@/components/shortcuts-step";
 import { TryIt } from "@/components/try-it";
 import { Button } from "@/components/ui/button";
 import { ModelState, useModel } from "@/hooks/use-model";
 import { Mode, useSettings } from "@/hooks/use-settings";
+import { useShortcuts } from "@/hooks/use-shortcuts";
 import { closeWindow } from "@/lib/close-window";
 import { modeNames } from "@/lib/names";
 import { reportError } from "@/lib/report-error";
-import { anyOf } from "@/lib/shortcuts";
 
 /** First-run setup: one step after the other, on one page. */
 export function OnboardingPage() {
   const { settings, update } = useSettings();
+  const { pushToTalk } = useShortcuts();
   const [step, setStep] = useState(0);
   const missing = useMissing();
   const next = () => {
@@ -45,23 +46,8 @@ export function OnboardingPage() {
     },
     {
       name: "Shortcuts",
-      result: anyOf(settings.shortcuts.pushToTalk),
-      content: (
-        <>
-          <p className="pt-1.5">
-            Hold <b>{anyOf(settings.shortcuts.pushToTalk)}</b> while you speak, and let go when
-            you’re done.
-          </p>
-          <p className="mt-2">
-            For longer texts, press <b>{anyOf(settings.shortcuts.handsFree)}</b> to start and again
-            to stop. Esc cancels.
-          </p>
-          <div className="mt-3">
-            <ShortcutPresets />
-          </div>
-          <Continue onClick={next} />
-        </>
-      ),
+      result: pushToTalk || "None yet",
+      content: <ShortcutsStep onContinue={next} />,
     },
     {
       name: "Try it",

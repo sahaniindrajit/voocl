@@ -1,15 +1,15 @@
 import { Mark } from "@/components/mark";
 import { SessionState, useSessionState } from "@/hooks/use-session-state";
-import { useSettings } from "@/hooks/use-settings";
-import { anyOf } from "@/lib/shortcuts";
+import { useShortcuts } from "@/hooks/use-shortcuts";
 
 /** Says what Voocl is doing, or how to start dictating. */
 export function StatusHint() {
   const state = useSessionState();
-  const { settings } = useSettings();
+  const { pushToTalk } = useShortcuts();
   const recording = state === SessionState.StateRecording;
 
-  let text = `Hold ${anyOf(settings.shortcuts.pushToTalk)} and speak, in any app.`;
+  let text = `Hold ${pushToTalk} and speak, in any app.`;
+  if (pushToTalk === "") text = "No shortcut for dictating yet. Look in Settings.";
   if (recording) text = "Listening.";
   else if (state !== SessionState.StateIdle) text = "Writing.";
 

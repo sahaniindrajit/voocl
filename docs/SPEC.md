@@ -65,6 +65,17 @@ Other rules:
 - If the transcript or the cleaned text is empty, nothing is pasted and no error is shown.
 - Paste last and Copy last work only while idle.
 
+### On Wayland
+
+In a Wayland session the desktop owns the shortcuts, through its GlobalShortcuts portal ([0008](decisions/0008-linux-wayland.md)).
+
+- Voocl names its six actions and suggests shortcuts. Push-to-talk suggests `Alt+Shift+D`, because the desktop needs a key next to the modifiers; the others suggest the user's own shortcuts where they have one. Cancel suggests none.
+- The desktop asks the user once, when the setup's Shortcuts step or Settings asks it to, and remembers the answer. Voocl never asks before the setup is done. Later starts check quietly. If the desktop has no portal, or the user said no, Voocl explains it (see Errors) and asks again only when the user presses **Ask now**.
+- Settings and the setup show the shortcuts the desktop reports, read-only. They change in the desktop's settings; with portal version 2 or later, **Open its settings** opens the page.
+- Push-to-talk stops when the desktop reports the release. GNOME reports none if a modifier is let go first, but it repeats the press while the keys are held, so a push-to-talk ends when the repeats do (the keyboard delay plus 150 ms at first, then the repeat interval plus 150 ms).
+- Not available: modifier-only shortcuts, mouse buttons, `Space` to switch to hands-free, and `Esc` to cancel. The bar's ✕ cancels, as does a Cancel shortcut if the user gives it one.
+- If the portal goes away, Voocl releases everything held and tries again after 5 s.
+
 ## 3. Audio
 
 - Default system microphone unless the user picked one. If the picked device is missing, fall back to the default device and notify the user.
@@ -164,6 +175,14 @@ Applied after cleanup, by our code (not the LLM), in Raw style as well.
 - **"Press enter":** off by default (`pressEnter`). If the transcript ends with "press enter", in any capitalization, that part is removed before cleanup, and Voocl presses Enter 150 ms after `Ctrl+V`. Saying only "press enter" just presses the key. If the text could only be copied, Enter isn't pressed. "Press enter" anywhere else in the text is normal text.
 - If no app is focused (the desktop or taskbar is), or the target runs as Administrator (Windows blocks input), **leave the text on the clipboard** and show "Copied. Press Ctrl+V to paste." Don't restore the old clipboard in this case.
 - The last transcript is always available through Paste last / Copy last until the next dictation.
+
+### On Wayland
+
+- Keys are pressed through the RemoteDesktop portal. The desktop asks once, right after the shortcuts. Its answer is kept as a token in `desktop-permission.json` next to the settings (mode 0600), and each paste opens a session with it and closes it again.
+- Voocl owns the X11 clipboard and primary selection through Xwayland, which the desktop shares with Wayland apps, and presses `Shift+Insert`: apps paste the clipboard, terminals the primary selection. Both are restored afterwards.
+- Pasting waits until the shortcut keys are released, plus 150 ms. Voocl can't release them itself.
+- Without the permission, or if the user said no, the text stays on the clipboard with "Copied. Press Ctrl+V to paste." Voocl doesn't ask again on its own.
+- The focused app is unknown, so per-app styles, terminal detection and focusing the app again after the window was open aren't available.
 
 ## 8. Floating bar
 
@@ -274,6 +293,16 @@ User-facing messages are short and say what to do. They're shown in the floating
 
 Use the matching provider name (OpenAI/Anthropic) in each message.
 
+On Wayland, the setup's Shortcuts step and Settings explain what the desktop didn't allow, next to **Ask now**:
+
+| Situation | Message |
+|---|---|
+| Not asked yet | "Your desktop decides which apps get shortcuts and may press keys. It will ask you about both." |
+| No shortcuts | "Without shortcuts you can’t start a dictation." |
+| May not press keys | "Voocl may not press keys yet, so it only copies your text. You’d paste it yourself with Ctrl + V." |
+| No shortcut portal | "This desktop has no shortcuts for apps in a Wayland session. GNOME 48, KDE Plasma 6 and later have them. Or sign out and choose a session with X11 or Xorg in its name." |
+| No key portal | "This desktop doesn’t let apps press keys, so Voocl copies your text. Paste it with Ctrl + V." |
+
 ## 12. History
 
 Stored in SQLite. One row per completed dictation:
@@ -313,7 +342,7 @@ Stored in SQLite. One row per completed dictation:
 3. **Mode:** paste an OpenAI key, paste an Anthropic key, or choose Local.
    - Keys are checked with a minimal API call before saving, with a clear error if rejected.
    - Claude and Local start the model download (~670 MB) with progress. The user can continue while it downloads.
-4. **Shortcuts:** show the defaults with an option for the Wispr Flow preset.
+4. **Shortcuts:** show the defaults with an option for the Wispr Flow preset. On Wayland, explain that the desktop decides, with **Ask now** (and **Skip**). The desktop then asks about shortcuts and about pressing keys, and the step shows the shortcuts it reports.
 5. **Try it:** "Hold Ctrl+Alt and say something", with the result shown in a text box.
 6. Set `onboardingDone` and close the window to the tray.
 

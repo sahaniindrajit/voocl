@@ -11,6 +11,7 @@ Short records of significant design decisions: what was decided, why, and what i
 | [0005](0005-gpl-license.md) | GPL-3.0 license | Accepted |
 | [0006](0006-local-model-process.md) | Run the local model in a helper process | Accepted |
 | [0007](0007-linux-x11.md) | Speak the X protocol directly on Linux | Accepted |
+| [0008](0008-linux-wayland.md) | Shortcuts and key presses through portals on Wayland | Accepted |
 
 ## Template
 

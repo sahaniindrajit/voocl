@@ -26,12 +26,12 @@ func waitFor(t *testing.T, what string, ok func() bool) {
 // otherApp is a second program that uses the clipboard.
 func otherApp(t *testing.T) *x11System {
 	t.Helper()
-	sys, err := newSystem(t.Context(), slog.New(slog.DiscardHandler))
+	sys, err := newX11System(t.Context(), slog.New(slog.DiscardHandler))
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { sys.close(t.Context()) })
-	return sys.(*x11System)
+	return sys
 }
 
 func realPaster(t *testing.T) *Paster {

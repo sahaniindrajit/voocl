@@ -13,11 +13,16 @@ import (
 
 	"github.com/jezek/xgb/xproto"
 
+	"github.com/sahaniindrajit/voocl/internal/portal"
 	"github.com/sahaniindrajit/voocl/internal/x11"
 )
 
-// Current returns the app the user is working in. ok is false if there's none.
+// Current returns the app the user is working in. ok is false if there's none,
+// or if the desktop keeps it secret, as Wayland does.
 func Current() (app App, ok bool) {
+	if portal.Needed() {
+		return App{}, false
+	}
 	conn, err := x11.Connect(context.Background())
 	if err != nil {
 		return App{}, false
@@ -30,8 +35,12 @@ func Current() (app App, ok bool) {
 	return appOf(conn, w)
 }
 
-// Open returns the apps with a window, the topmost one first.
+// Open returns the apps with a window, the topmost one first. Wayland keeps
+// them secret.
 func Open() []App {
+	if portal.Needed() {
+		return nil
+	}
 	conn, err := x11.Connect(context.Background())
 	if err != nil {
 		return nil

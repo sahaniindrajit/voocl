@@ -50,6 +50,11 @@ type fakeSystem struct {
 	captured hotkey.Shortcut
 	pasteErr error
 	app      activeapp.App // has the focus
+
+	desktop    *hotkey.Desktop // set where it decides about shortcuts
+	permission paste.Permission
+	asked      []string // what the user had to decide, in order
+	askErr     error
 }
 
 func (f *fakeSystem) with(change func()) {
@@ -105,12 +110,34 @@ func (f fakePaster) FocusLastApp(context.Context) bool {
 	return true
 }
 func (f fakePaster) Close(context.Context) {}
+func (f fakePaster) Permission() paste.Permission {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.permission
+}
+func (f fakePaster) AskPermission(context.Context) error {
+	f.with(func() { f.asked, f.permission = append(f.asked, "paste"), paste.PermissionGranted })
+	return nil
+}
+func (f fakePaster) CheckPermission(context.Context) error {
+	f.with(func() { f.asked = append(f.asked, "check") })
+	return nil
+}
 
 type fakeHotkeys struct{ *fakeSystem }
 
 func (f fakeHotkeys) Run(ctx context.Context) error { <-ctx.Done(); return nil }
 func (f fakeHotkeys) SetBindings(b hotkey.Bindings) { f.with(func() { f.bindings = b }) }
 func (f fakeHotkeys) SetSessionActive(active bool)  { f.with(func() { f.active = active }) }
+func (f fakeHotkeys) Desktop() *hotkey.Desktop      { return f.desktop }
+func (f fakeHotkeys) AskDesktop(context.Context) error {
+	f.with(func() { f.asked = append(f.asked, "shortcuts") })
+	return f.askErr
+}
+func (f fakeHotkeys) Configure(context.Context) error {
+	f.with(func() { f.asked = append(f.asked, "configure") })
+	return nil
+}
 func (f fakeHotkeys) Capture(context.Context) (hotkey.Shortcut, error) {
 	return f.captured, f.captured.Validate()
 }

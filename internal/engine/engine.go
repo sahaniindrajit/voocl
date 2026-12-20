@@ -165,6 +165,7 @@ func (e *Engine) Run(ctx context.Context) error {
 			e.log.Error("floating bar stopped", "error", err)
 		}
 	})
+	wg.Go(func() { e.checkDesktop(running) })
 	wg.Go(func() { e.expireHistory(running) })
 	wg.Go(func() { e.parts.speakers.Run(running) })
 	e.continueDownload(running)

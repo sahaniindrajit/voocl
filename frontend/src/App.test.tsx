@@ -1,7 +1,9 @@
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { DesktopStatus } from "@bindings/internal/hotkey";
 import { State } from "@bindings/internal/localmodel";
+import { Permission } from "@bindings/internal/paste";
 import { Mode, Style } from "@bindings/internal/settings";
 import type { Dictation } from "@bindings/services";
 import App from "./App";
@@ -201,6 +203,76 @@ describe("updates", () => {
     });
     await user.click(await screen.findByRole("button", { name: "Restart to update" }));
     expect(app.services.About.RestartToUpdate).toHaveBeenCalledOnce();
+  });
+});
+
+describe("desktop that manages shortcuts", () => {
+  const ready = {
+    status: DesktopStatus.DesktopReady,
+    shortcuts: { pushToTalk: "Shift+Alt+D", handsFree: "Ctrl+Alt+Space" },
+    configurable: true,
+    pasting: Permission.PermissionGranted,
+  };
+  const change = (desktop: typeof app.data.state.desktop) => {
+    app.data.state.desktop = desktop;
+    act(() => {
+      app.emit("settings:changed");
+    });
+  };
+
+  it("asks during the setup and then shows its shortcuts", async () => {
+    app.data.state.settings.onboardingDone = false;
+    const unasked = { ...ready, status: DesktopStatus.DesktopUnasked, shortcuts: null };
+    app.data.state.desktop = unasked;
+    const user = await open("/");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(await screen.findByRole("button", { name: "Continue" }));
+    expect(screen.queryByText(/while you speak/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+
+    const answer = Promise.withResolvers<undefined>();
+    app.services.Settings.AskDesktop.mockReturnValueOnce(answer.promise);
+    await user.click(screen.getByRole("button", { name: "Ask now" }));
+    expect(await screen.findByRole("button", { name: "Waiting for your answer" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+    change(ready);
+    answer.resolve(undefined);
+    expect(await screen.findByText("Shift + Alt + D")).toBeTruthy();
+    expect(screen.queryByText(/Esc/)).toBeNull();
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: /Ask now|Waiting/ })).toBeNull();
+    });
+  });
+
+  it("shows the shortcuts in the settings but doesn't change them", async () => {
+    app.data.state.desktop = ready;
+    const user = await open("/settings");
+    expect(screen.getByText("Shift + Alt + D")).toBeTruthy();
+    expect(screen.getAllByText("None")).toHaveLength(4);
+    expect(screen.queryByRole("button", { name: /push-to-talk/ })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Open its settings" }));
+    expect(app.services.Settings.ConfigureShortcuts).toHaveBeenCalledOnce();
+
+    change({ ...ready, pasting: Permission.PermissionDenied });
+    await user.click(await screen.findByRole("button", { name: "Ask now" }));
+    expect(app.services.Settings.AskDesktop).toHaveBeenCalledOnce();
+  });
+
+  it("says what to do if it has no shortcuts for apps", async () => {
+    app.data.state.desktop = { ...ready, status: DesktopStatus.DesktopMissing, shortcuts: null };
+    await open("/settings");
+    expect(screen.getByText(/Wayland session/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Ask now" })).toBeNull();
+    expect(screen.getByText(/No shortcut for dictating yet/)).toBeTruthy();
+  });
+
+  it("has no styles for apps, which it can't tell apart", async () => {
+    app.data.state.desktop = ready;
+    await open("/style");
+    expect(screen.getByText(/one style applies everywhere/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Add an app/ })).toBeNull();
   });
 });
 

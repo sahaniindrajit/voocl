@@ -19,6 +19,9 @@ type Options struct {
 	// OnEvent is called for every event, one at a time. It must return
 	// immediately: Windows drops hooks that are slow.
 	OnEvent func(Event)
+	// AskLater keeps Run from asking the desktop for shortcuts before
+	// AskDesktop is called. It only matters where the desktop manages them.
+	AskLater bool
 	// Logger is optional. Nil discards logs.
 	Logger *slog.Logger
 }
@@ -34,6 +37,8 @@ type Listener struct {
 
 	// wake makes a running listener look again at what it has to watch.
 	wake func()
+
+	desktop *desktopState
 }
 
 // New returns a Listener for the given shortcuts.
@@ -45,7 +50,9 @@ func New(opts Options) (*Listener, error) {
 	if log == nil {
 		log = slog.New(slog.DiscardHandler)
 	}
-	return &Listener{onEvent: opts.OnEvent, log: log, matcher: newMatcher(opts.Bindings), wake: func() {}}, nil
+	return &Listener{
+		onEvent: opts.OnEvent, log: log, matcher: newMatcher(opts.Bindings), wake: func() {}, desktop: newDesktopState(opts.AskLater),
+	}, nil
 }
 
 // SetBindings replaces the shortcuts.

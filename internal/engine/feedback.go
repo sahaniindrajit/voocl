@@ -16,6 +16,10 @@ const saveLimit = 2 * time.Second
 
 // onHotkey runs on the hook's thread, so it only passes the event on.
 func (e *Engine) onHotkey(ev hotkey.Event) {
+	if ev == hotkey.EventDesktopChanged {
+		e.emit(Event{Kind: EventSettings})
+		return
+	}
 	inputs := map[hotkey.Event]session.Input{
 		hotkey.EventPushToTalkDown: session.InputPushToTalkDown,
 		hotkey.EventPushToTalkUp:   session.InputPushToTalkUp,

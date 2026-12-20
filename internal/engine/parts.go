@@ -32,6 +32,9 @@ type (
 	paster interface {
 		session.Paster
 		FocusLastApp(ctx context.Context) bool
+		Permission() paste.Permission
+		AskPermission(ctx context.Context) error
+		CheckPermission(ctx context.Context) error
 		Close(ctx context.Context)
 	}
 	hotkeys interface {
@@ -39,6 +42,9 @@ type (
 		SetBindings(b hotkey.Bindings)
 		SetSessionActive(active bool)
 		Capture(ctx context.Context) (hotkey.Shortcut, error)
+		Desktop() *hotkey.Desktop
+		AskDesktop(ctx context.Context) error
+		Configure(ctx context.Context) error
 	}
 	bar interface {
 		Run(ctx context.Context) error
@@ -123,16 +129,16 @@ func systemParts(ctx context.Context, e *Engine, modelDir string, c clock.Clock,
 		return p, err
 	}
 	p.speech = transcriber
-	clipboard, err := paste.New(ctx, paste.Options{Clock: c, Logger: log})
-	if err != nil {
-		return p, err
-	}
-	p.paster = clipboard
-	listener, err := hotkey.New(hotkey.Options{OnEvent: e.onHotkey, Logger: log})
+	listener, err := hotkey.New(hotkey.Options{OnEvent: e.onHotkey, AskLater: !e.Settings().OnboardingDone, Logger: log})
 	if err != nil {
 		return p, err
 	}
 	p.hotkeys = listener
+	clipboard, err := paste.New(ctx, paste.Options{Clock: c, Dir: e.opts.ConfigDir, KeysHeld: listener.Held, Logger: log})
+	if err != nil {
+		return p, err
+	}
+	p.paster = clipboard
 	floating, err := overlay.New(overlay.Options{Level: microphone.Level, OnAction: e.onBarAction, Logger: log})
 	if err != nil {
 		return p, err

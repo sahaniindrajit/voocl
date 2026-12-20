@@ -3,20 +3,23 @@ import { Button } from "@/components/ui/button";
 import { useCountsInstalls } from "@/hooks/use-counts-installs";
 import { ModelState, useModel } from "@/hooks/use-model";
 import { Mode, useSettings } from "@/hooks/use-settings";
+import { useShortcuts } from "@/hooks/use-shortcuts";
 import { megabytes } from "@/lib/format";
 import { reportError } from "@/lib/report-error";
-import { anyOf } from "@/lib/shortcuts";
 
 /** The last step of the setup: a first dictation. */
 export function TryIt({ onFinish }: { onFinish: () => void }) {
   const { settings, update } = useSettings();
+  const { pushToTalk } = useShortcuts();
   const countsInstalls = useCountsInstalls();
   const { status } = useModel();
   const [text, setText] = useState("");
   const ready = settings.mode === Mode.ModeOpenAI || status?.state === ModelState.StateReady;
   let hint = "\u00a0"; // until the model's status is known
-  if (ready) {
-    hint = `Hold ${anyOf(settings.shortcuts.pushToTalk)} and say something.`;
+  if (pushToTalk === "") {
+    hint = "Voocl has no shortcut yet. You can finish and add one in Settings later.";
+  } else if (ready) {
+    hint = `Hold ${pushToTalk} and say something.`;
   } else if (status !== undefined) {
     hint = `The speech model is still downloading: ${megabytes(status.done)} of ${megabytes(status.total)} MB. Wait a moment, or finish and try it later.`;
   }

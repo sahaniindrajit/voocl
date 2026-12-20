@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log/slog"
 	"slices"
 	"unsafe"
 
@@ -19,7 +18,7 @@ type winSystem struct {
 	integrity uint32 // our own integrity level
 }
 
-func newSystem(context.Context, *slog.Logger) (system, error) {
+func newSystem(context.Context, Options) (system, error) {
 	formats, err := registerPrivateFormats()
 	if err != nil {
 		return nil, err
