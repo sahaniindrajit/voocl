@@ -39,6 +39,11 @@ linters:
   exclusions:
     presets:
       - std-error-handling
+    rules:
+      # Win32 calls need unsafe pointers and fixed-size integers.
+      - path: _windows(_test)?\.go
+        linters: [gosec]
+        text: "G103|G115"
     paths:
       - frontend
       - build
