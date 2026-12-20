@@ -179,9 +179,9 @@ Applied after cleanup, by our code (not the LLM), in Raw style as well.
 ### On Wayland
 
 - Keys are pressed through the RemoteDesktop portal. The desktop asks once, right after the shortcuts. Its answer is kept as a token in `desktop-permission.json` next to the settings (mode 0600), and each paste opens a session with it and closes it again.
-- Voocl owns the X11 clipboard and primary selection through Xwayland, which the desktop shares with Wayland apps, and presses `Shift+Insert`: apps paste the clipboard, terminals the primary selection. Both are restored afterwards.
+- Voocl puts the text on the clipboard and in the primary selection, and presses `Shift+Insert`: apps paste the clipboard, terminals the primary selection. Both are restored afterwards. Where the desktop offers data control (KDE Plasma, wlroots), Voocl uses its clipboard directly; elsewhere (GNOME) it uses the X clipboard through Xwayland, which the desktop keeps in step.
 - Pasting waits until the shortcut keys are released, plus 150 ms. Voocl can't release them itself.
-- Without the permission, or if the user said no, the text stays on the clipboard with "Copied. Press Ctrl+V to paste." Voocl doesn't ask again on its own.
+- Without the permission, if the user said no, or if the desktop can't do it, the text stays on the clipboard with "Copied. Press Ctrl+V to paste." Voocl doesn't ask again on its own.
 - The focused app is unknown, so per-app styles, terminal detection and focusing the app again after the window was open aren't available.
 
 ## 8. Floating bar

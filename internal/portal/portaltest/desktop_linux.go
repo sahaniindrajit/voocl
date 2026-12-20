@@ -41,6 +41,9 @@ type Desktop struct {
 	KeyError int32 // a key that can't be pressed
 	// Forgetful makes the desktop ask every time.
 	Forgetful bool
+	// Broken fails to start keyboard sessions, like KDE when it can't share
+	// the screen.
+	Broken bool
 	// OnKey presses the keys somewhere. Optional.
 	OnKey func(code int32, down bool)
 
@@ -263,6 +266,9 @@ func (s shortcutsService) ConfigureShortcuts(_ dbus.ObjectPath, _ string, _ opti
 type remoteService struct{ d *Desktop }
 
 func (r remoteService) CreateSession(opts options, sender dbus.Sender) (dbus.ObjectPath, *dbus.Error) {
+	if r.d.Broken {
+		return r.d.request(sender, opts, 2, options{})
+	}
 	return r.d.createSession(sender, opts)
 }
 

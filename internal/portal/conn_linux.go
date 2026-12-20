@@ -26,13 +26,16 @@ var (
 	ErrDenied = errors.New("the user didn't allow it")
 	// ErrClosed means that the desktop ended the connection.
 	ErrClosed = errors.New("the desktop ended the connection")
+	// ErrFailed means that the desktop couldn't do what was asked, without
+	// asking the user. KDE does that when it can't share the screen.
+	ErrFailed = errors.New("the desktop couldn't do it")
 )
 
 // IsMissing reports whether err means that the desktop doesn't have what was
-// asked for, or not for this app.
+// asked for, or not for this app, or can't do it.
 func IsMissing(err error) bool {
 	var failure dbus.Error
-	return errors.As(err, &failure) && slices.Contains([]string{
+	return errors.Is(err, ErrFailed) || errors.As(err, &failure) && slices.Contains([]string{
 		"org.freedesktop.DBus.Error.UnknownMethod", "org.freedesktop.DBus.Error.UnknownInterface", "org.freedesktop.DBus.Error.ServiceUnknown",
 		"org.freedesktop.portal.Error.NotAllowed", // it doesn't know the app, so it can't ask about it
 	}, failure.Name)
@@ -218,7 +221,7 @@ func (c *Conn) request(ctx context.Context, method string, opts options, args ..
 		case 1:
 			return nil, ErrDenied
 		}
-		return nil, fmt.Errorf("the desktop refused %s", method)
+		return nil, fmt.Errorf("%w: %s", ErrFailed, method)
 	case <-c.closed:
 		return nil, ErrClosed
 	case <-ctx.Done():

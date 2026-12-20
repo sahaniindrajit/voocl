@@ -10,11 +10,12 @@ In a Wayland session, apps can't see keys while another app has the focus, and t
 - **GlobalShortcuts** (GNOME 48, KDE Plasma 6 and later): the app names its actions and suggests shortcuts, and the desktop asks the user and reports presses and releases. A shortcut needs a key next to the modifiers: `Ctrl+Alt` alone is impossible. Changing shortcuts later happens in the desktop's settings, or through the portal from version 2 on.
 - **RemoteDesktop**: the app may press keys after the user agrees. With a token the desktop remembers the answer, so it asks once. While a session is open, GNOME shows a screen-sharing icon in the top bar.
 
-Xwayland still runs on these desktops. The X clipboard is synced with the Wayland one, and X windows still show above Wayland windows.
+Xwayland still runs on these desktops, and X windows still show above Wayland windows. GNOME keeps the X clipboard in step with the Wayland one both ways. KDE Plasma only passes what X apps copy on to Wayland apps; what Wayland apps copy reaches X apps only while one of them has the focus. KDE Plasma and wlroots desktops offer the data control extension instead, which lets an app read and fill the clipboard without a window.
 
 ## Decision
 
-- When `WAYLAND_DISPLAY` is set or the session type is `wayland`, shortcuts come from the GlobalShortcuts portal and key presses go through the RemoteDesktop portal (`internal/portal`, with `github.com/godbus/dbus/v5`). Everything else stays on X11 through Xwayland: the clipboard, the floating bar and sounds.
+- When `WAYLAND_DISPLAY` is set or the session type is `wayland`, shortcuts come from the GlobalShortcuts portal and key presses go through the RemoteDesktop portal (`internal/portal`, with `github.com/godbus/dbus/v5`). The floating bar and sounds stay on X11 through Xwayland.
+- The clipboard is the desktop's own, through data control, where the desktop offers it (`internal/wayland`, which speaks the Wayland protocol in Go). Elsewhere, as on GNOME, it's the X clipboard through Xwayland.
 - Voocl asks for both after the setup has explained why, not at start. Later starts check quietly, and only ask again if the user hasn't said no.
 - The RemoteDesktop session is opened for each paste and closed right after, so the screen-sharing icon only flashes. Its token is kept in `desktop-permission.json` in the settings folder, mode 0600. Desktops that give no token keep the session open.
 - Text is pasted with `Shift+Insert`, which pastes the clipboard in apps and the primary selection in terminals. Voocl offers the text as both.
@@ -26,4 +27,4 @@ Xwayland still runs on these desktops. The X clipboard is synced with the Waylan
 - Wayland users get shortcuts and pasting after two questions from their desktop. Desktops without the portals get an explanation and the advice to choose an X11 session.
 - Modifier-only push-to-talk, holding `Space` to switch to hands-free, `Esc` to cancel, per-app styles and terminal detection aren't available on Wayland. The app the user is in is unknown, so pasting can't refocus it.
 - Shortcuts are changed in the desktop's settings. The setup and Settings show the ones the desktop reports.
-- KDE Plasma hasn't been tested. Its Xwayland clipboard may only sync while an X window has the focus.
+- On KDE Plasma 6.6, shortcuts, the clipboard and copying were tested in a session without a screen. Its RemoteDesktop portal needs screen sharing, which that session couldn't offer, so pasting through it is untested. If the portal fails, Voocl copies the text and says so.

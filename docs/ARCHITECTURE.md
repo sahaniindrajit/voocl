@@ -123,6 +123,7 @@ voocl/
 │   ├── win32/              # Win32 key input and windows shared by Windows code
 │   ├── x11/                # X server connection, keys and windows shared by Linux code
 │   ├── portal/             # desktop portals on Wayland: shortcuts and key presses over D-Bus
+│   ├── wayland/            # Wayland protocol in Go: the clipboard through data control
 │   └── logging/            # slog setup, rotating file
 ├── desktop/                # Wails app: tray icon and menu, main window, autostart, updates
 ├── services/               # thin services bound to the UI by Wails
@@ -166,7 +167,7 @@ Works in X11 sessions ([0007](decisions/0007-linux-x11.md)), and in Wayland sess
 | Window | WebKitGTK 6 without the graphics card, which takes half the memory. WebKit runs pages in a sandbox, and some systems forbid that to apps they don't know: the `.deb` brings an AppArmor profile, and where no sandbox can be created, Voocl turns it off instead of crashing. The window only ever shows Voocl's own pages. |
 | Installation | `.deb` and `.rpm` with nfpm, and an AppImage that brings GTK and WebKit (`build/linux`). |
 | Overlay | A window the window manager doesn't handle (override-redirect), so it never gets the focus. It has an alpha channel if a compositor runs, and the shape of the pill otherwise. Clicks outside of its buttons go to the app below (input shape). |
-| Wayland | `portal.Needed()` decides. `hotkey` binds Voocl's actions with the GlobalShortcuts portal instead of reading keys, and `paste` presses `Shift+Insert` with the RemoteDesktop portal; the clipboard, the overlay and sounds stay on X11 through Xwayland. The engine asks the desktop when the setup asks (`AskDesktop`) and checks quietly at start. The RemoteDesktop token lives in `desktop-permission.json`. |
+| Wayland | `portal.Needed()` decides. `hotkey` binds Voocl's actions with the GlobalShortcuts portal instead of reading keys, and `paste` presses `Shift+Insert` with the RemoteDesktop portal. The clipboard is the desktop's own through data control where it's offered (KDE Plasma, wlroots), and the X clipboard otherwise (GNOME keeps both in step). The overlay and sounds stay on X11 through Xwayland. The engine asks the desktop when the setup asks (`AskDesktop`) and checks quietly at start. The RemoteDesktop token lives in `desktop-permission.json`. |
 
 ## Audio
 
