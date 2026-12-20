@@ -166,7 +166,11 @@ Left click opens the main window. Right-click menu:
 - Microphone ▸ (device list)
 - Quit
 
-The tray icon shows a recording state while a session is active.
+The tray icon is red while recording.
+
+- The window opens when the user starts Voocl, and also if it's running already. When the system starts Voocl (`--background`), only the tray icon appears, unless first-run setup isn't finished.
+- Closing the window destroys it. Voocl keeps running until the user picks Quit.
+- `launchAtStartup` applies to released versions only. Local builds never register themselves.
 
 ## 10. Settings
 

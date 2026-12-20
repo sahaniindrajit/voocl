@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/sahaniindrajit/voocl/internal/audio"
 	"github.com/sahaniindrajit/voocl/internal/hotkey"
 	"github.com/sahaniindrajit/voocl/internal/settings"
 )
@@ -126,6 +125,3 @@ func (e *Engine) CaptureShortcut(ctx context.Context) (shortcut, usedFor string,
 	}
 	return s.String(), s.UsedFor(), nil
 }
-
-// Microphones lists the microphones that are connected.
-func (e *Engine) Microphones() ([]audio.Device, error) { return e.parts.recorder.Devices() }

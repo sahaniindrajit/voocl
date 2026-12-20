@@ -1,0 +1,129 @@
+// Command icons draws the app and tray icons: five sound level bars that hang
+// from one line and form a V. Run it from the repository root after changing
+// the design:
+//
+//	go run ./scripts/icons
+package main
+
+import (
+	"fmt"
+	"image"
+	"image/color"
+	"image/png"
+	"os"
+	"path/filepath"
+)
+
+// lengths are the bars from left to right, as a share of the longest one.
+var lengths = []float64{0.36, 0.68, 1, 0.68, 0.36}
+
+// gap is the space between two bars as a share of a bar's width. With it and
+// trayMargin, the bars cover whole pixels at 16 × 16, the usual tray size.
+const (
+	gap        = 0.5
+	trayMargin = 1.0 / 16
+)
+
+// samples is how many points per pixel and direction are tested, for smooth
+// edges.
+const samples = 8
+
+var (
+	ink   = color.NRGBA{0x1E, 0x26, 0x20, 0xFF}
+	paper = color.NRGBA{0xF2, 0xF5, 0xF0, 0xFF}
+	red   = color.NRGBA{0xD9, 0x2D, 0x20, 0xFF}
+	green = color.NRGBA{0x17, 0x4A, 0x33, 0xFF}
+)
+
+func main() {
+	files := []struct {
+		path string
+		img  image.Image
+	}{
+		{"desktop/icons/tray-dark.png", draw(64, trayMargin, ink, nil)},
+		{"desktop/icons/tray-light.png", draw(64, trayMargin, paper, nil)},
+		{"desktop/icons/tray-recording.png", draw(64, trayMargin, red, nil)},
+		{"build/appicon.png", draw(1024, 0.23, paper, &green)},
+	}
+	for _, f := range files {
+		if err := save(f.path, f.img); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+	}
+}
+
+// draw returns a square icon. margin is the space around the bars as a share
+// of size. With a background, the icon is a rounded tile.
+func draw(size int, margin float64, bars color.NRGBA, background *color.NRGBA) image.Image {
+	img := image.NewNRGBA(image.Rect(0, 0, size, size))
+	for y := range size {
+		for x := range size {
+			inBars, inTile := coverage(x, y, float64(size), margin)
+			c := color.NRGBA{bars.R, bars.G, bars.B, uint8(inBars*255 + 0.5)}
+			if background != nil {
+				c = blend(*background, bars, inBars)
+				c.A = uint8(inTile*255 + 0.5)
+			}
+			img.SetNRGBA(x, y, c)
+		}
+	}
+	return img
+}
+
+// coverage returns how much of a pixel the bars and the tile cover.
+func coverage(x, y int, size, margin float64) (bars, tile float64) {
+	for sy := range samples {
+		for sx := range samples {
+			px := (float64(x) + (float64(sx)+0.5)/samples) / size
+			py := (float64(y) + (float64(sy)+0.5)/samples) / size
+			if inBars(px, py, margin) {
+				bars++
+			}
+			if inRounded(px, py, 0, 0, 1, 1, 0.22) {
+				tile++
+			}
+		}
+	}
+	return bars / (samples * samples), tile / (samples * samples)
+}
+
+func inBars(x, y, margin float64) bool {
+	span := 1 - 2*margin
+	n := float64(len(lengths))
+	width := span / (n + (n-1)*gap)
+	for i, length := range lengths {
+		left := margin + float64(i)*width*(1+gap)
+		if inRounded(x, y, left, margin, left+width, margin+span*length, width/2) {
+			return true
+		}
+	}
+	return false
+}
+
+// inRounded reports whether a point is in a rectangle with round corners.
+func inRounded(x, y, left, top, right, bottom, radius float64) bool {
+	if x < left || x > right || y < top || y > bottom {
+		return false
+	}
+	dx := max(left+radius-x, 0, x-(right-radius))
+	dy := max(top+radius-y, 0, y-(bottom-radius))
+	return dx*dx+dy*dy <= radius*radius
+}
+
+func blend(a, b color.NRGBA, share float64) color.NRGBA {
+	mix := func(p, q uint8) uint8 { return uint8(float64(p)*(1-share) + float64(q)*share + 0.5) }
+	return color.NRGBA{mix(a.R, b.R), mix(a.G, b.G), mix(a.B, b.B), 0xFF}
+}
+
+func save(path string, img image.Image) error {
+	f, err := os.Create(filepath.FromSlash(path))
+	if err != nil {
+		return err
+	}
+	if err := png.Encode(f, img); err != nil {
+		_ = f.Close() // the first error matters
+		return err
+	}
+	return f.Close()
+}

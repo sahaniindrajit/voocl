@@ -72,6 +72,9 @@ type parts struct {
 	speech   speech
 	model    modelFiles
 	play     func(sound.Tone)
+	// newTest returns a recorder for testing the microphone with this ID. It's
+	// separate, so dictation works at the same time.
+	newTest func(deviceID string) (recorder, error)
 }
 
 // systemParts creates the real parts. They call back into e, but not before
@@ -79,6 +82,13 @@ type parts struct {
 // closed.
 func systemParts(e *Engine, modelDir string, c clock.Clock, log *slog.Logger) (parts, error) {
 	p := parts{keys: keystore.New(keystore.Service), play: sound.NewPlayer().Play}
+	p.newTest = func(id string) (recorder, error) {
+		r, err := audio.NewRecorder(audio.RecorderOptions{DeviceID: func() string { return id }, Logger: log})
+		if err != nil {
+			return nil, err
+		}
+		return r, nil
+	}
 	model, err := localmodel.New(localmodel.Options{Dir: modelDir, OnChange: e.onModelChange, Logger: log})
 	if err != nil {
 		return p, err

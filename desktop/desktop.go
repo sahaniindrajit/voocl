@@ -1,0 +1,225 @@
+package desktop
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"slices"
+	"sync"
+
+	"github.com/wailsapp/wails/v3/pkg/application"
+
+	"github.com/sahaniindrajit/voocl/internal/engine"
+	"github.com/sahaniindrajit/voocl/internal/localmodel"
+	"github.com/sahaniindrajit/voocl/internal/logging"
+	"github.com/sahaniindrajit/voocl/internal/session"
+	"github.com/sahaniindrajit/voocl/internal/settings"
+	"github.com/sahaniindrajit/voocl/services"
+)
+
+// DevVersion is the version of builds that aren't releases.
+const DevVersion = "dev"
+
+// BackgroundArg starts Voocl without opening its window. It's used when the
+// system starts Voocl.
+const BackgroundArg = "--background"
+
+const appName = "Voocl"
+
+// Options configures the app.
+type Options struct {
+	// Assets is the built frontend.
+	Assets fs.FS
+	// Version is DevVersion unless this is a release.
+	Version string
+	// Args are the command line arguments.
+	Args []string
+}
+
+type desktop struct {
+	opts   Options
+	log    *slog.Logger
+	app    *application.App
+	engine *engine.Engine
+	tray   *tray
+
+	mu        sync.Mutex
+	window    *application.WebviewWindow // nil while closed
+	autostart *bool                      // what was last set, nil if nothing was
+}
+
+// folders are where Voocl keeps its files.
+type folders struct {
+	config string // settings and database
+	local  string // logs, webview data and models
+}
+
+func findFolders() (folders, error) {
+	config, err := os.UserConfigDir()
+	if err != nil {
+		return folders{}, fmt.Errorf("find config folder: %w", err)
+	}
+	local, err := os.UserCacheDir()
+	if err != nil {
+		return folders{}, fmt.Errorf("find local data folder: %w", err)
+	}
+	return folders{filepath.Join(config, appName), filepath.Join(local, appName)}, nil
+}
+
+// Run starts Voocl and returns when the user quits.
+func Run(opts Options) error {
+	dirs, err := findFolders()
+	if err != nil {
+		return err
+	}
+	d := &desktop{opts: opts}
+	// This has to come first: if Voocl is running already, it tells that
+	// instance to open its window and ends this process.
+	d.app = application.New(d.appOptions(dirs))
+
+	log, closeLog, err := logging.New(filepath.Join(dirs.local, "logs"), slog.LevelInfo)
+	if err != nil {
+		return err
+	}
+	d.log = log
+	log.Info("starting", "version", opts.Version)
+	err = d.run(dirs)
+	if err != nil {
+		log.Error("stopped", "error", err)
+	} else {
+		log.Info("stopped")
+	}
+	return errors.Join(err, closeLog())
+}
+
+func (d *desktop) appOptions(dirs folders) application.Options {
+	return application.Options{
+		Name:        appName,
+		Description: "Voice dictation for every app",
+		Assets:      application.AssetOptions{Handler: application.AssetFileServerFS(d.opts.Assets)},
+		SingleInstance: &application.SingleInstanceOptions{
+			UniqueID:               "io.github.sahaniindrajit.voocl",
+			OnSecondInstanceLaunch: func(application.SecondInstanceData) { go d.openWindow() },
+		},
+		Windows: application.WindowsOptions{
+			DisableQuitOnLastWindowClosed: true,
+			WebviewUserDataPath:           filepath.Join(dirs.local, "webview"),
+			AdditionalBrowserArgs:         testBrowserArgs(),
+		},
+		Linux: application.LinuxOptions{DisableQuitOnLastWindowClosed: true},
+		Mac:   application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: false},
+	}
+}
+
+func (d *desktop) run(dirs folders) error {
+	ctx, stop := context.WithCancel(context.Background())
+	defer stop()
+	var err error
+	d.engine, err = engine.New(ctx, engine.Options{
+		ConfigDir: dirs.config, ModelDir: filepath.Join(dirs.local, "models"), OnEvent: d.onEvent, Logger: d.log,
+		OpenAIURL: testURL("VOOCL_OPENAI_URL"), AnthropicURL: testURL("VOOCL_ANTHROPIC_URL"),
+	})
+	if err != nil {
+		return err
+	}
+	d.registerServices()
+	d.tray = newTray(d)
+
+	stopped := make(chan error, 1)
+	go func() { stopped <- d.engine.Run(ctx) }()
+	d.applyAutostart()
+	// Waiting here makes sure a restored clipboard and saved history aren't
+	// cut short: after OnShutdown the process may end.
+	d.app.OnShutdown(func() {
+		stop()
+		stopped <- <-stopped
+	})
+	if !slices.Contains(d.opts.Args, BackgroundArg) || !d.engine.Settings().OnboardingDone {
+		d.openWindow()
+	}
+	err = d.app.Run()
+	stop()
+	return errors.Join(err, <-stopped)
+}
+
+func (d *desktop) registerServices() {
+	base := services.NewBase(d.engine, d.log)
+	d.app.RegisterService(application.NewService(&services.Settings{Base: base}))
+	d.app.RegisterService(application.NewService(&services.Model{Base: base}))
+	d.app.RegisterService(application.NewService(&services.History{Base: base}))
+	d.app.RegisterService(application.NewService(&services.Vocabulary{Base: base}))
+	d.app.RegisterService(application.NewService(&services.Usage{Base: base}))
+	d.app.RegisterService(application.NewService(services.NewAbout(d.opts.Version)))
+}
+
+//nolint:gochecknoinits // Wails requires it: the binding generator looks for these calls.
+func init() {
+	application.RegisterEvent[session.State](string(engine.EventSession))
+	application.RegisterEvent[application.Void](string(engine.EventHistory))
+	application.RegisterEvent[application.Void](string(engine.EventSettings))
+	application.RegisterEvent[services.ModelStatus](string(engine.EventModel))
+}
+
+// onEvent passes changes on to the window and the tray. The engine must not
+// wait for them, so they run in the background.
+func (d *desktop) onEvent(ev engine.Event) {
+	name := string(ev.Kind)
+	switch ev.Kind {
+	case engine.EventSession:
+		d.app.Event.Emit(name, ev.State)
+		if d.tray != nil {
+			go d.tray.showState(ev.State)
+		}
+	case engine.EventModel:
+		d.app.Event.Emit(name, services.ModelStatusOf(ev.Model))
+		if ev.Model.State != localmodel.StateDownloading {
+			d.app.Event.Emit(string(engine.EventSettings))
+		}
+	case engine.EventSettings:
+		d.app.Event.Emit(name)
+		go d.applyAutostart()
+	default:
+		d.app.Event.Emit(name)
+	}
+}
+
+// applyAutostart registers Voocl to start with the system, or not. Local
+// builds never do that.
+func (d *desktop) applyAutostart() {
+	want := d.engine.Settings().LaunchAtStartup
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.opts.Version == DevVersion || d.autostart != nil && *d.autostart == want {
+		return
+	}
+	d.autostart = &want
+	var err error
+	if want {
+		err = d.app.Autostart.EnableWithOptions(application.AutostartOptions{Identifier: appName, Arguments: []string{BackgroundArg}})
+	} else {
+		err = d.app.Autostart.Disable()
+	}
+	if err != nil {
+		d.log.Error("set up starting with the system", "enabled", want, "error", err)
+	}
+}
+
+// setMode switches the provider mode from the tray.
+func (d *desktop) setMode(m settings.Mode) {
+	d.update(func(s *settings.Settings) { s.Mode = m })
+}
+
+// setMicrophone chooses a microphone from the tray. "" is the default one.
+func (d *desktop) setMicrophone(id string) {
+	d.update(func(s *settings.Settings) { s.MicrophoneID = id })
+}
+
+func (d *desktop) update(change func(*settings.Settings)) {
+	if err := d.engine.UpdateSettings(context.Background(), change); err != nil {
+		d.log.Error("change settings from the tray", "error", err)
+	}
+}
