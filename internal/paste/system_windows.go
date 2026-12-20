@@ -1,0 +1,147 @@
+package paste
+
+import (
+	"errors"
+	"fmt"
+	"slices"
+	"unsafe"
+
+	"golang.org/x/sys/windows"
+
+	"github.com/sahaniindrajit/voocl/internal/win32"
+)
+
+// winSystem implements system with Win32 calls.
+type winSystem struct {
+	formats   privateFormats
+	integrity uint32 // our own integrity level
+}
+
+func newSystem() (system, error) {
+	formats, err := registerPrivateFormats()
+	if err != nil {
+		return nil, err
+	}
+	level, err := integrityLevel(windows.GetCurrentProcessToken())
+	if err != nil {
+		return nil, fmt.Errorf("read own integrity level: %w", err)
+	}
+	return &winSystem{formats: formats, integrity: level}, nil
+}
+
+// shellClasses are the windows of the desktop and the taskbar, which have
+// focus when no app does.
+var shellClasses = []string{"Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd"}
+
+// canPaste checks the foreground window (GetForegroundWindow). Windows drops
+// input sent to windows of a process with a higher integrity level, such as
+// apps running as Administrator, without reporting an error.
+func (s *winSystem) canPaste() (ok bool, reason string) {
+	hwnd := windows.GetForegroundWindow()
+	if hwnd == 0 {
+		return false, "no focused window"
+	}
+	if slices.Contains(shellClasses, className(hwnd)) {
+		return false, "desktop or taskbar is focused"
+	}
+	var pid uint32
+	if _, err := windows.GetWindowThreadProcessId(hwnd, &pid); err != nil {
+		return false, "focused window is gone"
+	}
+	level, err := processIntegrity(pid)
+	switch {
+	case errors.Is(err, windows.ERROR_ACCESS_DENIED):
+		return false, "focused app is protected"
+	case err != nil:
+		// Unknown is better tried than refused: the text is in history either way.
+		return true, ""
+	case level > s.integrity:
+		return false, "focused app runs as Administrator"
+	}
+	return true, ""
+}
+
+func className(hwnd windows.HWND) string {
+	var buf [256]uint16
+	n, err := windows.GetClassName(hwnd, &buf[0], int32(len(buf)))
+	if err != nil {
+		return ""
+	}
+	return windows.UTF16ToString(buf[:n])
+}
+
+// processIntegrity returns the integrity level of a process.
+func processIntegrity(pid uint32) (uint32, error) {
+	p, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
+	if err != nil {
+		return 0, fmt.Errorf("open process: %w", err)
+	}
+	defer closeHandle(p)
+	var token windows.Token
+	if err := windows.OpenProcessToken(p, windows.TOKEN_QUERY, &token); err != nil {
+		return 0, fmt.Errorf("open process token: %w", err)
+	}
+	defer closeHandle(windows.Handle(token))
+	return integrityLevel(token)
+}
+
+// closeHandle closes a handle this package opened. That can only fail for an
+// invalid handle, which would be a bug here, not something to report.
+func closeHandle(h windows.Handle) { _ = windows.CloseHandle(h) }
+
+// sid is the memory layout of a Windows SID of the largest size. The accessors
+// in x/sys fail Go's pointer checks for a SID that lies in Go memory.
+type sid struct {
+	revision, count uint8
+	authority       [6]uint8
+	subAuthority    [15]uint32
+}
+
+// integrityLevel reads a token's integrity level (TokenIntegrityLevel): the
+// last part of its label's SID.
+func integrityLevel(token windows.Token) (uint32, error) {
+	// Windows stores the SID behind the label, and its address in the label.
+	var info struct {
+		label windows.Tokenmandatorylabel
+		_     sid
+	}
+	var n uint32
+	err := windows.GetTokenInformation(token, windows.TokenIntegrityLevel, (*byte)(unsafe.Pointer(&info)), uint32(unsafe.Sizeof(info)), &n)
+	if err != nil {
+		return 0, fmt.Errorf("read integrity level: %w", err)
+	}
+	id := (*sid)(unsafe.Pointer(info.label.Label.Sid))
+	if id == nil || id.count == 0 || int(id.count) > len(id.subAuthority) {
+		return 0, errors.New("read integrity level: unexpected SID")
+	}
+	return id.subAuthority[id.count-1], nil
+}
+
+var modifierKeys = []uint16{
+	win32.VKLCtrl, win32.VKRCtrl, win32.VKLAlt, win32.VKRAlt,
+	win32.VKLShift, win32.VKRShift, win32.VKLWin, win32.VKRWin,
+}
+
+func (s *winSystem) modifiersHeld() bool {
+	return slices.ContainsFunc(modifierKeys, win32.IsKeyDown)
+}
+
+func (s *winSystem) releaseModifiers() error {
+	// Without the mask key, releasing Alt or Win would open a menu.
+	events := win32.Press(win32.VKMask)
+	for _, vk := range modifierKeys {
+		if win32.IsKeyDown(vk) {
+			events = append(events, win32.KeyEvent{VK: vk, Up: true})
+		}
+	}
+	return win32.SendKeys(events...)
+}
+
+func (s *winSystem) sendPaste() error {
+	return win32.SendKeys(
+		win32.KeyEvent{VK: win32.VKLCtrl},
+		win32.KeyEvent{VK: win32.VKV},
+		win32.KeyEvent{VK: win32.VKV, Up: true},
+		win32.KeyEvent{VK: win32.VKLCtrl, Up: true},
+	)
+}

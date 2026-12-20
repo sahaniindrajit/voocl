@@ -118,9 +118,12 @@ Applied after cleanup, by our code (not the LLM), in Raw style as well.
 1. Save the current clipboard contents (all formats where possible; text at minimum).
 2. Put the final text on the clipboard.
 3. Send `Ctrl+V` to the focused window with `SendInput`.
-4. Wait ~150 ms, then restore the previous clipboard.
+4. Wait 400 ms, then restore the previous clipboard, unless something else was copied in the meantime. Some apps read the clipboard late and would otherwise paste the old contents.
 
-- If there is no focused editable window, or the target runs as Administrator (Windows blocks input), **leave the text on the clipboard** and show "Copied. Press Ctrl+V to paste." Don't restore the old clipboard in this case.
+- Before `Ctrl+V`, wait up to 1 s for the user to release shortcut keys, then release them on their behalf. A held `Alt` would change the shortcut.
+- The temporary clipboard text is marked so clipboard history, cloud sync and clipboard managers ignore it.
+- Clipboard contents over 128 MB aren't restored.
+- If no app is focused (the desktop or taskbar is), or the target runs as Administrator (Windows blocks input), **leave the text on the clipboard** and show "Copied. Press Ctrl+V to paste." Don't restore the old clipboard in this case.
 - The last transcript is always available through Paste last / Copy last until the next dictation.
 
 ## 8. Floating bar

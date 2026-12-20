@@ -30,7 +30,7 @@ Hold a key, speak, get text pasted.
 - [x] Microphone capture, 16 kHz mono, in memory
 - [x] Session state machine with tests
 - [x] OpenAI transcription
-- [ ] Paste with clipboard save/restore, paste last, copy last, clipboard fallback (#12–15)
+- [x] Paste with clipboard save/restore, paste last, copy last, clipboard fallback (#12–15)
 - [ ] Native floating bar overlay (#35)
 - [ ] Tray icon and menu (#36)
 - [ ] API key stored in Windows Credential Manager
