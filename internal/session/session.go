@@ -11,6 +11,7 @@ import (
 
 	"github.com/sahaniindrajit/voocl/internal/audio"
 	"github.com/sahaniindrajit/voocl/internal/clock"
+	"github.com/sahaniindrajit/voocl/internal/provider"
 	"github.com/sahaniindrajit/voocl/internal/settings"
 )
 
@@ -65,13 +66,13 @@ type (
 	transcribed struct {
 		gen  uint64
 		clip audio.Clip
-		res  Transcript
+		res  provider.Transcript
 		err  error
 	}
 	cleaned struct {
 		gen uint64
 		raw string
-		res CleanResult
+		res provider.CleanResult
 		err error
 	}
 	pasted struct {

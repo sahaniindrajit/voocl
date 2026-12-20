@@ -8,6 +8,7 @@ import (
 
 	"github.com/sahaniindrajit/voocl/internal/audio"
 	"github.com/sahaniindrajit/voocl/internal/clock"
+	"github.com/sahaniindrajit/voocl/internal/provider"
 	"github.com/sahaniindrajit/voocl/internal/settings"
 )
 
@@ -104,7 +105,7 @@ type fakeTranscriber struct {
 	ctxErr error
 }
 
-func (f *fakeTranscriber) Transcribe(ctx context.Context, clip audio.Clip, _ TranscribeOptions) (Transcript, error) {
+func (f *fakeTranscriber) Transcribe(ctx context.Context, clip audio.Clip, _ provider.TranscribeOptions) (provider.Transcript, error) {
 	f.mu.Lock()
 	f.clips = append(f.clips, clip)
 	g := f.gate
@@ -113,11 +114,11 @@ func (f *fakeTranscriber) Transcribe(ctx context.Context, clip audio.Clip, _ Tra
 		f.mu.Lock()
 		f.ctxErr = err
 		f.mu.Unlock()
-		return Transcript{}, err
+		return provider.Transcript{}, err
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return Transcript{Text: f.text, Model: "fake-transcribe"}, f.err
+	return provider.Transcript{Text: f.text, Model: "fake-transcribe"}, f.err
 }
 
 func (f *fakeTranscriber) set(fn func(f *fakeTranscriber)) {
@@ -148,7 +149,7 @@ type fakeCleaner struct {
 	ctxErr error
 }
 
-func (f *fakeCleaner) Clean(ctx context.Context, text string, opts CleanOptions) (CleanResult, error) {
+func (f *fakeCleaner) Clean(ctx context.Context, text string, opts provider.CleanOptions) (provider.CleanResult, error) {
 	f.mu.Lock()
 	f.inputs = append(f.inputs, text)
 	f.styles = append(f.styles, opts.Style)
@@ -158,11 +159,11 @@ func (f *fakeCleaner) Clean(ctx context.Context, text string, opts CleanOptions)
 		f.mu.Lock()
 		f.ctxErr = err
 		f.mu.Unlock()
-		return CleanResult{}, err
+		return provider.CleanResult{}, err
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return CleanResult{Text: f.text, Model: "fake-clean"}, f.err
+	return provider.CleanResult{Text: f.text, Model: "fake-clean"}, f.err
 }
 
 func (f *fakeCleaner) set(fn func(f *fakeCleaner)) {

@@ -68,11 +68,11 @@ The session depends on two small interfaces, defined in `internal/session`:
 
 ```go
 type Transcriber interface {
-    Transcribe(ctx context.Context, clip audio.Clip, opts TranscribeOptions) (Transcript, error)
+    Transcribe(ctx context.Context, clip audio.Clip, opts provider.TranscribeOptions) (provider.Transcript, error)
 }
 
 type Cleaner interface {
-    Clean(ctx context.Context, text string, opts CleanOptions) (CleanResult, error)
+    Clean(ctx context.Context, text string, opts provider.CleanOptions) (provider.CleanResult, error)
 }
 ```
 
@@ -97,7 +97,7 @@ voocl/
 │   ├── session/            # state machine, pipeline orchestration, mode assembly
 │   ├── hotkey/             # global shortcuts (hotkey_windows.go: low-level hook)
 │   ├── audio/              # microphone capture, device list, WAV encoding
-│   ├── provider/
+│   ├── provider/           # shared types, errors and HTTP retry helper
 │   │   ├── openai/         # Transcriber + Cleaner
 │   │   ├── anthropic/      # Cleaner
 │   │   └── parakeet/       # Transcriber via sherpa-onnx

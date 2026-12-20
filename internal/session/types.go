@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/sahaniindrajit/voocl/internal/audio"
-	"github.com/sahaniindrajit/voocl/internal/settings"
+	"github.com/sahaniindrajit/voocl/internal/provider"
 )
 
 // Timing rules from docs/SPEC.md §2 and §3.
@@ -109,41 +109,14 @@ type Recorder interface {
 	Stop(ctx context.Context) (audio.Clip, error)
 }
 
-// TranscribeOptions are passed to a Transcriber.
-type TranscribeOptions struct {
-	// Dictionary holds words to use as vocabulary hints.
-	Dictionary []string
-}
-
-// Transcript is the result of transcription.
-type Transcript struct {
-	Text  string
-	Model string
-}
-
 // Transcriber turns audio into text.
 type Transcriber interface {
-	Transcribe(ctx context.Context, clip audio.Clip, opts TranscribeOptions) (Transcript, error)
-}
-
-// CleanOptions are passed to a Cleaner.
-type CleanOptions struct {
-	Style settings.Style
-	// Dictionary holds words to spell exactly as written.
-	Dictionary []string
-}
-
-// CleanResult is the result of cleanup.
-type CleanResult struct {
-	Text         string
-	Model        string
-	InputTokens  int
-	OutputTokens int
+	Transcribe(ctx context.Context, clip audio.Clip, opts provider.TranscribeOptions) (provider.Transcript, error)
 }
 
 // Cleaner cleans up a transcript in the selected style.
 type Cleaner interface {
-	Clean(ctx context.Context, text string, opts CleanOptions) (CleanResult, error)
+	Clean(ctx context.Context, text string, opts provider.CleanOptions) (provider.CleanResult, error)
 }
 
 // PasteResult reports how text reached the user.

@@ -29,7 +29,7 @@ Hold a key, speak, get text pasted.
 - [x] Global hotkeys via low-level keyboard hook: push-to-talk, hands-free, lock, cancel, short-tap ignore (#1–6)
 - [x] Microphone capture, 16 kHz mono, in memory
 - [x] Session state machine with tests
-- [ ] OpenAI transcription
+- [x] OpenAI transcription
 - [ ] Paste with clipboard save/restore, paste last, copy last, clipboard fallback (#12–15)
 - [ ] Native floating bar overlay (#35)
 - [ ] Tray icon and menu (#36)
