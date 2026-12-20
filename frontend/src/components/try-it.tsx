@@ -44,8 +44,8 @@ export function TryIt({ onFinish }: { onFinish: () => void }) {
       </p>
       {countsInstalls && settings.telemetry && (
         <p className="mt-6 text-sm text-pencil">
-          Once a day, Voocl tells its makers that it’s in use: a random ID, the version and your
-          Windows version. Nothing else.{" "}
+          Once a day, Voocl tells its makers that it’s in use: a random ID, its version and your
+          operating system. Nothing else.{" "}
           <Button
             variant="quiet"
             className="h-auto text-sm"

@@ -44,8 +44,8 @@ func notes(t Tone) []note {
 	}
 }
 
-// render returns a tone as a WAV file.
-func render(t Tone) []byte {
+// render returns the samples of a tone.
+func render(t Tone) audio.Clip {
 	var samples []int16
 	for _, n := range notes(t) {
 		count := int(n.len.Seconds() * rate)
@@ -58,21 +58,24 @@ func render(t Tone) []byte {
 			samples = append(samples, int16(v*level*volume*math.MaxInt16))
 		}
 	}
-	return audio.Clip{Samples: samples, SampleRate: rate}.WAV()
+	return audio.Clip{Samples: samples, SampleRate: rate}
 }
 
 // Player plays tones. Create it with NewPlayer.
 type Player struct {
-	// tones are kept for as long as the Player, because the system reads them
-	// while playing.
-	tones map[Tone][]byte
+	tones map[Tone]playable
+	out   output
 }
 
 // NewPlayer returns a Player.
 func NewPlayer() *Player {
-	return &Player{tones: map[Tone][]byte{Start: render(Start), Stop: render(Stop), Error: render(Error)}}
+	p := &Player{tones: map[Tone]playable{}}
+	for _, t := range []Tone{Start, Stop, Error} {
+		p.tones[t] = prepare(render(t))
+	}
+	return p
 }
 
 // Play starts a tone and returns right away. A tone that's still playing is
 // cut off. Problems are ignored: the tones are only a nicety.
-func (p *Player) Play(t Tone) { play(p.tones[t]) }
+func (p *Player) Play(t Tone) { p.out.play(p.tones[t]) }

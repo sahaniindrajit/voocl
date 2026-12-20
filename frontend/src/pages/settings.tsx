@@ -106,7 +106,7 @@ export function SettingsPage() {
       {countsInstalls && (
         <SwitchSetting
           name="Install count"
-          does="Once a day, tell Voocl’s makers that it’s in use: a random ID, the version and your Windows version. Nothing else."
+          does="Once a day, tell Voocl’s makers that it’s in use: a random ID, its version and your operating system. Nothing else."
           on={settings.telemetry}
           onChange={(telemetry) => {
             set({ telemetry });
