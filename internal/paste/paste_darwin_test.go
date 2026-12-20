@@ -35,6 +35,32 @@ func TestClipboardText(t *testing.T) {
 	}
 }
 
+func TestClipboardInvalidText(t *testing.T) {
+	s := realSystem(t)
+	if err := s.setText(t.Context(), "a\xffb", true); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := s.text(t.Context()); err != nil || got != "a\uFFFDb" {
+		t.Errorf("text() = %q, %v, want the bad byte replaced", got, err)
+	}
+}
+
+func TestClipboardSaveLimit(t *testing.T) {
+	s := realSystem(t)
+	if err := s.clipboard.restore([]pasteboardItem{{{"com.example.big", []byte("0123456789")}}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := itemData(0, "com.example.big", 9); err == nil {
+		t.Error("itemData took more than its limit")
+	}
+	if data, ok, err := itemData(0, "com.example.big", 10); err != nil || !ok || string(data) != "0123456789" {
+		t.Errorf("itemData() = %q, %t, %v", data, ok, err)
+	}
+	if _, ok, err := itemData(0, "com.example.none", 10); ok || err != nil {
+		t.Errorf("itemData() of a missing type = %t, %v", ok, err)
+	}
+}
+
 func TestClipboardSaveRestore(t *testing.T) {
 	s := realSystem(t)
 	want := []pasteboardItem{

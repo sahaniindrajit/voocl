@@ -3,6 +3,18 @@
 #include <string.h>
 #include "pasteboard_darwin.h"
 
+// copyUTF8 returns a copy of s in UTF-8 for C. UTF8String gives NULL for text
+// it can't convert, such as half of a UTF-16 pair.
+static char *copyUTF8(NSString *s) {
+	NSData *data = [s dataUsingEncoding:NSUTF8StringEncoding allowLossyConversion:YES];
+	char *out = malloc(data.length + 1);
+	if (out) {
+		memcpy(out, data.bytes, data.length);
+		out[data.length] = 0;
+	}
+	return out;
+}
+
 long pbChangeCount(void) {
 	@autoreleasepool {
 		return [[NSPasteboard generalPasteboard] changeCount];
@@ -12,7 +24,7 @@ long pbChangeCount(void) {
 char *pbText(void) {
 	@autoreleasepool {
 		NSString *s = [[NSPasteboard generalPasteboard] stringForType:NSPasteboardTypeString];
-		return s ? strdup(s.UTF8String) : NULL;
+		return s ? copyUTF8(s) : NULL;
 	}
 }
 
@@ -27,8 +39,11 @@ long pbSetText(const char *text, bool temporary) {
 			[pb prepareForNewContentsWithOptions:NSPasteboardContentsCurrentHostOnly];
 		}
 		NSString *s = [NSString stringWithUTF8String:text];
+		if (!s) {
+			return -1; // not UTF-8
+		}
 		NSPasteboardItem *item = [[[NSPasteboardItem alloc] init] autorelease];
-		[item setString:(s ? s : @"") forType:NSPasteboardTypeString];
+		[item setString:s forType:NSPasteboardTypeString];
 		if (temporary) {
 			[item setString:@"" forType:@"org.nspasteboard.TransientType"];
 			[item setString:@"" forType:@"org.nspasteboard.ConcealedType"];
@@ -56,15 +71,21 @@ static NSPasteboardItem *itemAt(int i) {
 char *pbTypes(int item) {
 	@autoreleasepool {
 		NSPasteboardItem *it = itemAt(item);
-		return it ? strdup([[it.types componentsJoinedByString:@"\n"] UTF8String]) : NULL;
+		return it ? copyUTF8([it.types componentsJoinedByString:@"\n"]) : NULL;
 	}
 }
 
-void *pbData(int item, const char *type, long *size) {
+// pbData returns a copy of an item's data of a type and sets size. It returns
+// NULL if there's none, or if there's more than max: then size says how much.
+void *pbData(int item, const char *type, long max, long *size) {
 	@autoreleasepool {
 		*size = 0;
 		NSData *data = [itemAt(item) dataForType:[NSString stringWithUTF8String:type]];
 		if (!data) {
+			return NULL;
+		}
+		if (data.length > (NSUInteger)max) {
+			*size = (long)data.length;
 			return NULL;
 		}
 		void *copy = malloc(data.length > 0 ? data.length : 1);
