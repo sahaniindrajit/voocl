@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Mode, Style } from "@bindings/internal/settings";
@@ -115,5 +115,21 @@ describe("settings", () => {
     await user.click(screen.getByRole("button", { name: "Change the shortcut for push-to-talk" }));
     expect(await screen.findByText(/^Saved\. Visual Studio Code also uses/)).toBeTruthy();
     expect(app.data.state.settings.shortcuts.pushToTalk).toBe("Ctrl+Shift+D");
+  });
+});
+
+describe("dictionary", () => {
+  it("edits a word with the keyboard", async () => {
+    const user = await open("/dictionary");
+    await user.click(await screen.findByRole("button", { name: "Edit Supabase" }));
+    const row = within(within(screen.getByRole("main")).getByRole("listitem"));
+    await user.type(row.getByLabelText("Word"), " Inc{Enter}");
+    await waitFor(() => {
+      expect(app.services.Vocabulary.SaveWord).toHaveBeenCalledWith({
+        id: 1,
+        word: "Supabase Inc",
+        soundsLike: "super base",
+      });
+    });
   });
 });

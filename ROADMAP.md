@@ -46,7 +46,7 @@ Hold a key, speak, get text pasted.
 
 ## M3: Personalization and the app
 
-- [ ] Personal dictionary (#26)
+- [x] Personal dictionary (#26)
 - [ ] Snippets / text replacements (#27)
 - [x] History with search, copy, paste again, retention (#37–38)
 - [x] Retry failed transcription (#39)

@@ -4,6 +4,7 @@ import { StatusHint } from "@/components/status-hint";
 
 const pages = [
   ["/", "History"],
+  ["/dictionary", "Dictionary"],
   ["/style", "Style"],
   ["/usage", "Usage"],
   ["/settings", "Settings"],
