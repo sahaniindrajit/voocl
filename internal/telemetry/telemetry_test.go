@@ -71,7 +71,7 @@ func TestPayload(t *testing.T) {
 	if !regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`).MatchString(id) {
 		t.Errorf("installId = %q, want a random UUID", id)
 	}
-	if len(got) != 4 || got["version"] != "1.2.3" || got["os"] != runtime.GOOS || (got["osVersion"] == "") != (runtime.GOOS != "windows") {
+	if len(got) != 4 || got["version"] != "1.2.3" || got["os"] != runtime.GOOS || (got["osVersion"] == "") != (runtime.GOOS != "windows" && runtime.GOOS != "linux") {
 		t.Errorf("sent %v, want only ID, version and system", got)
 	}
 }

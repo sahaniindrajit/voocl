@@ -3,6 +3,7 @@
 package audio
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -53,6 +54,9 @@ func (d *malgoDriver) devices() ([]Device, error) {
 	}
 	devices := make([]Device, 0, len(infos))
 	for i := range infos {
+		if isLoopback(infos[i].ID) {
+			continue
+		}
 		devices = append(devices, Device{
 			ID:      infos[i].ID.String(),
 			Name:    infos[i].Name(),
@@ -60,6 +64,12 @@ func (d *malgoDriver) devices() ([]Device, error) {
 		})
 	}
 	return devices, nil
+}
+
+// isLoopback reports whether a device records what the speakers play. Linux
+// lists those with the microphones.
+func isLoopback(id malgo.DeviceID) bool {
+	return runtime.GOOS == "linux" && bytes.Contains(id[:], []byte(".monitor\x00"))
 }
 
 func (d *malgoDriver) open(deviceID string, onSamples func([]int16)) (stream, error) {
