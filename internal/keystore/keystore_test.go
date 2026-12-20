@@ -9,11 +9,14 @@ import (
 	"github.com/zalando/go-keyring"
 )
 
-// testStore uses the real keyring on Windows, under a separate name, and an
-// in-memory one elsewhere.
+// realKeyring is whether the tests use the system's keyring, under a
+// separate name. Elsewhere they use an in-memory one: Linux CI has no Secret
+// Service.
+var realKeyring = runtime.GOOS == "windows" || runtime.GOOS == "darwin"
+
 func testStore(t *testing.T) *Store {
 	t.Helper()
-	if runtime.GOOS != "windows" {
+	if !realKeyring {
 		keyring.MockInit()
 	}
 	s := New("Voocl-test")
@@ -46,6 +49,11 @@ func TestStore(t *testing.T) {
 		t.Fatalf("Set() again = %v", err)
 	}
 	expectKey(t, s, OpenAI, "sk-two")
+	long := strings.Repeat("k", maxKeyLength)
+	if err := s.Set(Anthropic, long); err != nil {
+		t.Errorf("Set() of the longest key = %v", err)
+	}
+	expectKey(t, s, Anthropic, long)
 	for range 2 {
 		if err := s.Delete(OpenAI); err != nil {
 			t.Errorf("Delete() = %v", err)
@@ -65,7 +73,7 @@ func TestSetRejectsWhatIsNotAKey(t *testing.T) {
 }
 
 func TestStoreReportsKeyringFailures(t *testing.T) {
-	if runtime.GOOS == "windows" {
+	if realKeyring {
 		t.Skip("uses the real keyring")
 	}
 	broken := errors.New("locked")
