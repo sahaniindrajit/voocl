@@ -39,6 +39,10 @@ Behaviour:
 
 - **Push-to-talk:** recording starts on press and stops on release. A press shorter than **0.5 s** is ignored: nothing is recorded or sent.
 - **Lock to hands-free:** pressing `Space` while holding push-to-talk switches to hands-free. Releasing push-to-talk then doesn't stop recording.
+- The default hands-free shortcut starts with the push-to-talk keys, so `Ctrl+Alt` starts a push-to-talk recording and `Space` turns it into a hands-free one. It's the same recording, so nothing said is lost.
+- **Other shortcuts:** if another key is pressed within 0.5 s of a modifier-only push-to-talk (such as `Ctrl+Alt+T` in another app), the recording is discarded and the key reaches the app. Later key presses are ignored.
+- `AltGr` never counts as `Ctrl+Alt`.
+- Shortcuts need at least two modifiers, or a key with `Ctrl`, `Alt` or `Win`. Function keys, `Pause`, `ScrollLock` and mouse buttons can be used alone. `Esc` can't be used.
 - **Hands-free:** press once to start and again to stop. Recording stops automatically at **5 minutes**. The floating bar shows a warning from 4:30.
 - **Cancel:** `Esc` during recording or processing discards everything. `Esc` is only intercepted while a session is active; otherwise it passes through to other apps.
 - Modifier-only shortcuts must not leave stuck keys in the target app (e.g. `Alt` opening a menu bar). Swallow or neutralise them as needed.

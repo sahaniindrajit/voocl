@@ -113,6 +113,7 @@ voocl/
 │   ├── localmodel/         # model download, checksum, load/unload lifecycle
 │   ├── telemetry/          # anonymous install ping
 │   ├── clock/              # time abstraction, with a fake for tests
+│   ├── win32/              # Win32 key input shared by Windows code
 │   └── logging/            # slog setup, rotating file
 ├── services/               # thin services bound to the UI by Wails
 ├── frontend/src/

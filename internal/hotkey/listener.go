@@ -1,0 +1,87 @@
+package hotkey
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"sync"
+)
+
+// ErrUnsupported is returned where global shortcuts aren't implemented.
+var ErrUnsupported = errors.New("global shortcuts aren't supported on this system")
+
+// ErrCaptureCanceled is returned by Capture when the user pressed Esc.
+var ErrCaptureCanceled = errors.New("shortcut capture canceled")
+
+// Options configures a Listener.
+type Options struct {
+	Bindings Bindings
+	// OnEvent is called for every event, on the hook's thread. It must return
+	// immediately: Windows drops hooks that are slow.
+	OnEvent func(Event)
+	// Logger is optional. Nil discards logs.
+	Logger *slog.Logger
+}
+
+// Listener watches the keyboard for shortcuts. Create it with New and start
+// it with Run.
+type Listener struct {
+	onEvent func(Event)
+	log     *slog.Logger
+
+	mu      sync.Mutex // guards matcher
+	matcher *matcher
+}
+
+// New returns a Listener for the given shortcuts.
+func New(opts Options) (*Listener, error) {
+	if opts.OnEvent == nil {
+		return nil, errors.New("new hotkey listener: OnEvent is required")
+	}
+	log := opts.Logger
+	if log == nil {
+		log = slog.New(slog.DiscardHandler)
+	}
+	return &Listener{onEvent: opts.OnEvent, log: log, matcher: newMatcher(opts.Bindings)}, nil
+}
+
+// SetBindings replaces the shortcuts.
+func (l *Listener) SetBindings(b Bindings) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.matcher.bindings = b
+}
+
+// SetSessionActive says whether a dictation is in progress. Esc is only
+// intercepted while one is.
+func (l *Listener) SetSessionActive(active bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.matcher.sessionActive = active
+}
+
+// Capture waits for the user to press a shortcut and returns it. Keys pressed
+// meanwhile don't reach other apps and don't trigger shortcuts.
+func (l *Listener) Capture(ctx context.Context) (Shortcut, error) {
+	type outcome struct {
+		s  Shortcut
+		ok bool
+	}
+	got := make(chan outcome, 1)
+	l.mu.Lock()
+	l.matcher.startCapture(func(s Shortcut, ok bool) { got <- outcome{s, ok} })
+	l.mu.Unlock()
+
+	select {
+	case o := <-got:
+		if !o.ok {
+			return Shortcut{}, ErrCaptureCanceled
+		}
+		return o.s, o.s.Validate()
+	case <-ctx.Done():
+		l.mu.Lock()
+		l.matcher.stopCapture()
+		l.mu.Unlock()
+		return Shortcut{}, ctx.Err()
+	}
+}
