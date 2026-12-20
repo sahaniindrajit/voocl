@@ -48,7 +48,7 @@ func (pasteboard) text() (string, error) {
 }
 
 func (pasteboard) setText(text string, temporary bool) error {
-	s := C.CString(strings.ReplaceAll(text, "\x00", ""))
+	s := C.CString(strings.ToValidUTF8(strings.ReplaceAll(text, "\x00", ""), "\uFFFD"))
 	defer C.free(unsafe.Pointer(s))
 	if C.pbSetText(s, C.bool(temporary)) < 0 {
 		return errors.New("set clipboard text: macOS refused")
@@ -70,13 +70,14 @@ func (p pasteboard) save(ctx context.Context) (snapshot, error) {
 			if time.Now().After(deadline) {
 				return nil, errors.New("save clipboard: the app that copied is too slow")
 			}
-			data, ok := itemData(i, kind)
+			data, ok, err := itemData(i, kind, maxSnapshot-size)
+			if err != nil {
+				return nil, fmt.Errorf("save clipboard: %w", err)
+			}
 			if !ok {
 				continue
 			}
-			if size += len(data); size > maxSnapshot {
-				return nil, fmt.Errorf("save clipboard: more than %d MB", maxSnapshot>>20)
-			}
+			size += len(data)
 			item = append(item, typedData{kind, data})
 		}
 		if len(item) > 0 {
@@ -95,16 +96,21 @@ func itemTypes(i int) []string {
 	return strings.Split(C.GoString(s), "\n")
 }
 
-func itemData(i int, kind string) ([]byte, bool) {
+// itemData returns an item's data of a type, if it has that type. More than
+// limit bytes is an error, found before they're copied.
+func itemData(i int, kind string, limit int) ([]byte, bool, error) {
 	name := C.CString(kind)
 	defer C.free(unsafe.Pointer(name))
 	var size C.long
-	data := C.pbData(C.int(i), name, &size)
+	data := C.pbData(C.int(i), name, C.long(limit), &size)
 	if data == nil {
-		return nil, false
+		if size > 0 {
+			return nil, false, fmt.Errorf("more than %d MB", maxSnapshot>>20)
+		}
+		return nil, false, nil
 	}
 	defer C.free(data)
-	return C.GoBytes(data, C.int(size)), true
+	return C.GoBytes(data, C.int(size)), true, nil
 }
 
 // keptTypes returns the types worth saving. Apps offer text and images in
