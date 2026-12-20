@@ -166,12 +166,14 @@ func (w *window) frame(now time.Time) {
 		w.hide()
 		return
 	}
-	w.trackPointer()
 	w.scene.draw(w.canvas, now)
 	if !w.scene.visible() { // the fade-out just finished
 		w.hide()
 		return
 	}
+	// After drawing, so it finds the buttons shown now: a still picture gets
+	// no next frame. The highlight follows in the next one.
+	w.trackPointer()
 	w.present()
 	if w.scene.animating() {
 		w.startTimer()

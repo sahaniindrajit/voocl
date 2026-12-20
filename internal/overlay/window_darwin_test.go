@@ -138,6 +138,32 @@ func TestBarButtonClick(t *testing.T) {
 	}
 }
 
+func TestBarLetsClicksThroughWhenItsButtonGoes(t *testing.T) {
+	if !macos.Trusted() {
+		t.Skip("moving the pointer needs Accessibility")
+	}
+	b, _, panel := runBar(t)
+	b.SetAlwaysShow(true)
+	view := View{Phase: Listening, HandsFree: true, Started: time.Now()}
+	b.Show(view)
+	waitFor(t, "the bar to appear", visible(panel))
+	time.Sleep(2 * resizeTime)
+	same := newScene(func() float32 { return 0 }, false)
+	c, err := newCanvas(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	same.show(view, start)
+	same.draw(c, start.Add(time.Second))
+	stop := same.buttons[0].area
+	macos.SimulatePointer(screenPoint(panel, stop.x+stop.w/2, stop.y+stop.h/2))
+	waitFor(t, "the bar to take clicks", func() bool { return !stateOf(panel).clickThrough })
+
+	// The idle pill has no buttons and doesn't move, so no frame follows.
+	b.Show(View{})
+	waitFor(t, "the idle pill to let clicks through", func() bool { return stateOf(panel).clickThrough })
+}
+
 func TestBarLetsClicksThrough(t *testing.T) {
 	if !macos.Trusted() {
 		t.Skip("moving the pointer needs Accessibility")

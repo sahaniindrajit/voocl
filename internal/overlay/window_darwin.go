@@ -130,12 +130,14 @@ func (w *window) frame(now time.Time) {
 		w.hide()
 		return
 	}
-	w.trackPointer()
 	w.scene.draw(w.canvas, now)
 	if !w.scene.visible() { // the fade-out just finished
 		w.hide()
 		return
 	}
+	// After drawing, so it finds the buttons shown now: a still picture gets
+	// no next frame. The highlight follows in the next one.
+	w.trackPointer()
 	size := w.canvas.img.Bounds().Size()
 	C.barShow(w.panel, unsafe.Pointer(&w.canvas.img.Pix[0]), C.int(size.X), C.int(size.Y),
 		C.double(w.origin[0]), C.double(w.origin[1]), C.double(w.canvas.scale))
