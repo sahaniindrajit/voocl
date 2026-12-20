@@ -104,7 +104,8 @@ voocl/
 │   │   ├── anthropic/      # completions
 │   │   └── parakeet/       # Transcriber via sherpa-onnx
 │   ├── cleanup/            # styles, prompts, checks on replies
-│   ├── textrules/          # snippets and replacements
+│   ├── database/           # opens the SQLite file, migrations
+│   ├── textrules/          # dictionary, snippets and replacements
 │   ├── paste/              # clipboard + key injection (paste_windows.go)
 │   ├── overlay/            # native floating bar (overlay_windows.go)
 │   ├── tray/               # tray icon and menu
