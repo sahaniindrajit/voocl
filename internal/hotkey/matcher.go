@@ -80,7 +80,27 @@ var modifierKeys = map[Key]Modifiers{
 	0x5B: ModWin, 0x5C: ModWin,
 }
 
-// handle processes one key event.
+// needsMouse reports whether mouse buttons matter right now: for a shortcut,
+// while the user chooses one, or because an app must not see a button's
+// release.
+func (m *matcher) needsMouse() bool {
+	if m.capture != nil {
+		return true
+	}
+	for _, list := range [][]Shortcut{m.bindings.PushToTalk, m.bindings.HandsFree, m.bindings.PasteLast, m.bindings.CopyLast} {
+		if slices.ContainsFunc(list, func(s Shortcut) bool { return s.Key.IsMouse() }) {
+			return true
+		}
+	}
+	for key := range m.swallow {
+		if key.IsMouse() {
+			return true
+		}
+	}
+	return false
+}
+
+// handle processes one key event. Mouse buttons are keys too.
 func (m *matcher) handle(key Key, down bool, now time.Time) result {
 	if m.capture != nil {
 		return m.handleCapture(key, down)

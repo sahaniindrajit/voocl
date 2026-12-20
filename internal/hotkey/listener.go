@@ -23,7 +23,7 @@ type Options struct {
 	Logger *slog.Logger
 }
 
-// Listener watches the keyboard for shortcuts. Create it with New and start
+// Listener watches the keyboard, and the mouse if needed, for shortcuts. Create it with New and start
 // it with Run.
 type Listener struct {
 	onEvent func(Event)
@@ -31,6 +31,9 @@ type Listener struct {
 
 	mu      sync.Mutex // guards matcher
 	matcher *matcher
+
+	// wake makes a running hook look again whether it needs the mouse.
+	wake func()
 }
 
 // New returns a Listener for the given shortcuts.
@@ -42,14 +45,16 @@ func New(opts Options) (*Listener, error) {
 	if log == nil {
 		log = slog.New(slog.DiscardHandler)
 	}
-	return &Listener{onEvent: opts.OnEvent, log: log, matcher: newMatcher(opts.Bindings)}, nil
+	return &Listener{onEvent: opts.OnEvent, log: log, matcher: newMatcher(opts.Bindings), wake: func() {}}, nil
 }
 
 // SetBindings replaces the shortcuts.
 func (l *Listener) SetBindings(b Bindings) {
 	l.mu.Lock()
-	defer l.mu.Unlock()
 	l.matcher.bindings = b
+	wake := l.wake
+	l.mu.Unlock()
+	wake()
 }
 
 // SetSessionActive says whether a dictation is in progress. Esc is only
@@ -70,7 +75,10 @@ func (l *Listener) Capture(ctx context.Context) (Shortcut, error) {
 	got := make(chan outcome, 1)
 	l.mu.Lock()
 	l.matcher.startCapture(func(s Shortcut, ok bool) { got <- outcome{s, ok} })
+	wake := l.wake
 	l.mu.Unlock()
+	wake()
+	defer wake()
 
 	select {
 	case o := <-got:

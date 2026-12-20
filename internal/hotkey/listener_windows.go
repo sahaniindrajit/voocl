@@ -14,6 +14,7 @@ import (
 
 const (
 	whKeyboardLL = 13
+	wmApp        = 0x8000 // asks the hook's thread to call updateMouse
 	wmQuit       = 0x0012
 	wmKeyDown    = 0x0100
 	wmSysKeyDown = 0x0104
@@ -33,6 +34,7 @@ var (
 	procSetWindowsHookEx    = user32.NewProc("SetWindowsHookExW")
 	procUnhookWindowsHookEx = user32.NewProc("UnhookWindowsHookEx")
 	procCallNextHookEx      = user32.NewProc("CallNextHookEx")
+	procPeekMessage         = user32.NewProc("PeekMessageW")
 	procGetMessage          = user32.NewProc("GetMessageW")
 	procPostThreadMessage   = user32.NewProc("PostThreadMessageW")
 	procSetTimer            = user32.NewProc("SetTimer")
@@ -66,7 +68,7 @@ func (l *Listener) Run(ctx context.Context) error {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 
-	h := &hook{Listener: l}
+	h := &hook{Listener: l, thread: windows.GetCurrentThreadId()}
 	callback := windows.NewCallback(func(code int32, wParam uintptr, e *keyboardEvent) uintptr {
 		if code >= 0 && h.onKey(wParam, e) {
 			return 1
@@ -84,13 +86,17 @@ func (l *Listener) Run(ctx context.Context) error {
 		}
 	}()
 
-	thread := windows.GetCurrentThreadId()
-	stop := context.AfterFunc(ctx, func() {
-		_, _, _ = procPostThreadMessage.Call(uintptr(thread), wmQuit, 0, 0) // fails only if the thread is already gone
-	})
-	defer stop()
-
 	var msg message
+	// Creates the thread's message queue, so messages sent from now on arrive.
+	_, _, _ = procPeekMessage.Call(uintptr(unsafe.Pointer(&msg)), 0, 0, 0, 0) // usually 0, as there's no message yet
+	stop := context.AfterFunc(ctx, func() { h.post(wmQuit) })
+	defer stop()
+	l.mu.Lock()
+	l.wake = func() { h.post(wmApp) }
+	l.mu.Unlock()
+	h.updateMouse()
+	defer h.releaseMouse()
+
 	for {
 		r, _, err := procGetMessage.Call(uintptr(unsafe.Pointer(&msg)), 0, 0, 0)
 		switch int32(r) {
@@ -99,8 +105,11 @@ func (l *Listener) Run(ctx context.Context) error {
 		case -1:
 			return fmt.Errorf("read hook messages: %w", err)
 		}
-		if msg.message == wmTimer {
+		switch msg.message {
+		case wmTimer:
 			h.checkHeldKeys(0)
+		case wmApp:
+			h.updateMouse()
 		}
 	}
 }
@@ -109,7 +118,17 @@ func (l *Listener) Run(ctx context.Context) error {
 // thread.
 type hook struct {
 	*Listener
-	timer uintptr // held-key check, 0 when off
+	thread uint32
+	timer  uintptr // held-key check, 0 when off
+	mouse  uintptr // the mouse hook, 0 when off
+	// onMouse is the mouse hook's callback. Callbacks are never freed, so it's
+	// created once, when it's first needed.
+	onMouse uintptr
+}
+
+// post sends a message to the hook's thread.
+func (h *hook) post(message uintptr) {
+	_, _, _ = procPostThreadMessage.Call(uintptr(h.thread), message, 0, 0) // fails only if the thread is already gone
 }
 
 // onKey handles one key event and reports whether to hide it from apps.
@@ -117,8 +136,12 @@ func (h *hook) onKey(wParam uintptr, e *keyboardEvent) bool {
 	if e.extraInfo == win32.InputTag || (e.vk == win32.VKLCtrl && e.scan == fakeCtrlScan) {
 		return false
 	}
-	key := Key(e.vk)
-	down := wParam == wmKeyDown || wParam == wmSysKeyDown
+	return h.onButton(Key(e.vk), wParam == wmKeyDown || wParam == wmSysKeyDown)
+}
+
+// onButton handles a press or release of a key or mouse button and reports
+// whether to hide it from apps.
+func (h *hook) onButton(key Key, down bool) bool {
 	if down {
 		h.checkHeldKeys(key)
 	}

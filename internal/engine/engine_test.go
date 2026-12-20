@@ -169,7 +169,7 @@ func TestUpdateSettings(t *testing.T) {
 		t.Errorf("push-to-talk at the start = %s", got)
 	}
 	err := h.UpdateSettings(t.Context(), func(s *settings.Settings) {
-		s.Shortcuts.PushToTalk, s.Shortcuts.HandsFree = "Ctrl+Win", "Ctrl+Win+Space"
+		s.Shortcuts.PushToTalk, s.Shortcuts.HandsFree = []string{"Ctrl+Win", "Mouse4"}, []string{"Ctrl+Win+Space"}
 		s.AlwaysShowBar, s.Sounds = true, false
 	})
 	if err != nil {
@@ -188,8 +188,9 @@ func TestUpdateSettings(t *testing.T) {
 		want   string
 	}{
 		{"same shortcut twice", func(s *settings.Settings) { s.Shortcuts.CopyLast = s.Shortcuts.PasteLast }, "That shortcut is already used for something else in Voocl."},
-		{"no push-to-talk", func(s *settings.Settings) { s.Shortcuts.PushToTalk = "" }, "Push-to-talk needs a shortcut."},
-		{"a plain letter", func(s *settings.Settings) { s.Shortcuts.PushToTalk = "A" }, "Use at least two of Ctrl, Alt, Shift and Win, or one of them with another key."},
+		{"one action has it twice", func(s *settings.Settings) { s.Shortcuts.HandsFree = []string{"F9", "f9"} }, "You already have that shortcut here."},
+		{"no push-to-talk", func(s *settings.Settings) { s.Shortcuts.PushToTalk = nil }, "Push-to-talk needs a shortcut."},
+		{"a plain letter", func(s *settings.Settings) { s.Shortcuts.PushToTalk = []string{"A"} }, "Use at least two of Ctrl, Alt, Shift and Win, or one of them with another key."},
 		{"unknown mode", func(s *settings.Settings) { s.Mode = "magic" }, msgUnknown},
 	}
 	for _, tt := range tests {

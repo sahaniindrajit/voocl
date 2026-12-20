@@ -1,7 +1,7 @@
 import { Mark } from "@/components/mark";
 import { SessionState, useSessionState } from "@/hooks/use-session-state";
 import { useSettings } from "@/hooks/use-settings";
-import { keys } from "@/lib/shortcuts";
+import { anyOf } from "@/lib/shortcuts";
 
 /** Says what Voocl is doing, or how to start dictating. */
 export function StatusHint() {
@@ -9,7 +9,7 @@ export function StatusHint() {
   const { settings } = useSettings();
   const recording = state === SessionState.StateRecording;
 
-  let text = `Hold ${keys(settings.shortcuts.pushToTalk)} and speak, in any app.`;
+  let text = `Hold ${anyOf(settings.shortcuts.pushToTalk)} and speak, in any app.`;
   if (recording) text = "Listening.";
   else if (state !== SessionState.StateIdle) text = "Writing.";
 

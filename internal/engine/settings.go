@@ -69,7 +69,11 @@ func (e *ShortcutError) Error() string {
 func (e *ShortcutError) Unwrap() error { return e.Err }
 
 func (e *ShortcutError) message() string {
-	if e.SameAs != "" {
+	switch e.SameAs {
+	case "":
+	case e.Action:
+		return "You already have that shortcut here."
+	default:
 		return "That shortcut is already used for something else in Voocl."
 	}
 	if errors.Is(e.Err, errRequired) {
@@ -85,32 +89,29 @@ func bindings(s settings.Shortcuts) (hotkey.Bindings, error) {
 	var b hotkey.Bindings
 	used := map[hotkey.Shortcut]string{}
 	for _, a := range []struct {
-		name, text string
-		into       *[]hotkey.Shortcut
+		name  string
+		texts []string
+		into  *[]hotkey.Shortcut
 	}{
 		{"pushToTalk", s.PushToTalk, &b.PushToTalk},
 		{"handsFree", s.HandsFree, &b.HandsFree},
 		{"pasteLast", s.PasteLast, &b.PasteLast},
 		{"copyLast", s.CopyLast, &b.CopyLast},
 	} {
-		if a.text == "" {
-			if a.name == "pushToTalk" {
-				return b, &ShortcutError{Action: a.name, Err: errRequired}
+		for _, text := range a.texts {
+			shortcut, err := hotkey.Parse(text)
+			if err != nil {
+				return b, &ShortcutError{Action: a.name, Err: err}
 			}
-			continue
+			if other, taken := used[shortcut]; taken {
+				return b, &ShortcutError{Action: a.name, SameAs: other}
+			}
+			used[shortcut] = a.name
+			*a.into = append(*a.into, shortcut)
 		}
-		shortcut, err := hotkey.Parse(a.text)
-		if err == nil {
-			err = shortcut.Validate()
-		}
-		if err != nil {
-			return b, &ShortcutError{Action: a.name, Err: err}
-		}
-		if other, taken := used[shortcut]; taken {
-			return b, &ShortcutError{Action: a.name, SameAs: other}
-		}
-		used[shortcut] = a.name
-		*a.into = []hotkey.Shortcut{shortcut}
+	}
+	if len(b.PushToTalk) == 0 {
+		return b, &ShortcutError{Action: "pushToTalk", Err: errRequired}
 	}
 	return b, nil
 }

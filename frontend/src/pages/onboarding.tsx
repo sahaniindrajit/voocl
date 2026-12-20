@@ -11,7 +11,7 @@ import { Mode, useSettings } from "@/hooks/use-settings";
 import { closeWindow } from "@/lib/close-window";
 import { modeNames } from "@/lib/names";
 import { reportError } from "@/lib/report-error";
-import { keys } from "@/lib/shortcuts";
+import { anyOf } from "@/lib/shortcuts";
 
 /** First-run setup: one step after the other, on one page. */
 export function OnboardingPage() {
@@ -45,15 +45,15 @@ export function OnboardingPage() {
     },
     {
       name: "Shortcuts",
-      result: keys(settings.shortcuts.pushToTalk),
+      result: anyOf(settings.shortcuts.pushToTalk),
       content: (
         <>
           <p className="pt-1.5">
-            Hold <b>{keys(settings.shortcuts.pushToTalk)}</b> while you speak, and let go when
+            Hold <b>{anyOf(settings.shortcuts.pushToTalk)}</b> while you speak, and let go when
             you’re done.
           </p>
           <p className="mt-2">
-            For longer texts, press <b>{keys(settings.shortcuts.handsFree)}</b> to start and again
+            For longer texts, press <b>{anyOf(settings.shortcuts.handsFree)}</b> to start and again
             to stop. Esc cancels.
           </p>
           <div className="mt-3">

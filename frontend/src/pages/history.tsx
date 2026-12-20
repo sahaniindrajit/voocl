@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { type Dictation, useHistory } from "@/hooks/use-history";
 import { useSettings } from "@/hooks/use-settings";
 import { count, dayLabel } from "@/lib/format";
-import { keys } from "@/lib/shortcuts";
+import { anyOf } from "@/lib/shortcuts";
 
 export function HistoryPage() {
   const [search, setSearch] = useState("");
@@ -57,7 +57,7 @@ function Empty({ searching }: { searching: boolean }) {
       <p className="max-w-[26rem] text-pencil">
         {searching
           ? "No dictation contains that."
-          : `Click into any text field, hold ${keys(settings.shortcuts.pushToTalk)} and speak. What you said stays here for ${count(settings.historyRetentionDays, "day")}, on this computer only.`}
+          : `Click into any text field, hold ${anyOf(settings.shortcuts.pushToTalk)} and speak. What you said stays here for ${count(settings.historyRetentionDays, "day")}, on this computer only.`}
       </p>
     </Row>
   );
