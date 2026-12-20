@@ -41,15 +41,15 @@ static int keyFor(UniChar ch, double seconds) {
 	}
 	__block int found = -1;
 	dispatch_semaphore_t done = dispatch_semaphore_create(0);
+	dispatch_retain(done); // for the block, which may run after the wait
 	dispatch_async(dispatch_get_main_queue(), ^{
 		found = lookUp(ch);
 		dispatch_semaphore_signal(done);
+		dispatch_release(done);
 	});
-	if (dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC))) != 0) {
-		return -1; // the block still runs later, on its own copy of found
-	}
+	bool ok = dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC))) == 0;
 	dispatch_release(done);
-	return found;
+	return ok ? found : -1;
 }
 
 static void runMainLoop(void) {
@@ -66,7 +66,8 @@ const layoutWait = 200 * time.Millisecond
 // KeyFor returns the key code of the key that types r with Command held, in
 // the keyboard layout macOS uses for shortcuts. Shortcuts follow the layout:
 // on Dvorak, Command+V is where the period is on a US keyboard. It returns
-// fallback if no key types r, or if the main thread didn't answer in time.
+// fallback if no key types r, or if the main thread didn't answer in time:
+// the key found last time is a good one.
 func KeyFor(r rune, fallback uint16) uint16 {
 	if r > 0xFFFF {
 		return fallback
