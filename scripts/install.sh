@@ -1,15 +1,16 @@
 #!/bin/sh
-# Installs Voocl on Linux, or updates it:
+# Installs Voocl on Linux or macOS, or updates it:
 #
 #   curl -fsSL https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install.sh | sh
 #
 # Debian, Ubuntu, Fedora and openSUSE get a package, which asks for your
-# password. Other systems get an AppImage in ~/.local/bin, without a password.
+# password. Other Linux systems get an AppImage in ~/.local/bin, without a
+# password. Macs get Voocl.app in Applications.
 #
 # To remove Voocl, add "-s -- --uninstall" after "sh".
 #
 # Optional variables:
-#   VOOCL_KIND=appimage     deb, rpm or appimage instead of what fits the system
+#   VOOCL_KIND=appimage     deb, rpm or appimage instead of what fits the system (Linux)
 #   VOOCL_VERSION=0.1.0     that version instead of the latest
 #   VOOCL_NO_START=1        doesn't start Voocl afterwards
 #   VOOCL_DOWNLOAD_URL=...  another place with the release files (tests)
@@ -20,6 +21,7 @@ releases=https://github.com/sahaniindrajit/voocl/releases
 app="$HOME/.local/bin/voocl"
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
+mac_file=voocl-macos.zip
 
 fail() {
 	echo "$1" >&2
@@ -48,11 +50,17 @@ find_kind() {
 	if has apt-get; then echo deb; elif has dnf || has zypper; then echo rpm; else echo appimage; fi
 }
 
+on_mac() { [ "$(uname -s)" = Darwin ]; }
+
 # find_app prints the process IDs of Voocl. An AppImage has another process of
 # that name, which provides the app's files for as long as it runs.
 find_app() {
 	for pid in $(pgrep -x -u "$(id -u)" voocl); do
-		case $(readlink "/proc/$pid/exe") in */usr/bin/voocl*) echo "$pid" ;; esac
+		if on_mac; then
+			case $(ps -o comm= -p "$pid") in */Voocl.app/Contents/MacOS/voocl) echo "$pid" ;; esac
+		else
+			case $(readlink "/proc/$pid/exe") in */usr/bin/voocl*) echo "$pid" ;; esac
+		fi
 	done
 }
 
@@ -87,7 +95,74 @@ install_appimage() {
 	sed "s|^Exec=.*|Exec=\"$app\"|" "$temp/squashfs-root/$id.desktop" >"$data/applications/$id.desktop"
 }
 
+# mac_app prints where Voocl.app is, or goes: Applications, or the one in the
+# home folder for people who may not change Applications.
+mac_app() {
+	for folder in /Applications "$HOME/Applications"; do
+		[ ! -d "$folder/Voocl.app" ] || {
+			echo "$folder/Voocl.app"
+			return
+		}
+	done
+	if [ -w /Applications ]; then echo /Applications/Voocl.app; else echo "$HOME/Applications/Voocl.app"; fi
+}
+
+check_mac() {
+	major=$(sw_vers -productVersion | cut -d. -f1)
+	[ "$major" -ge 12 ] || fail "Voocl needs macOS 12 Monterey or newer."
+}
+
+# check_sum checks the files in a list in the format of sha256sum. macOS has
+# a sha256sum of its own, with other options.
+check_sum() {
+	if on_mac || ! has sha256sum; then shasum -a 256 -c -s; else sha256sum -c --status; fi
+}
+
+# fetch downloads a file of the release into $temp and checks it.
+fetch() {
+	if [ -n "${VOOCL_DOWNLOAD_URL:-}" ]; then
+		source=$VOOCL_DOWNLOAD_URL
+	elif [ -n "${VOOCL_VERSION:-}" ]; then
+		source=$releases/download/v${VOOCL_VERSION#v}
+	else
+		source=$releases/latest/download
+	fi
+	temp=$(mktemp -d)
+	trap 'rm -rf "$temp"' EXIT
+	chmod 755 "$temp" # apt reads the package as another user
+	echo "Downloading Voocl ..."
+	download "$source/checksums.txt" "$temp/checksums.txt"
+	download "$source/$1" "$temp/$1"
+	(cd "$temp" && grep -F "  $1" checksums.txt | check_sum) ||
+		fail "$1 is damaged: its checksum is wrong. Nothing was installed, try again."
+}
+
+install_mac() {
+	check_mac
+	fetch "$mac_file"
+	stop_app
+	app=$(mac_app)
+	mkdir -p "$(dirname "$app")"
+	rm -rf "$app"
+	ditto -x -k "$temp/$mac_file" "$(dirname "$app")"
+	xattr -dr com.apple.quarantine "$app" 2>/dev/null || true
+	[ -n "${VOOCL_NO_START:-}" ] || open "$app"
+	echo "Voocl is installed in $(dirname "$app"). It's in the menu bar while it runs."
+}
+
+uninstall_mac() {
+	stop_app
+	rm -rf /Applications/Voocl.app "$HOME/Applications/Voocl.app" "$HOME/Library/LaunchAgents/$id.plist"
+	tccutil reset Accessibility "$id" >/dev/null 2>&1 || true
+	echo "Voocl is removed. Your settings, history and the speech model are still there. To delete them too:"
+	echo "  rm -r \"$HOME/Library/Application Support/Voocl\""
+}
+
 install() {
+	if on_mac; then
+		install_mac
+		return
+	fi
 	check_system
 	kind=${VOOCL_KIND:-$(find_kind)}
 	case $kind in
@@ -98,22 +173,7 @@ install() {
 		;;
 	*) fail "VOOCL_KIND is deb, rpm or appimage." ;;
 	esac
-	if [ -n "${VOOCL_DOWNLOAD_URL:-}" ]; then
-		source=$VOOCL_DOWNLOAD_URL
-	elif [ -n "${VOOCL_VERSION:-}" ]; then
-		source=$releases/download/v${VOOCL_VERSION#v}
-	else
-		source=$releases/latest/download
-	fi
-
-	temp=$(mktemp -d)
-	trap 'rm -rf "$temp"' EXIT
-	chmod 755 "$temp" # apt reads the package as another user
-	echo "Downloading Voocl ..."
-	download "$source/checksums.txt" "$temp/checksums.txt"
-	download "$source/$file" "$temp/$file"
-	(cd "$temp" && grep -F "  $file" checksums.txt | sha256sum -c --status) ||
-		fail "$file is damaged: its checksum is wrong. Nothing was installed, try again."
+	fetch "$file"
 
 	stop_app
 	case $kind in
@@ -136,6 +196,10 @@ install() {
 }
 
 uninstall() {
+	if on_mac; then
+		uninstall_mac
+		return
+	fi
 	stop_app
 	if has dpkg && dpkg -s voocl >/dev/null 2>&1; then
 		as_root apt-get purge -y voocl

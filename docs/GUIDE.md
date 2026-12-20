@@ -45,6 +45,18 @@ Voocl works in X11 sessions, and in Wayland sessions on GNOME 48, KDE Plasma 6 a
 
 On GNOME, the icon next to the clock needs the extension [AppIndicator](https://extensions.gnome.org/extension/615/appindicator-support/). Ubuntu comes with it. Without it, open Voocl from your apps.
 
+### macOS
+
+You need macOS 12 Monterey or newer, on Apple silicon or Intel.
+
+Open **Terminal** (in Applications → Utilities), paste this line and press Enter:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install.sh | sh
+```
+
+Voocl goes into Applications and starts. Its icon sits in the menu bar at the top of the screen, not in the Dock. During the setup, macOS asks you to allow **Accessibility** (see [Shortcuts](#on-macos)).
+
 ## Set up
 
 The first start takes you through a few steps: a microphone test, the mode, the shortcuts and a first dictation. Everything can be changed later in **Settings**.
@@ -168,11 +180,11 @@ Voocl is free. In OpenAI and Claude mode you pay the provider directly, usually 
 
 ## Update and uninstall
 
-On Windows, and as an AppImage on Linux, Voocl downloads new versions by itself and installs them when you choose **Restart to update** in the tray menu. Running the install command again updates it too. The packages for Debian, Ubuntu, Fedora and openSUSE are only updated that way.
+On Windows, and as an AppImage on Linux, Voocl downloads new versions by itself and installs them when you choose **Restart to update** in the tray menu. Running the install command again updates it too. The packages for Debian, Ubuntu, Fedora and openSUSE, and Voocl on a Mac, are only updated that way. After an update on a Mac, switch Voocl off and on again under **Privacy & Security → Accessibility**: macOS doesn't know the new version yet.
 
 To remove it on Windows, go to **Settings → Apps → Installed apps**, find Voocl and choose **Uninstall**. It asks whether to delete your settings, history and keys as well.
 
-On Linux, run:
+On Linux and macOS, run:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install.sh | sh -s -- --uninstall

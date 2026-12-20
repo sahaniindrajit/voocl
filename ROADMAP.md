@@ -19,6 +19,8 @@ Things only the maintainer can provide. Work that needs one of these stops until
 | M4 | winget submission, possible once a release is published | Pending |
 | M4 | Decision: landing page now or README only | Pending |
 | M6 | Flathub submission, possible once a release is published | Pending |
+| M7 | Homebrew tap: a repository named `homebrew-voocl` | Pending |
+| M7 | Apple Developer ID (paid account), so a downloaded `Voocl.app` opens without a warning and keeps Accessibility after updates | Pending |
 | Later | Code signing (SignPath Foundation application) | Not started |
 
 ## M1: Core loop (Windows)
@@ -89,7 +91,8 @@ Hold a key, speak, get text pasted.
 
 - [x] Hotkeys, paste via Accessibility, overlay, menu bar
 - [x] Keychain key storage
-- [ ] Homebrew tap, install script
+- [x] Install script
+- [ ] Homebrew tap (needs a repository, see Open inputs)
 
 ## Later
 
