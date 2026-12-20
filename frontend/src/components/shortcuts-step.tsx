@@ -1,12 +1,15 @@
+import { AccessibilityAccess } from "@/components/accessibility-access";
 import { DesktopAccess } from "@/components/desktop-access";
 import { ShortcutPresets } from "@/components/settings/shortcut-presets";
 import { Button } from "@/components/ui/button";
+import { useAccessibility } from "@/hooks/use-accessibility";
 import { useDesktopAccess } from "@/hooks/use-desktop-access";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 
 /** The step of the setup about shortcuts. */
 export function ShortcutsStep({ onContinue }: { onContinue: () => void }) {
   const { desktop, canAsk } = useDesktopAccess();
+  const accessibility = useAccessibility();
   const { pushToTalk, handsFree } = useShortcuts();
   return (
     <>
@@ -31,7 +34,12 @@ export function ShortcutsStep({ onContinue }: { onContinue: () => void }) {
           Skip
         </Button>
       </DesktopAccess>
-      {!canAsk && (
+      <AccessibilityAccess>
+        <Button variant="quiet" onClick={onContinue}>
+          Skip
+        </Button>
+      </AccessibilityAccess>
+      {!canAsk && !accessibility.missing && (
         <p className="mt-5">
           <Button onClick={onContinue}>Continue</Button>
         </p>

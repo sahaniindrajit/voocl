@@ -20,6 +20,9 @@ type SettingsState struct {
 	HasAnthropicKey bool              `json:"hasAnthropicKey"`
 	// Desktop is null where Voocl doesn't have to ask the user's desktop.
 	Desktop *DesktopAccess `json:"desktop"`
+	// Accessibility is empty except on macOS, where it lets Voocl watch the
+	// keyboard and press keys.
+	Accessibility paste.Permission `json:"accessibility"`
 }
 
 // DesktopAccess is what the user's desktop lets Voocl do.
@@ -37,7 +40,10 @@ type DesktopAccess struct {
 func (s *Settings) Get() (SettingsState, error) {
 	openAI, err := s.engine.HasKey(keystore.OpenAI)
 	anthropic, err2 := s.engine.HasKey(keystore.Anthropic)
-	state := SettingsState{Settings: s.engine.Settings(), HasOpenAIKey: openAI, HasAnthropicKey: anthropic}
+	state := SettingsState{
+		Settings: s.engine.Settings(), HasOpenAIKey: openAI, HasAnthropicKey: anthropic,
+		Accessibility: s.engine.Accessibility(),
+	}
 	if d := s.engine.DesktopAccess(); d != nil {
 		state.Desktop = &DesktopAccess{d.Shortcuts.Status, d.Shortcuts.Shortcuts, d.Shortcuts.Configurable, d.Pasting}
 	}
@@ -48,6 +54,12 @@ func (s *Settings) Get() (SettingsState, error) {
 // they have answered.
 func (s *Settings) AskDesktop(ctx context.Context) error {
 	return s.message(s.engine.AskDesktop(ctx))
+}
+
+// AskAccessibility makes macOS ask for Accessibility, and returns when the user
+// has switched it on, or after a while.
+func (s *Settings) AskAccessibility(ctx context.Context) error {
+	return s.message(s.engine.AskAccessibility(ctx))
 }
 
 // ConfigureShortcuts opens the desktop's settings for Voocl's shortcuts.

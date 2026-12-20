@@ -206,6 +206,40 @@ describe("updates", () => {
   });
 });
 
+describe("macOS", () => {
+  it("asks for Accessibility during the setup and in the settings", async () => {
+    app.data.state.settings.onboardingDone = false;
+    app.data.state.accessibility = Permission.PermissionUnasked;
+    const user = await open("/");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(await screen.findByRole("button", { name: "Continue" }));
+    expect(screen.getByText(/only with Accessibility/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+
+    const answer = Promise.withResolvers<undefined>();
+    app.services.Settings.AskAccessibility.mockReturnValueOnce(answer.promise);
+    await user.click(screen.getByRole("button", { name: "Open System Settings" }));
+    expect(
+      await screen.findByRole("button", { name: "Waiting for you to switch it on" }),
+    ).toHaveProperty("disabled", true);
+    app.data.state.accessibility = Permission.PermissionGranted;
+    act(() => {
+      app.emit("settings:changed");
+    });
+    answer.resolve(undefined);
+    expect(await screen.findByRole("button", { name: "Continue" })).toBeTruthy();
+    expect(screen.queryByText(/only with Accessibility/)).toBeNull();
+  });
+
+  it("asks in the settings until it's allowed", async () => {
+    app.data.state.accessibility = Permission.PermissionUnasked;
+    const user = await open("/settings");
+    await user.click(screen.getByRole("button", { name: "Open System Settings" }));
+    expect(app.services.Settings.AskAccessibility).toHaveBeenCalledOnce();
+    expect(screen.getAllByRole("button", { name: /push-to-talk/ }).length).toBeGreaterThan(0);
+  });
+});
+
 describe("desktop that manages shortcuts", () => {
   const ready = {
     status: DesktopStatus.DesktopReady,

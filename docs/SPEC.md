@@ -76,6 +76,12 @@ In a Wayland session the desktop owns the shortcuts, through its GlobalShortcuts
 - Not available: modifier-only shortcuts, mouse buttons, `Space` to switch to hands-free, and `Esc` to cancel. The bar's ✕ cancels, as does a Cancel shortcut if the user gives it one.
 - If the portal goes away, Voocl releases everything held and tries again after 5 s.
 
+### On macOS
+
+- Shortcuts are stored with the same names; macOS's keys count as `Ctrl` (Control), `Alt` (Option) and `Win` (Command). Voocl shows them with the Mac's names, such as "Control + Option". The defaults are the same keys as elsewhere.
+- Keys are named by their place on a US keyboard.
+- Voocl watches the keyboard with an event tap, which macOS allows only with **Accessibility**. Until the user switches it on, shortcuts don't work; Voocl notices within a second when they do. The same permission lets Voocl paste (§7).
+
 ## 3. Audio
 
 - Default system microphone unless the user picked one. If the picked device is missing, fall back to the default device and notify the user.
@@ -141,7 +147,7 @@ If cleanup fails, times out (15 s, plus 1 s for every 50 words), is refused, or 
 The user selects text in any app, holds the edit shortcut, says what to change ("make this shorter", "translate it into French") and lets go. The result replaces the selection. It needs an AI mode; in Local mode the bar says "Editing by voice needs OpenAI or Claude mode."
 
 1. The recording works like push-to-talk: same limits, `Space` makes it hands-free, `Esc` cancels.
-2. After it ends, Voocl presses `Ctrl+Insert` in the focused app to copy the selection, reads it, and puts the clipboard back, while the instruction is transcribed. `Ctrl+Insert` copies like `Ctrl+C`, but doesn't stop programs in a terminal. The app makes this copy, so it can show up in the Windows clipboard history.
+2. After it ends, Voocl presses `Ctrl+Insert` in the focused app to copy the selection, reads it, and puts the clipboard back, while the instruction is transcribed. `Ctrl+Insert` copies like `Ctrl+C`, but doesn't stop programs in a terminal. The app makes this copy, so it can show up in the Windows clipboard history. On macOS it's `Command+C`, which copies in terminals too.
 3. The cleanup model gets the selection and the instruction, marked as such, and returns the new text only. Dictionary words are spelling hints. Text rules and cleanup styles don't apply: the text is the user's own.
 4. The new text is pasted over the selection.
 
@@ -183,6 +189,14 @@ Applied after cleanup, by our code (not the LLM), in Raw style as well.
 - Pasting waits until the shortcut keys are released, plus 150 ms. Voocl can't release them itself.
 - Without the permission, if the user said no, or if the desktop can't do it, the text stays on the clipboard with "Copied. Press Ctrl+V to paste." Voocl doesn't ask again on its own.
 - The focused app is unknown, so per-app styles, terminal detection and focusing the app again after the window was open aren't available.
+
+### On macOS
+
+- Voocl presses `Command+V` (and `Command+C` to copy a selection). The keys carry their own modifiers, so keys the user still holds don't change them, and Voocl doesn't release them.
+- Pressing keys needs **Accessibility**. Without it the text stays on the clipboard with "Copied. Press Command+V to paste."
+- The temporary text stays on this Mac (no Universal Clipboard) and is marked for clipboard managers ([nspasteboard.org](http://nspasteboard.org)): transient, concealed, auto-generated.
+- The clipboard is saved with all its items and types, except types macOS makes from others (`dyn.…`, extra text encodings, and all images but one).
+- Apps are told apart by their bundle identifier, such as `com.tinyspeck.slackmacgap`.
 
 ## 8. Floating bar
 
@@ -266,7 +280,7 @@ Stored in `%APPDATA%\Voocl\settings.json` (Linux: `~/.config/Voocl/settings.json
 - If the file isn't valid JSON, the app starts with defaults and logs the problem. The broken file is replaced on the next save.
 - A file from a newer version of Voocl is read as far as possible. Saving writes the current version.
 - Saves write a temporary file and rename it over `settings.json`, so a crash never leaves a half-written file.
-- API keys are **never** in this file. They live in Windows Credential Manager or, on Linux, in the Secret Service (GNOME Keyring, KWallet, KeePassXC) under the service name `Voocl` with accounts `openai` and `anthropic`.
+- API keys are **never** in this file. They live in Windows Credential Manager, in the Secret Service on Linux (GNOME Keyring, KWallet, KeePassXC), or in the login Keychain on macOS, under the service name `Voocl` with accounts `openai` and `anthropic`.
 
 ## 11. Errors
 
@@ -280,7 +294,7 @@ User-facing messages are short and say what to do. They're shown in the floating
 | Network failure / timeout | "Couldn't reach OpenAI. Check your connection." (Retry available) |
 | No microphone / mic busy | "No microphone found." / "Microphone is in use by another app." |
 | Local model not downloaded | "Download the local model in Settings first." |
-| Paste blocked | "Copied. Press Ctrl+V to paste." |
+| Paste blocked | "Copied. Press Ctrl+V to paste." ("Command+V" on macOS) |
 | Cleanup failed | "Cleanup failed, pasted the raw transcript." |
 | Edit without selected text | "Select some text first." (Retry available) |
 | Edit in Local mode | "Editing by voice needs OpenAI or Claude mode." |
@@ -342,7 +356,7 @@ Stored in SQLite. One row per completed dictation:
 3. **Mode:** paste an OpenAI key, paste an Anthropic key, or choose Local.
    - Keys are checked with a minimal API call before saving, with a clear error if rejected.
    - Claude and Local start the model download (~670 MB) with progress. The user can continue while it downloads.
-4. **Shortcuts:** show the defaults with an option for the Wispr Flow preset. On Wayland, explain that the desktop decides, with **Ask now** (and **Skip**). The desktop then asks about shortcuts and about pressing keys, and the step shows the shortcuts it reports.
+4. **Shortcuts:** show the defaults with an option for the Wispr Flow preset. On Wayland, explain that the desktop decides, with **Ask now** (and **Skip**). The desktop then asks about shortcuts and about pressing keys, and the step shows the shortcuts it reports. On macOS, ask for Accessibility with **Open System Settings** (and **Skip**): macOS shows its question and System Settings opens on the right page. The step continues once the user has switched Voocl on.
 5. **Try it:** "Hold Ctrl+Alt and say something", with the result shown in a text box.
 6. Set `onboardingDone` and close the window to the tray.
 

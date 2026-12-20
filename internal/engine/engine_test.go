@@ -343,9 +343,9 @@ func TestModelDownload(t *testing.T) {
 
 func TestCaptureShortcut(t *testing.T) {
 	h := start(t, nil)
-	h.sys.captured, _ = hotkey.Parse("Alt+F4")
+	h.sys.captured, _ = hotkey.Parse("Win+Tab") // used by the system everywhere
 	got, usedFor, err := h.CaptureShortcut(t.Context())
-	if err != nil || got != "Alt+F4" || usedFor == "" {
+	if err != nil || got != "Win+Tab" || usedFor == "" {
 		t.Errorf("CaptureShortcut() = %q, %q, %v, want a warning", got, usedFor, err)
 	}
 	h.sys.captured, _ = hotkey.Parse("A")

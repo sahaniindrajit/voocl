@@ -16,7 +16,7 @@ import (
 
 // Messages for the floating bar (docs/SPEC.md §11).
 const (
-	msgCopied        = "Copied. Press Ctrl+V to paste."
+	msgCopied        = "Copied. Press " + pasteKeys + " to paste."
 	msgCleanupFailed = "Cleanup failed, pasted the raw transcript."
 	msgOtherMic      = "Your microphone is missing, used the default one."
 	msgNoShortcuts   = "Shortcuts don't work. Quit Voocl and start it again."

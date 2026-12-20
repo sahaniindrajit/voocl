@@ -1,5 +1,7 @@
+import { AccessibilityAccess } from "@/components/accessibility-access";
 import { DesktopAccess } from "@/components/desktop-access";
 import { Button } from "@/components/ui/button";
+import { useAccessibility } from "@/hooks/use-accessibility";
 import { useDesktopAccess } from "@/hooks/use-desktop-access";
 import { keys } from "@/lib/shortcuts";
 import { reportError } from "@/lib/report-error";
@@ -13,9 +15,15 @@ const editHint = "Select text, hold, and say what to change. Needs OpenAI or Cla
 /** The shortcuts: to change here, or to look up where the desktop manages them. */
 export function ShortcutSettings() {
   const { desktop } = useDesktopAccess();
+  const accessibility = useAccessibility();
   if (desktop !== null) return <DesktopShortcuts />;
   return (
     <>
+      {accessibility.missing && (
+        <Setting name="Permissions">
+          <AccessibilityAccess />
+        </Setting>
+      )}
       <Setting
         name="Push-to-talk"
         hint="Hold, speak, let go. Press Space meanwhile to go hands-free."

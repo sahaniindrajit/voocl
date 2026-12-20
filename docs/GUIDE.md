@@ -129,6 +129,12 @@ To change a shortcut later, open your desktop's settings: on GNOME, **Settings �
 
 Voocl can't tell which app you're in on Wayland, so one style applies everywhere.
 
+### On macOS
+
+The shortcuts use the same keys: `Ctrl` is Control, `Alt` is Option and `Win` is Command, so you dictate by holding **Control + Option**. Voocl shows them with the Mac's names.
+
+macOS lets Voocl notice your shortcut and paste only with **Accessibility**. During the setup, click **Open System Settings**: under **Privacy & Security → Accessibility**, switch on **Voocl**. Voocl continues by itself. If you skip it, open **Settings** in Voocl later and click **Open System Settings** there.
+
 ## Costs
 
 Voocl is free. In OpenAI and Claude mode you pay the provider directly, usually a fraction of a cent per dictation. The **Usage** page shows an estimate for each period, and every entry in **History** shows its own. Local mode costs nothing.
@@ -153,6 +159,8 @@ Voocl is free. In OpenAI and Claude mode you pay the provider directly, usually 
 **"No microphone found", or nothing is written:** on Windows, open **Settings → Privacy & security → Microphone** and allow desktop apps to use it. On Linux, check the input in your sound settings. Then test it in Voocl's Settings.
 
 **The shortcut does nothing:** another app may use it. Choose a different one in Settings. On Wayland, open Voocl's Settings: if something is missing, it says so, and **Ask now** asks your desktop again.
+
+**"Copied. Press Command+V to paste." every time, on a Mac:** Voocl may not press keys. In System Settings, under **Privacy & Security → Accessibility**, switch on **Voocl**. If it's on already, switch it off and on again: macOS forgets it when an update replaces Voocl.
 
 **"Copied. Press Ctrl+V to paste." every time, on Wayland:** Voocl may not press keys. Open Settings and click **Ask now**, then turn on **Allow Remote Interaction** and click **Share**.
 
