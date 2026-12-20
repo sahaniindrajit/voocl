@@ -33,7 +33,7 @@ Hold a key, speak, get text pasted.
 - [x] Paste with clipboard save/restore, paste last, copy last, clipboard fallback (#12–15)
 - [x] Native floating bar overlay (#35)
 - [ ] Tray icon and menu (#36)
-- [ ] API key stored in Windows Credential Manager
+- [x] API key stored in Windows Credential Manager
 
 ## M2: Cleanup and provider modes
 
