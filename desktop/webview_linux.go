@@ -50,5 +50,5 @@ func releaseWindow(window unsafe.Pointer) {
 func freeMemory() error {
 	debug.FreeOSMemory()
 	C.malloc_trim(0)
-	return nil
+	return endNetworkHelper()
 }
