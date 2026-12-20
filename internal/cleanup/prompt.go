@@ -29,21 +29,27 @@ const cleanRule = `- Otherwise keep the speaker's own words and tone. Don't reph
 const formalRule = `- Then rewrite the result in clear, professional, grammatically complete sentences. Keep the meaning and every fact. Don't add greetings, sign-offs or new information.
 `
 
+const programmingRule = `- The speaker writes software. Type spoken code the way it's written: "camel case user name" becomes "userName", "snake case max retries" becomes "max_retries", "git commit dash m" becomes "git commit -m", "index dot ts" becomes "index.ts", "dash dash force" becomes "--force". Use the usual spelling of tools and languages, such as "PostgreSQL" and "npm". Leave ordinary sentences alone.
+`
+
 const outro = `- Keep the language the speaker used.
 
 Reply with the edited text only: no introduction, quotation marks, tags, explanations or notes, and no Markdown apart from a dictated list. If only filler words were spoken, reply with an empty message.`
 
-// systemPrompt returns the instructions for a style.
-func systemPrompt(style settings.Style, dictionary []string) string {
+// systemPrompt returns the instructions for the model.
+func systemPrompt(o Options) string {
 	var b strings.Builder
 	b.WriteString(intro)
-	if style == settings.StyleFormal {
+	if o.Style == settings.StyleFormal {
 		b.WriteString(formalRule)
 	} else {
 		b.WriteString(cleanRule)
 	}
+	if o.Programming {
+		b.WriteString(programmingRule)
+	}
 	b.WriteString(outro)
-	writeDictionary(&b, dictionary)
+	writeDictionary(&b, o.Dictionary)
 	return b.String()
 }
 

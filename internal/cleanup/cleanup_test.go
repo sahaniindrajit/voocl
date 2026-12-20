@@ -83,8 +83,8 @@ func TestCleanAllowsMoreForLongDictations(t *testing.T) {
 }
 
 func TestSystemPrompt(t *testing.T) {
-	clean := systemPrompt(settings.StyleClean, nil)
-	formal := systemPrompt(settings.StyleFormal, nil)
+	clean := systemPrompt(Options{Style: settings.StyleClean})
+	formal := systemPrompt(Options{Style: settings.StyleFormal})
 	if clean == formal || !strings.Contains(clean, cleanRule) || !strings.Contains(formal, formalRule) {
 		t.Error("the styles don't get their own rules")
 	}
@@ -99,14 +99,17 @@ func TestSystemPrompt(t *testing.T) {
 	if strings.Contains(clean, "Spell these") {
 		t.Error("the prompt mentions an empty dictionary")
 	}
+	if strings.Contains(clean, programmingRule) || !strings.Contains(systemPrompt(Options{Programming: true}), programmingRule) {
+		t.Error("the rule for code has to depend on the setting")
+	}
 }
 
 func TestSystemPromptDictionary(t *testing.T) {
-	p := systemPrompt(settings.StyleClean, []string{"Supabase", " ", "two\nlines"})
+	p := systemPrompt(Options{Dictionary: []string{"Supabase", " ", "two\nlines"}})
 	if !strings.HasSuffix(p, ":\n- Supabase\n- two lines") {
 		t.Errorf("the prompt ends with %q", p[len(p)-60:])
 	}
-	many := systemPrompt(settings.StyleClean, strings.Split(strings.Repeat("w,", 2000), ","))
+	many := systemPrompt(Options{Dictionary: strings.Split(strings.Repeat("w,", 2000), ",")})
 	if n := strings.Count(many, "\n- w"); n != maxDictionary {
 		t.Errorf("%d dictionary words in the prompt, want %d", n, maxDictionary)
 	}

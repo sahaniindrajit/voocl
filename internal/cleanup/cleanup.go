@@ -25,6 +25,8 @@ type Options struct {
 	Style settings.Style
 	// Dictionary holds words to spell exactly as written.
 	Dictionary []string
+	// Programming turns spoken code into code, such as "userName".
+	Programming bool
 }
 
 // Result is cleaned-up text and what it took to make it.
@@ -59,7 +61,7 @@ func (c *Cleaner) Prepare(ctx context.Context) {
 func (c *Cleaner) Clean(ctx context.Context, text string, opts Options) (Result, error) {
 	words := len(strings.Fields(text))
 	res, err := c.model.Complete(ctx, provider.CompletionRequest{
-		System: systemPrompt(opts.Style, opts.Dictionary),
+		System: systemPrompt(opts),
 		User:   userMessage(text),
 		// A cleaned-up text is about as long as the original. A word is one
 		// to two tokens; the rest is room for numbers, names and lists.

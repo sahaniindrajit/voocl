@@ -15,6 +15,7 @@ export function createFakeApp() {
       version: 1,
       mode: Mode.ModeOpenAI,
       style: Style.StyleClean,
+      programming: false,
       models: { openaiTranscribe: "t", openaiCleanup: "c", anthropicCleanup: "a" },
       shortcuts: {
         pushToTalk: "Ctrl+Alt",

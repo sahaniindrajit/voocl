@@ -1,4 +1,5 @@
 import { Page, Row } from "@/components/page";
+import { SwitchSetting } from "@/components/settings/switch-setting";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Mode, Style, useSettings } from "@/hooks/use-settings";
 import { styleNames } from "@/lib/names";
@@ -66,6 +67,19 @@ export function StylePage() {
           );
         })}
       </RadioGroup>
+      {!local && (
+        <>
+          <div className="h-6" />
+          <SwitchSetting
+            name="Programming"
+            does="Type spoken code the way it’s written: “camel case user name” becomes userName"
+            on={settings.programming}
+            onChange={(programming) => {
+              update({ programming }).catch(reportError);
+            }}
+          />
+        </>
+      )}
     </Page>
   );
 }

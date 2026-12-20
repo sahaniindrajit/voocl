@@ -120,6 +120,8 @@ type Setup struct {
 	Cleaner Cleaner
 	// Dictionary holds the user's words, as hints for both steps.
 	Dictionary []string
+	// Programming turns spoken code into code during cleanup.
+	Programming bool
 	// Rewrite applies the user's text rules to the final text. Optional.
 	Rewrite func(string) string
 }
