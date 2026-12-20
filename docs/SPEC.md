@@ -117,6 +117,9 @@ Applied after cleanup, by our code (not the LLM), in Raw style as well.
   - Matching is case-insensitive, whole words only, and ignores surrounding punctuation the cleanup may have added.
   - If the whole dictation equals a trigger, the output is exactly the replacement.
   - Longer triggers are matched before shorter ones.
+  - Replaced text isn't expanded again.
+- Dictionary words are applied first, and also fix the capitalization of a word that was heard correctly.
+- A word or trigger needs at least one letter or digit, and can exist only once (ignoring case).
 
 ## 7. Paste
 
