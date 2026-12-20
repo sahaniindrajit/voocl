@@ -6,6 +6,7 @@ import { SettingsProvider } from "@/hooks/settings-provider";
 import { DictionaryPage } from "@/pages/dictionary";
 import { HistoryPage } from "@/pages/history";
 import { SettingsPage } from "@/pages/settings";
+import { SnippetsPage } from "@/pages/snippets";
 import { StylePage } from "@/pages/style";
 import { UsagePage } from "@/pages/usage";
 
@@ -33,6 +34,7 @@ function Pages() {
       <AppShell>
         <Switch>
           <Route path="/dictionary" component={DictionaryPage} />
+          <Route path="/snippets" component={SnippetsPage} />
           <Route path="/style" component={StylePage} />
           <Route path="/usage" component={UsagePage} />
           <Route path="/settings" component={SettingsPage} />
