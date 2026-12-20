@@ -1,10 +1,13 @@
+import { mergeConfig } from "vite";
 import { defineConfig } from "vitest/config";
-import react from "@vitejs/plugin-react";
+import viteConfig from "./vite.config";
 
-export default defineConfig({
-  plugins: [react()],
-  test: {
-    include: ["src/**/*.test.{ts,tsx}"],
-    passWithNoTests: true,
-  },
-});
+export default mergeConfig(
+  viteConfig,
+  defineConfig({
+    test: {
+      environment: "jsdom",
+      include: ["src/**/*.test.{ts,tsx}"],
+    },
+  }),
+);

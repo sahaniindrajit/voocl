@@ -1,0 +1,69 @@
+const dayMs = 24 * 60 * 60 * 1000;
+
+/** "Today", "Yesterday", "Monday", or a date. */
+export function dayLabel(at: number, now = Date.now()): string {
+  const date = new Date(at);
+  const days = Math.round((startOfDay(now) - startOfDay(at)) / dayMs);
+  if (days <= 0) return "Today";
+  if (days === 1) return "Yesterday";
+  if (days < 7) return date.toLocaleDateString(undefined, { weekday: "long" });
+  const sameYear = date.getFullYear() === new Date(now).getFullYear();
+  return date.toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "long",
+    year: sameYear ? undefined : "numeric",
+  });
+}
+
+function startOfDay(at: number): number {
+  return new Date(at).setHours(0, 0, 0, 0);
+}
+
+/** The time of day, such as "14:02" or "2:02 PM". */
+export function timeLabel(at: number): string {
+  return new Date(at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+}
+
+/** "1 word", "1,204 words". */
+export function count(n: number, one: string, many = `${one}s`): string {
+  return `${n.toLocaleString()} ${n === 1 ? one : many}`;
+}
+
+/** A duration for reading, such as "45 seconds", "12 minutes" or "3.5 hours". */
+export function duration(seconds: number): string {
+  if (seconds < 59.5) return count(Math.round(seconds), "second");
+  if (seconds < 59.5 * 60) return count(Math.round(seconds / 60), "minute");
+  return count(Math.round(seconds / 360) / 10, "hour");
+}
+
+/** A duration for tables, such as "0:45" or "1:02:09". */
+export function clock(seconds: number): string {
+  const total = Math.round(seconds);
+  const pad = (n: number) => n.toString().padStart(2, "0");
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor(total / 60) % 60;
+  return hours > 0
+    ? `${hours.toString()}:${pad(minutes)}:${pad(total % 60)}`
+    : `${minutes.toString()}:${pad(total % 60)}`;
+}
+
+/** Dollars. Single dictations cost far less than a cent, so small amounts get more digits. */
+export function cost(usd: number): string {
+  if (usd === 0) return "$0";
+  if (usd < 0.0001) return "under $0.0001";
+  return `$${usd.toFixed(usd < 0.01 ? 4 : 2)}`;
+}
+
+/** A date such as "20 December 2026" from "2026-12-20". */
+export function dateLabel(iso: string): string {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+/** Megabytes, as a whole number. */
+export function megabytes(bytes: number): string {
+  return Math.round(bytes / 1_000_000).toLocaleString();
+}

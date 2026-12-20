@@ -1,9 +1,39 @@
+import { Toaster } from "sonner";
+import { Route, Router, Switch } from "wouter";
+import { useHashLocation } from "wouter/use-hash-location";
+import { AppShell } from "@/components/app-shell";
+import { SettingsProvider } from "@/hooks/settings-provider";
+import { SettingsPage } from "@/pages/settings";
+import { StylePage } from "@/pages/style";
+
 function App() {
   return (
-    <main>
-      <h1>Voocl</h1>
-      <p>Voocl is running. Settings will appear here.</p>
-    </main>
+    <SettingsProvider failed={(message) => <p className="p-6 text-live">{message}</p>}>
+      <Pages />
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          unstyled: true,
+          classNames: {
+            toast:
+              "right-0 flex w-fit! items-center rounded-md bg-ink px-4 py-2.5 text-base text-paper shadow-lg shadow-ink/10",
+          },
+        }}
+      />
+    </SettingsProvider>
+  );
+}
+
+function Pages() {
+  return (
+    <Router hook={useHashLocation}>
+      <AppShell>
+        <Switch>
+          <Route path="/style" component={StylePage} />
+          <Route component={SettingsPage} />
+        </Switch>
+      </AppShell>
+    </Router>
   );
 }
 

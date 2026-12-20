@@ -1,6 +1,7 @@
 package settings
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 )
@@ -73,18 +74,34 @@ func Default() Settings {
 			OpenAICleanup:    "gpt-6-luna",
 			AnthropicCleanup: "claude-haiku-5-5",
 		},
-		Shortcuts: Shortcuts{
-			PushToTalk: "Ctrl+Alt",
-			HandsFree:  "Ctrl+Alt+Space",
-			PasteLast:  "Alt+Shift+Z",
-			CopyLast:   "",
-		},
+		Shortcuts:            DefaultShortcuts(),
 		Sounds:               true,
 		LaunchAtStartup:      true,
 		AlwaysShowBar:        false,
 		HistoryRetentionDays: 30,
 		Telemetry:            true,
 		OnboardingDone:       false,
+	}
+}
+
+// DefaultShortcuts returns Voocl's own shortcuts (docs/SPEC.md §2).
+func DefaultShortcuts() Shortcuts {
+	return Shortcuts{PushToTalk: "Ctrl+Alt", HandsFree: "Ctrl+Alt+Space", PasteLast: "Alt+Shift+Z"}
+}
+
+// WisprShortcuts returns the shortcuts of Wispr Flow, for people who are used
+// to them.
+func WisprShortcuts() Shortcuts {
+	return Shortcuts{PushToTalk: "Ctrl+Win", HandsFree: "Ctrl+Win+Space", PasteLast: "Alt+Shift+Z"}
+}
+
+// WithDefaults returns m with defaults for empty model IDs.
+func (m Models) WithDefaults() Models {
+	d := Default().Models
+	return Models{
+		OpenAITranscribe: cmp.Or(m.OpenAITranscribe, d.OpenAITranscribe),
+		OpenAICleanup:    cmp.Or(m.OpenAICleanup, d.OpenAICleanup),
+		AnthropicCleanup: cmp.Or(m.AnthropicCleanup, d.AnthropicCleanup),
 	}
 }
 
@@ -123,6 +140,7 @@ func (s Settings) normalize() Settings {
 	if s.HistoryRetentionDays < 1 {
 		s.HistoryRetentionDays = d.HistoryRetentionDays
 	}
+	s.Models = s.Models.WithDefaults()
 	s.Version = CurrentVersion
 	return s
 }

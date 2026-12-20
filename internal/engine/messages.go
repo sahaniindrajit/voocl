@@ -20,8 +20,15 @@ const (
 	msgUnknown       = "That didn't work. Try again."
 )
 
+// errNewKeyRejected means that the provider rejected a key that the user just
+// entered.
+var errNewKeyRejected = errors.New("new key rejected")
+
 // Message explains an error to the user: what happened and what to do.
 func Message(err error) string {
+	if errors.Is(err, errNewKeyRejected) {
+		return "That key doesn't work. Check that you copied all of it."
+	}
 	if e, ok := errors.AsType[*provider.Error](err); ok {
 		return providerMessage(e)
 	}
