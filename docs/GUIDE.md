@@ -156,7 +156,7 @@ Voocl is free. In OpenAI and Claude mode you pay the provider directly, usually 
 - Your speech and text go only to the provider you chose. In Local mode they go nowhere.
 - Recordings are never saved to disk. If a dictation fails, Voocl keeps that one recording in memory so that you can try again.
 - The history is stored on your computer only, as text, for 30 days. Change that or clear it in **Settings**.
-- API keys are stored in Windows Credential Manager, or on Linux in your keyring (GNOME Keyring, KWallet or KeePassXC).
+- API keys are stored in Windows Credential Manager, in the Keychain on a Mac, or on Linux in your keyring (GNOME Keyring, KWallet or KeePassXC).
 - To edit a selection, Voocl lets the app copy it for a moment. If you use the clipboard history (`Win+V`), the selected text can show up there.
 - Released versions look for updates on GitHub. They can also count installs: once a day a random ID, the version of Voocl and of your operating system, and nothing else. You can switch that off in **Settings**.
 
