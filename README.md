@@ -14,11 +14,6 @@ Bring your own API key, or run it entirely on your computer.
 
 [Install](#install) · [User guide](docs/GUIDE.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/app-dark.png">
-  <img src="docs/images/app-light.png" width="820" alt="Voocl's Style page: one spoken sentence written as Raw, Clean and Formal. In Clean, “Um so I had a look at the numbers and uh we should move the launch to Tuesday, no wait, Thursday” becomes “So I had a look at the numbers, and we should move the launch to Thursday.”">
-</picture>
-
 </div>
 
 > [!NOTE]
@@ -28,9 +23,6 @@ Bring your own API key, or run it entirely on your computer.
 
 1. Click into any text field and hold `Ctrl+Alt` (on a Mac, `Control+Option`).
 2. Speak. A small bar at the bottom of the screen shows that Voocl is listening.
-
-   <img src="docs/images/listening.png" width="180" alt="The floating bar while listening: a red dot and the sound level">
-
 3. Let go. The text is pasted at your cursor.
 
 For longer texts, `Ctrl+Alt+Space` starts and stops hands-free dictation. You can change the shortcuts, and on Wayland your desktop [asks you to confirm them](docs/GUIDE.md#on-wayland) during setup, with `Alt+Shift+D` suggested for dictating.
