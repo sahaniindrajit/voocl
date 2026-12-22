@@ -1,100 +1,138 @@
+<div align="center">
+
+<img src="build/linux/io.github.sahaniindrajit.voocl.svg" width="88" alt="">
+
 # Voocl
 
-**Open-source, bring-your-own-key voice dictation.** Hold a hotkey, speak, and clean text is pasted into whatever app you're using. No subscription, no word limits — you pay your AI provider directly, or run everything locally for free.
+**Hold a key, speak, and clean text appears in whatever app you're using.**
 
-> **Status:** getting ready for the first release on Windows, Linux and macOS.
+Open-source voice dictation for Windows, Linux and macOS.<br>
+Bring your own API key, or run it entirely on your computer.
+
+[![CI](https://github.com/sahaniindrajit/voocl/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sahaniindrajit/voocl/actions/workflows/ci.yml)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-174a33)](LICENSE)
+
+[Install](#install) · [User guide](docs/GUIDE.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/app-dark.png">
+  <img src="docs/images/app-light.png" width="820" alt="Voocl's Style page: one spoken sentence written as Raw, Clean and Formal. In Clean, “Um so I had a look at the numbers and uh we should move the launch to Tuesday, no wait, Thursday” becomes “So I had a look at the numbers, and we should move the launch to Thursday.”">
+</picture>
+
+</div>
+
+> [!NOTE]
+> The first release is being prepared, so the install commands below don't work yet. Until then, you can [build Voocl yourself](#build-it-yourself).
+
+## How it works
+
+1. Click into any text field and hold `Ctrl+Alt` (on a Mac, `Control+Option`).
+2. Speak. A small bar at the bottom of the screen shows that Voocl is listening.
+
+   <img src="docs/images/listening.png" width="180" alt="The floating bar while listening: a red dot and the sound level">
+
+3. Let go. The text is pasted at your cursor.
+
+For longer texts, `Ctrl+Alt+Space` starts and stops hands-free dictation. You can change the shortcuts, and on Wayland your desktop [asks you to confirm them](docs/GUIDE.md#on-wayland) during setup, with `Alt+Shift+D` suggested for dictating.
+
+## Features
+
+- **Cleans up what you say.** Filler words, repeats and slips disappear, and punctuation and lists come out right. Or choose a formal version, or every word as you said it.
+- **Edits by voice.** Select text, hold `Alt+Shift+E` and say "make this shorter".
+- **Knows your words.** Add names to the dictionary, and say a short phrase to insert a longer snippet.
+- **Adapts to the app.** Use Raw in a chat and Formal in email.
+- **Translates.** Speak English and get the text in another language.
+- **Writes code terms.** "Camel case user name" becomes `userName`.
+- **Never loses a dictation.** If pasting fails, the text is on your clipboard. If transcription fails, you can retry with the same recording.
+- **Stays out of the way.** It lives in the tray and used about 35 MB of memory with its window closed when measured on Windows.
+
+You dictate in English for now. Cleanup, voice editing, translation and code terms need OpenAI or Claude mode, and styles for single apps aren't available on Wayland.
+
+## Choose where your speech goes
+
+| Mode | Transcription | Cleanup | You need |
+|---|---|---|---|
+| **OpenAI** | OpenAI | OpenAI | An [OpenAI API key](https://platform.openai.com/api-keys) |
+| **Claude** | On your computer | Claude, which gets only the text | An [Anthropic API key](https://platform.claude.com/settings/keys) |
+| **Local** | On your computer | None | Nothing. It's free and works offline |
+
+Voocl has no subscription and no word limits. With a key, you pay the provider directly, usually a fraction of a cent per dictation, and the app shows an estimate for each one. Claude and Local mode download a speech model once, about 670 MB.
 
 ## Install
 
-> The first release is being prepared. Until it's out, [build Voocl yourself](#development).
-
-On Windows 10 or 11, open PowerShell and run:
+**Windows** 10 (1809 or newer) or 11, in PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install.ps1 | iex
 ```
 
-This installs Voocl for your user account, without administrator rights, and starts it. Run it again to update. To remove Voocl, go to Windows **Settings → Apps → Installed apps**.
-
-With [Scoop](https://scoop.sh):
-
-```powershell
-scoop install https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl.json
-```
-
-On Linux, open a terminal and run:
+**Linux or macOS**, in a terminal:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install.sh | sh
 ```
 
-Debian, Ubuntu, Fedora and openSUSE get a package, which asks for your password. Other systems get an AppImage in `~/.local/bin`. Run it again to update, or with `| sh -s -- --uninstall` to remove Voocl. It needs Ubuntu 24.04, Debian 13, Fedora 40 or something as new, and an X11 session or a Wayland session on GNOME 48, KDE Plasma 6 or newer.
+Run the same command again to update. Both scripts check the download against the release's checksums, and you can read them first: [Windows](scripts/install.ps1), [Linux and macOS](scripts/install.sh).
 
-On a Mac with macOS 12 or newer, open Terminal and run the same line. It puts Voocl in Applications and starts it. Run it again to update, or with `| sh -s -- --uninstall` to remove Voocl. Releases aren't signed by Apple yet, so a `Voocl.app` downloaded with a browser won't open without a detour through System Settings; the script avoids that.
+<details>
+<summary><b>Requirements, Scoop and uninstalling</b></summary>
 
-Both scripts check the download against the release's checksums. You can read them first: [Windows](scripts/install.ps1), [Linux and macOS](scripts/install.sh).
+<br>
 
-## Why Voocl
+- **Windows:** installs for your user account, without administrator rights. To remove Voocl, go to **Settings → Apps → Installed apps**. You can also install it with [Scoop](https://scoop.sh):
 
-Tools like Wispr Flow and Typeless are great, but they're subscriptions, and the ones that let you bring your own API key usually put it behind a paid plan. Voocl is free and open source: plug in your own key and pay only for what you actually use.
+  ```powershell
+  scoop install https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl.json
+  ```
 
-## What it does
+- **Linux:** needs a 64-bit Intel or AMD processor, and Ubuntu 24.04, Debian 13, Fedora 40 or something as new. It works in X11 sessions, and in Wayland sessions on GNOME 48, KDE Plasma 6 or newer. Debian, Ubuntu, Fedora and openSUSE get a package, which asks for your password. Other systems get an AppImage in `~/.local/bin`.
+- **macOS:** needs macOS 12 or newer, on Apple silicon or Intel. Releases aren't signed by Apple yet, so a `Voocl.app` downloaded with a browser won't open without a detour through System Settings. The script avoids that.
 
-- **Works in any app.** Hold `Ctrl+Alt`, speak, let go: the text appears at your cursor. For longer texts there's a hands-free mode.
-- **Cleans up what you say.** Filler words, repeats and slips disappear, punctuation and lists come out right. Or get a formal version, or every word exactly as you said it.
-- **Your own key, or none.** OpenAI, Claude, or fully local with NVIDIA Parakeet: free, and without internet.
-- **Edits by voice.** Select text and say "make this shorter".
-- **Knows your words.** A dictionary for names, snippets for texts you need often, and a style for each app.
-- **Translates.** Speak English and get the text in another language.
-- **Stays out of the way.** It lives in the tray, with no window open while you don't need one. History stays on your computer.
-
-The [user guide](docs/GUIDE.md) explains everything.
-
-## Roadmap
-
-Windows reaches full feature parity first, then Linux, then macOS. See [ROADMAP.md](ROADMAP.md) and the full feature list in [docs/FEATURES.md](docs/FEATURES.md).
-
-## Tech stack
-
-- [Go](https://go.dev) core
-- [Wails v3](https://v3.wails.io) for the desktop shell
-- React + TypeScript + [shadcn/ui](https://ui.shadcn.com) for the UI
-
-## Development
-
-**Prerequisites:** Go 1.26+, Node.js 22+, a C compiler (on Windows: `winget install BrechtSanders.WinLibs.POSIX.UCRT`, then open a new terminal), on Linux the packages `libgtk-4-dev` and `libwebkitgtk-6.0-dev`, and the Wails CLI:
+To remove Voocl on Linux or macOS:
 
 ```bash
-go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
-wails3 doctor   # checks your system for missing dependencies
+curl -fsSL https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install.sh | sh -s -- --uninstall
 ```
 
-**Run in development mode** (hot reload):
+</details>
 
-```bash
-wails3 dev
-```
-
-**Build a production binary:**
-
-```bash
-wails3 build
-```
-
-The output goes to `bin/`.
-
-Before contributing, read [CONTRIBUTING.md](CONTRIBUTING.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/CODING_GUIDELINES.md](docs/CODING_GUIDELINES.md).
+The [user guide](docs/GUIDE.md) covers the setup, all shortcuts, and what to do when something doesn't work.
 
 ## Privacy
 
-- Your API keys are stored in your system's secure credential store.
-- Audio and text go only to the provider you choose, or nowhere at all in local mode.
-- History is stored on your computer only, as text.
+- Audio and text go only to the provider you choose. In Local mode they go nowhere.
+- Recordings are never saved to disk. The history is text only, stays on your computer, and is deleted after 30 days unless you change that.
+- API keys are kept in Windows Credential Manager, the macOS Keychain or your Linux keyring.
 - Released versions look for updates on GitHub. They can also count installs, once a day: a random ID, the version of Voocl and of your operating system, and nothing else. First-run setup tells you about it, and you can switch it off in Settings.
+
+## Build it yourself
+
+You need Go 1.26+, Node.js 22+ and a C compiler:
+
+- **Windows:** `winget install BrechtSanders.WinLibs.POSIX.UCRT`, then open a new terminal.
+- **Ubuntu 24.04 or newer:** `sudo apt install build-essential libgtk-4-dev libwebkitgtk-6.0-dev`
+- **macOS:** `xcode-select --install`
+
+```bash
+go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
+
+git clone https://github.com/sahaniindrajit/voocl
+cd voocl
+wails3 doctor   # checks your system for missing dependencies
+wails3 build    # puts the app in bin/
+```
+
+`wails3 dev` runs it with hot reload.
+
+## Contributing
+
+Bug reports and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). [ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the code is organized, and the [roadmap](ROADMAP.md) shows what's next.
+
+Voocl is written in [Go](https://go.dev) with [Wails](https://v3.wails.io), and its window in React and TypeScript with [shadcn/ui](https://ui.shadcn.com).
 
 ## Credits
 
-- Local transcription uses [Parakeet TDT 0.6B v2](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) by NVIDIA, licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) and converted to ONNX by the [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) project (Apache-2.0), which also runs it.
+Local transcription uses [Parakeet TDT 0.6B v2](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) by NVIDIA, licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). The [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) project (Apache-2.0) converted it to ONNX and runs it.
 
 ## License
 
