@@ -17,14 +17,15 @@ import (
 // malgoDriver captures audio with miniaudio. The sound system is connected
 // on first use, so an idle app doesn't hold it open.
 type malgoDriver struct {
-	log *slog.Logger
+	log      *slog.Logger
+	defaults defaultSource
 
 	mu  sync.Mutex
 	ctx *malgo.AllocatedContext
 }
 
 func newDriver(log *slog.Logger) (driver, error) {
-	return &malgoDriver{log: log}, nil
+	return &malgoDriver{log: log, defaults: systemDefaults{}}, nil
 }
 
 // context returns the miniaudio context, creating it if needed. The caller
@@ -79,7 +80,61 @@ func (d *malgoDriver) open(deviceID string, onSamples func([]int16)) (stream, er
 	if err != nil {
 		return nil, err
 	}
+	if deviceID != "" {
+		id, err := malgo.ParseDeviceID(deviceID)
+		if err != nil {
+			return nil, fmt.Errorf("%w: bad device ID: %w", ErrNoMicrophone, err)
+		}
+		st, err := d.start(ctx, &id, onSamples)
+		if err != nil {
+			return nil, explainMissing(ctx, deviceID, err)
+		}
+		return st, nil
+	}
+	if id, ok := d.systemDefault(ctx); ok {
+		st, err := d.start(ctx, &id, onSamples)
+		if err == nil {
+			return st, nil
+		}
+		d.log.Warn("open the default microphone, trying miniaudio's default", "err", err)
+	}
+	st, err := d.start(ctx, nil, onSamples)
+	if err != nil {
+		return nil, explainMissing(ctx, "", err)
+	}
+	return st, nil
+}
 
+// systemDefault finds the microphone the system prefers. ok is false if
+// miniaudio's own default is the right one.
+func (d *malgoDriver) systemDefault(ctx *malgo.AllocatedContext) (id malgo.DeviceID, ok bool) {
+	var infos []malgo.DeviceInfo
+	e, ok, err := chooseDefault(d.defaults, func() ([]endpoint, error) {
+		var err error
+		infos, err = ctx.Devices(malgo.Capture)
+		if err != nil {
+			return nil, mapError(err)
+		}
+		endpoints := make([]endpoint, len(infos))
+		for i := range infos {
+			endpoints[i] = endpoint{key: wideString(infos[i].ID[:]), name: infos[i].Name(), index: i}
+		}
+		return endpoints, nil
+	})
+	if err != nil {
+		d.log.Warn("find the default microphone", "err", err)
+		return id, false
+	}
+	if !ok {
+		return id, false
+	}
+	d.log.Info("using the default microphone", "name", e.name)
+	return infos[e.index].ID, true
+}
+
+// start opens a device and starts capturing. A nil id is miniaudio's
+// default device.
+func (d *malgoDriver) start(ctx *malgo.AllocatedContext, id *malgo.DeviceID, onSamples func([]int16)) (stream, error) {
 	cfg := malgo.DefaultDeviceConfig(malgo.Capture)
 	cfg.Capture.Format = malgo.FormatS16
 	cfg.Capture.Channels = 1
@@ -88,13 +143,9 @@ func (d *malgoDriver) open(deviceID string, onSamples func([]int16)) (stream, er
 
 	var pin runtime.Pinner
 	defer pin.Unpin()
-	if deviceID != "" {
-		id, err := malgo.ParseDeviceID(deviceID)
-		if err != nil {
-			return nil, fmt.Errorf("%w: bad device ID: %w", ErrNoMicrophone, err)
-		}
-		pin.Pin(&id)
-		cfg.Capture.DeviceID = unsafe.Pointer(&id) //nolint:gosec // pinned until the device is open, which copies it
+	if id != nil {
+		pin.Pin(id)
+		cfg.Capture.DeviceID = unsafe.Pointer(id) //nolint:gosec // pinned until the device is open, which copies it
 	}
 
 	dev, err := malgo.InitDevice(ctx.Context, cfg, malgo.DeviceCallbacks{
@@ -102,11 +153,11 @@ func (d *malgoDriver) open(deviceID string, onSamples func([]int16)) (stream, er
 		Stop: func() { d.log.Debug("microphone stopped") },
 	})
 	if err != nil {
-		return nil, explainMissing(ctx, deviceID, mapError(err))
+		return nil, mapError(err)
 	}
 	if err := dev.Start(); err != nil {
 		dev.Uninit()
-		return nil, explainMissing(ctx, deviceID, mapError(err))
+		return nil, mapError(err)
 	}
 	return malgoStream{dev}, nil
 }

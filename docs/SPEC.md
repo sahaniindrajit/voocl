@@ -91,7 +91,7 @@ In a Wayland session the desktop owns the shortcuts, through its GlobalShortcuts
 
 ## 3. Audio
 
-- Default system microphone unless the user picked one. If the picked device is missing, fall back to the default device and notify the user.
+- Default system microphone unless the user picked one ("System default", `microphoneId` empty). The default is looked up again at the start of every recording, so a headset plugged in later is used. On Windows that is the default device for communications, which Windows switches to a headset when it's connected, then the general default device, then miniaudio's default. The log names the microphone used. If the picked device is missing, fall back to the default device and notify the user.
 - Capture 16 kHz, mono, 16-bit PCM, in memory only.
 - Recording continues for 80 ms after stop, because people release the key while finishing the last word.
 - **Mute media:** off by default (`muteMedia`). The default speakers are muted from 200 ms after recording starts, so the start tone can be heard, until it ends, before the stop tone. Speakers that were muted already stay muted. Quitting brings the sound back too.
