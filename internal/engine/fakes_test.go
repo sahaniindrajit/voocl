@@ -138,7 +138,10 @@ func (f fakeHotkeys) Configure(context.Context) error {
 	f.with(func() { f.asked = append(f.asked, "configure") })
 	return nil
 }
-func (f fakeHotkeys) Capture(context.Context) (hotkey.Shortcut, error) {
+func (f fakeHotkeys) Capture(_ context.Context, held func(hotkey.Modifiers)) (hotkey.Shortcut, error) {
+	if f.captured.Mods != 0 {
+		held(f.captured.Mods)
+	}
 	return f.captured, f.captured.Validate()
 }
 

@@ -4,28 +4,32 @@
 /* The colors and the idea behind them are described in docs/DESIGN.md. */
 :root {
   color-scheme: light;
-  /* The window behind everything, and the sidebar. */
-  --canvas: oklch(0.94 0.004 265);
+  /* The window behind everything, and the sidebar: a true grey, so the panel reads white. */
+  --canvas: oklch(0.945 0 0);
   /* The panel the pages sit on. */
   /* Neutrals keep the accent's hue, even at no chroma, so mixes with it stay blue. */
   --paper: oklch(1 0 265);
   --ink: oklch(0.2 0.008 265);
   --pencil: oklch(0.49 0.012 265);
   /* Dividers and group outlines. */
-  --rule: oklch(0.915 0.004 265);
+  --rule: oklch(0.905 0.006 270);
   /* Outlines of buttons that aren't the main one. */
   --line: oklch(0.87 0.006 265);
   /* Outlines of fields on hover, and the ring of a switch's knob: 3:1 on canvas, paper, wash and track. */
   --control: oklch(0.55 0.01 265);
-  /* Outlines of fields at rest: 3:1 on paper and canvas. */
-  --field: oklch(0.62 0.01 265);
-  /* Outlines of secondary buttons. */
-  --edge: oklch(0.74 0.006 265);
+  /*
+   * The one outline of controls at rest: fields, selects, text areas and
+   * secondary buttons. 3.05:1 on paper, and no more, so it never looks focused.
+   */
+  --field: oklch(0.665 0.008 265);
   --wash: oklch(0.952 0.005 265);
-  /* The track of a switch that's off. */
-  --track: oklch(0.86 0.008 265);
-  /* A row that's pointed at. */
-  --row-hover: oklch(0.955 0.006 265);
+  /* The track of a switch that's off, inside a field outline. */
+  --track: oklch(0.8 0.008 265);
+  --knob: oklch(1 0 265);
+  /* A row that's pointed at: black at 3% on paper. */
+  --row-hover: color-mix(in oklab, black 3%, var(--paper));
+  /* Under cards and groups on paper, light only. */
+  --card: 0 1px 2px rgb(16 24 40 / 0.04);
   /* The chosen page in the navigation, with a blue icon and a medium label. */
   --nav-active: rgb(15 23 42 / 0.06);
   /* Badges such as "Recommended": a quiet ink tint. */
@@ -56,16 +60,18 @@
   :root {
     color-scheme: dark;
     --canvas: oklch(0.175 0.004 265);
-    --paper: oklch(0.215 0.005 265);
+    /* Lifted off the canvas: #1C1D21. */
+    --paper: oklch(0.231 0.007 270);
     --ink: oklch(0.96 0.003 265);
     --pencil: oklch(0.72 0.01 265);
-    --rule: oklch(0.28 0.006 265);
-    --line: oklch(0.34 0.007 265);
-    --control: oklch(0.6 0.01 265);
-    --field: oklch(0.53 0.008 265);
-    --edge: oklch(0.46 0.007 265);
-    --wash: oklch(0.252 0.006 265);
-    --track: oklch(0.53 0.008 265);
+    --rule: oklch(0.295 0.006 265);
+    --line: oklch(0.35 0.007 265);
+    --control: oklch(0.62 0.01 265);
+    --field: oklch(0.52 0.008 265);
+    --wash: oklch(0.268 0.006 265);
+    --track: rgb(255 255 255 / 0.14);
+    --knob: rgb(255 255 255 / 0.9);
+    --card: 0 0 0 transparent;
     --row-hover: color-mix(in oklab, white 6%, var(--paper));
     --nav-active: rgb(255 255 255 / 0.07);
     --brand-ink: #86e3b4;
@@ -94,7 +100,7 @@
   --color-line: var(--line);
   --color-control: var(--control);
   --color-field: var(--field);
-  --color-edge: var(--edge);
+  --color-knob: var(--knob);
   --color-nav-active: var(--nav-active);
   --color-track: var(--track);
   --color-row-hover: var(--row-hover);
@@ -142,6 +148,7 @@
   --radius-xl: 16px;
 
   --shadow-lift: var(--lift);
+  --shadow-card: var(--card);
 
   --animate-pop: pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
   --animate-reveal: reveal 250ms ease-out both;
@@ -251,79 +258,104 @@
   outline: none;
 }
 [data-input="pointer"] [data-slot="select-trigger"]:focus-visible:not([data-state="open"]) {
-  border-color: var(--edge);
+  border-color: var(--field);
   box-shadow: var(--lift);
 }
 
 /*
- * The welcome demo, 9 s a loop. It starts and rests on the clean sentence, so
- * the first frame and reduced motion show the result. Then the floating bar
- * shows the held keys and the voice while the spoken words appear, the filler
- * words are struck out, and the bar leaves as the clean sentence takes their place.
+ * The welcome demo, 10 s a loop. It starts and rests longest on what was said
+ * with the filler words struck out, which is also all that shows with
+ * reduced motion. Then the clean sentence takes its place for a moment, the
+ * box empties, and the floating bar under the card comes alive while the
+ * spoken words appear again, and the filler words are struck once more.
  */
-@keyframes demo-clean {
-  0%,
-  24% {
-    opacity: 1;
-  }
-  27%,
-  74% {
-    opacity: 0;
-  }
-  79%,
-  100% {
-    opacity: 1;
-  }
-}
-
 @keyframes demo-said {
   0%,
-  29% {
-    opacity: 0;
-    clip-path: inset(0 100% 0 0);
-  }
-  30% {
-    opacity: 1;
-    clip-path: inset(0 100% 0 0);
-  }
-  54%,
-  71% {
+  40% {
     opacity: 1;
     clip-path: inset(0 0 0 0);
   }
-  76%,
-  100% {
+  43%,
+  62% {
     opacity: 0;
+    clip-path: inset(0 0 0 0);
+  }
+  63% {
+    opacity: 1;
+    clip-path: inset(0 100% 0 0);
+  }
+  86%,
+  100% {
+    opacity: 1;
     clip-path: inset(0 0 0 0);
   }
 }
 
 @keyframes demo-strike {
   0%,
-  58% {
+  62% {
+    background-size: 100% 1.5px;
+  }
+  63%,
+  88% {
     background-size: 0% 1.5px;
   }
-  66%,
+  96%,
   100% {
     background-size: 100% 1.5px;
   }
 }
 
-@keyframes demo-bar {
+@keyframes demo-clean {
   0%,
-  27% {
+  40% {
     opacity: 0;
-    transform: translateY(6px) scale(0.96);
   }
-  31%,
-  71% {
+  43%,
+  59% {
+    opacity: 1;
+  }
+  62%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The floating bar's voice: a flat, faint line while idle, alive while the keys are held. */
+@keyframes demo-wave {
+  0%,
+  62% {
+    opacity: 0.4;
+    transform: scaleY(0.15);
+  }
+  64%,
+  86% {
     opacity: 1;
     transform: none;
   }
-  76%,
+  88%,
   100% {
-    opacity: 0;
-    transform: translateY(6px) scale(0.96);
+    opacity: 0.4;
+    transform: scaleY(0.15);
+  }
+}
+
+/* The held keys, brighter while held. */
+@keyframes demo-keys {
+  0%,
+  62% {
+    background-color: rgb(255 255 255 / 0.06);
+    color: rgb(255 255 255 / 0.7);
+  }
+  64%,
+  86% {
+    background-color: rgb(255 255 255 / 0.2);
+    color: white;
+  }
+  88%,
+  100% {
+    background-color: rgb(255 255 255 / 0.06);
+    color: rgb(255 255 255 / 0.7);
   }
 }
 
@@ -348,16 +380,6 @@
   }
 }
 
-/* Large keys waiting to be pressed: the outline breathes toward blue. */
-@keyframes key-wait {
-  from {
-    border-color: var(--edge);
-  }
-  to {
-    border-color: var(--leaf);
-  }
-}
-
 /* Large keys pressed right: down by a pixel, on a thinner edge, and back. */
 @keyframes key-press {
   0% {
@@ -373,5 +395,25 @@
 @keyframes strike {
   from {
     text-decoration-color: transparent;
+  }
+}
+
+/* "Writing…" while the text is on its way: a light passes over the word. */
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* A struck word as it's taken out: the line is drawn from left to right. */
+@keyframes strike-draw {
+  from {
+    background-size: 0% 1.5px;
+  }
+  to {
+    background-size: 100% 1.5px;
   }
 }

@@ -49,8 +49,8 @@ export function MicrophoneSelect({ className }: { className?: string }) {
 }
 
 /**
- * The microphone setting: its name on the left, and the picker with a test on
- * the right. While testing, the level shows under the name.
+ * The microphone setting: its name and a test on the left, the picker on the
+ * right. While testing, the level shows under the name.
  */
 export function MicrophoneSetting() {
   const { settings } = useSettings();
@@ -58,6 +58,17 @@ export function MicrophoneSetting() {
   const [testing, setTesting] = useState(false);
   const { level, error: testError } = useMicrophoneLevel(settings.microphoneId, testing);
   const error = listError ?? testError;
+  const test = (
+    <Button
+      variant="text"
+      className="h-5"
+      onClick={() => {
+        setTesting(!testing);
+      }}
+    >
+      {testing ? "Stop" : "Test"}
+    </Button>
+  );
 
   return (
     <Row>
@@ -69,25 +80,20 @@ export function MicrophoneSetting() {
               {error}
             </p>
           ) : testing ? (
-            <p className="flex h-5 items-center" aria-label="Sound level">
-              <LevelMeter level={level} />
+            <p className="flex h-5 items-center gap-3">
+              <span aria-label="Sound level">
+                <LevelMeter level={level} />
+              </span>
+              {test}
             </p>
           ) : (
-            <p className="text-md text-pencil">Used for every dictation</p>
+            <p className="flex h-5 items-center gap-3 text-md text-pencil">
+              Used for every dictation
+              {test}
+            </p>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <MicrophoneSelect className="w-64" />
-          <Button
-            variant="outline"
-            className="w-24"
-            onClick={() => {
-              setTesting(!testing);
-            }}
-          >
-            {testing ? "Stop" : "Test"}
-          </Button>
-        </div>
+        <MicrophoneSelect className="w-60 shrink-0" />
       </div>
     </Row>
   );

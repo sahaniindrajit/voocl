@@ -67,7 +67,8 @@ function Result({ entry, onAnother }: { entry: Dictation; onAnother: () => void 
       {before && (
         <>
           <p className="mt-2 text-xs font-medium text-pencil">You said</p>
-          <p className="mt-0.5 text-md text-pencil [&_s]:animate-[strike_300ms_ease-out_both]">
+          {/* Kept words in ink; the removed ones fade back as a line is drawn through them. */}
+          <p className="mt-0.5 text-base text-ink [&_s]:[animation:strike-draw_400ms_ease-out_150ms_both] [&_s]:bg-[linear-gradient(var(--pencil),var(--pencil))] [&_s]:bg-[position:0_58%] [&_s]:bg-no-repeat [&_s]:no-underline [&_s]:opacity-60 motion-reduce:[&_s]:bg-[length:100%_1.5px]">
             <Struck raw={entry.raw} text={entry.text} />
           </p>
         </>

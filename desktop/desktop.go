@@ -221,6 +221,7 @@ func init() {
 	application.RegisterEvent[application.Void](string(engine.EventSettings))
 	application.RegisterEvent[services.ModelStatus](string(engine.EventModel))
 	application.RegisterEvent[string](eventUpdate)
+	application.RegisterEvent[string](string(engine.EventShortcutHeld))
 }
 
 // onEvent passes changes on to the window and the tray. The engine must not
@@ -238,6 +239,8 @@ func (d *desktop) onEvent(ev engine.Event) {
 		if ev.Model.State != localmodel.StateDownloading {
 			d.app.Event.Emit(string(engine.EventSettings))
 		}
+	case engine.EventShortcutHeld:
+		d.app.Event.Emit(name, ev.Held)
 	case engine.EventSettings:
 		d.app.Event.Emit(name)
 		go func() {

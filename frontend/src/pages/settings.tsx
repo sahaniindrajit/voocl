@@ -1,7 +1,7 @@
 import { useLocation, useParams } from "wouter";
 import { Page, Section } from "@/components/page";
 import { About } from "@/components/settings/about";
-import { HistorySettings } from "@/components/settings/history-settings";
+import { ClearHistory, RetentionSelect } from "@/components/settings/history-settings";
 import { MicrophoneSetting } from "@/components/settings/microphone-picker";
 import { ModePicker } from "@/components/settings/mode-picker";
 import { ModelNames } from "@/components/settings/model-names";
@@ -126,7 +126,10 @@ function General() {
           />
         )}
         <Setting name="Keep dictations for" hint="Only the text, on this computer">
-          <HistorySettings />
+          <RetentionSelect />
+        </Setting>
+        <Setting name="History" hint="Deletes every dictation. Usage totals stay.">
+          <ClearHistory />
         </Setting>
       </Section>
     </>
@@ -142,7 +145,7 @@ function Transcription() {
       </Section>
       {settings.mode !== Mode.ModeLocal && (
         <Disclosure label="Advanced" className="-mt-4">
-          <div className="rounded-lg border border-rule bg-paper">
+          <div className="rounded-lg border border-rule bg-paper shadow-card">
             <ModelNames />
           </div>
         </Disclosure>

@@ -31,9 +31,11 @@ export function HistoryPage() {
   else if (empty) intro = "No dictations in your history.";
 
   return (
-    <Page title={firstRun ? "Welcome to Voocl" : greeting(new Date(now).getHours())} intro={intro}>
+    <Page title={firstRun ? "You’re set up" : greeting(new Date(now).getHours())} intro={intro}>
       <KeyBanner />
-      {summary !== undefined && !firstRun && <HomeStats week={summary.week} />}
+      {summary !== undefined && !firstRun && (
+        <HomeStats week={summary.week} days={summary.days ?? []} />
+      )}
       {!empty && (
         <SectionHeader
           title="History"
@@ -68,7 +70,7 @@ export function HistoryPage() {
         {byDay(history.entries ?? []).map(({ day, entries }) => (
           <section key={day} aria-label={day} className="not-first:mt-6">
             <h3 className="mb-2 text-sm font-semibold text-pencil">{day}</h3>
-            <div className="rounded-lg border border-rule">
+            <div className="rounded-lg border border-rule bg-paper shadow-card">
               {entries.map((entry) => (
                 <DictationEntry key={entry.id} entry={entry} />
               ))}

@@ -15,12 +15,14 @@ type RadioCardProps = {
   does?: ReactNode;
   /** More under it, such as an example or a cost. */
   detail?: ReactNode;
-  /** Can't be chosen: its title, line and detail fade alike; the badge says why. */
+  /** Can't be chosen: its radio fades, its words stay readable, and the badge says why. */
   disabled?: boolean;
   /** The id of the text that says why it can't be chosen. */
   reasonId?: string;
   /** Under a divider while chosen, such as what the choice still needs. */
   children?: ReactNode;
+  /** Not chosen, only the title and the line on what it does, so a list of them stays short. */
+  compact?: boolean;
 };
 
 /**
@@ -38,9 +40,10 @@ export function RadioCard({
   disabled = false,
   reasonId,
   children,
+  compact = false,
 }: RadioCardProps) {
   const titleId = useId();
-  const fade = disabled ? "opacity-55" : "";
+  const short = compact && !chosen;
   return (
     <div
       className={`rounded-lg border transition-[border-color,background-color,box-shadow] ${
@@ -48,41 +51,47 @@ export function RadioCard({
           ? chosenCard
           : disabled
             ? "border-rule bg-paper"
-            : "border-rule bg-paper hover:border-control"
+            : "border-rule bg-paper shadow-card hover:border-control"
       }`}
     >
-      <label className="grid grid-cols-[1.125rem_minmax(0,1fr)] gap-x-3.5 p-5">
+      <label
+        className={`grid grid-cols-[1.125rem_minmax(0,1fr)] gap-x-3.5 px-5 ${compact ? "py-3" : "py-5"}`}
+      >
         <RadioGroupItem
           value={value}
           disabled={disabled}
           aria-labelledby={titleId}
           aria-disabled={disabled || undefined}
           aria-describedby={reasonId}
-          className={`mt-[3px] ${disabled ? "border-line hover:border-line" : ""}`}
+          className={`mt-[3px] ${disabled ? "opacity-45 hover:border-field" : ""}`}
         />
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             {Icon !== undefined && (
               <Icon
-                className={`size-5 shrink-0 ${chosen ? "text-leaf" : "text-pencil"} ${fade}`}
+                className={`size-5 shrink-0 ${chosen ? "text-leaf" : "text-pencil"}`}
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
             )}
-            <span id={titleId} className={`font-semibold ${fade}`}>
+            <span id={titleId} className="font-semibold">
               {title}
             </span>
             {badge}
           </span>
           {/* With an icon, the lines under the title start where the title does. */}
-          <span className={`block ${Icon === undefined ? "" : "pl-7.5"} ${fade}`}>
-            {does !== undefined && <span className="mt-0.5 block text-md text-pencil">{does}</span>}
-            {detail !== undefined && <span className="mt-2 block">{detail}</span>}
+          <span className={`block ${Icon === undefined ? "" : "pl-7.5"}`}>
+            {does !== undefined && (
+              <span className={`mt-0.5 block text-sm text-pencil ${short ? "truncate" : ""}`}>
+                {does}
+              </span>
+            )}
+            {detail !== undefined && !short && <span className="mt-2 block">{detail}</span>}
           </span>
         </span>
       </label>
-      {chosen && children !== undefined && (
-        <div className="border-t border-leaf/20 px-5 pt-4 pb-4 pl-[3.25rem]">{children}</div>
+      {chosen && children !== undefined && children !== false && (
+        <div className="border-t border-leaf/20 px-5 pt-3.5 pb-4 pl-[3.25rem]">{children}</div>
       )}
     </div>
   );
@@ -90,16 +99,16 @@ export function RadioCard({
 
 type PillProps = {
   children: ReactNode;
-  /** warn: why a choice is off, 13 px on an amber tint, never faded with its card. */
-  tone?: "plain" | "warn";
+  /** muted: why a choice is off, pencil on the quiet fill. */
+  tone?: "plain" | "muted";
   id?: string;
 };
 
 /** A quiet label next to a title, such as "Recommended": an ink tint, the same on any card. */
 export function Pill({ children, tone = "plain", id }: PillProps) {
   const look =
-    tone === "warn"
-      ? "h-6 bg-[color-mix(in_oklab,var(--warn)_12%,transparent)] px-2.5 text-sm text-warn"
+    tone === "muted"
+      ? "h-5 bg-wash px-2 text-xs text-pencil"
       : "h-5 bg-badge px-2 text-xs text-ink/80";
   return (
     <span id={id} className={`inline-flex items-center rounded-full font-medium ${look}`}>

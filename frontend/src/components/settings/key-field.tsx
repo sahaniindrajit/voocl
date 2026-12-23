@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, ClipboardPaste } from "lucide-react";
 import { type SyntheticEvent, useId, useState } from "react";
 import { Confirm } from "@/components/confirm";
 import { KeyHelp } from "@/components/settings/key-help";
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { MoreMenu } from "@/components/ui/menu-button";
+import { Tooltip } from "@/components/ui/tooltip";
 import { Account, useSettings } from "@/hooks/use-settings";
 import { accounts, type KeyAccount } from "@/lib/accounts";
 import { messageOf, reportError } from "@/lib/report-error";
@@ -100,10 +101,12 @@ function KeyInput({ account, value, onChange, error, describedBy }: KeyInputProp
   const paste = usePaste(onChange);
   return (
     <>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium">
-        {name} API key
-      </label>
-      <KeyHelp account={account} />
+      <div className="mb-1.5 flex h-6 items-center justify-between gap-4">
+        <label htmlFor={id} className="text-sm font-medium">
+          {name} API key
+        </label>
+        <KeyHelp account={account} />
+      </div>
       <div className="relative">
         <Input
           id={id}
@@ -114,19 +117,22 @@ function KeyInput({ account, value, onChange, error, describedBy }: KeyInputProp
           aria-describedby={describedBy}
           placeholder={account === Account.Anthropic ? "sk-ant-…" : "sk-…"}
           value={value}
-          className={paste === undefined ? "" : "pr-18"}
+          className={paste === undefined ? "" : "pr-10"}
           onChange={(e) => {
             onChange(e.target.value);
           }}
         />
         {paste !== undefined && (
-          <Button
-            variant="ghost"
-            className="absolute top-1/2 right-1 h-7 -translate-y-1/2 px-2"
-            onClick={paste}
-          >
-            Paste
-          </Button>
+          <Tooltip label="Paste">
+            <Button
+              variant="icon"
+              aria-label="Paste"
+              className="absolute top-1/2 right-1.5 size-6 -translate-y-1/2 rounded-sm [&_svg]:size-3.5"
+              onClick={paste}
+            >
+              <ClipboardPaste />
+            </Button>
+          </Tooltip>
         )}
       </div>
     </>

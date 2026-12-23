@@ -1,6 +1,7 @@
 import { Check, ChevronDown, Copy, CornerDownLeft, Info, Trash2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DictationDetails } from "@/components/dictation-details";
+import { LineBreak } from "@/components/line-break";
 import { rowStyle } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
@@ -54,7 +55,7 @@ export function DictationEntry({ entry }: { entry: Dictation }) {
           {entry.app !== "" && (
             <>
               {" · "}
-              <span className="font-medium">{entry.app}</span>
+              <span className="font-medium text-pencil">{entry.app}</span>
             </>
           )}{" "}
           · {count(entry.words, "word")}
@@ -64,7 +65,7 @@ export function DictationEntry({ entry }: { entry: Dictation }) {
             type="button"
             aria-expanded={text.open}
             onClick={text.toggle}
-            className="-my-1 ml-3 flex h-7 items-center gap-0.5 rounded-sm px-1 font-medium text-pencil transition-colors hover:text-ink"
+            className="-my-1 ml-3 flex h-7 items-center gap-0.5 rounded-sm px-1 font-medium text-ink/80 underline-offset-4 transition-colors hover:text-ink hover:underline"
           >
             {text.open ? "Show less" : "Show more"}
             <ChevronDown
@@ -76,7 +77,7 @@ export function DictationEntry({ entry }: { entry: Dictation }) {
       </div>
       {open && <DictationDetails entry={entry} />}
       <div
-        className={`absolute top-3 right-3 flex items-center gap-0.5 bg-[linear-gradient(to_right,transparent,var(--row-hover)_1.5rem)] pl-8 ${rowActions} ${open ? "opacity-100" : ""}`}
+        className={`absolute top-3 right-3 flex items-center gap-1 bg-[linear-gradient(to_right,transparent,var(--row-hover)_1.5rem)] pl-8 ${rowActions} ${open ? "opacity-100" : ""}`}
       >
         {copied.on ? (
           <span className="flex h-7 items-center gap-1.5 px-2 text-sm font-medium text-ok">
@@ -123,11 +124,11 @@ export function DictationEntry({ entry }: { entry: Dictation }) {
   );
 }
 
-/** A text on one line, its lines apart by a quiet " / ". */
+/** A text on one line, its lines apart by a quiet ↵. */
 function Preview({ text }: { text: string }) {
   return previewLines(text).map((line, i) => (
     <span key={`${String(i)}-${line}`}>
-      {i > 0 && <span className="text-pencil">{" / "}</span>}
+      {i > 0 && <LineBreak />}
       {line}
     </span>
   ));

@@ -1,47 +1,52 @@
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 import { Link } from "wouter";
 import { Page, Row, Section } from "@/components/page";
 import { Pill, RadioCard } from "@/components/radio-card";
 import { AddApp, AppStyles } from "@/components/settings/app-styles";
 import { SwitchSetting } from "@/components/settings/switch-setting";
 import { Translation } from "@/components/settings/translation";
+import { Strike } from "@/components/struck";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { Mode, Style, useSettings } from "@/hooks/use-settings";
 import { styleNames } from "@/lib/names";
 import { reportError } from "@/lib/report-error";
 
-// Short enough for one line each, so the three cards are the same height.
-// Raw keeps filler words, so its sentence has them, unmarked.
-const examples: { style: Style; does: string; sentence: string }[] = [
+/** What each style makes of the same spoken sentence. */
+const examples: { style: Style; does: string; preview: ReactNode }[] = [
   {
     style: Style.StyleRaw,
     does: "Exactly as you said it",
-    sentence: "Um, so we should move the launch to Tuesday, no wait, Thursday.",
+    preview: "Um, so we should move the launch to Tuesday, no wait, Thursday.",
   },
   {
     style: Style.StyleClean,
     does: "Without filler words, repeats and slips",
-    sentence: "So we should move the launch to Thursday.",
+    preview: (
+      <>
+        <Strike>Um,</Strike> so we should move the launch to <Strike>Tuesday, no wait,</Strike>{" "}
+        Thursday.
+      </>
+    ),
   },
   {
     style: Style.StyleFormal,
     does: "Complete, professional sentences",
-    sentence: "I recommend moving the launch to Thursday.",
+    preview: "I recommend moving the launch to Thursday.",
   },
 ];
 
-/** In Local mode, next to the Apps title: why they're off and where to change it. */
-function ChangeMode() {
+/** Under a section's title in Local mode: why it's off, and where to change that. */
+function NeedsKey() {
   return (
-    <p className="flex items-center gap-3 text-md text-pencil">
-      Needs an OpenAI or Claude key
+    <>
+      Needs an OpenAI or Claude key.{" "}
       <Link
         href="/settings/transcription"
         className="font-medium text-link underline-offset-4 hover:underline"
       >
         Change mode
       </Link>
-    </p>
+    </>
   );
 }
 
@@ -66,7 +71,7 @@ export function StylePage() {
           if (picked) update({ style: picked.style }).catch(reportError);
         }}
       >
-        {examples.map(({ style, does, sentence }) => {
+        {examples.map(({ style, does, preview }) => {
           const disabled = local && style === Style.StyleFormal;
           return (
             <RadioCard
@@ -78,22 +83,33 @@ export function StylePage() {
               title={styleNames[style]}
               badge={
                 disabled && (
-                  <Pill tone="warn" id={reasonId}>
+                  <Pill tone="muted" id={reasonId}>
                     Not in Local mode
                   </Pill>
                 )
               }
               does={does}
-              detail={<span className="block truncate">{sentence}</span>}
+              detail={
+                <span
+                  className={`block rounded-md bg-ink/[0.045] px-3 py-2.5 text-md ${disabled ? "opacity-45" : ""}`}
+                >
+                  {preview}
+                </span>
+              }
             />
           );
         })}
       </RadioGroup>
       <Section
         title="Apps"
-        hint="Use another style in some apps, such as Raw in chats and Formal in email"
-        tools={local ? <ChangeMode /> : desktop === null && apps > 0 && <AddApp />}
-        bare={desktop === null && apps === 0}
+        hint={
+          local ? (
+            <NeedsKey />
+          ) : (
+            "Use another style in some apps, such as Raw in chats and Formal in email"
+          )
+        }
+        tools={desktop === null && <AddApp disabled={local} />}
       >
         {desktop !== null ? (
           <Row>
@@ -104,13 +120,12 @@ export function StylePage() {
         ) : apps > 0 ? (
           <AppStyles disabled={local} />
         ) : (
-          <AddApp empty disabled={local} />
+          <Row>
+            <p className="text-md text-pencil">No app styles yet</p>
+          </Row>
         )}
       </Section>
-      <Section
-        title="Language and code"
-        hint={local ? "Translation and code need an OpenAI or Claude key." : undefined}
-      >
+      <Section title="Language and code" hint={local ? <NeedsKey /> : undefined}>
         <Translation disabled={local} />
         <SwitchSetting
           name="Programming"

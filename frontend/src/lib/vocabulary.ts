@@ -15,8 +15,6 @@ export type VocabularyLabels = {
   writtenPlaceholder: string;
   /** Whether what's written can have several lines. */
   multiline: boolean;
-  /** Whether what's said is shown in quotes, as words to say. */
-  quoted: boolean;
   /** The fields a line can't be saved without. */
   required: Field[];
   /** Says what to fill in while the add button is off. */

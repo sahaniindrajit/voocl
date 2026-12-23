@@ -50,7 +50,6 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
       title="Your first dictation"
       intro="Read a sentence aloud, and watch it turn into clean text."
       note={note}
-      skip={first === undefined ? { label: "Skip for now", onClick: onFinish } : undefined}
       primary={{
         label: "Start using Voocl",
         onClick: onFinish,
@@ -58,13 +57,16 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
         focus: done,
       }}
     >
-      <div className="rounded-lg border border-rule bg-paper">
+      <div className="rounded-lg border border-rule bg-paper shadow-card">
         <div className="px-5 pt-3 pb-4">
           <TryPhrase idea={idea} result={first} onAnother={another} />
         </div>
         <div className="relative border-t border-rule px-5 pt-4 pb-5">
           {done && (
-            <p id={wroteId} className="mb-1 text-xs font-medium text-pencil">
+            <p
+              id={wroteId}
+              className="mb-1 animate-[reveal_250ms_ease-out_450ms_both] text-xs font-medium text-pencil"
+            >
               Voocl wrote
             </p>
           )}
@@ -86,9 +88,11 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
             }}
             className={
               done
-                ? "block w-full animate-[reveal_200ms_ease-out_both] resize-none bg-transparent text-lg font-medium tracking-[-0.01em] text-ink outline-none select-text"
-                : `block w-full resize-none rounded-md border bg-paper px-3.5 py-2.5 text-base outline-none select-text focus:border-leaf focus:ring-3 focus:ring-leaf/20 ${
-                    listening ? "border-live" : "border-field hover:border-control"
+                ? "block w-full animate-[reveal_250ms_ease-out_450ms_both] resize-none bg-transparent text-lg font-medium tracking-[-0.01em] text-ink outline-none select-text"
+                : `block w-full resize-none rounded-md border bg-paper px-3.5 py-2.5 text-base outline-none select-text focus:shadow-[0_0_0_1px_var(--leaf)] ${
+                    listening
+                      ? "border-live caret-transparent focus:border-live focus:shadow-[0_0_0_1px_var(--live)]"
+                      : `border-field hover:border-control focus:border-leaf ${writing ? "caret-transparent" : ""}`
                   }`
             }
           />
@@ -98,20 +102,28 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
               aria-live="polite"
               className="pointer-events-none absolute inset-x-5 top-4 px-3.5 py-2.5 text-md"
             >
-              <Hint focused={focused} />
-            </p>
-          )}
-          {(listening || writing) && (
-            <p className="pointer-events-none absolute right-8 bottom-7.5 flex items-center gap-2 text-sm font-medium text-pencil">
-              <span
-                className={`size-2 animate-pulse rounded-full ${listening ? "bg-live" : "bg-leaf"}`}
-              />
-              {listening ? "Listening…" : "Writing…"}
+              {listening ? (
+                <Listening />
+              ) : writing ? (
+                <span className="animate-[shimmer_1.4s_linear_infinite] bg-[linear-gradient(90deg,var(--pencil)_35%,var(--ink)_50%,var(--pencil)_65%)] bg-[length:300%_100%] bg-clip-text font-medium text-transparent motion-reduce:animate-none">
+                  Writing…
+                </span>
+              ) : (
+                <Hint focused={focused} />
+              )}
             </p>
           )}
         </div>
       </div>
-      {first !== undefined && <KeepsRunning />}
+      {first === undefined ? (
+        <p className="mt-3 text-sm">
+          <Button variant="text" className="h-6" onClick={onFinish}>
+            Skip for now
+          </Button>
+        </p>
+      ) : (
+        <KeepsRunning />
+      )}
       <InstallCount />
     </StepFrame>
   );
@@ -129,6 +141,29 @@ function KeepsRunning() {
         <Keys shortcut={pushToTalk} muted /> in any app.
       </span>
     </p>
+  );
+}
+
+/** The delays of the voice's bars while listening, so they move out of step. */
+const voice = [0, 140, 280, 70, 210];
+
+/** Inside the box while the shortcut is held: the voice, and how to finish. */
+function Listening() {
+  return (
+    <span className="flex items-center gap-2.5 text-pencil">
+      <span aria-hidden="true" className="flex h-4 items-center gap-[3px]">
+        {voice.map((delay) => (
+          <span
+            key={delay}
+            style={{ animationDelay: `${String(delay)}ms` }}
+            className="h-full w-[3px] animate-[demo-level_420ms_ease-in-out_infinite] rounded-full bg-brand-ink motion-reduce:animate-none"
+          />
+        ))}
+      </span>
+      <span>
+        <span className="font-medium text-ink">Listening…</span> let go when you’re done
+      </span>
+    </span>
   );
 }
 

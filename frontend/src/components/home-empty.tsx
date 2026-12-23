@@ -21,24 +21,21 @@ export function HomeEmpty() {
   const { pushToTalk } = useShortcuts();
   // Without a key, nothing can be dictated, so the box waits too.
   const paused = useMissingKey() !== undefined;
-  let placeholder = `Click here, then hold ${pushToTalk.split(" or ")[0] ?? ""} and speak`;
-  if (pushToTalk === "") placeholder = "Try it here once you have a shortcut";
-  else if (paused) placeholder = "Try it here once your key is added";
+  // The banner above says why the box is off, so nothing here repeats it.
+  const placeholder =
+    pushToTalk === ""
+      ? "Try it here once you have a shortcut"
+      : `Click here, then hold ${pushToTalk.split(" or ")[0] ?? ""} and speak`;
   const link = buttonVariants({ variant: "ghost", className: "-ml-2.5 gap-1.5" });
   return (
     <>
       <section
         aria-label="Start dictating"
-        className="rounded-lg border border-rule px-7 pt-6 pb-6"
+        className="rounded-lg border border-rule bg-paper px-7 pt-6 pb-6 shadow-card"
       >
         <h2 className="text-lg font-semibold">
           {pushToTalk === "" ? (
             "Add a shortcut in Settings to start"
-          ) : paused ? (
-            <>
-              Add your key, then hold <Keys shortcut={pushToTalk} size="em" className="mx-0.5" /> to
-              dictate
-            </>
           ) : (
             <>
               Hold <Keys shortcut={pushToTalk} size="em" className="mx-0.5" /> in any app and start

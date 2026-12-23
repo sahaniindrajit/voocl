@@ -27,7 +27,7 @@ export function Translation({ disabled = false }: { disabled?: boolean }) {
           update({ translateTo: code === off ? "" : code }).catch(reportError);
         }}
       >
-        <SelectTrigger aria-label="Write in" className="w-48" />
+        <SelectTrigger aria-label="Write in" className="w-60" />
         <SelectContent>
           <SelectItem value={off}>Same as spoken</SelectItem>
           {languages.map(({ code, name }) => (

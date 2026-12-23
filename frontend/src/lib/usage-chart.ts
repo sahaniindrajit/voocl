@@ -134,3 +134,25 @@ export function niceTicks(max: number): number[] {
   }
   return Array.from({ length: best.n + 1 }, (_, i) => i * best.step);
 }
+
+/** Typing speed the time saved is measured against, in words per minute, as in Go. */
+const typingSpeed = 40;
+
+/** The typing time saved by some days, in seconds, as Go counts it for a period. */
+function savedBy(days: UsageDay[]): number {
+  const words = days.reduce((sum, d) => sum + d.words, 0);
+  const audio = days.reduce((sum, d) => sum + d.audioSeconds, 0);
+  return Math.max((words / typingSpeed) * 60 - audio, 0);
+}
+
+/**
+ * How much more time the last 7 days saved than the 7 before them, in
+ * seconds, from days that are the last 30, oldest first. Undefined without
+ * 14 days, or when the 7 before saved nothing, so there's nothing to compare.
+ */
+export function weekChange(days: UsageDay[]): number | undefined {
+  if (days.length < 14) return undefined;
+  const before = savedBy(days.slice(-14, -7));
+  if (before < 1) return undefined;
+  return savedBy(days.slice(-7)) - before;
+}

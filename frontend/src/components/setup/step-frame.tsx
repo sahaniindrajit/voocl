@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ModelState, useModel } from "@/hooks/use-model";
 import { Mode, useSettings } from "@/hooks/use-settings";
@@ -18,6 +18,8 @@ export type StepAction = {
   pulse?: boolean;
   /** Takes focus once it's on, so Enter goes on. Its ring shows only for the keyboard. */
   focus?: boolean;
+  /** Left out while the step itself offers the choices, so no main button competes with them. */
+  hidden?: boolean;
 };
 
 type StepFrameProps = {
@@ -25,7 +27,7 @@ type StepFrameProps = {
   title: string;
   intro: ReactNode;
   children: ReactNode;
-  /** The main button. It's always there, so the bar never changes shape. */
+  /** The main button. It's there unless hidden, so the bar keeps its shape. */
   primary: StepAction;
   /** A quiet way past the step, left of the main button. */
   skip?: StepAction;
@@ -34,34 +36,39 @@ type StepFrameProps = {
 };
 
 /**
- * A setup step: the progress on top, the step, and at the window's bottom the
- * same bar in every step and state: a note, Back, Skip where it's allowed and
- * the main button. The step sits at most 96 px from the top, centered when
- * the window is short, and scrolls under the bar when it's taller than the window.
+ * A setup step, anchored to the top: the progress 72 px from the top in every
+ * step and state, the step under it, and at the window's bottom the same bar
+ * in every step and state: a note, Back, Skip where it's allowed and the main
+ * button. Only the step scrolls, and it fades out above the bar while there's
+ * more of it.
  */
 export function StepFrame({ nav, title, intro, children, primary, skip, note }: StepFrameProps) {
   const titleId = useId();
   const noteId = useId();
   const primaryRef = useRef<HTMLButtonElement>(null);
+  const [scrollRef, more] = useMoreBelow();
   const focus = primary.focus === true && primary.disabled !== true;
   useEffect(() => {
     if (focus) primaryRef.current?.focus();
   }, [focus]);
   return (
     <main className="flex h-full flex-col bg-canvas">
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-8">
-        <span aria-hidden="true" className="max-h-[min(12vh,96px)] flex-[1_1_0] shrink-0" />
-        <div className="mx-auto w-full max-w-[32rem] shrink-0 pt-7 pb-10">
+      <div className="shrink-0 px-8 pt-[72px]">
+        <div className="mx-auto w-full max-w-[32rem]">
           <Progress at={nav.at} />
-          <section aria-labelledby={titleId} className="mt-12">
-            <h1 id={titleId} className="text-xl font-semibold">
-              {title}
-            </h1>
-            <p className="mt-1.5 mb-7 max-w-[60ch] text-pencil">{intro}</p>
-            {children}
-          </section>
         </div>
-        <span aria-hidden="true" className="flex-[1_1_0]" />
+      </div>
+      <div
+        ref={scrollRef}
+        className={`min-h-0 flex-1 overflow-y-auto px-8 ${more ? "mask-b-from-[calc(100%-1.5rem)]" : ""}`}
+      >
+        <section aria-labelledby={titleId} className="mx-auto w-full max-w-[32rem] pt-8 pb-10">
+          <h1 id={titleId} className="text-xl font-semibold">
+            {title}
+          </h1>
+          <p className="mt-1.5 mb-6 max-w-[60ch] text-pencil">{intro}</p>
+          {children}
+        </section>
       </div>
       <footer className="shrink-0 border-t border-rule bg-canvas px-8">
         <div className="mx-auto flex min-h-16 max-w-[32rem] items-center gap-2 py-3.5">
@@ -78,19 +85,47 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
               {skip.label}
             </Button>
           )}
-          <Button
-            ref={primaryRef}
-            className={`ml-2 ${primary.pulse === true ? "animate-ring" : ""}`}
-            disabled={primary.disabled}
-            aria-describedby={primary.disabled === true ? noteId : undefined}
-            onClick={primary.onClick}
-          >
-            {primary.label}
-          </Button>
+          {!primary.hidden && (
+            <Button
+              ref={primaryRef}
+              className={`ml-2 ${primary.pulse === true ? "animate-ring" : ""}`}
+              disabled={primary.disabled}
+              aria-describedby={primary.disabled === true ? noteId : undefined}
+              onClick={primary.onClick}
+            >
+              {primary.label}
+            </Button>
+          )}
         </div>
       </footer>
     </main>
   );
+}
+
+/**
+ * Whether a scrolling box has more below what shows, kept up to date as it
+ * scrolls and as it or its content changes size.
+ */
+function useMoreBelow() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (el === null) return;
+    const check = () => {
+      setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 1);
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    for (const child of el.children) observer.observe(child);
+    el.addEventListener("scroll", check, { passive: true });
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("scroll", check);
+    };
+  }, []);
+  return [ref, more] as const;
 }
 
 /** Four equal parts: the steps done and this one are green. */

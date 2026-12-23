@@ -51,14 +51,13 @@ export function StatusHint() {
           <span aria-hidden="true" className="-mx-0.5 text-pencil">
             ·
           </span>
-          <span className="text-ink/70">{status.detail}</span>
+          <span className="font-normal text-ink">{status.detail}</span>
         </>
       )}
     </span>
   );
-  // Light: an outline on the canvas; dark: a quiet fill.
-  const box =
-    "block rounded-lg border border-rule px-3 py-2.5 dark:border-transparent dark:bg-ink/[0.045]";
+  // No fill, only an outline, in both themes.
+  const box = "block rounded-lg border border-black/8 px-3 py-2.5 dark:border-white/8";
   return (
     <div aria-live="polite">
       {fixShown ? (
@@ -79,7 +78,7 @@ export function StatusHint() {
           {first}
           {pushToTalk !== "" && (
             <p className="mt-1 flex items-center gap-1.5 pl-4 text-sm text-pencil">
-              Hold <Keys shortcut={pushToTalk} size="xs" muted />
+              Hold <Keys shortcut={pushToTalk} muted />
             </p>
           )}
         </div>

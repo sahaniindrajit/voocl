@@ -41,7 +41,7 @@ type (
 		Run(ctx context.Context) error
 		SetBindings(b hotkey.Bindings)
 		SetSessionActive(active bool)
-		Capture(ctx context.Context) (hotkey.Shortcut, error)
+		Capture(ctx context.Context, held func(hotkey.Modifiers)) (hotkey.Shortcut, error)
 		Desktop() *hotkey.Desktop
 		AskDesktop(ctx context.Context) error
 		Configure(ctx context.Context) error

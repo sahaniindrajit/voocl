@@ -1,9 +1,10 @@
-import { Check, Info } from "lucide-react";
+import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Keys } from "@/components/keys";
 import { ShortcutPresets } from "@/components/settings/shortcut-presets";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { useGoEvent } from "@/hooks/use-go-event";
 import { useSettings } from "@/hooks/use-settings";
 import { useShortcutCapture } from "@/hooks/use-shortcut-capture";
 import { useShortcuts } from "@/hooks/use-shortcuts";
@@ -78,10 +79,11 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
   };
   const done = result.kind === "done";
   const other = result.kind === "other" ? result.shortcut : undefined;
+  const held = useHeldKeys(round);
 
   return (
     <div>
-      <div className="grid min-h-[16.25rem] place-items-center rounded-lg border border-rule bg-paper px-6 py-8">
+      <div className="grid min-h-[17.5rem] place-items-center rounded-lg border border-rule bg-paper px-6 py-8 shadow-card">
         <div className="grid place-items-center">
           {changing ? (
             <p className="flex h-13 items-center text-heading font-semibold text-pencil">
@@ -97,13 +99,19 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
           ) : (
             <>
               {!done && <p className="mb-5 text-heading font-semibold">Press and hold</p>}
-              <Keys shortcut={pushToTalk} size="lg" tone={done ? "done" : "waiting"} />
+              <Keys
+                shortcut={pushToTalk}
+                size="lg"
+                tone={done ? "done" : "waiting"}
+                lit={done ? [] : held}
+              />
             </>
           )}
           {other === undefined && (
-            <p aria-live="polite" className="mt-5 min-h-6 text-center">
+            <div aria-live="polite" className="mt-5 min-h-6 text-center">
               <Status result={result} pushToTalk={pushToTalk} changing={changing} />
-            </p>
+              {done && <HandsFreeHint className="mt-2 max-w-[24rem] text-center" />}
+            </div>
           )}
           {other !== undefined && (
             <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
@@ -150,25 +158,31 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
           </ShortcutPresets>
         )}
       </div>
-      {done && (
-        <div className="mt-4 animate-reveal">
-          <HandsFreeHint />
-        </div>
-      )}
     </div>
   );
+}
+
+/**
+ * The keys held while Voocl waits for the shortcut, by their names as shown,
+ * so each lights up as it's pressed. Empty again for every new round.
+ */
+function useHeldKeys(round: unknown): string[] {
+  const [held, setHeld] = useState<{ round: unknown; keys: string[] }>({ round, keys: [] });
+  useGoEvent("shortcut:held", (data) => {
+    if (typeof data === "string") setHeld({ round, keys: keys(data).split(/\s*\+\s*/) });
+  });
+  return held.round === round ? held.keys : [];
 }
 
 /**
  * How to dictate longer texts, with the push-to-talk keys shown above, so the
  * two never disagree: Space while holding them locks the recording.
  */
-export function HandsFreeHint() {
+export function HandsFreeHint({ className = "" }: { className?: string }) {
   const { pushToTalk } = useShortcuts();
   if (pushToTalk === "") return <span />;
   return (
-    <p className="flex items-start gap-2 text-sm text-pencil">
-      <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+    <p className={`animate-reveal text-sm text-pencil ${className}`}>
       <span>
         For longer texts, tap <Keys shortcut="Space" muted /> while holding{" "}
         <Keys shortcut={pushToTalk} muted />. Voocl keeps listening after you let go.

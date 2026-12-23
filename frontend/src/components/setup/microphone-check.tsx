@@ -34,7 +34,7 @@ export function MicrophoneStep({ nav }: { nav: StepNav }) {
       note={heard ? undefined : askNote}
       primary={{ label: "Continue", onClick: nav.onNext, pulse: heard }}
     >
-      <div className="flex h-[140px] flex-col justify-center rounded-lg border border-rule bg-paper px-5">
+      <div className="flex h-[140px] flex-col justify-center rounded-lg border border-rule bg-paper px-5 shadow-card">
         <LevelWave recent={recent} />
         <div className="mt-1 flex h-6 items-center text-base">
           {error !== undefined ? (

@@ -75,15 +75,17 @@ func (l *Listener) SetSessionActive(active bool) {
 }
 
 // Capture waits for the user to press a shortcut and returns it. Keys pressed
-// meanwhile don't reach other apps and don't trigger shortcuts.
-func (l *Listener) Capture(ctx context.Context) (Shortcut, error) {
+// meanwhile don't reach other apps and don't trigger shortcuts. held, if not
+// nil, is told the modifiers held each time they change, so they can be shown
+// as they're pressed; it must return quickly.
+func (l *Listener) Capture(ctx context.Context, held func(Modifiers)) (Shortcut, error) {
 	type outcome struct {
 		s  Shortcut
 		ok bool
 	}
 	got := make(chan outcome, 1)
 	l.mu.Lock()
-	l.matcher.startCapture(func(s Shortcut, ok bool) { got <- outcome{s, ok} })
+	l.matcher.startCapture(func(s Shortcut, ok bool) { got <- outcome{s, ok} }, held)
 	wake := l.wake
 	l.mu.Unlock()
 	wake()

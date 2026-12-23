@@ -10,12 +10,11 @@ export function DictionaryPage() {
         first: "written",
         said: "Also heard as",
         written: "Word",
-        saidPlaceholder: "Optional",
-        writtenPlaceholder: "Such as Kubernetes",
+        saidPlaceholder: "e.g. kuber nettis",
+        writtenPlaceholder: "e.g. Kubernetes",
         multiline: false,
-        quoted: false,
         required: ["written"],
-        requiredHint: "Type the word first",
+        requiredHint: "Type a word to add it",
         add: "Add word",
       }}
       none="No words yet. Add the names and terms you say often."

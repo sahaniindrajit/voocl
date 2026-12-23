@@ -234,7 +234,7 @@ func startTestCapture(ctx context.Context, l *Listener) (wait func() (Shortcut, 
 	}
 	ch := make(chan res, 1)
 	go func() {
-		s, err := l.Capture(ctx)
+		s, err := l.Capture(ctx, nil)
 		ch <- res{s, err}
 	}()
 	for {
@@ -309,6 +309,32 @@ func TestCaptureStopsWithContext(t *testing.T) {
 	}
 }
 
+func TestCaptureTellsHeld(t *testing.T) {
+	tests := []struct {
+		name   string
+		script string
+		want   []string
+	}{
+		{"modifiers as they're pressed", "+ctrl +alt -alt -ctrl", []string{"Ctrl", "Ctrl+Alt"}},
+		{"both sides count once", "+ctrl +rctrl +shift -shift", []string{"Ctrl", "Ctrl+Shift"}},
+		{"a key ends it", "+ctrl +f9 -f9 -ctrl", []string{"Ctrl"}},
+		{"nothing for a key alone", "+f9 -f9", nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			m := newMatcher(defaultBindings(t))
+			var got []string
+			m.startCapture(func(Shortcut, bool) {}, func(mods Modifiers) {
+				got = append(got, Shortcut{Mods: mods}.String())
+			})
+			play(t, m, tt.script)
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("held = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestListenerSetters(t *testing.T) {
 	l := newTestListener(t)
 	l.SetSessionActive(true)
@@ -327,7 +353,7 @@ func TestNeedsMouse(t *testing.T) {
 	if m.needsMouse() {
 		t.Error("needsMouse() with keyboard shortcuts only")
 	}
-	m.startCapture(func(Shortcut, bool) {})
+	m.startCapture(func(Shortcut, bool) {}, nil)
 	if !m.needsMouse() {
 		t.Error("needsMouse() = false while the user chooses a shortcut")
 	}

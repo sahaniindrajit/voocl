@@ -130,9 +130,12 @@ func bindings(s settings.Shortcuts) (hotkey.Bindings, error) {
 }
 
 // CaptureShortcut waits for the user to press a shortcut. usedFor names what
-// Windows or a well-known app uses it for, if anything.
+// Windows or a well-known app uses it for, if anything. Meanwhile,
+// EventShortcutHeld tells which modifiers are held.
 func (e *Engine) CaptureShortcut(ctx context.Context) (shortcut, usedFor string, err error) {
-	s, err := e.parts.hotkeys.Capture(ctx)
+	s, err := e.parts.hotkeys.Capture(ctx, func(mods hotkey.Modifiers) {
+		e.emit(Event{Kind: EventShortcutHeld, Held: hotkey.Shortcut{Mods: mods}.String()})
+	})
 	if errors.Is(err, hotkey.ErrCaptureCanceled) || ctx.Err() != nil {
 		return "", "", err
 	}

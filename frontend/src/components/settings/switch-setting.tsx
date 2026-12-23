@@ -13,14 +13,18 @@ type SwitchSettingProps = {
 /** A setting that's on or off: what it does on the left, the switch on the right. */
 export function SwitchSetting({ name, does, on, onChange, disabled = false }: SwitchSettingProps) {
   return (
-    <label
-      className={`${rowStyle} flex items-center justify-between gap-6 px-5 py-3.5 ${disabled ? "opacity-55" : ""}`}
-    >
+    <label className={`${rowStyle} flex items-center justify-between gap-6 px-5 py-3.5`}>
       <span>
         <span className="block">{name}</span>
         <span className="block text-md text-pencil">{does}</span>
       </span>
-      <Switch checked={on} onCheckedChange={onChange} aria-label={name} disabled={disabled} />
+      <Switch
+        checked={on}
+        onCheckedChange={onChange}
+        aria-label={name}
+        disabled={disabled}
+        className="disabled:opacity-45"
+      />
     </label>
   );
 }

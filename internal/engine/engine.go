@@ -41,6 +41,9 @@ const (
 	EventHistory  EventKind = "history:changed"
 	EventSettings EventKind = "settings:changed"
 	EventModel    EventKind = "model:download"
+	// EventShortcutHeld says which modifiers are held while a shortcut is
+	// being captured, so they can light up as they're pressed.
+	EventShortcutHeld EventKind = "shortcut:held"
 )
 
 // Event tells the UI that something changed.
@@ -50,6 +53,8 @@ type Event struct {
 	State session.State
 	// Model is set for EventModel.
 	Model localmodel.Status
+	// Held is set for EventShortcutHeld, such as "Ctrl+Alt".
+	Held string
 }
 
 // Options configures an Engine.
