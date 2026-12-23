@@ -17,7 +17,7 @@ export function About() {
       <div className="mb-8 flex items-center gap-4">
         <Logo className="size-16" />
         <div>
-          <Name className="block text-lg" />
+          <Name className="mb-1.5 block h-5 w-auto" />
           <p className="text-sm text-pencil tabular-nums">
             <VersionName />
           </p>

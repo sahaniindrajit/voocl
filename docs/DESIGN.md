@@ -61,7 +61,7 @@ A quiet tool that stays out of the way, held to the standard of the best dictati
 | `control` | Outlines of fields on hover, and on the canvas: 3:1 on canvas, paper and wash | `#83868C` | `#7D8086` |
 | `wash` | Hover and quiet fills | `#EDEFF3` | `#212225` |
 | `nav-active` | The chosen page in the navigation | `#DADCE0` | `#232427` |
-| `leaf` | The one accent: what's chosen, focus, progress, the logo | `#355EDD` | `#507CF7` |
+| `leaf` | The one accent: what's chosen, focus, progress | `#355EDD` | `#507CF7` |
 | `leaf-solid` | Fills with white text, such as the main button | `#355EDD` | `#426CE5` |
 | `bar` | Chart bars other than today: 3:1 on paper | `#7792D2` | `#4F67A0` |
 | `link` | Text links and blue text | `#2D54D3` | `#96B6FE` |
@@ -81,4 +81,24 @@ The tones should feel like a soft tap, not an alert: low notes (nothing above E5
 
 ## Logo
 
-Sound level bars that rise into a text cursor: what you say becomes text where the cursor is. The bars have the cursor's stroke width and grow to about a third, three fifths and three quarters of its height. `go run ./scripts/icons` draws the app and tray icons, and `frontend/src/components/mark.tsx` draws the same mark in the window. Its strokes are 3.4 of 24 units, heavy enough for 32 px. The app icon is the white mark on a tile with a 23% radius and a gentle blue gradient from top (`#406CED`) to bottom (`#335CDB`), with a faint light line along the top edge and a fainter one around it. The window uses the same tile. The tray icon is a version of the mark drawn for 16 × 16 pixels: three bars and the cursor, 2 px strokes on whole pixels and a 2 px gap before the cursor. While Voocl listens it becomes the white mark on a red tile, like the 32 px icon does, so it changes in shape as well as color. The macOS menu bar shows icons in one color, so there the icon becomes a filled tile with the mark cut out.
+A quotation mark and a slanted text cursor that together make a V: what you said, where you type. The shapes are the designer's SVG files, used exactly as given: never redrawn, rotated or stretched, and with no gradients or effects. `scripts/icons/logo.go` holds them, and `go run ./scripts/icons` renders every icon from them; `frontend/src/components/mark.tsx` draws the same shapes in the window.
+
+| Use | Hex |
+|---|---|
+| The tile | `#0E5A46` |
+| Quote and cursor on the tile or a dark background | `#FFFFFF`, `#86E3B4` |
+| Quote and cursor on a light background | `#0E5A46`, `#23A873` |
+| The name "voocl" on a light, dark background | `#15161A`, `#FFFFFF` |
+| The tray icon on a light, dark taskbar | `#1E1F24`, `#F3F4F6` |
+| Recording only; never the normal logo | `#D92D20` |
+
+| Version | Where |
+|---|---|
+| App icon: the white quote and light green cursor on the green tile, with a 23% corner radius | 32 px and larger: `build/appicon.png` (1024 px, also the source of the macOS `.icns`), the Linux icon (`.png` and `.svg`), the Windows `.ico` from 32 px, the About page |
+| Small app icon: the same with thicker shapes, so they stay apart | 24 px and smaller: the Windows `.ico` at 16, 20 and 24 px, and the Linux tray (`tile.png`) |
+| Tray icon: the shapes alone in one color, no tile | Windows tray: `tray-dark.png` (`#1E1F24`) on a light taskbar, `tray-light.png` (`#F3F4F6`) on a dark one. macOS menu bar: `tray-dark.png` as a template, which macOS colors |
+| Logo with name: the mark and the drawn name "voocl" | The sidebar and the welcome. The name is drawn, not set in a font |
+
+While Voocl listens, the Windows tray icon turns red (`#D92D20`) and gains a red dot at the bottom right, clear of the shapes, so it changes in shape as well as color. The Linux tray shows the small app icon on a red tile with both shapes white. The macOS menu bar shows icons in one color, so there it becomes a `#1E1F24` tile with the small icon's shapes cut out.
+
+`build/appicon.icon` (Icon Composer, for macOS 26) is still the default Wails icon.
