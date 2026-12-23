@@ -197,11 +197,14 @@ tasks:
     sources:
       - "appicon.png"
       - "appicon.icon"
+      - "../scripts/icons/*.go"
     generates:
       - "darwin/icons.icns"
       - "windows/icon.ico"
     cmds:
       - wails3 generate icons -input appicon.png -macfilename darwin/icons.icns -windowsfilename windows/icon.ico -iconcomposerinput appicon.icon -macassetdir darwin
+      # The Windows icon uses the logo's thicker small version at 16 to 24 px.
+      - go run ../scripts/icons -ico windows/icon.ico
 
   dev:frontend:
     summary: Runs the frontend in development mode
