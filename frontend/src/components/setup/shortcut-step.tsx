@@ -46,13 +46,8 @@ export function ShortcutStep({ nav }: { nav: StepNav }) {
     <StepFrame
       {...frame}
       note={notes[state]}
-      // While the card asks which keys to use, its two buttons are the choice.
-      primary={{
-        label: "Continue",
-        onClick: nav.onNext,
-        disabled: !done,
-        hidden: state === "other",
-      }}
+      // While the card asks which keys to use, Continue stays, off, so the bar never moves.
+      primary={{ label: "Continue", onClick: nav.onNext, disabled: !done }}
     >
       <ShortcutPractice onState={onState} />
     </StepFrame>

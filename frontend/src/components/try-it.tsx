@@ -1,6 +1,6 @@
-import { PanelBottom } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Keys } from "@/components/keys";
+import { TrayIcon } from "@/components/mark";
 import { type StepNav, StepFrame } from "@/components/setup/step-frame";
 import { TryPhrase } from "@/components/setup/try-phrase";
 import { Button } from "@/components/ui/button";
@@ -50,6 +50,8 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
       title="Your first dictation"
       intro="Read a sentence aloud, and watch it turn into clean text."
       note={note}
+      finished={done}
+      skip={first === undefined ? { label: "Skip for now", onClick: onFinish } : undefined}
       primary={{
         label: "Start using Voocl",
         onClick: onFinish,
@@ -102,52 +104,53 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
               aria-live="polite"
               className="pointer-events-none absolute inset-x-5 top-4 px-3.5 py-2.5 text-md"
             >
-              {listening ? (
-                <Listening />
-              ) : writing ? (
-                <span className="animate-[shimmer_1.4s_linear_infinite] bg-[linear-gradient(90deg,var(--pencil)_35%,var(--ink)_50%,var(--pencil)_65%)] bg-[length:300%_100%] bg-clip-text font-medium text-transparent motion-reduce:animate-none">
-                  Writing…
-                </span>
-              ) : (
-                <Hint focused={focused} />
-              )}
+              {listening ? <Listening /> : writing ? <Writing /> : <Hint focused={focused} />}
             </p>
           )}
         </div>
       </div>
-      {first === undefined ? (
-        <p className="mt-3 text-sm">
-          <Button variant="text" className="h-6" onClick={onFinish}>
-            Skip for now
-          </Button>
-        </p>
-      ) : (
-        <KeepsRunning />
-      )}
+      {first !== undefined && <KeepsRunning />}
       <InstallCount />
     </StepFrame>
   );
 }
 
-/** After the first dictation: where Voocl stays, and how to use it anywhere. */
+/** After the first dictation: where Voocl stays, and how to use it anywhere, on one line. */
 function KeepsRunning() {
   const { pushToTalk } = useShortcuts();
   if (pushToTalk === "") return null;
   return (
-    <p className="mt-4 flex animate-reveal items-center gap-2 text-sm text-pencil">
-      <PanelBottom className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+    <p className="mt-4 flex animate-reveal items-center gap-3 rounded-lg border border-rule bg-paper px-4 py-3 text-md shadow-card">
+      <TrayIcon className="-my-1 size-7 shrink-0 text-ink" />
       <span>
-        Voocl keeps running in the {isMac ? "menu bar" : "taskbar tray"}. Hold{" "}
-        <Keys shortcut={pushToTalk} muted /> in any app.
+        Voocl lives in your {isMac ? "menu bar" : "tray"}. Open any app, hold{" "}
+        <Keys shortcut={pushToTalk} muted className="mx-0.5" /> and talk.
       </span>
     </p>
+  );
+}
+
+/** A line of text on its way: a quiet green bar with a light passing over it. */
+const skeleton =
+  "block h-2.5 rounded-full bg-[linear-gradient(90deg,color-mix(in_oklab,var(--brand-ink)_15%,transparent)_35%,color-mix(in_oklab,var(--brand-ink)_25%,transparent)_50%,color-mix(in_oklab,var(--brand-ink)_15%,transparent)_65%)] bg-[length:300%_100%] animate-[shimmer_1.2s_linear_infinite] motion-reduce:animate-none";
+
+/** Inside the box after the shortcut is let go, while the text is cleaned up. */
+function Writing() {
+  return (
+    <span className="block">
+      <span className="font-medium text-pencil">Cleaning up…</span>
+      <span aria-hidden="true" className="mt-2.5 block space-y-2">
+        <span className={`${skeleton} w-[88%]`} />
+        <span className={`${skeleton} w-[64%]`} />
+      </span>
+    </span>
   );
 }
 
 /** The delays of the voice's bars while listening, so they move out of step. */
 const voice = [0, 140, 280, 70, 210];
 
-/** Inside the box while the shortcut is held: the voice, and how to finish. */
+/** Inside the box while the shortcut is held: the voice, in ink inside the red outline, and how to finish. */
 function Listening() {
   return (
     <span className="flex items-center gap-2.5 text-pencil">
@@ -156,7 +159,7 @@ function Listening() {
           <span
             key={delay}
             style={{ animationDelay: `${String(delay)}ms` }}
-            className="h-full w-[3px] animate-[demo-level_420ms_ease-in-out_infinite] rounded-full bg-brand-ink motion-reduce:animate-none"
+            className="h-full w-[3px] animate-[demo-level_420ms_ease-in-out_infinite] rounded-full bg-ink motion-reduce:animate-none"
           />
         ))}
       </span>

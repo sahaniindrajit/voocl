@@ -19,7 +19,8 @@ type ShortcutFieldProps = {
 
 /**
  * The shortcuts of an action as fields holding their keys: click one and
- * press the new keys. A menu next to them adds another or removes one.
+ * press the new keys. A "…" inside the first field's right edge adds another
+ * or removes one; nothing shows outside the 240 px fields.
  */
 export function ShortcutField({ action, name, optional, several }: ShortcutFieldProps) {
   const { settings, update } = useSettings();
@@ -51,17 +52,52 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
     setNote({ text: messageOf(error), error: true });
   };
 
+  const menu = (canAdd || removable.length > 0) && (
+    <MoreMenu label={`More for ${name}`} className="size-6 rounded-[5px] [&_svg]:size-3.5">
+      {canAdd && (
+        <DropdownMenuItem
+          aria-label={`Add another shortcut for ${name}`}
+          onSelect={() => {
+            change(shortcuts.length).catch(show);
+          }}
+        >
+          Add another shortcut
+        </DropdownMenuItem>
+      )}
+      {canAdd && removable.length > 0 && <DropdownMenuSeparator />}
+      {removable.map((shortcut) => (
+        <DropdownMenuItem
+          key={shortcut}
+          destructive
+          aria-label={`Remove ${keys(shortcut)} for ${name}`}
+          onSelect={() => {
+            save(shortcuts.filter((s) => s !== shortcut)).catch(show);
+          }}
+        >
+          Remove {keys(shortcut)}
+        </DropdownMenuItem>
+      ))}
+    </MoreMenu>
+  );
+
   return (
     <div className="flex flex-col items-end">
-      {/* The fields end on the row's edge; the menu shows left of them. */}
-      <div className="relative flex items-center">
-        <div className="flex flex-col gap-1.5">
-          {pills.map((shortcut, index) => {
-            const busy = capturing && index === changing;
-            const unset = shortcut === "" && !busy;
-            return (
+      <div className="flex flex-col gap-1.5">
+        {pills.map((shortcut, index) => {
+          const busy = capturing && index === changing;
+          const unset = shortcut === "" && !busy;
+          // The first field holds the "…" menu at its right edge, 4 px in.
+          const withMenu = index === 0 && menu !== false && !busy;
+          return (
+            <div
+              key={shortcut}
+              className={`group/field relative h-8 w-60 rounded-sm border bg-paper shadow-lift transition-[border-color,background-color,box-shadow] ${
+                busy
+                  ? "border-leaf shadow-[0_0_0_1px_var(--leaf)]"
+                  : "border-field hover:border-control hover:bg-wash"
+              }`}
+            >
               <button
-                key={shortcut}
                 type="button"
                 aria-live="polite"
                 aria-label={
@@ -72,11 +108,7 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
                   if (busy) cancel();
                   else change(index).catch(show);
                 }}
-                className={`group/field flex h-8 w-60 items-center justify-between gap-2 rounded-sm border bg-paper px-2 shadow-lift transition-[border-color,background-color,box-shadow] ${
-                  busy
-                    ? "border-leaf shadow-[0_0_0_1px_var(--leaf)]"
-                    : "border-field hover:border-control hover:bg-wash"
-                }`}
+                className={`flex h-full w-full items-center justify-between gap-2 rounded-[inherit] pl-2 ${withMenu ? "pr-[31px]" : "pr-[3px]"}`}
               >
                 {busy ? (
                   <span className="flex items-center gap-2 px-0.5 text-md font-medium text-link">
@@ -89,45 +121,20 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
                   <Keys shortcut={keys(shortcut)} />
                 )}
                 {!busy && (
-                  <Pencil
-                    className="size-3.5 shrink-0 text-pencil opacity-0 transition-opacity group-hover/field:opacity-100"
-                    aria-hidden="true"
-                  />
+                  <span className="grid size-6 shrink-0 place-items-center text-pencil opacity-0 transition-opacity group-hover/field:opacity-100">
+                    <Pencil className="size-3.5" aria-hidden="true" />
+                  </span>
                 )}
               </button>
-            );
-          })}
-        </div>
-        {(canAdd || removable.length > 0) && (
-          // Shown when the row is pointed at or reached with the keyboard.
-          <div className="absolute top-0.5 right-full mr-1 opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 has-[[data-state=open]]:opacity-100">
-            <MoreMenu label={`More for ${name}`}>
-              {canAdd && (
-                <DropdownMenuItem
-                  aria-label={`Add another shortcut for ${name}`}
-                  onSelect={() => {
-                    change(shortcuts.length).catch(show);
-                  }}
-                >
-                  Add another shortcut
-                </DropdownMenuItem>
+              {withMenu && (
+                // Inside the field, shown when the row is pointed at or reached with the keyboard.
+                <div className="absolute top-[3px] right-[3px] opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 has-[[data-state=open]]:opacity-100">
+                  {menu}
+                </div>
               )}
-              {canAdd && removable.length > 0 && <DropdownMenuSeparator />}
-              {removable.map((shortcut) => (
-                <DropdownMenuItem
-                  key={shortcut}
-                  destructive
-                  aria-label={`Remove ${keys(shortcut)} for ${name}`}
-                  onSelect={() => {
-                    save(shortcuts.filter((s) => s !== shortcut)).catch(show);
-                  }}
-                >
-                  Remove {keys(shortcut)}
-                </DropdownMenuItem>
-              ))}
-            </MoreMenu>
-          </div>
-        )}
+            </div>
+          );
+        })}
       </div>
       {note !== undefined && (
         <p

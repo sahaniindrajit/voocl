@@ -9,7 +9,7 @@ import { useSettings } from "@/hooks/use-settings";
 import { useShortcutCapture } from "@/hooks/use-shortcut-capture";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { messageOf } from "@/lib/report-error";
-import { keys } from "@/lib/shortcuts";
+import { keys, nextStep } from "@/lib/shortcuts";
 
 /** Where the practice is: waiting for the keys, done, or asking what to do about other keys. */
 export type PracticeState = "waiting" | "done" | "other";
@@ -81,60 +81,44 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
   const other = result.kind === "other" ? result.shortcut : undefined;
   const held = useHeldKeys(round);
 
+  // The heading, the keys and the line under them keep their places in every state.
+  let heading = "Press and hold";
+  if (changing) heading = "Press the keys you want to use";
+  else if (other !== undefined) heading = "Use these keys instead?";
+  else if (done) heading = "Nice";
+  let shown = <Keys shortcut={pushToTalk} size="lg" tone="waiting" lit={held} />;
+  if (changing) shown = <Keys shortcut={held.join(" + ")} size="lg" tone="waiting" lit={held} />;
+  else if (other !== undefined) shown = <Keys shortcut={keys(other)} size="lg" tone="other" />;
+  else if (done) shown = <Keys shortcut={pushToTalk} size="lg" tone="done" />;
+
   return (
     <div>
-      <div className="grid min-h-[17.5rem] place-items-center rounded-lg border border-rule bg-paper px-6 py-8 shadow-card">
-        <div className="grid place-items-center">
-          {changing ? (
-            <p className="flex h-13 items-center text-heading font-semibold text-pencil">
-              Press the keys you want to use
-            </p>
-          ) : other !== undefined ? (
+      <div className="flex flex-col items-center rounded-lg border border-rule bg-paper px-6 pt-10 pb-8 shadow-card">
+        <p aria-live="polite" className="h-6 text-heading font-semibold">
+          {heading}
+        </p>
+        <div className="mt-5 flex h-13 items-center">{shown}</div>
+        <div aria-live="polite" className="mt-5 flex min-h-24 flex-col items-center text-center">
+          {other === undefined ? (
             <>
-              <p aria-live="polite" className="mb-5 text-heading font-semibold">
-                Use {keys(other)} instead?
-              </p>
-              <Keys shortcut={keys(other)} size="lg" tone="other" />
+              <Status result={result} pushToTalk={pushToTalk} changing={changing} held={held} />
+              {done && <HandsFreeHint className="mt-1.5" />}
             </>
           ) : (
-            <>
-              {!done && <p className="mb-5 text-heading font-semibold">Press and hold</p>}
-              <Keys
-                shortcut={pushToTalk}
-                size="lg"
-                tone={done ? "done" : "waiting"}
-                lit={done ? [] : held}
-              />
-            </>
-          )}
-          {other === undefined && (
-            <div aria-live="polite" className="mt-5 min-h-6 text-center">
-              <Status result={result} pushToTalk={pushToTalk} changing={changing} />
-              {done && <HandsFreeHint className="mt-2 max-w-[24rem] text-center" />}
-            </div>
-          )}
-          {other !== undefined && (
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-              <Button
-                onClick={() => {
-                  use(other).catch(fail);
-                }}
-              >
-                Use {keys(other)}
-              </Button>
-              <Button
-                variant="outline"
-                className="h-9 text-base"
-                onClick={() => {
-                  setResult({ kind: "done" });
-                }}
-              >
-                Keep {pushToTalk}
-              </Button>
-            </div>
+            <OtherKeys
+              other={other}
+              expected={pushToTalk}
+              onUse={() => {
+                use(other).catch(fail);
+              }}
+              onKeep={() => {
+                setResult({ kind: "done" });
+              }}
+            />
           )}
         </div>
       </div>
+      {/* The way to other keys; out of the way while the card asks which keys to use. */}
       <div className="mt-3 flex min-h-7 flex-wrap items-center justify-between gap-x-4 gap-y-2">
         {changing ? (
           <Button
@@ -146,19 +130,51 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
             Keep {pushToTalk}
           </Button>
         ) : (
-          <ShortcutPresets label="Use a different shortcut" align="start">
-            <DropdownMenuItem
-              onSelect={() => {
-                again(true);
-              }}
-            >
-              Press new keys…
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-          </ShortcutPresets>
+          other === undefined && (
+            <ShortcutPresets label="Use a different shortcut" align="start">
+              <DropdownMenuItem
+                onSelect={() => {
+                  again(true);
+                }}
+              >
+                Press new keys…
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </ShortcutPresets>
+          )
         )}
       </div>
     </div>
+  );
+}
+
+type OtherKeysProps = {
+  other: string;
+  expected: string;
+  onUse: () => void;
+  onKeep: () => void;
+};
+
+/** Under other keys than expected: which were pressed, which were expected, and the choice. */
+function OtherKeys({ other, expected, onUse, onKeep }: OtherKeysProps) {
+  return (
+    <>
+      <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-md text-pencil">
+        <span className="flex items-center gap-1.5">
+          You pressed <Keys shortcut={keys(other)} muted />
+        </span>
+        <span aria-hidden="true">·</span>
+        <span className="flex items-center gap-1.5">
+          Expected <Keys shortcut={expected} muted />
+        </span>
+      </p>
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+        <Button onClick={onUse}>Use {keys(other)}</Button>
+        <Button variant="outline" className="h-9 text-base" onClick={onKeep}>
+          Keep {expected}
+        </Button>
+      </div>
+    </>
   );
 }
 
@@ -182,24 +198,28 @@ export function HandsFreeHint({ className = "" }: { className?: string }) {
   const { pushToTalk } = useShortcuts();
   if (pushToTalk === "") return <span />;
   return (
-    <p className={`animate-reveal text-sm text-pencil ${className}`}>
-      <span>
+    <p
+      className={`max-w-[52ch] animate-reveal text-md leading-6 text-balance text-pencil ${className}`}
+    >
+      <span className="block">
         For longer texts, tap <Keys shortcut="Space" muted /> while holding{" "}
-        <Keys shortcut={pushToTalk} muted />. Voocl keeps listening after you let go.
+        <Keys shortcut={pushToTalk} muted />.
       </span>
+      <span className="block">Voocl keeps listening after you let go.</span>
     </p>
   );
 }
 
-function Status({
-  result,
-  pushToTalk,
-  changing,
-}: {
+type StatusProps = {
   result: Result;
   pushToTalk: string;
   changing: boolean;
-}) {
+  /** The keys held right now, by their names as shown. */
+  held: string[];
+};
+
+/** Under the keys: what to do next as they're held, that it worked, or what went wrong. */
+function Status({ result, pushToTalk, changing, held }: StatusProps) {
   switch (result.kind) {
     case "done":
       return (
@@ -211,12 +231,16 @@ function Status({
     case "error":
       return <span className="text-live">{result.message}</span>;
     default:
-      return changing ? (
-        <span className="text-pencil">Hold them together, then let go. Esc keeps the old one.</span>
-      ) : (
+      if (changing)
+        return (
+          <span className="text-pencil">
+            Hold them together, then let go. Esc keeps the old one.
+          </span>
+        );
+      return (
         <span className="text-pencil">
           <span className="sr-only">Waiting for {pushToTalk}. </span>
-          Hold them together, then let go.
+          {nextStep(pushToTalk, held)}
         </span>
       );
   }

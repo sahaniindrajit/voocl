@@ -1,16 +1,20 @@
-import { BookA, Scissors } from "lucide-react";
+import { BookA, ChevronRight, type LucideIcon, Scissors } from "lucide-react";
 import { Link } from "wouter";
 import { Keys } from "@/components/keys";
-import { buttonVariants } from "@/components/ui/button";
+import { groupLabel } from "@/components/page";
+import { Struck } from "@/components/struck";
 import { fieldStyle } from "@/components/ui/input";
 import { useMissingKey } from "@/hooks/use-missing-key";
 import { useSettings } from "@/hooks/use-settings";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { count } from "@/lib/format";
 
-/** Sentences to try, each showing something Voocl does. */
+/** The first sentence to try, as said and as Voocl writes it. */
+const said = "Um, can we meet on Tuesday, no, Thursday instead?";
+const written = "Can we meet on Thursday instead?";
+
+/** More sentences to try, each showing something Voocl does. */
 const prompts = [
-  "Um, can we meet on Tuesday, no, Thursday instead?",
   "Remind me to call Sam tomorrow and to book the train.",
   "Thanks for the update. Let’s ship it on Monday.",
 ];
@@ -20,13 +24,10 @@ export function HomeEmpty() {
   const { settings } = useSettings();
   const { pushToTalk } = useShortcuts();
   // Without a key, nothing can be dictated, so the box waits too.
-  const paused = useMissingKey() !== undefined;
-  // The banner above says why the box is off, so nothing here repeats it.
-  const placeholder =
-    pushToTalk === ""
-      ? "Try it here once you have a shortcut"
-      : `Click here, then hold ${pushToTalk.split(" or ")[0] ?? ""} and speak`;
-  const link = buttonVariants({ variant: "ghost", className: "-ml-2.5 gap-1.5" });
+  const missing = useMissingKey();
+  let placeholder = `Click here, then hold ${pushToTalk.split(" or ")[0] ?? ""} and speak`;
+  if (missing !== undefined) placeholder = `Add your ${missing} key to try it here`;
+  else if (pushToTalk === "") placeholder = "Try it here once you have a shortcut";
   return (
     <>
       <section
@@ -50,27 +51,60 @@ export function HomeEmpty() {
         <textarea
           rows={3}
           aria-label="Try it here"
-          disabled={paused || pushToTalk === ""}
+          disabled={missing !== undefined || pushToTalk === ""}
           placeholder={placeholder}
           className={`${fieldStyle} mt-5 block resize-none py-2.5 disabled:cursor-not-allowed disabled:border-line disabled:bg-wash disabled:opacity-100`}
         />
-        <h3 className="mt-5 text-sm font-medium text-pencil">Try saying</h3>
-        <ul className="mt-1.5 space-y-1 text-md text-pencil">
+        <h3 className={`mt-5 ${groupLabel}`}>Try saying</h3>
+        <ul className="mt-1.5 space-y-1.5 text-md">
+          {/* The first as you'd say it, with what cleanup takes out struck, then as Voocl writes it. */}
+          <li>
+            <span className="block">
+              “<Struck raw={said} text={written} />”
+            </span>
+            <span className="block text-sm text-pencil">Voocl writes “{written}”</span>
+          </li>
           {prompts.map((prompt) => (
             <li key={prompt}>“{prompt}”</li>
           ))}
         </ul>
       </section>
-      <p className="mt-4 flex gap-4">
-        <Link href="/dictionary" className={link}>
-          <BookA aria-hidden="true" />
-          Add names to the dictionary
-        </Link>
-        <Link href="/snippets" className={`${link} ml-0`}>
-          <Scissors aria-hidden="true" />
-          Add a snippet
-        </Link>
-      </p>
+      <nav aria-label="Next steps" className="mt-4 grid grid-cols-2 gap-3">
+        <NextStep
+          href="/dictionary"
+          icon={BookA}
+          title="Add names to the dictionary"
+          reason="So Voocl spells them your way"
+        />
+        <NextStep
+          href="/snippets"
+          icon={Scissors}
+          title="Add a snippet"
+          reason="Say a few words, get a longer text"
+        />
+      </nav>
     </>
+  );
+}
+
+type NextStepProps = { href: string; icon: LucideIcon; title: string; reason: string };
+
+/** A compact card that leads to another page: an icon, a title and why. */
+function NextStep({ href, icon: Icon, title, reason }: NextStepProps) {
+  return (
+    <Link
+      href={href}
+      className="group flex h-14 items-center gap-3 rounded-lg border border-rule bg-paper px-4 shadow-card transition-colors hover:border-control"
+    >
+      <Icon className="size-4 shrink-0 text-pencil" strokeWidth={1.75} aria-hidden="true" />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-md font-medium text-ink">{title}</span>
+        <span className="block truncate text-sm text-pencil">{reason}</span>
+      </span>
+      <ChevronRight
+        className="size-4 shrink-0 text-pencil transition-transform group-hover:translate-x-0.5"
+        aria-hidden="true"
+      />
+    </Link>
   );
 }

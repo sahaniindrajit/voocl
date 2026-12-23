@@ -21,7 +21,9 @@ type RadioCardProps = {
   reasonId?: string;
   /** Under a divider while chosen, such as what the choice still needs. */
   children?: ReactNode;
-  /** Not chosen, only the title and the line on what it does, so a list of them stays short. */
+  /** Under another divider while chosen, such as a download. */
+  footer?: ReactNode;
+  /** Tighter, with each line on one line, so a list of them stays short. */
   compact?: boolean;
 };
 
@@ -40,10 +42,13 @@ export function RadioCard({
   disabled = false,
   reasonId,
   children,
+  footer,
   compact = false,
 }: RadioCardProps) {
   const titleId = useId();
-  const short = compact && !chosen;
+  const sections = [children, footer].filter(
+    (section) => chosen && section !== undefined && section !== false && section !== null,
+  );
   return (
     <div
       className={`rounded-lg border transition-[border-color,background-color,box-shadow] ${
@@ -55,7 +60,7 @@ export function RadioCard({
       }`}
     >
       <label
-        className={`grid grid-cols-[1.125rem_minmax(0,1fr)] gap-x-3.5 px-5 ${compact ? "py-3" : "py-5"}`}
+        className={`grid grid-cols-[1.125rem_minmax(0,1fr)] gap-x-3.5 px-5 ${compact ? "py-3" : "py-4"}`}
       >
         <RadioGroupItem
           value={value}
@@ -82,17 +87,19 @@ export function RadioCard({
           {/* With an icon, the lines under the title start where the title does. */}
           <span className={`block ${Icon === undefined ? "" : "pl-7.5"}`}>
             {does !== undefined && (
-              <span className={`mt-0.5 block text-sm text-pencil ${short ? "truncate" : ""}`}>
+              <span className={`block text-sm text-pencil ${compact ? "truncate" : ""}`}>
                 {does}
               </span>
             )}
-            {detail !== undefined && !short && <span className="mt-2 block">{detail}</span>}
+            {detail !== undefined && <span className="mt-1.5 block">{detail}</span>}
           </span>
         </span>
       </label>
-      {chosen && children !== undefined && children !== false && (
-        <div className="border-t border-leaf/20 px-5 pt-3.5 pb-4 pl-[3.25rem]">{children}</div>
-      )}
+      {sections.map((section, i) => (
+        <div key={i} className="border-t border-leaf/20 px-5 pt-3.5 pb-4 pl-[3.25rem]">
+          {section}
+        </div>
+      ))}
     </div>
   );
 }

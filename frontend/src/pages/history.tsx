@@ -5,7 +5,7 @@ import { HomeEmpty } from "@/components/home-empty";
 import { HomeStats } from "@/components/home-stats";
 import { KeyBanner } from "@/components/key-banner";
 import { LoadError } from "@/components/load-error";
-import { Page, SectionHeader } from "@/components/page";
+import { groupLabel, Page, SectionHeader } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { type Dictation, useHistory } from "@/hooks/use-history";
@@ -33,9 +33,7 @@ export function HistoryPage() {
   return (
     <Page title={firstRun ? "You’re set up" : greeting(new Date(now).getHours())} intro={intro}>
       <KeyBanner />
-      {summary !== undefined && !firstRun && (
-        <HomeStats week={summary.week} days={summary.days ?? []} />
-      )}
+      {summary !== undefined && !firstRun && <HomeStats week={summary.week} />}
       {!empty && (
         <SectionHeader
           title="History"
@@ -69,7 +67,7 @@ export function HistoryPage() {
       <div>
         {byDay(history.entries ?? []).map(({ day, entries }) => (
           <section key={day} aria-label={day} className="not-first:mt-6">
-            <h3 className="mb-2 text-sm font-semibold text-pencil">{day}</h3>
+            <h3 className={`mb-2 ${groupLabel}`}>{day}</h3>
             <div className="rounded-lg border border-rule bg-paper shadow-card">
               {entries.map((entry) => (
                 <DictationEntry key={entry.id} entry={entry} />

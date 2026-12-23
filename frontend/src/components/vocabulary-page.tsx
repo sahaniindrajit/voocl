@@ -16,6 +16,8 @@ type VocabularyPageProps = {
   labels: VocabularyLabels;
   /** Said when the list is empty. */
   none: string;
+  /** One muted line under the list on how it works, given its lines. */
+  note: (entries: Entry[]) => string;
   vocabulary: ReturnType<typeof useVocabulary>;
 };
 
@@ -24,7 +26,14 @@ type VocabularyPageProps = {
  * title opens a form on top of the list and hides while it's open; Esc or
  * Cancel closes it.
  */
-export function VocabularyPage({ title, intro, labels, none, vocabulary }: VocabularyPageProps) {
+export function VocabularyPage({
+  title,
+  intro,
+  labels,
+  none,
+  note,
+  vocabulary,
+}: VocabularyPageProps) {
   const [editing, setEditing] = useState(0);
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(0); // a new key empties the form
@@ -131,6 +140,7 @@ export function VocabularyPage({ title, intro, labels, none, vocabulary }: Vocab
           </ul>
         )}
       </section>
+      {entries !== undefined && <p className="mt-3 text-sm text-pencil">{note(entries)}</p>}
     </Page>
   );
 }

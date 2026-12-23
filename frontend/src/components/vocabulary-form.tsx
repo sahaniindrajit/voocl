@@ -11,12 +11,12 @@ import { columnOf, type Field, type VocabularyLabels } from "@/lib/vocabulary";
 export type ColumnIds = Record<Field, string>;
 
 /**
- * The columns of the list: an edge, the first field, the second field, the
- * actions and an edge, 20 px in from the card like its other rows. Lines take
- * them over as a subgrid, so the columns line up in the headings, the form and
- * every line.
+ * The columns of the list: an edge, the first field, the second field, 72 px
+ * kept for the actions on every line, and an edge, 20 px in from the card like
+ * its other rows. Lines take them over as a subgrid, so the columns line up in
+ * the headings, the form and every line.
  */
-export const columns = "grid grid-cols-[8px_minmax(0,1fr)_minmax(0,1.3fr)_auto_8px] gap-x-3";
+export const columns = "grid grid-cols-[8px_minmax(0,1fr)_minmax(0,1.3fr)_4.5rem_8px] gap-x-3";
 
 /** A line of the list, in the list's columns. */
 export const line = "col-span-full grid grid-cols-subgrid";
@@ -73,8 +73,9 @@ export function VocabularyForm({
         columnOf(labels, name),
         // The second field reaches the card's inner edge, as the buttons under it do.
         name === second && "col-span-2",
+        // One line to start with; the text field grows with its text.
         "h-8 text-md",
-        name === "written" && labels.multiline ? "min-h-[3.875rem]" : "",
+        name === "written" && labels.multiline ? "h-auto" : "",
       ),
       onChange: (e: { target: { value: string } }) => {
         setValues({ ...values, [name]: e.target.value });
@@ -108,10 +109,15 @@ export function VocabularyForm({
         <span id={`${id}-hint`} className="mr-auto text-sm text-pencil">
           {missing ? labels.requiredHint : ""}
         </span>
-        <Button variant="ghost" className="h-9 text-base" onClick={onCancel}>
+        <Button variant="ghost" className="text-md" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit" aria-disabled={missing || undefined} aria-describedby={`${id}-hint`}>
+        <Button
+          type="submit"
+          size="sm"
+          aria-disabled={missing || undefined}
+          aria-describedby={`${id}-hint`}
+        >
           {editing ? "Save" : labels.add}
         </Button>
       </div>

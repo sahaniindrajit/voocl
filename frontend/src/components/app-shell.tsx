@@ -26,8 +26,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-full bg-canvas">
       <nav aria-label="Pages" className="flex w-60 shrink-0 flex-col px-3 pt-4 pb-3">
-        {/* The logo starts where the page names do, 24 px above the first. */}
-        <div className="mt-1.5 mb-6 flex h-6 items-center pl-[2.375rem]">
+        {/* The mark's left edge is on the icons' column, and 24 px above the first page. */}
+        <div className="mt-1.5 mb-[21px] flex h-[27.5px] items-center pl-[8px]">
           <Wordmark />
         </div>
         <ul className="space-y-px">
@@ -45,7 +45,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </nav>
-      <main className="my-2 mr-2 min-w-0 flex-1 overflow-hidden rounded-xl border border-line bg-paper shadow-lift dark:border-white/8 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]">
+      <main className="my-2 mr-2 min-w-0 flex-1 overflow-hidden rounded-xl border border-frame bg-paper shadow-lift dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]">
         {/* Text fades out at the bottom edge instead of being cut off. */}
         <div className="h-full overflow-y-auto mask-b-from-[calc(100%-1.5rem)]">{children}</div>
       </main>
@@ -63,7 +63,7 @@ function NavLink({ path, label, icon: Icon }: { path: string; label: string; ico
       className={`flex h-9 items-center gap-3 rounded-md px-2.5 transition-colors ${
         active
           ? "bg-nav-active font-medium text-ink"
-          : "text-pencil hover:bg-ink/[0.045] hover:text-ink"
+          : "text-pencil hover:bg-ink/[0.035] hover:text-ink"
       }`}
     >
       <Icon

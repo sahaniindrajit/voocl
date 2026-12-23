@@ -27,7 +27,7 @@ export function PageHeader({ title, intro, tools }: Omit<PageProps, "children">)
   return (
     <header className="mb-8">
       <div className="flex min-h-[2.125rem] items-center justify-between gap-6">
-        <h1 className="min-w-0 text-xl font-semibold">{title}</h1>
+        <h1 className="min-w-0 text-xl type-display">{title}</h1>
         {tools}
       </div>
       {intro !== undefined && <p className="mt-1 max-w-[68ch] text-pencil">{intro}</p>}
@@ -53,7 +53,7 @@ export function SectionHeader({ title, hint, tools, className = "" }: SectionHea
         <h2 className="text-heading font-semibold tracking-[-0.01em]">{title}</h2>
         {tools}
       </div>
-      {hint !== undefined && <p className="max-w-[60ch] text-md text-pencil">{hint}</p>}
+      {hint !== undefined && <div className="max-w-[60ch] text-md text-pencil">{hint}</div>}
     </div>
   );
 }
@@ -96,6 +96,12 @@ export function Section({
     </section>
   );
 }
+
+/**
+ * The small label over a group that isn't a section, such as "This week" over
+ * the figures, "Try saying" or a day of the history: 13 px medium pencil.
+ */
+export const groupLabel = "text-sm font-medium text-pencil";
 
 /** A card that's chosen: a 1.5 px blue outline and a 6% tint of blue, 8% in dark. */
 export const chosenCard =

@@ -1,4 +1,4 @@
-import { Check, Pause } from "lucide-react";
+import { Check, Pause, Play } from "lucide-react";
 import { useState } from "react";
 import { Confirm } from "@/components/confirm";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { ModelState, useModel } from "@/hooks/use-model";
 import { megabytes } from "@/lib/format";
 import { reportError } from "@/lib/report-error";
 
-/** Downloads or removes the local speech model, on one line. */
+/** Downloads or removes the local speech model, on one line inside the chosen mode's card. */
 export function ModelDownload() {
   const { status, error, download, pause, remove } = useModel();
   const [removing, setRemoving] = useState(false);
@@ -19,7 +19,7 @@ export function ModelDownload() {
 
   if (status.state === ModelState.StateReady) {
     return (
-      <div className="flex min-h-9 items-center gap-2">
+      <div className="flex min-h-8 items-center gap-2">
         <p className="mr-auto flex items-center gap-2">
           <Check className="size-4 text-ok" aria-hidden="true" />
           Speech model downloaded <span className="text-pencil tabular-nums">{total} MB</span>
@@ -50,16 +50,15 @@ export function ModelDownload() {
 
   const downloading = status.state === ModelState.StateDownloading;
   const started = downloading || status.done > 0;
+  const percent = Math.floor((status.done / Math.max(status.total, 1)) * 100);
   return (
     <div>
-      <div className="flex min-h-9 items-center gap-3">
+      <div className="flex min-h-8 items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="flex items-baseline justify-between gap-3">
-            <span>Speech model</span>
+          <p className="flex items-baseline justify-between gap-3 text-md">
+            <span className="font-medium">Speech model</span>
             <span className="text-sm text-pencil tabular-nums">
-              {started
-                ? `${done} of ${total} MB · ${String(Math.floor((status.done / Math.max(status.total, 1)) * 100))}%`
-                : `${total} MB, once`}
+              {started ? `${done} of ${total} MB · ${String(percent)}%` : `${total} MB, once`}
             </span>
           </p>
           {started && (
@@ -67,29 +66,28 @@ export function ModelDownload() {
               aria-label="Model download"
               value={status.done}
               max={status.total}
-              className="mt-2 block h-1.5 w-full appearance-none overflow-hidden rounded-full [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-brand-solid [&::-webkit-progress-value]:transition-[width]"
+              className="mt-1.5 block h-1 w-full appearance-none overflow-hidden rounded-full [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-brand-solid [&::-webkit-progress-value]:transition-[width]"
             />
           )}
         </div>
-        {downloading ? (
-          <Tooltip label="Pause download">
+        {started ? (
+          <Tooltip label={downloading ? "Pause download" : "Resume download"}>
             <Button
               variant="icon"
-              className="size-7"
-              aria-label="Pause the download"
-              onClick={pause}
+              aria-label={downloading ? "Pause the download" : "Resume the download"}
+              onClick={downloading ? pause : download}
             >
-              <Pause />
+              {downloading ? <Pause /> : <Play />}
             </Button>
           </Tooltip>
         ) : (
-          <Button variant={started ? "outline" : "default"} onClick={download}>
-            {started ? "Continue" : "Download"}
+          <Button size="sm" onClick={download}>
+            Download
           </Button>
         )}
       </div>
       {downloading && (
-        <p className="mt-1.5 text-sm text-pencil">
+        <p className="mt-1 text-sm text-pencil">
           Downloads in the background. You can go on, or close this window.
         </p>
       )}

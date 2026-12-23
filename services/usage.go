@@ -25,7 +25,8 @@ type UsageSummary struct {
 	Week    Totals `json:"week"`
 	Month   Totals `json:"month"`
 	AllTime Totals `json:"allTime"`
-	// Days are the last 30 days, oldest first and ending today.
+	// Days are the last 60 days, oldest first and ending today: the chart
+	// shows up to 30, and the 30 before them are for comparing.
 	Days []UsageDay `json:"days"`
 	// TodayByHour holds the words of each hour of today, from midnight.
 	TodayByHour []int `json:"todayByHour"`
@@ -42,8 +43,9 @@ type UsageDay struct {
 	AudioSeconds float64 `json:"audioSeconds"`
 }
 
-// chartDays is how many days the Usage page's chart can show.
-const chartDays = 30
+// chartDays is how many days the Usage page gets: the 30 its chart can show,
+// and the 30 before them, to compare with.
+const chartDays = 60
 
 // Summary returns the totals.
 func (u *Usage) Summary(ctx context.Context) (UsageSummary, error) {

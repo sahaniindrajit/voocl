@@ -20,8 +20,12 @@ export type Bar = {
  */
 export type Tick = { at: number; label: string; strong: boolean };
 
-/** The bars of a period, the labels under them, and the caption, which says what they are. */
-export type Chart = { bars: Bar[]; ticks: Tick[]; caption: string };
+/**
+ * The bars of a period, the labels under them, and the caption, which says
+ * what they are. now is where a dashed line marks the current hour, from 0
+ * to 1, on today's chart.
+ */
+export type Chart = { bars: Bar[]; ticks: Tick[]; caption: string; now?: number };
 
 const dayOf = (date: string) => new Date(`${date}T00:00:00`);
 
@@ -31,8 +35,8 @@ const hourName = (hour: number) =>
 
 /**
  * The chart of a period: today by the hour, 7 days for the last week and 30
- * days otherwise. days are the last 30, oldest first and ending today; hours
- * are today's 24, from midnight; hour is the current one.
+ * days otherwise. days are the last ones, oldest first and ending today;
+ * hours are today's 24, from midnight; hour is the current one.
  */
 export function chartOf(
   period: Period,
@@ -41,7 +45,12 @@ export function chartOf(
   hour = new Date().getHours(),
 ): Chart {
   if (period === "today") {
-    return { bars: hourBars(hours, hour), ticks: hourTicks(hour), caption: "Words by hour, today" };
+    return {
+      bars: hourBars(hours, hour),
+      ticks: hourTicks(hour),
+      caption: "Words by hour, today",
+      now: (hour + 0.5) / 24,
+    };
   }
   const n = period === "week" ? 7 : 30;
   const shown = days.slice(-n);
@@ -146,13 +155,13 @@ function savedBy(days: UsageDay[]): number {
 }
 
 /**
- * How much more time the last 7 days saved than the 7 before them, in
- * seconds, from days that are the last 30, oldest first. Undefined without
- * 14 days, or when the 7 before saved nothing, so there's nothing to compare.
+ * How much more time the last n days saved than the n before them, in
+ * seconds, from days that are oldest first and end today. Undefined without
+ * 2n days, or when the n before saved nothing, so there's nothing to compare.
  */
-export function weekChange(days: UsageDay[]): number | undefined {
-  if (days.length < 14) return undefined;
-  const before = savedBy(days.slice(-14, -7));
+export function periodChange(days: UsageDay[], n: number): number | undefined {
+  if (days.length < 2 * n) return undefined;
+  const before = savedBy(days.slice(-2 * n, -n));
   if (before < 1) return undefined;
-  return savedBy(days.slice(-7)) - before;
+  return savedBy(days.slice(-n)) - before;
 }

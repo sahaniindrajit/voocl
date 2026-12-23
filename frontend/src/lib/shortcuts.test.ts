@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { anyOf, keys } from "./shortcuts";
+import { anyOf, keys, nextStep } from "./shortcuts";
 
 const plain = (text: string) => text.replaceAll("\u00a0", " ");
 
@@ -17,4 +17,14 @@ it("names keys as Macs do", () => {
   expect(plain(anyOf(["Alt+Shift+Z", "Mouse5"], true))).toBe(
     "Option + Shift + Z or mouse button 5",
   );
+});
+
+it.each([
+  { held: [], want: "Hold them together, then let go." },
+  { held: ["Ctrl"], want: "Now add Alt." },
+  { held: ["Alt"], want: "Now add Ctrl." },
+  { held: ["Ctrl", "Alt"], want: "Keep holding… now let go." },
+  { held: ["Shift"], want: "Now add Ctrl and Alt." },
+])("says what to do with $held held", ({ held, want }) => {
+  expect(nextStep(keys("Ctrl+Alt", false), held)).toBe(want);
 });

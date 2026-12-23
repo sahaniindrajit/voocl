@@ -24,14 +24,16 @@
   --field: oklch(0.665 0.008 265);
   --wash: oklch(0.952 0.005 265);
   /* The track of a switch that's off, inside a field outline. */
-  --track: oklch(0.8 0.008 265);
+  --track: oklch(0.76 0.008 265);
   --knob: oklch(1 0 265);
   /* A row that's pointed at: black at 3% on paper. */
   --row-hover: color-mix(in oklab, black 3%, var(--paper));
   /* Under cards and groups on paper, light only. */
   --card: 0 1px 2px rgb(16 24 40 / 0.04);
-  /* The chosen page in the navigation, with a blue icon and a medium label. */
-  --nav-active: rgb(15 23 42 / 0.06);
+  /* The chosen page in the navigation, with a blue icon and a medium ink label. */
+  --nav-active: #e2e2e4;
+  /* The outline of the panel and of the sidebar's status: black at 10%. */
+  --frame: rgb(0 0 0 / 0.1);
   /* Badges such as "Recommended": a quiet ink tint. */
   --badge: color-mix(in oklab, var(--ink) 9%, transparent);
   /* The logo's green, for marks that aren't controls: charts, progress, the voice. */
@@ -73,10 +75,11 @@
     --knob: rgb(255 255 255 / 0.9);
     --card: 0 0 0 transparent;
     --row-hover: color-mix(in oklab, white 6%, var(--paper));
-    --nav-active: rgb(255 255 255 / 0.07);
+    --nav-active: rgb(255 255 255 / 0.1);
+    --frame: rgb(255 255 255 / 0.08);
     --brand-ink: #86e3b4;
     --brand-solid: #86e3b4;
-    --bar: #2e9c6e;
+    --bar: #27875f;
     --leaf: oklch(0.62 0.19 266);
     --leaf-solid: oklch(0.57 0.19 266);
     --on-leaf: oklch(1 0 265);
@@ -102,6 +105,7 @@
   --color-field: var(--field);
   --color-knob: var(--knob);
   --color-nav-active: var(--nav-active);
+  --color-frame: var(--frame);
   --color-track: var(--track);
   --color-row-hover: var(--row-hover);
   --color-bar: var(--bar);
@@ -182,6 +186,17 @@
   100% {
     transform: scale(1);
   }
+}
+
+/*
+ * Display type, for titles of 24 px and more: page titles, the welcome and
+ * the setup's steps. Inter's display cut (its optical size axis at 32), 600,
+ * tracked a little tighter.
+ */
+@utility type-display {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  font-variation-settings: "opsz" 32;
 }
 
 @layer base {
@@ -273,21 +288,54 @@
   0%,
   40% {
     opacity: 1;
-    clip-path: inset(0 0 0 0);
   }
   43%,
   62% {
     opacity: 0;
-    clip-path: inset(0 0 0 0);
   }
-  63% {
-    opacity: 1;
-    clip-path: inset(0 100% 0 0);
-  }
-  86%,
+  62.5%,
   100% {
     opacity: 1;
-    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* A spoken word, hidden for the 20% before it's said; a delay moves it to its time. */
+@keyframes demo-word {
+  0%,
+  19.5% {
+    opacity: 0;
+  }
+  20%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* The caret after a word, for the 2% until the next one; a delay moves it to its time. */
+@keyframes demo-at {
+  0%,
+  1.99% {
+    opacity: 1;
+  }
+  2%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The caret after the last word: there while it rests, gone while the words come back. */
+@keyframes demo-end {
+  0%,
+  40% {
+    opacity: 1;
+  }
+  40.01%,
+  79.99% {
+    opacity: 0;
+  }
+  80%,
+  100% {
+    opacity: 1;
   }
 }
 

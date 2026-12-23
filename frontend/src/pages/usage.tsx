@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Figure, StatsCard } from "@/components/home-stats";
 import { LoadError } from "@/components/load-error";
 import { Page } from "@/components/page";
 import { UsageChart } from "@/components/usage-chart";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/segmented";
-import { useUsage } from "@/hooks/use-usage";
+import { type UsageDay, useUsage } from "@/hooks/use-usage";
 import { cost, dateLabel, shortDuration } from "@/lib/format";
-import { chartOf, type Period, weekChange } from "@/lib/usage-chart";
+import { chartOf, type Period, periodChange } from "@/lib/usage-chart";
 
 const periods: [Period, string][] = [
   ["today", "Today"],
@@ -23,16 +23,30 @@ const periodNames: Record<Period, string> = {
   allTime: "All time",
 };
 
-/** Under the time saved: how it compares with the 7 days before, when it can. */
-function Change({ seconds }: { seconds: number | undefined }) {
-  if (seconds === undefined || Math.abs(seconds) < 60) return null;
-  const more = seconds > 0;
-  return (
-    <dd className="mt-0.5 text-sm text-pencil tabular-nums">
-      <span aria-hidden="true">{more ? "↑" : "↓"}</span> {shortDuration(Math.abs(seconds))}{" "}
-      {more ? "more" : "less"} than the 7 days before
-    </dd>
-  );
+/** The days each period compares with the same number of days before. */
+const compared: Partial<Record<Period, number>> = { week: 7, month: 30 };
+
+/**
+ * Under the time saved: how it compares with the days before, when there's
+ * enough history. The line is there in every period, so nothing moves.
+ */
+function Change({ period, days }: { period: Period; days: UsageDay[] }) {
+  const n = compared[period];
+  const seconds = n === undefined ? undefined : periodChange(days, n);
+  let text: ReactNode;
+  if (n === undefined) text = "";
+  else if (seconds === undefined) text = "Not enough history to compare";
+  else if (Math.abs(seconds) < 60) text = `About the same as the ${String(n)} days before`;
+  else {
+    const more = seconds > 0;
+    text = (
+      <>
+        <span aria-hidden="true">{more ? "↑" : "↓"}</span> {shortDuration(Math.abs(seconds))}{" "}
+        {more ? "more" : "less"} than the {n} days before
+      </>
+    );
+  }
+  return <dd className="mt-0.5 h-5 text-sm text-pencil tabular-nums">{text}</dd>;
 }
 
 /** The time saved, words per day as a chart, and the totals of a period. */
@@ -69,7 +83,7 @@ export function UsagePage() {
               <dd className="text-2xl font-semibold tracking-[-0.02em] tabular-nums">
                 {totals.savedSeconds < 1 ? "–" : shortDuration(totals.savedSeconds)}
               </dd>
-              {period === "week" && <Change seconds={weekChange(summary.days ?? [])} />}
+              <Change period={period} days={summary.days ?? []} />
             </dl>
             <UsageChart
               key={period}

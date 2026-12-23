@@ -14,13 +14,13 @@ const repository = "https://github.com/sahaniindrajit/voocl";
 export function About() {
   return (
     <>
-      {/* The name, 28 px, and the version under it, centered on the tile together. */}
-      <div className="mb-8 flex items-center gap-4">
+      {/* The name, and what Voocl does with its version under it, centered on the tile together. */}
+      <div className="mb-8 flex items-center gap-3.5">
         <Logo className="size-14" />
         <div>
-          <Name className="block h-7 w-auto" />
-          <p className="mt-1 text-sm text-pencil tabular-nums">
-            <VersionName />
+          <Name className="block h-6 w-auto" />
+          <p className="mt-1.5 text-md text-pencil tabular-nums">
+            Write with your voice, in any app · <VersionName />
           </p>
         </div>
       </div>

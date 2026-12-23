@@ -21,13 +21,15 @@ const buttonVariants = cva(
           "h-8 px-2.5 text-sm font-medium text-pencil enabled:hover:bg-wash enabled:hover:text-ink disabled:opacity-45",
         /** A quiet action in running text or under a column: its label sits on the edge. */
         text: "h-7 rounded-sm px-0 text-sm font-medium text-pencil underline-offset-4 enabled:hover:text-ink enabled:hover:underline disabled:opacity-45",
-        /** A 28 px square with a 16 px icon; a fill on hover. */
-        icon: "size-7 rounded-sm text-pencil enabled:hover:bg-ink/[0.07] enabled:hover:text-ink disabled:opacity-45",
+        /** A 32 px square with a 16 px icon; a fill on hover. */
+        icon: "size-8 rounded-sm text-pencil enabled:hover:bg-ink/[0.07] enabled:hover:text-ink disabled:opacity-45",
         /** Opens a page somewhere else, such as a website. */
         link: "-mx-1 h-7 rounded-sm px-1 text-sm font-medium text-link underline-offset-4 hover:underline",
       },
       size: {
         default: "",
+        /** In a panel's forms: 32 px, like the fields and selects next to it. */
+        sm: "h-8 px-3 text-md",
         lg: "h-11 px-6 text-base",
       },
     },

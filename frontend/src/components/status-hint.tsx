@@ -34,30 +34,25 @@ export function StatusHint() {
     warning &&
     ((missingKey && location === "/") ||
       (status.fix !== undefined && location.startsWith(status.fix)));
+  // The dot or the alert icon sits in a 14 px slot, so line 2 starts at the same inset in every state.
   const first = (
     <span className="flex items-center gap-2 text-sm font-medium">
-      {warning ? (
-        <CircleAlert
-          className="size-3.5 shrink-0 text-warn"
-          strokeWidth={2.25}
-          aria-hidden="true"
-        />
-      ) : (
-        <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${status.dot}`} />
-      )}
-      <span className={`truncate ${warning ? "text-warn" : "text-ink"}`}>{status.text}</span>
-      {status.detail !== undefined && (
-        <>
-          <span aria-hidden="true" className="-mx-0.5 text-pencil">
-            ·
-          </span>
-          <span className="font-normal text-ink">{status.detail}</span>
-        </>
-      )}
+      <span aria-hidden="true" className="grid w-3.5 shrink-0 place-items-center">
+        {warning ? (
+          <CircleAlert className="size-3.5 text-warn" strokeWidth={2.25} />
+        ) : (
+          <span className={`size-2 rounded-full ${status.dot}`} />
+        )}
+      </span>
+      <span className={`truncate ${warning ? "text-warn" : "text-ink"}`}>
+        {status.text}
+        {status.detail !== undefined && ` · ${status.detail}`}
+      </span>
     </span>
   );
-  // No fill, only an outline, in both themes.
-  const box = "block rounded-lg border border-black/8 px-3 py-2.5 dark:border-white/8";
+  const second = "mt-1 flex items-center pl-5.5 text-xs text-pencil";
+  // No fill, only the panel's outline, in both themes.
+  const box = "block rounded-lg border border-frame px-3.5 py-3";
   return (
     <div aria-live="polite">
       {fixShown ? (
@@ -68,7 +63,7 @@ export function StatusHint() {
           className={`${box} transition-colors hover:bg-ink/[0.04] dark:hover:bg-ink/[0.07]`}
         >
           {first}
-          <span className="mt-1 flex items-center gap-0.5 pl-5.5 text-sm font-medium text-warn">
+          <span className={`${second} gap-0.5`}>
             Fix in Settings
             <ChevronRight className="size-3.5" aria-hidden="true" />
           </span>
@@ -77,7 +72,7 @@ export function StatusHint() {
         <div className={box}>
           {first}
           {pushToTalk !== "" && (
-            <p className="mt-1 flex items-center gap-1.5 pl-4 text-sm text-pencil">
+            <p className={`${second} gap-1.5`}>
               Hold <Keys shortcut={pushToTalk} muted />
             </p>
           )}
@@ -116,5 +111,6 @@ function useStatus(): Status {
   }
   if (pushToTalk === "")
     return { dot: warn, text: "No shortcut for dictating yet", fix: "/settings/shortcuts" };
-  return { dot: "bg-ok", text: "Ready", detail: modeNames[settings.mode] };
+  // The logo's lighter green: the darker ok green reads as black at 8 px.
+  return { dot: "bg-brand-ink", text: "Ready", detail: modeNames[settings.mode] };
 }
