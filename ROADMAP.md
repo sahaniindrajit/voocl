@@ -94,6 +94,18 @@ Hold a key, speak, get text pasted.
 - [x] Install script
 - [ ] Homebrew tap (needs a repository, see Open inputs)
 
+## M8: Better than Wispr Flow (from the maintainer's first test)
+
+- [ ] Redesign the app window: clean, modern, on par with Wispr Flow (sidebar with icons, a home page, history rows with actions)
+- [ ] New logo and app icon
+- [ ] Setup: an interactive shortcut step (press the shortcut to continue), with a way to change the shortcuts there
+- [ ] Setup: suggestions of what to say in "Try it", like Wispr Flow and Typeless
+- [ ] Pleasant, short start and stop sounds instead of the high beep
+- [ ] A shorter floating bar
+- [ ] "System default" microphone follows the default device, such as headphones plugged in later
+- [ ] Local mode removes filler words (um, uh, ah) and repeats, and offers the cleanup levels too
+- [ ] UI review by five jurors until every part scores 9 or more out of 10
+
 ## Later
 
 Whisper mode, languages beyond English, auto-learned dictionary, on-screen name context, writing-style learning, notification categories, file tagging, paid cloud provider.
