@@ -24,19 +24,26 @@ function barHeight(level: number): number {
   return Math.round(Math.min(0.8, Math.sqrt(Math.max(0, level)) * 0.85) * 100);
 }
 
-/** The last moments of sound as a wave, newest on the right. */
+/**
+ * The last moments of sound as a wave, newest on the right, in the logo's
+ * bars: round ends, and gaps half as wide as the bars. Quiet bars are short
+ * grey stubs.
+ */
 export function LevelWave({ recent }: { recent: number[] }) {
   const padded = [...Array<number>(Math.max(kept - recent.length, 0)).fill(0), ...recent];
   return (
-    <span aria-hidden="true" className="flex h-14 w-full items-center gap-[3px]">
-      {padded.map((level, i) => (
-        <span
-          // The bars stay in place; only their heights change.
-          key={i}
-          style={{ height: `max(4px, ${String(barHeight(level))}%)` }}
-          className={`flex-1 rounded-full transition-[height] duration-75 ${level >= 0.04 ? "bg-leaf" : "bg-control/50"}`}
-        />
-      ))}
+    <span aria-hidden="true" className="flex h-12 w-full items-center gap-[0.7%]">
+      {padded.map((level, i) => {
+        const loud = level >= 0.04;
+        return (
+          <span
+            // The bars stay in place; only their heights change.
+            key={i}
+            style={{ height: loud ? `max(3px, ${String(barHeight(level))}%)` : "3px" }}
+            className={`flex-1 rounded-full transition-[height] duration-[80ms] ease-out ${loud ? "bg-leaf" : "bg-control"}`}
+          />
+        );
+      })}
     </span>
   );
 }

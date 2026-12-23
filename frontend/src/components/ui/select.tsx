@@ -21,7 +21,7 @@ function SelectTrigger({
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        "flex h-9 w-full items-center justify-between gap-3 rounded-md border border-control bg-paper px-3 text-left transition-[border-color,box-shadow] hover:border-pencil data-[placeholder]:text-pencil focus-visible:border-leaf focus-visible:ring-3 focus-visible:ring-leaf/20 focus-visible:outline-none [&>span]:truncate",
+        "flex h-9 w-full items-center justify-between gap-3 rounded-md border border-field bg-paper px-3 text-left transition-[border-color,box-shadow] hover:border-control data-[placeholder]:text-pencil focus-visible:border-leaf focus-visible:ring-3 focus-visible:ring-leaf/20 focus-visible:outline-none [&>span]:truncate",
         className,
       )}
       {...props}
@@ -63,8 +63,12 @@ function SelectContent({
 function SelectItem({
   className,
   children,
+  hint,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.Item>) {
+}: React.ComponentProps<typeof SelectPrimitive.Item> & {
+  /** After the name in the list only, not in the field, such as the device System default stands for. */
+  hint?: React.ReactNode;
+}) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
@@ -74,7 +78,10 @@ function SelectItem({
       )}
       {...props}
     >
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      <span className="min-w-0 truncate">
+        <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+        {hint !== undefined && <span className="font-normal text-pencil">{hint}</span>}
+      </span>
       <SelectPrimitive.ItemIndicator>
         <Check className="size-4 text-leaf" aria-hidden="true" />
       </SelectPrimitive.ItemIndicator>

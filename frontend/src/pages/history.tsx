@@ -4,12 +4,12 @@ import { DictationEntry } from "@/components/dictation-entry";
 import { HomeEmpty } from "@/components/home-empty";
 import { HomeStats } from "@/components/home-stats";
 import { LoadError } from "@/components/load-error";
-import { Page } from "@/components/page";
+import { Page, SectionHeader } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { type Dictation, useHistory } from "@/hooks/use-history";
 import { type Totals, useUsage } from "@/hooks/use-usage";
-import { count, dayLabel } from "@/lib/format";
+import { count, dayLabel, shortDuration } from "@/lib/format";
 
 /** The home page: what was dictated today, a few numbers, and the history. */
 export function HistoryPage() {
@@ -23,25 +23,27 @@ export function HistoryPage() {
     <Page title={greeting(new Date().getHours())} intro={<Today today={summary?.today} />}>
       {summary !== undefined && summary.allTime.dictations > 0 && <HomeStats week={summary.week} />}
       {!empty && (
-        <div className="mb-4 flex items-center justify-between gap-6">
-          <h2 className="font-semibold">History</h2>
-          <div className="relative w-60">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-pencil"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              aria-label="Search history"
-              placeholder="Search"
-              className="pl-8"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-              }}
-            />
-          </div>
-        </div>
+        <SectionHeader
+          title="History"
+          tools={
+            <div className="relative w-60">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-pencil"
+                aria-hidden="true"
+              />
+              <Input
+                type="search"
+                aria-label="Search history"
+                placeholder="Search"
+                className="h-8 border-line bg-wash pl-8 text-md hover:border-control"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                }}
+              />
+            </div>
+          }
+        />
       )}
       {history.error !== undefined && <LoadError message={history.error} />}
       {empty && <HomeEmpty />}
@@ -50,10 +52,10 @@ export function HistoryPage() {
           No dictation contains “{search.trim()}”.
         </p>
       )}
-      <div className="space-y-6">
+      <div>
         {byDay(history.entries ?? []).map(({ day, entries }) => (
-          <section key={day} aria-label={day}>
-            <h3 className="mb-1.5 text-sm font-semibold text-pencil">{day}</h3>
+          <section key={day} aria-label={day} className="not-first:mt-6">
+            <h3 className="mb-2 text-sm font-semibold text-pencil">{day}</h3>
             <div className="rounded-lg border border-rule">
               {entries.map((entry) => (
                 <DictationEntry key={entry.id} entry={entry} />
@@ -77,15 +79,13 @@ function greeting(hour: number): string {
   return "Good afternoon";
 }
 
-/** Under the greeting: what was dictated today. */
+/** Under the greeting: today, which the numbers below don't show. */
 function Today({ today }: { today: Totals | undefined }) {
   if (today === undefined) return "\u00a0";
   if (today.dictations === 0) return "Nothing dictated yet today.";
-  return (
-    <>
-      {count(today.dictations, "dictation")} today · {count(today.words, "word")}
-    </>
-  );
+  const words = `${count(today.dictations, "dictation")} today, ${count(today.words, "word")}`;
+  if (today.savedSeconds < 60) return `${words}.`;
+  return `${words}. You saved ${shortDuration(today.savedSeconds)} of typing.`;
 }
 
 type Day = { day: string; entries: Dictation[] };

@@ -75,12 +75,20 @@ describe("history", () => {
     });
     await user.click(screen.getByRole("button", { name: "Copy" }));
     expect(app.services.History.Copy).toHaveBeenCalledWith(1);
-    expect(await screen.findByText("Copied.")).toBeTruthy();
+    // A check and "Copied" say it worked, instead of a message.
+    expect((await screen.findByRole("status")).textContent).toBe("Copied");
 
     await user.click(screen.getByRole("button", { name: /^More for the dictation/ }));
     await user.click(await screen.findByRole("menuitem", { name: "Details" }));
-    expect(screen.getByText("um Book the dentist")).toBeTruthy();
+    // What was said before cleanup, with the word it took out struck through.
+    expect(screen.getByText("um").tagName).toBe("S");
     expect(screen.getByText(/in Slack/)).toBeTruthy();
+
+    await user.click(screen.getByRole("button", { name: "Paste again" }));
+    expect(app.services.History.Paste).toHaveBeenCalledWith(1);
+    await user.click(screen.getByRole("button", { name: /^More for the dictation/ }));
+    await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
+    expect(app.services.History.Delete).toHaveBeenCalledWith(1);
   });
 
   it("says what was dictated today, and this week's numbers", async () => {
@@ -101,7 +109,9 @@ describe("history", () => {
       pricesUpdated: "2026-12-20",
     });
     await open("/");
-    expect(await screen.findByText("14 dictations today · 412 words")).toBeTruthy();
+    expect(
+      await screen.findByText("14 dictations today, 412 words. You saved 1 h 30 min of typing."),
+    ).toBeTruthy();
     expect(screen.getByText("3,104")).toBeTruthy();
     expect(screen.getByText("1 h 30 min")).toBeTruthy();
   });
@@ -134,7 +144,12 @@ describe("usage", () => {
     const user = await open("/usage");
     const week = await screen.findByRole("group", { name: /^Words per day/ });
     expect(within(week).getAllByRole("button")).toHaveLength(7);
-    expect(within(week).getByRole("button", { name: "Today: 412 words" })).toBeTruthy();
+    expect(
+      within(week).getByRole("button", { name: "Today, Wednesday, December 30: 412 words" }),
+    ).toBeTruthy();
+    expect(
+      within(week).getByRole("button", { name: "Tuesday, December 29: 10 words" }),
+    ).toBeTruthy();
 
     await user.click(screen.getByRole("tab", { name: "30 days" }));
     const month = await screen.findByRole("group", { name: /^Words per day/ });
@@ -200,7 +215,7 @@ describe("settings", () => {
   it("switches the mode and shows what it needs", async () => {
     const user = await open("/settings/transcription");
     await user.click(screen.getByRole("radio", { name: /^Claude/ }));
-    expect(await screen.findByLabelText("Anthropic key")).toBeTruthy();
+    expect(await screen.findByLabelText("Anthropic API key")).toBeTruthy();
     expect(await screen.findByRole("button", { name: "Download" })).toBeTruthy();
     expect(app.data.state.settings.mode).toBe(Mode.ModeClaude);
   });
@@ -209,7 +224,7 @@ describe("settings", () => {
     app.data.state.hasOpenaiKey = false;
     const user = await open("/settings/transcription");
     app.services.Settings.SaveKey.mockRejectedValueOnce(new Error("Couldn't reach OpenAI."));
-    await user.type(screen.getByLabelText("OpenAI key", { selector: "input" }), "sk-test");
+    await user.type(screen.getByLabelText("OpenAI API key", { selector: "input" }), "sk-test");
     await user.click(screen.getByRole("button", { name: "Save key" }));
     expect((await screen.findByRole("alert")).textContent).toBe("Couldn’t reach OpenAI.");
   });
@@ -267,7 +282,7 @@ describe("dictionary", () => {
     const user = await open("/dictionary");
     await user.click(await screen.findByRole("button", { name: "Edit Supabase" }));
     const row = within(within(screen.getByRole("main")).getByRole("listitem"));
-    await user.type(row.getByRole("textbox", { name: "Word or name" }), " Inc{Enter}");
+    await user.type(row.getByRole("textbox", { name: "Word" }), " Inc{Enter}");
     await waitFor(() => {
       expect(app.services.Vocabulary.SaveWord).toHaveBeenCalledWith({
         id: 1,
@@ -275,6 +290,42 @@ describe("dictionary", () => {
         soundsLike: "super base",
       });
     });
+  });
+});
+
+describe("dictionary and snippets", () => {
+  it("opens the form from the title's button and closes it with Esc", async () => {
+    const user = await open("/dictionary");
+    await screen.findByRole("button", { name: "Edit Supabase" });
+    expect(screen.queryByRole("form", { name: "Add word" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Add word" }));
+    const form = screen.getByRole("form", { name: "Add word" });
+    // The word is what's needed, so typing starts there.
+    expect(document.activeElement).toBe(within(form).getByRole("textbox", { name: "Word" }));
+    expect(within(form).getByRole("button", { name: "Add word" })).toHaveProperty("disabled", true);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("form", { name: "Add word" })).toBeNull();
+  });
+
+  it("adds a snippet and keeps the form open for the next", async () => {
+    const user = await open("/snippets");
+    await user.click(await screen.findByRole("button", { name: "Add snippet" }));
+    const form = screen.getByRole("form", { name: "Add snippet" });
+    await user.type(within(form).getByRole("textbox", { name: "You say" }), "my address");
+    await user.type(
+      within(form).getByRole("textbox", { name: "Voocl inserts" }),
+      "Lange Straße 12",
+    );
+    await user.click(within(form).getByRole("button", { name: "Add snippet" }));
+    await waitFor(() => {
+      expect(app.services.Vocabulary.SaveSnippet).toHaveBeenCalledWith({
+        id: 0,
+        trigger: "my address",
+        replacement: "Lange Straße 12",
+      });
+    });
+    const next = await screen.findByRole("form", { name: "Add snippet" });
+    expect(within(next).getByRole("textbox", { name: "You say" })).toHaveProperty("value", "");
   });
 });
 
@@ -300,7 +351,8 @@ describe("macOS", () => {
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(await screen.findByRole("button", { name: "Continue" }));
     expect(screen.getByText(/only with Accessibility/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+    // The bar keeps its shape: Continue stays, off until it's allowed.
+    expect(screen.getByRole("button", { name: "Continue" })).toHaveProperty("disabled", true);
 
     const answer = Promise.withResolvers<undefined>();
     app.services.Settings.AskAccessibility.mockReturnValueOnce(answer.promise);
@@ -313,7 +365,8 @@ describe("macOS", () => {
       app.emit("settings:changed");
     });
     answer.resolve(undefined);
-    expect(await screen.findByRole("button", { name: "Continue" })).toBeTruthy();
+    // Once it's allowed, the practice follows.
+    expect(await screen.findByText(/^Waiting for Ctrl/)).toBeTruthy();
     expect(screen.queryByText(/only with Accessibility/)).toBeNull();
   });
 
@@ -350,7 +403,7 @@ describe("desktop that manages shortcuts", () => {
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(await screen.findByRole("button", { name: "Continue" }));
     expect(screen.queryByText(/while you speak/)).toBeNull();
-    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Continue" })).toHaveProperty("disabled", true);
 
     const answer = Promise.withResolvers<undefined>();
     app.services.Settings.AskDesktop.mockReturnValueOnce(answer.promise);
@@ -439,7 +492,7 @@ describe("first-run setup", () => {
       app.data.state.hasOpenaiKey = true;
       return Promise.resolve();
     });
-    await user.type(screen.getByLabelText("OpenAI key", { selector: "input" }), "sk-test");
+    await user.type(screen.getByLabelText("OpenAI API key", { selector: "input" }), "sk-test");
     expect(next).toHaveProperty("disabled", false);
     await user.click(next);
     expect(app.services.Settings.SaveKey).toHaveBeenCalledWith("openai", "sk-test");
@@ -451,6 +504,44 @@ describe("first-run setup", () => {
       expect(app.runtime.Window.Close).toHaveBeenCalled();
     });
     expect(app.data.state.settings.onboardingDone).toBe(true);
+  });
+
+  it("keeps the same bar at the bottom of every step", async () => {
+    app.data.state.settings.onboardingDone = false;
+    const user = await open("/");
+    await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
+    const bar = () => within(screen.getByRole("contentinfo"));
+    expect(bar().getByRole("button", { name: "Continue" })).toHaveProperty("disabled", false);
+    await user.click(bar().getByRole("button", { name: "Continue" }));
+    await screen.findByRole("heading", { name: "Choose how Voocl writes" });
+    expect(bar().getByRole("button", { name: "Back" })).toBeTruthy();
+    await user.click(bar().getByRole("button", { name: "Continue" }));
+    await screen.findByRole("heading", { name: "Learn your shortcut" });
+    // Waiting for the keys: Continue is off and says why, Skip goes on.
+    const next = bar().getByRole("button", { name: "Continue" });
+    expect(next).toHaveProperty("disabled", true);
+    expect(next.getAttribute("aria-describedby")).toBeTruthy();
+    expect(document.getElementById(next.getAttribute("aria-describedby") ?? "")?.textContent).toBe(
+      "Press the shortcut to continue",
+    );
+    await user.click(bar().getByRole("button", { name: "Skip" }));
+    expect(bar().getByRole("button", { name: "Start using Voocl" })).toHaveProperty(
+      "disabled",
+      true,
+    );
+    expect(bar().getByRole("button", { name: "Skip for now" })).toBeTruthy();
+  });
+
+  it("goes on with Enter once it hears the user", async () => {
+    app.data.state.settings.onboardingDone = false;
+    app.services.Settings.MicrophoneLevel.mockResolvedValue(0.6);
+    const user = await open("/");
+    await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
+    expect(await screen.findByText("We hear you", {}, { timeout: 3000 })).toBeTruthy();
+    (document.activeElement as HTMLElement | null)?.blur();
+    await user.keyboard("{Enter}");
+    expect(await screen.findByRole("heading", { name: "Choose how Voocl writes" })).toBeTruthy();
+    app.services.Settings.MicrophoneLevel.mockImplementation(() => Promise.resolve(0));
   });
 
   it("goes back a step", async () => {
@@ -488,13 +579,13 @@ describe("first-run setup", () => {
     await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(await screen.findByRole("button", { name: "Continue" }));
-    expect(await screen.findByText(/^Use Ctrl.*Shift instead\?$/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Use Ctrl.*Shift$/ })).toBeTruthy();
-    // The choice is made in the practice, so the bar offers no Continue meanwhile.
-    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+    expect(await screen.findByText(/^You pressed Ctrl.*Shift$/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Keep Ctrl.*Shift$/ })).toBeTruthy();
+    // The choice is made in the practice; the bar keeps Continue, off meanwhile.
+    expect(screen.getByRole("button", { name: "Continue" })).toHaveProperty("disabled", true);
 
     app.services.Settings.CaptureShortcut.mockReturnValueOnce(pressed("Ctrl+Alt"));
-    await user.click(screen.getByRole("button", { name: /^Try Ctrl.*Alt again$/ }));
+    await user.click(screen.getByRole("button", { name: /^Use Ctrl.*Alt$/ }));
     expect(await screen.findByText(/That’s it/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Continue" })).toHaveProperty("disabled", false);
   });
@@ -510,7 +601,7 @@ describe("first-run setup", () => {
     await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(await screen.findByRole("button", { name: "Continue" }));
-    await user.click(await screen.findByRole("button", { name: /^Use Ctrl/ }));
+    await user.click(await screen.findByRole("button", { name: /^Keep Ctrl/ }));
     await waitFor(() => {
       expect(app.data.state.settings.shortcuts.pushToTalk).toEqual(["Ctrl+Shift"]);
     });
@@ -540,12 +631,14 @@ describe("first dictation", () => {
     act(() => {
       app.emit("history:changed");
     });
-    expect(await screen.findByText("Done in 0.8 s · 3 words")).toBeTruthy();
-    // What was said, with the word cleanup took out struck through, then the text.
+    expect(await screen.findByText("Done in 0.8 s, 3 words")).toBeTruthy();
+    // What was said, with the word cleanup took out struck through, once.
     expect(screen.getByText("um").tagName).toBe("S");
-    expect(screen.getByRole("blockquote").textContent).toBe("Move the call to Thursday");
     // The paste didn't reach the box here, so it shows the text from the history.
     expect(await screen.findByDisplayValue("Move the call to Thursday")).toBeTruthy();
+    // The clean text is the box's: the card doesn't show it a second time.
+    expect(screen.queryByRole("blockquote")).toBeNull();
+    expect(screen.getByText("Now try it in any app")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Start using Voocl" }));
     await waitFor(() => {
       expect(app.data.state.settings.onboardingDone).toBe(true);

@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { ModeStep } from "@/components/setup/mode-step";
-import { MicrophoneCheck } from "@/components/setup/microphone-check";
+import { MicrophoneStep } from "@/components/setup/microphone-check";
 import { ShortcutStep } from "@/components/setup/shortcut-step";
-import { StepFrame, type StepNav } from "@/components/setup/step-frame";
+import type { StepNav } from "@/components/setup/step-frame";
 import { Welcome } from "@/components/setup/welcome";
 import { TryIt } from "@/components/try-it";
-import { Button } from "@/components/ui/button";
 import { useSettings } from "@/hooks/use-settings";
 import { closeWindow } from "@/lib/close-window";
 import { reportError } from "@/lib/report-error";
@@ -38,16 +37,7 @@ export function OnboardingPage() {
 
   switch (step) {
     case 0:
-      return (
-        <StepFrame
-          nav={nav}
-          title="Say something"
-          intro="Check that Voocl hears you. Any sentence will do."
-          actions={<Button onClick={nav.onNext}>Continue</Button>}
-        >
-          <MicrophoneCheck />
-        </StepFrame>
-      );
+      return <MicrophoneStep nav={nav} />;
     case 1:
       return <ModeStep nav={nav} />;
     case 2:

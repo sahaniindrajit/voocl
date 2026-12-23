@@ -10,20 +10,22 @@ const days = Array.from({ length: 30 }, (_, i) => ({
 
 describe("chartBars", () => {
   it.each([
-    ["today", 7, true],
-    ["week", 7, false],
-    ["month", 30, false],
-    ["allTime", 30, false],
-  ] as const)("%s shows %i bars", (period, n, highlight) => {
+    ["today", 7],
+    ["week", 7],
+    ["month", 30],
+    ["allTime", 30],
+  ] as const)("%s shows %i bars, today in full", (period, n) => {
     const bars = chartBars(days, period);
     expect(bars).toHaveLength(n);
     expect(bars.at(-1)).toMatchObject({
       date: "2026-12-30",
       words: 290,
       label: "Today",
-      highlight,
+      name: "Today, Wednesday, December 30",
+      highlight: true,
     });
-    expect(bars.filter((b) => b.highlight)).toHaveLength(highlight ? 1 : 0);
+    expect(bars.filter((b) => b.highlight)).toHaveLength(1);
+    expect(bars.at(-2)?.name).toBe("Tuesday, December 29");
   });
 
   it("labels every day of a week and every 7th of a month", () => {

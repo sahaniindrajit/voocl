@@ -1,15 +1,16 @@
 import { cn } from "cn";
 
 /**
- * How large keys look: plain, waiting to be pressed (a slow glow), pressed
- * right (a green ring) or pressed, but other keys than expected (an amber ring).
+ * How large keys look: plain, waiting to be pressed (a slow pulse on their
+ * bottom edge), pressed right (a green edge and glow) or pressed, but other
+ * keys than expected (the same in amber).
  */
 export type KeysTone = "plain" | "waiting" | "done" | "other";
 
 type KeysProps = {
   /** A shortcut as Voocl shows it, such as "Ctrl + Alt". */
   shortcut: string;
-  /** sm in running text, md in a heading, lg as the thing to press. */
+  /** sm (21 px) in running text, md (24 px) in headings and instructions, lg (52 px) in the setup. */
   size?: "sm" | "md" | "lg";
   tone?: KeysTone;
   /** For small keys in secondary text: their letters take its color. */
@@ -19,9 +20,11 @@ type KeysProps = {
 
 const tones: Record<KeysTone, string> = {
   plain: "",
-  waiting: "animate-breathe",
-  done: "animate-pop outline-2 outline-offset-2 outline-ok",
-  other: "outline-2 outline-offset-2 outline-warn",
+  // A slow pulse on the bottom edge, as if the keys were about to be pressed.
+  waiting: "animate-press",
+  done: "animate-pop border-ok shadow-[inset_0_-2px_0_var(--ok),0_0_0_3px_color-mix(in_oklab,var(--ok)_18%,transparent)]",
+  other:
+    "border-warn shadow-[inset_0_-2px_0_var(--warn),0_0_0_3px_color-mix(in_oklab,var(--warn)_18%,transparent)]",
 };
 
 /** A shortcut drawn as keyboard keys. Of several, the first one. */
@@ -49,14 +52,14 @@ export function Keys({
             "inline-grid place-items-center border border-line bg-paper font-sans whitespace-nowrap",
             size === "sm" &&
               cn(
-                "h-5 min-w-5 rounded-[5px] px-1.5 text-[11.5px] leading-none font-medium shadow-[inset_0_-1px_0_var(--line)]",
+                "h-[21px] min-w-[21px] rounded-[5px] px-1.5 text-xs leading-none font-medium shadow-[inset_0_-1px_0_var(--line)]",
                 muted ? "text-pencil" : "text-ink",
               ),
             size === "md" &&
-              "h-7 min-w-7 rounded-sm px-2 text-sm leading-none font-semibold text-ink shadow-[inset_0_-1.5px_0_var(--line)]",
+              "h-6 min-w-6 rounded-sm px-1.5 text-sm leading-none font-semibold text-ink shadow-[inset_0_-1.5px_0_var(--line)]",
             size === "lg" &&
               cn(
-                "h-14 min-w-16 rounded-lg border-b-[3px] border-b-control px-5 text-lg font-semibold text-ink shadow-[inset_0_1px_0_var(--key-light)] transition-[outline-color] duration-200",
+                "h-13 min-w-14 rounded-lg border-edge px-4.5 text-lg font-semibold text-ink shadow-[inset_0_-2px_0_var(--edge)] transition-[border-color,box-shadow] duration-200",
                 tones[tone],
               ),
           )}

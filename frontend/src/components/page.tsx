@@ -13,14 +13,47 @@ type PageProps = {
 export function Page({ title, intro, tools, children }: PageProps) {
   return (
     <div className="mx-auto max-w-[50rem] px-10 pt-9 pb-14">
-      <header className="mb-8 flex items-end justify-between gap-6">
-        <div className="min-w-0">
-          <h1 className="text-xl font-semibold">{title}</h1>
-          {intro !== undefined && <p className="mt-1.5 max-w-[60ch] text-pencil">{intro}</p>}
-        </div>
-        {tools}
-      </header>
+      <PageHeader title={title} intro={intro} tools={tools} />
       {children}
+    </div>
+  );
+}
+
+/**
+ * The title of a page, 28 px, with its controls centered on the title's line
+ * and an optional sentence under both.
+ */
+export function PageHeader({ title, intro, tools }: Omit<PageProps, "children">) {
+  return (
+    <header className="mb-8">
+      <div className="flex min-h-[2.125rem] items-center justify-between gap-6">
+        <h1 className="min-w-0 text-xl font-semibold">{title}</h1>
+        {tools}
+      </div>
+      {intro !== undefined && <p className="mt-1 max-w-[60ch] text-pencil">{intro}</p>}
+    </header>
+  );
+}
+
+type SectionHeaderProps = {
+  title: ReactNode;
+  hint?: ReactNode;
+  tools?: ReactNode;
+  className?: string;
+};
+
+/**
+ * The title of a group, 17 px, with its actions centered on the title's line
+ * and an optional description under both.
+ */
+export function SectionHeader({ title, hint, tools, className = "" }: SectionHeaderProps) {
+  return (
+    <div className={`mb-3 ${className}`}>
+      <div className="flex min-h-8 items-center justify-between gap-4">
+        <h2 className="text-heading font-semibold tracking-[-0.01em]">{title}</h2>
+        {tools}
+      </div>
+      {hint !== undefined && <p className="max-w-[60ch] text-sm text-pencil">{hint}</p>}
     </div>
   );
 }
@@ -51,24 +84,18 @@ export function Section({
 }: SectionProps) {
   const name = label ?? (typeof title === "string" ? title : undefined);
   return (
-    <section aria-label={name} className={`mb-8 ${className}`}>
+    <section aria-label={name} className={`mb-10 ${className}`}>
       {(title !== undefined || tools !== undefined) && (
-        <div className="mb-2 flex min-h-8 items-end justify-between gap-4">
-          <div>
-            {title !== undefined && <h2 className="font-semibold">{title}</h2>}
-            {hint !== undefined && <p className="max-w-[60ch] text-sm text-pencil">{hint}</p>}
-          </div>
-          {tools}
-        </div>
+        <SectionHeader title={title} hint={hint} tools={tools} />
       )}
       {bare ? children : <div className="rounded-lg border border-rule bg-paper">{children}</div>}
     </section>
   );
 }
 
-/** A card that's chosen: a blue outline and a hint of blue. */
+/** A card that's chosen: a 1.5 px blue outline and a hint of blue. */
 export const chosenCard =
-  "border-leaf bg-[color-mix(in_oklab,var(--leaf)_4%,var(--paper))] shadow-[0_0_0_0.5px_var(--leaf)]";
+  "border-leaf bg-[color-mix(in_oklab,var(--leaf)_2.5%,var(--paper))] shadow-[0_0_0_0.5px_var(--leaf)]";
 
 /** Rows inside a Section: dividers between them, round hover fills at the ends. */
 export const rowStyle =

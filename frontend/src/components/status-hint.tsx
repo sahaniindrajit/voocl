@@ -9,35 +9,51 @@ import { Mode, useSettings } from "@/hooks/use-settings";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { modeNames } from "@/lib/names";
 
-type Status = { dot: string; text: string; fix?: string };
+type Status = {
+  dot: string;
+  text: string;
+  /** After the text, in pencil, such as the mode. */
+  detail?: string;
+  /** Where to fix what's missing. */
+  fix?: string;
+};
 
-/** Says whether Voocl is ready, what it's doing, or what it still needs. */
+/**
+ * Says whether Voocl is ready, what it's doing, or what it still needs: the
+ * state on the first line, how to start or where to fix it on the second.
+ */
 export function StatusHint() {
   const status = useStatus();
   const { pushToTalk } = useShortcuts();
-  const body = (
-    <>
+  const first = (
+    <span className="flex items-center gap-2 text-sm">
       <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${status.dot}`} />
-      <span className="min-w-0 flex-1 truncate">{status.text}</span>
-      {status.fix === undefined && pushToTalk !== "" && status.dot === "bg-ok" && (
-        <Keys shortcut={pushToTalk} />
-      )}
-    </>
+      <span className="truncate font-medium text-ink">{status.text}</span>
+      {status.detail !== undefined && <span className="text-pencil">{status.detail}</span>}
+    </span>
   );
-  // One surface for every state: only the dot and the words change, and amber
-  // tints it while something is missing.
-  const box = "flex h-11 items-center gap-2.5 rounded-lg pr-2 pl-3.5 text-sm";
+  const box = "block rounded-lg border px-3 py-2.5";
   return (
     <div aria-live="polite">
       {status.fix === undefined ? (
-        <p className={`${box} bg-ink/[0.045]`}>{body}</p>
+        <div className={`${box} border-transparent bg-ink/[0.045]`}>
+          {first}
+          {pushToTalk !== "" && (
+            <p className="mt-1 flex items-center gap-1.5 pl-4 text-xs text-pencil">
+              Hold <Keys shortcut={pushToTalk} muted />
+            </p>
+          )}
+        </div>
       ) : (
         <Link
           href={status.fix}
-          className={`${box} bg-warn/12 font-medium text-ink transition-colors hover:bg-warn/18`}
+          className={`${box} border-warn/30 bg-ink/[0.045] transition-colors hover:bg-ink/[0.07]`}
         >
-          {body}
-          <ChevronRight className="size-4 text-pencil" aria-hidden="true" />
+          {first}
+          <span className="mt-1 flex items-center gap-0.5 pl-4 text-xs font-medium text-warn">
+            Fix in Settings
+            <ChevronRight className="size-3.5" aria-hidden="true" />
+          </span>
         </Link>
       )}
     </div>
@@ -73,5 +89,5 @@ function useStatus(): Status {
   }
   if (pushToTalk === "")
     return { dot: warn, text: "No shortcut for dictating yet", fix: "/settings/shortcuts" };
-  return { dot: "bg-ok", text: `Ready · ${modeNames[settings.mode]}` };
+  return { dot: "bg-ok", text: "Ready", detail: modeNames[settings.mode] };
 }

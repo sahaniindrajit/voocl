@@ -29,12 +29,17 @@ export function Logo({ className }: { className?: string }) {
   );
 }
 
-/** The logo and the name, as they appear in the sidebar, About and the welcome. */
-export function Wordmark({ className }: { className?: string }) {
+/** The logo and the name, as they appear in the sidebar and the welcome. */
+export function Wordmark({ size = "sm" }: { size?: "sm" | "lg" }) {
   return (
-    <span className={`inline-flex items-center gap-2.5 ${className ?? ""}`}>
-      <Logo className="size-7" />
-      <span className="text-lg font-semibold tracking-[-0.015em]">Voocl</span>
+    <span className={`inline-flex items-center ${size === "lg" ? "gap-3" : "gap-2.5"}`}>
+      <Logo className={size === "lg" ? "size-9" : "size-6"} />
+      <Name className={size === "lg" ? "text-lg" : "text-heading"} />
     </span>
   );
+}
+
+/** The name, set the same everywhere next to the logo. */
+export function Name({ className = "" }: { className?: string }) {
+  return <span className={`font-semibold tracking-[-0.015em] ${className}`}>Voocl</span>;
 }

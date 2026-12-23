@@ -3,12 +3,11 @@ import { AccessibilityAccess } from "@/components/accessibility-access";
 import { DesktopAccess } from "@/components/desktop-access";
 import { Keys } from "@/components/keys";
 import { ShortcutPresets } from "@/components/settings/shortcut-presets";
-import { Button } from "@/components/ui/button";
 import { useDesktopAccess } from "@/hooks/use-desktop-access";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 
-/** The setup's shortcut step where the desktop or macOS decides. Continue is in the step's bar. */
-export function ShortcutsStep({ onSkip }: { onSkip: () => void }) {
+/** The setup's shortcut step where the desktop or macOS decides. Skip and Continue are in the step's bar. */
+export function ShortcutsStep() {
   const { desktop } = useDesktopAccess();
   const { pushToTalk, handsFree } = useShortcuts();
   return (
@@ -16,7 +15,7 @@ export function ShortcutsStep({ onSkip }: { onSkip: () => void }) {
       {pushToTalk !== "" && (
         <div className="mb-6 grid place-items-center rounded-lg border border-rule bg-paper px-6 py-8">
           <Keys shortcut={pushToTalk} size="lg" />
-          <p className="mt-4 text-pencil">
+          <p className="mt-5 text-pencil">
             Hold these keys while you speak, and let go when you’re done.
           </p>
         </div>
@@ -35,16 +34,8 @@ export function ShortcutsStep({ onSkip }: { onSkip: () => void }) {
           <ShortcutPresets label="Use a different shortcut" variant="text" />
         </div>
       )}
-      <DesktopAccess>
-        <Button variant="outline" onClick={onSkip}>
-          Skip
-        </Button>
-      </DesktopAccess>
-      <AccessibilityAccess>
-        <Button variant="outline" onClick={onSkip}>
-          Skip
-        </Button>
-      </AccessibilityAccess>
+      <DesktopAccess />
+      <AccessibilityAccess />
     </>
   );
 }

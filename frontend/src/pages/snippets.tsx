@@ -12,12 +12,12 @@ export function SnippetsPage() {
         saidPlaceholder: "Such as “my address”",
         writtenPlaceholder: "The text to insert",
         multiline: true,
-        writtenFirst: false,
+        quoted: true,
         required: ["said", "written"],
-        requiredHint: "Type what you say and the text to insert first.",
+        requiredHint: "Type what you say and the text to insert first",
         add: "Add snippet",
       }}
-      none="No snippets yet."
+      none="No snippets yet. Add an address, a link or a reply you send often."
       vocabulary={useVocabulary(snippets)}
     />
   );

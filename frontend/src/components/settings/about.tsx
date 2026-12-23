@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Wordmark } from "@/components/mark";
+import { Logo, Name } from "@/components/mark";
 import { Section } from "@/components/page";
 import { Setting } from "@/components/settings/setting";
 import { Button } from "@/components/ui/button";
@@ -14,16 +14,20 @@ const repository = "https://github.com/sahaniindrajit/voocl";
 export function About() {
   return (
     <>
-      <div className="mb-6">
-        <Wordmark />
+      <div className="mb-8 flex items-center gap-4">
+        <Logo className="size-16" />
+        <div>
+          <Name className="block text-lg" />
+          <p className="text-sm text-pencil tabular-nums">
+            <VersionName />
+          </p>
+        </div>
       </div>
       <Section label="About Voocl">
-        <Setting name="Version" hint={<VersionHint />}>
-          <UpdateButton />
-        </Setting>
+        <UpdateSetting />
         <Setting
           name="Privacy"
-          hint="Audio and text go only to the provider you choose. History stays here."
+          hint="Audio and text go only to the provider you choose. History stays here"
         >
           <Button
             variant="outline"
@@ -34,7 +38,7 @@ export function About() {
             Read more
           </Button>
         </Setting>
-        <Setting name="Source" hint="Free software under the GPL-3.0.">
+        <Setting name="Source" hint="Free software under the GPL-3.0">
           <div className="flex gap-2">
             <Button
               variant="outline"
@@ -63,15 +67,19 @@ export function About() {
   );
 }
 
-function VersionHint() {
+function VersionName() {
   const version = useVersion();
+  return version === undefined || version === "dev" ? "A local build" : `Version ${version}`;
+}
+
+/** Only while a new version is ready: what it is, and a button to install it. */
+function UpdateSetting() {
   const update = useUpdate();
-  const name = version === undefined || version === "dev" ? "A local build" : `Voocl ${version}`;
-  if (update.version === "") return <span className="tabular-nums">{name}</span>;
+  if (update.version === "") return null;
   return (
-    <span className="tabular-nums">
-      {name}. Voocl {update.version} is ready to install.
-    </span>
+    <Setting name="Update" hint={`Voocl ${update.version} is ready to install`}>
+      <UpdateButton />
+    </Setting>
   );
 }
 

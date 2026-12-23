@@ -1,7 +1,6 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { ModePicker } from "@/components/settings/mode-picker";
 import { type StepNav, StepFrame } from "@/components/setup/step-frame";
-import { Button } from "@/components/ui/button";
 import { ModelState, useModel } from "@/hooks/use-model";
 import { Account, Mode, useSettings } from "@/hooks/use-settings";
 import { messageOf } from "@/lib/report-error";
@@ -15,7 +14,6 @@ export function ModeStep({ nav }: { nav: StepNav }) {
   const [draft, setDraft] = useState({ mode: settings.mode, key: "" });
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
-  const noteId = useId();
   useAutoDownload(settings.mode);
 
   const account =
@@ -47,7 +45,7 @@ export function ModeStep({ nav }: { nav: StepNav }) {
 
   // The chosen card shows the download, so the bar doesn't repeat it.
   let note = "";
-  if (needsKey && key === "") note = "Paste your key to continue.";
+  if (needsKey && key === "") note = "Paste your key to continue";
   else if (saving) note = "Checking your key…";
 
   return (
@@ -56,16 +54,11 @@ export function ModeStep({ nav }: { nav: StepNav }) {
       title="Choose how Voocl writes"
       intro="Fast in the cloud, or private on this computer. You can switch later."
       note={note}
-      noteId={noteId}
-      actions={
-        <Button
-          onClick={next}
-          disabled={(needsKey && key === "") || saving}
-          aria-describedby={noteId}
-        >
-          Continue
-        </Button>
-      }
+      primary={{
+        label: "Continue",
+        onClick: next,
+        disabled: (needsKey && key === "") || saving,
+      }}
     >
       <ModePicker
         keyDraft={{

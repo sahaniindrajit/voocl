@@ -1,28 +1,32 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { type KeyboardEvent, type SyntheticEvent, useId, useState } from "react";
-import { rowStyle } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Entry } from "@/hooks/use-vocabulary";
 import { messageOf } from "@/lib/report-error";
-import { type Field, order, type VocabularyLabels } from "@/lib/vocabulary";
+import type { Field, VocabularyLabels } from "@/lib/vocabulary";
 
 /** The ids of the column headings, which name the fields. */
 export type ColumnIds = Record<Field, string>;
 
 /**
- * The columns of every line, the headings and the form alike: the first field,
- * an arrow, the second field, and the buttons. Text in a line starts where
- * the text in a field does.
+ * The columns of the list: an edge, what's said, the arrow, what's written,
+ * the actions and an edge. Lines take them over as a subgrid, so the columns
+ * line up in the headings, the form and every line.
  */
-export const columns = "grid grid-cols-[minmax(0,1fr)_2rem_minmax(0,1.3fr)_7.5rem] gap-x-2";
+export const columns = "grid grid-cols-[4px_minmax(0,1fr)_24px_minmax(0,1.3fr)_auto_4px] gap-x-3";
+
+/** A line of the list, in the list's columns. */
+export const line = "col-span-full grid grid-cols-subgrid";
 
 /** The arrow from what's said to what's written. */
-export function Arrow({ labels, className }: { labels: VocabularyLabels; className: string }) {
-  const Icon = labels.writtenFirst ? ArrowLeft : ArrowRight;
+export function Arrow({ className = "" }: { className?: string }) {
   return (
-    <Icon className={`size-4 justify-self-center text-pencil ${className}`} aria-hidden="true" />
+    <ArrowRight
+      className={`col-start-3 size-4 justify-self-center text-pencil ${className}`}
+      aria-hidden="true"
+    />
   );
 }
 
@@ -30,10 +34,8 @@ type VocabularyFormProps = {
   entry: Entry;
   labels: VocabularyLabels;
   columnIds: ColumnIds;
-  focus: boolean;
   onSave: (entry: Entry) => Promise<void>;
-  /** Only for existing entries. */
-  onCancel?: () => void;
+  onCancel: () => void;
 };
 
 /** Adds or changes a line of the dictionary or the snippets, in the list's columns. */
@@ -41,7 +43,6 @@ export function VocabularyForm({
   entry,
   labels,
   columnIds,
-  focus,
   onSave,
   onCancel,
 }: VocabularyFormProps) {
@@ -49,7 +50,9 @@ export function VocabularyForm({
   const [values, setValues] = useState({ said: entry.said, written: entry.written });
   const [error, setError] = useState<string>();
   const missing = labels.required.some((f) => values[f].trim() === "");
-  const editing = onCancel !== undefined;
+  const editing = entry.id !== 0;
+  // The field to start in: the first one that's needed.
+  const start = labels.required[0] ?? "said";
 
   const save = () => {
     if (missing) return;
@@ -63,17 +66,18 @@ export function VocabularyForm({
     save();
   };
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === "Escape") onCancel?.();
+    if (e.key === "Escape") onCancel();
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) save();
   };
-  const field = (name: Field, first: boolean) => {
+  const field = (name: Field) => {
     const props = {
       value: values[name],
       placeholder: name === "said" ? labels.saidPlaceholder : labels.writtenPlaceholder,
       "aria-labelledby": columnIds[name],
       "aria-invalid": error !== undefined,
       "aria-describedby": `${id}-error`,
-      autoFocus: first && focus,
+      autoFocus: name === start,
+      className: name === "said" ? "col-start-2" : "col-start-4",
       onChange: (e: { target: { value: string } }) => {
         setValues({ ...values, [name]: e.target.value });
       },
@@ -84,49 +88,35 @@ export function VocabularyForm({
       <Input key={name} {...props} />
     );
   };
-  const [first, second] = order(labels);
-  const button = (
-    <Button
-      type="submit"
-      className="w-full px-3"
-      disabled={missing}
-      aria-describedby={`${id}-hint`}
-    >
-      {editing ? "Save" : labels.add}
-    </Button>
-  );
 
   return (
     <form
       onSubmit={submit}
       onKeyDown={onKeyDown}
-      className={`${rowStyle} py-3 pr-3 pl-4 ${editing ? "bg-leaf/[0.04]" : "bg-wash/60"}`}
+      aria-label={editing ? `Change ${entry.written}` : labels.add}
+      className={`${line} items-start gap-y-3 bg-leaf/[0.035] py-3`}
     >
-      <div className={`${columns} items-start`}>
-        {field(first, true)}
-        <Arrow labels={labels} className="mt-2.5" />
-        {field(second, false)}
-        {editing ? (
-          <div className="col-start-4 flex flex-col gap-1.5">
-            {button}
-            <Button variant="ghost" className="h-8 w-full" onClick={onCancel}>
-              Cancel
-            </Button>
-          </div>
-        ) : (
-          button
-        )}
-      </div>
-      <span id={`${id}-hint`} className="sr-only">
-        {missing ? labels.requiredHint : ""}
-      </span>
+      {field("said")}
+      <Arrow className="mt-2.5" />
+      {field("written")}
       <p
         id={`${id}-error`}
         role="alert"
-        className="mt-1.5 px-[13px] text-sm text-live empty:hidden"
+        className="col-span-3 col-start-2 text-sm text-live empty:hidden"
       >
         {error}
       </p>
+      <div className="col-span-3 col-start-2 flex items-center justify-end gap-2">
+        <span id={`${id}-hint`} className="mr-auto text-sm text-pencil">
+          {missing ? labels.requiredHint : ""}
+        </span>
+        <Button variant="ghost" className="h-9 text-base" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={missing} aria-describedby={`${id}-hint`}>
+          {editing ? "Save" : labels.add}
+        </Button>
+      </div>
     </form>
   );
 }
