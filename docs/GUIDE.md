@@ -128,7 +128,7 @@ In Local mode, Clean and Formal both remove filler words like "um" and "uh", wor
 | Copy the last dictation | Not set |
 | Cancel | `Esc` |
 
-Change them in **Settings**. Extra mouse buttons work too, and push-to-talk and hands-free can have more than one shortcut. Coming from Wispr Flow? Choose **Use Wispr Flow's shortcuts**.
+Change them in **Settings → Shortcuts**: click a shortcut and press the new keys. Extra mouse buttons work too, and push-to-talk and hands-free can have more than one shortcut. Used to holding Ctrl and the Windows key? Choose it under **Presets** in Settings, Shortcuts.
 
 ### On Wayland
 

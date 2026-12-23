@@ -16,7 +16,7 @@ function AlertDialogContent({
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 w-[24rem] -translate-1/2 rounded-2xl border border-line bg-paper p-6 shadow-2xl shadow-black/25",
+          "fixed top-1/2 left-1/2 z-50 w-[24rem] -translate-1/2 rounded-xl border border-line bg-paper p-6 shadow-2xl shadow-black/25",
           className,
         )}
         {...props}
@@ -26,13 +26,13 @@ function AlertDialogContent({
 }
 
 function AlertDialogTitle(props: React.ComponentProps<typeof AlertDialogPrimitive.Title>) {
-  return <AlertDialogPrimitive.Title className="font-semibold" {...props} />;
+  return <AlertDialogPrimitive.Title className="text-base font-semibold" {...props} />;
 }
 
 function AlertDialogDescription(
   props: React.ComponentProps<typeof AlertDialogPrimitive.Description>,
 ) {
-  return <AlertDialogPrimitive.Description className="mt-1 text-pencil" {...props} />;
+  return <AlertDialogPrimitive.Description className="mt-1.5 text-pencil" {...props} />;
 }
 
 function AlertDialogAction(props: React.ComponentProps<typeof AlertDialogPrimitive.Action>) {

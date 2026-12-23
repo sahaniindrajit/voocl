@@ -7,13 +7,14 @@ export function SnippetsPage() {
       title="Snippets"
       intro="Say a few words, get a longer text. Good for addresses, links and replies you send often."
       labels={{
-        said: "When you say",
-        saidPlaceholder: "When you say",
-        written: "Voocl writes",
-        writtenPlaceholder: "Voocl writes",
+        said: "You say",
+        written: "Voocl inserts",
+        saidPlaceholder: "Such as “my address”",
+        writtenPlaceholder: "The text to insert",
         multiline: true,
         add: "Add snippet",
       }}
+      none="No snippets yet."
       vocabulary={useVocabulary(snippets)}
     />
   );

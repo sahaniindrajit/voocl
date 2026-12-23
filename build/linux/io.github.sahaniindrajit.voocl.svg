@@ -1,11 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-<g fill="#3a5bd9"><rect x="0" y="0" width="256" height="256" rx="71.68"/></g>
-<g fill="#f3f4f6">
-<rect x="64.64" y="107.84" width="20.16" height="40.32" rx="10.08"/>
-<rect x="94.88" y="81.92" width="20.16" height="92.16" rx="10.08"/>
-<rect x="125.12" y="99.2" width="20.16" height="57.6" rx="10.08"/>
-<rect x="164" y="67.52" width="17.28" height="120.96" rx="8.64"/>
-<rect x="149.6" y="67.52" width="46.08" height="17.28" rx="8.64"/>
-<rect x="149.6" y="171.2" width="46.08" height="17.28" rx="8.64"/>
+<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b7cff"/><stop offset="1" stop-color="#3149d8"/></linearGradient><clipPath id="c"><rect x="0" y="0" width="256" height="256" rx="58.88"/></clipPath></defs>
+<g fill="url(#t)"><rect x="0" y="0" width="256" height="256" rx="58.88"/></g>
+<path clip-path="url(#c)" fill="#fff" fill-opacity="0.15" fill-rule="evenodd" d="M0 0H256V256H0ZM58.88 2.6667H197.12A58.88 58.88 0 0 1 256 61.547V199.79A58.88 58.88 0 0 1 197.12 258.67H58.88A58.88 58.88 0 0 1 0 199.79V61.547A58.88 58.88 0 0 1 58.88 2.6667Z"/>
+<g fill="#ffffff">
+<rect x="59.947" y="106.35" width="18.56" height="43.307" rx="9.28"/>
+<rect x="90.88" y="90.88" width="18.56" height="74.24" rx="9.28"/>
+<rect x="121.81" y="78.507" width="18.56" height="98.987" rx="9.28"/>
+<rect x="162.03" y="63.04" width="18.56" height="129.92" rx="9.28"/>
+<rect x="149.65" y="63.04" width="43.307" height="18.56" rx="9.28"/>
+<rect x="149.65" y="174.4" width="43.307" height="18.56" rx="9.28"/>
 </g>
 </svg>

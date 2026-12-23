@@ -9,11 +9,11 @@ export function UpdateNotice() {
   const [restarting, setRestarting] = useState(false);
   if (version === "") return null;
   return (
-    <div className="rounded-xl bg-leaf/12 px-3 py-2.5 text-sm">
-      <p className="font-medium">Voocl {version} is ready.</p>
+    <div className="rounded-lg bg-leaf/10 px-3 py-2.5 text-sm">
+      <p className="font-semibold">Voocl {version} is ready</p>
       <Button
-        variant="quiet"
-        className="h-auto text-sm"
+        variant="ghost"
+        className="-mx-2 mt-0.5 text-link hover:bg-leaf/10 hover:text-link"
         disabled={restarting}
         onClick={() => {
           setRestarting(true);

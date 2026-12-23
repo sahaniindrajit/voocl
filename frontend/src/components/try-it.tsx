@@ -1,28 +1,29 @@
-import { Check } from "lucide-react";
+import { Check, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { Keys } from "@/components/keys";
+import { Button } from "@/components/ui/button";
 import { useCountsInstalls } from "@/hooks/use-counts-installs";
+import { useHistory } from "@/hooks/use-history";
 import { ModelState, useModel } from "@/hooks/use-model";
 import { SessionState, useSessionState } from "@/hooks/use-session-state";
 import { Mode, useSettings } from "@/hooks/use-settings";
 import { useShortcuts } from "@/hooks/use-shortcuts";
-import { megabytes } from "@/lib/format";
-import { Button } from "@/components/ui/button";
+import { count, megabytes } from "@/lib/format";
 import { reportError } from "@/lib/report-error";
 
 /** Things to say, each showing something Voocl does. */
 const ideas = [
   {
     say: "Um, can we move the call to Tuesday, no wait, Thursday?",
-    shows: "Filler words and slips disappear",
+    shows: "Filler words and slips disappear.",
   },
   {
     say: "Remind me to send the report on Friday and to book a table for four.",
-    shows: "Punctuation, without saying it",
+    shows: "Punctuation comes without saying it.",
   },
   {
     say: "Hey Sam, thanks for your help today. The new design looks great.",
-    shows: "A whole message, ready to send",
+    shows: "A whole message, ready to send.",
   },
 ];
 
@@ -34,21 +35,20 @@ export function TryIt({ onFinish }: { onFinish: () => void }) {
   const { status } = useModel();
   const state = useSessionState();
   const [text, setText] = useState("");
+  const [idea, setIdea] = useState(0);
+  const first = useFirstDictation();
   const ready = settings.mode === Mode.ModeOpenAI || status?.state === ModelState.StateReady;
   const listening = state === SessionState.StateRecording;
   const writing = !listening && state !== SessionState.StateIdle;
+  const shown = ideas[idea % ideas.length] ?? ideas[0];
 
   let hint = <>{"\u00a0"}</>; // until the model's status is known
   if (pushToTalk === "") {
     hint = <>Voocl has no shortcut yet. You can finish and add one in Settings.</>;
-  } else if (listening) {
-    hint = <>Listening… let go when you’re done.</>;
-  } else if (writing) {
-    hint = <>Writing…</>;
   } else if (ready) {
     hint = (
       <>
-        Click into the box, hold <Keys shortcut={pushToTalk} /> and read one of these out loud.
+        Hold <Keys shortcut={pushToTalk} /> and read it out loud, then let go.
       </>
     );
   } else if (status !== undefined) {
@@ -62,19 +62,30 @@ export function TryIt({ onFinish }: { onFinish: () => void }) {
 
   return (
     <div>
-      <ul className="mb-5 grid gap-2">
-        {ideas.map(({ say, shows }) => (
-          <li key={say} className="rounded-xl border border-rule px-4 py-3">
-            <p className="font-medium">“{say}”</p>
-            <p className="mt-0.5 text-sm text-pencil">{shows}</p>
-          </li>
-        ))}
-      </ul>
-      <p aria-live="polite" className="mb-2 text-sm text-pencil">
+      <figure className="rounded-lg bg-wash px-5 pt-4 pb-3">
+        <figcaption className="flex items-center justify-between text-sm text-pencil">
+          Read this aloud
+          <Button
+            variant="ghost"
+            className="-mr-2"
+            onClick={() => {
+              setIdea(idea + 1);
+            }}
+          >
+            <RefreshCw />
+            Try another
+          </Button>
+        </figcaption>
+        <blockquote className="mt-1 text-lg font-semibold tracking-[-0.01em]">
+          “{shown?.say}”
+        </blockquote>
+        <p className="mt-1 text-sm text-pencil">{shown?.shows}</p>
+      </figure>
+      <p aria-live="polite" className="mt-5 mb-2 text-sm text-pencil">
         {hint}
       </p>
       <div
-        className={`rounded-xl border bg-paper transition-colors focus-within:border-leaf focus-within:ring-3 focus-within:ring-leaf/20 ${listening ? "border-live/70" : "border-line"}`}
+        className={`relative rounded-lg border bg-paper transition-[border-color,box-shadow] focus-within:border-leaf/70 focus-within:ring-1 focus-within:ring-leaf/40 ${listening ? "border-live/70" : "border-control"}`}
       >
         <textarea
           autoFocus
@@ -85,25 +96,46 @@ export function TryIt({ onFinish }: { onFinish: () => void }) {
           onChange={(e) => {
             setText(e.target.value);
           }}
-          className="block w-full resize-none bg-transparent px-4 py-3 text-base outline-none select-text placeholder:text-pencil/70"
+          className="block w-full resize-none bg-transparent px-4 py-3 text-base outline-none select-text placeholder:text-pencil"
         />
+        {(listening || writing) && (
+          <p className="pointer-events-none absolute right-3 bottom-2.5 flex items-center gap-2 text-sm font-medium text-pencil">
+            <span
+              className={`size-2 rounded-full ${listening ? "animate-pulse bg-live" : "animate-pulse bg-leaf"}`}
+            />
+            {listening ? "Listening…" : "Writing…"}
+          </p>
+        )}
       </div>
-      <div className="mt-6 flex items-center gap-4">
-        <Button onClick={onFinish}>Finish</Button>
-        <span className="flex items-center gap-1.5 text-sm text-pencil">
-          {text !== "" && <Check className="size-4 text-leaf" aria-hidden="true" />}
-          {text === ""
-            ? "Voocl keeps running next to the clock."
-            : "That’s it. Voocl keeps running next to the clock."}
-        </span>
+      <div className="mt-8 flex min-h-11 items-center gap-4">
+        {first === undefined ? (
+          <>
+            <Button variant="ghost" className="h-9 text-base" onClick={onFinish}>
+              Skip for now
+            </Button>
+            <span className="text-sm text-pencil">Voocl keeps running next to the clock.</span>
+          </>
+        ) : (
+          <>
+            <Button size="lg" onClick={onFinish}>
+              Start using Voocl
+            </Button>
+            <p className="flex animate-pop items-center gap-2 text-sm font-medium text-ok">
+              <span className="grid size-5 place-items-center rounded-full bg-ok text-paper">
+                <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
+              </span>
+              {count(first.words, "word")} in {(first.latencyMs / 1000).toFixed(1)} s
+            </p>
+          </>
+        )}
       </div>
       {countsInstalls && settings.telemetry && (
-        <p className="mt-6 text-sm text-pencil">
+        <p className="mt-8 max-w-[60ch] text-sm text-pencil">
           Once a day, Voocl tells its makers that it’s in use: a random ID, its version and your
           operating system. Nothing else.{" "}
           <Button
-            variant="quiet"
-            className="h-auto text-sm"
+            variant="ghost"
+            className="-my-1 h-7 px-1.5 text-ink"
             onClick={() => {
               update({ telemetry: false }).catch(reportError);
             }}
@@ -114,4 +146,11 @@ export function TryIt({ onFinish }: { onFinish: () => void }) {
       )}
     </div>
   );
+}
+
+/** The first dictation since this step opened, once there is one. */
+function useFirstDictation() {
+  const [since] = useState(() => Date.now());
+  const { entries } = useHistory("");
+  return entries?.findLast((entry) => entry.createdAt >= since);
 }

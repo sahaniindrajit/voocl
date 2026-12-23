@@ -8,7 +8,7 @@ import {
   Type,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Logo } from "@/components/mark";
 import { StatusHint } from "@/components/status-hint";
 import { UpdateNotice } from "@/components/update-notice";
@@ -25,25 +25,25 @@ const pages: [string, string, LucideIcon][] = [
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-full bg-canvas">
-      <nav className="flex w-56 shrink-0 flex-col px-3 pt-4 pb-3">
-        <div className="mb-6 flex items-center gap-2.5 px-2.5">
+      <nav aria-label="Pages" className="flex w-60 shrink-0 flex-col px-3 pt-4 pb-3">
+        <div className="mb-5 flex h-9 items-center gap-2.5 px-2">
           <Logo className="size-7" />
-          <span className="text-lg font-bold tracking-tight">Voocl</span>
+          <span className="text-[17px] font-[650] tracking-[-0.01em]">Voocl</span>
         </div>
-        <ul className="space-y-0.5">
+        <ul className="space-y-px">
           {pages.map(([path, label, icon]) => (
             <li key={path}>
               <NavLink path={path} label={label} icon={icon} />
             </li>
           ))}
         </ul>
-        <div className="mt-auto space-y-3">
+        <div className="mt-auto space-y-2">
           <UpdateNotice />
           <StatusHint />
           <NavLink path="/settings" label="Settings" icon={Settings} />
         </div>
       </nav>
-      <main className="my-2 mr-2 min-w-0 flex-1 overflow-y-auto rounded-2xl border border-rule bg-paper">
+      <main className="my-2 mr-2 min-w-0 flex-1 overflow-y-auto rounded-xl border border-rule bg-paper shadow-lift">
         {children}
       </main>
     </div>
@@ -51,18 +51,23 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 function NavLink({ path, label, icon: Icon }: { path: string; label: string; icon: LucideIcon }) {
+  const [location] = useLocation();
+  const active = path === "/" ? location === "/" : location.startsWith(path);
   return (
     <Link
       href={path}
-      className={(active) =>
-        `flex h-9 items-center gap-3 rounded-lg px-2.5 font-medium transition-colors ${
-          active
-            ? "bg-paper text-ink shadow-xs ring-1 ring-rule"
-            : "text-pencil hover:bg-wash hover:text-ink"
-        }`
-      }
+      aria-current={active ? "page" : undefined}
+      className={`flex h-9 items-center gap-3 rounded-md px-2.5 transition-colors ${
+        active
+          ? "bg-ink/[0.07] font-semibold text-ink"
+          : "text-pencil hover:bg-ink/[0.04] hover:text-ink"
+      }`}
     >
-      <Icon className="size-[1.125rem]" strokeWidth={1.75} aria-hidden="true" />
+      <Icon
+        className={`size-[1.125rem] ${active ? "text-leaf" : ""}`}
+        strokeWidth={active ? 2 : 1.75}
+        aria-hidden="true"
+      />
       {label}
     </Link>
   );

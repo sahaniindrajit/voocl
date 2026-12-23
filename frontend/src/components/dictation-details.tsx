@@ -1,3 +1,4 @@
+import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { type Dictation, historyActions } from "@/hooks/use-history";
 import { Style } from "@/hooks/use-settings";
@@ -10,10 +11,10 @@ export function DictationDetails({ entry }: { entry: Dictation }) {
   const cleaned = entry.cleanupModel !== "";
   const edit = entry.style === Style.StyleEdit;
   return (
-    <div className="mt-3 mb-1 space-y-2 rounded-lg bg-wash px-3.5 py-3 text-sm text-pencil">
+    <div className="mt-3 mb-1 rounded-md bg-wash px-4 py-3 text-sm text-pencil">
       {entry.raw !== entry.text && (
-        <p className="whitespace-pre-wrap select-text">
-          <span className="font-semibold">{edit ? "You asked:" : "Before cleanup:"}</span>{" "}
+        <p className="mb-2 whitespace-pre-wrap text-ink select-text">
+          <span className="font-semibold">{edit ? "You asked: " : "Before cleanup: "}</span>
           {entry.raw}
         </p>
       )}
@@ -24,18 +25,22 @@ export function DictationDetails({ entry }: { entry: Dictation }) {
         {cleaned && !edit ? `, ${styleNames[entry.style]} style` : ""}. Estimated cost{" "}
         {cost(entry.costUsd)}.
       </p>
-      <p className="select-text">
-        {entry.transcribeModel}
-        {cleaned ? `, ${entry.cleanupModel}` : ""}
-      </p>
-      <Button
-        variant="quiet"
-        onClick={() => {
-          historyActions.remove(entry.id).catch(reportError);
-        }}
-      >
-        Delete from history
-      </Button>
+      <div className="mt-2 flex items-center justify-between gap-4">
+        <p className="min-w-0 truncate select-text">
+          {entry.transcribeModel}
+          {cleaned ? `, ${entry.cleanupModel}` : ""}
+        </p>
+        <Button
+          variant="ghost"
+          className="-mr-2 hover:bg-live/10 hover:text-live"
+          onClick={() => {
+            historyActions.remove(entry.id).catch(reportError);
+          }}
+        >
+          <Trash2 />
+          Delete from history
+        </Button>
+      </div>
     </div>
   );
 }

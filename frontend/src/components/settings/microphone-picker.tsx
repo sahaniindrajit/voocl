@@ -8,64 +8,70 @@ import { reportError } from "@/lib/report-error";
 
 const systemDefault = "default";
 
-type MicrophonePickerProps = {
-  /** Show the level right away, without a button. */
-  alwaysTest?: boolean;
-};
-
-/** Chooses a microphone and shows whether it hears anything. */
-export function MicrophonePicker({ alwaysTest = false }: MicrophonePickerProps) {
+/** Chooses a microphone. System default names the one it stands for. */
+export function MicrophoneSelect({ className }: { className?: string }) {
   const { settings, update } = useSettings();
-  const { microphones, error: listError } = useMicrophones();
-  const [testing, setTesting] = useState(alwaysTest);
-  const { level, error: testError } = useMicrophoneLevel(settings.microphoneId, testing);
+  const { microphones } = useMicrophones();
   const missing =
     settings.microphoneId !== "" &&
     microphones !== undefined &&
     !microphones.some((m) => m.id === settings.microphoneId);
+  const current = microphones?.find((m) => m.default)?.name;
+
+  return (
+    <Select
+      value={settings.microphoneId === "" ? systemDefault : settings.microphoneId}
+      onValueChange={(id) => {
+        update({ microphoneId: id === systemDefault ? "" : id }).catch(reportError);
+      }}
+    >
+      <SelectTrigger aria-label="Microphone" className={className} />
+      <SelectContent>
+        <SelectItem value={systemDefault}>
+          System default
+          {current !== undefined && <span className="font-normal text-pencil"> · {current}</span>}
+        </SelectItem>
+        {missing && (
+          <SelectItem value={settings.microphoneId}>Not connected, using default</SelectItem>
+        )}
+        {microphones?.map((m) => (
+          <SelectItem key={m.id} value={m.id}>
+            {m.name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+/** Chooses a microphone, and tests whether it hears anything. */
+export function MicrophonePicker() {
+  const { settings } = useSettings();
+  const { error: listError } = useMicrophones();
+  const [testing, setTesting] = useState(false);
+  const { level, error: testError } = useMicrophoneLevel(settings.microphoneId, testing);
   const error = listError ?? testError;
 
   return (
     <div>
-      <div className="flex items-end gap-4">
-        <Select
-          value={settings.microphoneId === "" ? systemDefault : settings.microphoneId}
-          onValueChange={(id) => {
-            update({ microphoneId: id === systemDefault ? "" : id }).catch(reportError);
+      <div className="flex items-center gap-2">
+        <MicrophoneSelect className="max-w-[26rem]" />
+        <Button
+          variant="outline"
+          onClick={() => {
+            setTesting(!testing);
           }}
         >
-          <SelectTrigger aria-label="Microphone" />
-          <SelectContent>
-            <SelectItem value={systemDefault}>System default</SelectItem>
-            {missing && (
-              <SelectItem value={settings.microphoneId}>Not connected, using default</SelectItem>
-            )}
-            {microphones?.map((m) => (
-              <SelectItem key={m.id} value={m.id}>
-                {m.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {!alwaysTest && (
-          <Button
-            variant="outline"
-            onClick={() => {
-              setTesting(!testing);
-            }}
-          >
-            {testing ? "Stop test" : "Test"}
-          </Button>
+          {testing ? "Stop test" : "Test"}
+        </Button>
+        {testing && error === undefined && (
+          <span className="ml-2">
+            <LevelMeter level={level} />
+          </span>
         )}
       </div>
-      {testing && error === undefined && (
-        <div className="mt-3 flex items-center gap-3 text-sm text-pencil">
-          <LevelMeter level={level} />
-          Say something. The bars should move.
-        </div>
-      )}
       {error !== undefined && (
-        <p role="alert" className="mt-1 text-sm text-live">
+        <p role="alert" className="mt-1.5 text-sm text-live">
           {error}
         </p>
       )}

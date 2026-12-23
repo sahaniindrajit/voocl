@@ -61,7 +61,7 @@ afterEach(cleanup);
 describe("history", () => {
   it("shows new dictations, searches, and copies", async () => {
     const user = await open("/");
-    expect(await screen.findByText(/and speak in any app/)).toBeTruthy();
+    expect(await screen.findByText(/in any app and start talking/)).toBeTruthy();
 
     app.data.history = [dictation(2, "Move the launch"), dictation(1, "Book the dentist")];
     act(() => {
@@ -80,6 +80,28 @@ describe("history", () => {
     await user.click(screen.getByRole("button", { name: "More" }));
     expect(screen.getByText("um Book the dentist")).toBeTruthy();
     expect(screen.getByText(/in Slack/)).toBeTruthy();
+  });
+
+  it("says what was dictated today, and this week's numbers", async () => {
+    const totals = (dictations: number, words: number) => ({
+      dictations,
+      words,
+      audioSeconds: 60,
+      costUsd: 0,
+      wordsPerMinute: 120,
+      savedSeconds: 5400,
+    });
+    app.services.Usage.Summary.mockResolvedValue({
+      today: totals(14, 412),
+      week: totals(96, 3104),
+      month: totals(96, 3104),
+      allTime: totals(96, 3104),
+      pricesUpdated: "2026-12-20",
+    });
+    await open("/");
+    expect(await screen.findByText("14 dictations today · 412 words")).toBeTruthy();
+    expect(screen.getByText("3,104")).toBeTruthy();
+    expect(screen.getByText("1 h 30 min")).toBeTruthy();
   });
 });
 
@@ -110,6 +132,23 @@ describe("style", () => {
 });
 
 describe("settings", () => {
+  it("has tabs, and opens the one in the address", async () => {
+    const user = await open("/settings");
+    expect(screen.getByRole("tab", { name: "General", selected: true })).toBeTruthy();
+    expect(screen.getByRole("switch", { name: "Sounds" })).toBeTruthy();
+    expect(screen.queryByRole("radio", { name: /^Claude/ })).toBeNull();
+
+    await user.click(screen.getByRole("tab", { name: "Shortcuts" }));
+    expect(window.location.hash).toBe("#/settings/shortcuts");
+    expect(screen.getAllByRole("button", { name: /for push-to-talk$/ }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("switch", { name: "Sounds" })).toBeNull();
+
+    cleanup();
+    await open("/settings/about");
+    expect(screen.getByRole("tab", { name: "About", selected: true })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Source code" })).toBeTruthy();
+  });
+
   it("goes back to the old value if saving fails", async () => {
     const user = await open("/settings");
     app.services.Settings.Update.mockRejectedValueOnce(new Error("Disk full."));
@@ -122,7 +161,7 @@ describe("settings", () => {
   });
 
   it("switches the mode and shows what it needs", async () => {
-    const user = await open("/settings");
+    const user = await open("/settings/transcription");
     await user.click(screen.getByRole("radio", { name: /^Claude/ }));
     expect(await screen.findByLabelText("Anthropic key")).toBeTruthy();
     expect(await screen.findByRole("button", { name: "Download" })).toBeTruthy();
@@ -131,7 +170,7 @@ describe("settings", () => {
 
   it("shows why a key wasn't saved", async () => {
     app.data.state.hasOpenaiKey = false;
-    const user = await open("/settings");
+    const user = await open("/settings/transcription");
     app.services.Settings.SaveKey.mockRejectedValueOnce(new Error("Couldn't reach OpenAI."));
     await user.type(screen.getByLabelText("OpenAI key", { selector: "input" }), "sk-test");
     await user.click(screen.getByRole("button", { name: "Save key" }));
@@ -139,7 +178,7 @@ describe("settings", () => {
   });
 
   it("saves a pressed shortcut and warns if another app uses it", async () => {
-    const user = await open("/settings");
+    const user = await open("/settings/shortcuts");
     app.services.Settings.CaptureShortcut.mockReturnValueOnce(
       Object.assign(Promise.resolve({ shortcut: "Ctrl+Shift+D", usedFor: "Visual Studio Code" }), {
         cancel: () => undefined,
@@ -151,16 +190,21 @@ describe("settings", () => {
   });
 
   it("adds a second shortcut and removes the first", async () => {
-    const user = await open("/settings");
-    expect(screen.queryByRole("button", { name: /^Remove .* for push-to-talk$/ })).toBeNull();
+    const user = await open("/settings/shortcuts");
+    const more = screen.getByRole("button", { name: "More for push-to-talk" });
+    await user.click(more);
+    expect(screen.queryByRole("menuitem", { name: /^Remove .* for push-to-talk$/ })).toBeNull();
     app.services.Settings.CaptureShortcut.mockReturnValueOnce(
       Object.assign(Promise.resolve({ shortcut: "Mouse4", usedFor: "" }), {
         cancel: () => undefined,
       }),
     );
-    await user.click(screen.getByRole("button", { name: "Add another shortcut for push-to-talk" }));
+    await user.click(
+      screen.getByRole("menuitem", { name: "Add another shortcut for push-to-talk" }),
+    );
     expect(await screen.findByText("mouse button 4")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: /^Remove Ctrl.*Alt for push-to-talk$/ }));
+    await user.click(screen.getByRole("button", { name: "More for push-to-talk" }));
+    await user.click(screen.getByRole("menuitem", { name: /^Remove Ctrl.*Alt for push-to-talk$/ }));
     await waitFor(() => {
       expect(app.data.state.settings.shortcuts.pushToTalk).toEqual(["Mouse4"]);
     });
@@ -186,7 +230,7 @@ describe("dictionary", () => {
     const user = await open("/dictionary");
     await user.click(await screen.findByRole("button", { name: "Edit Supabase" }));
     const row = within(within(screen.getByRole("main")).getByRole("listitem"));
-    await user.type(row.getByLabelText("Word"), " Inc{Enter}");
+    await user.type(row.getByRole("textbox", { name: "Voocl writes" }), " Inc{Enter}");
     await waitFor(() => {
       expect(app.services.Vocabulary.SaveWord).toHaveBeenCalledWith({
         id: 1,
@@ -239,6 +283,7 @@ describe("macOS", () => {
   it("asks in the settings until it's allowed", async () => {
     app.data.state.accessibility = Permission.PermissionUnasked;
     const user = await open("/settings");
+    await user.click(screen.getByRole("link", { name: /Allow Accessibility/ }));
     await user.click(screen.getByRole("button", { name: "Open System Settings" }));
     expect(app.services.Settings.AskAccessibility).toHaveBeenCalledOnce();
     expect(screen.getAllByRole("button", { name: /push-to-talk/ }).length).toBeGreaterThan(0);
@@ -279,7 +324,8 @@ describe("desktop that manages shortcuts", () => {
     );
     change(ready);
     answer.resolve(undefined);
-    expect(await screen.findByText("Shift + Alt + D")).toBeTruthy();
+    expect(await screen.findByText(/while you speak/)).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Shortcut" })).getByText("D")).toBeTruthy();
     expect(screen.queryByText(/Esc/)).toBeNull();
     await waitFor(() => {
       expect(screen.queryByRole("button", { name: /Ask now|Waiting/ })).toBeNull();
@@ -288,9 +334,10 @@ describe("desktop that manages shortcuts", () => {
 
   it("shows the shortcuts in the settings but doesn't change them", async () => {
     app.data.state.desktop = ready;
-    const user = await open("/settings");
-    expect(screen.getByText("Shift + Alt + D")).toBeTruthy();
-    expect(screen.getAllByText("None")).toHaveLength(4);
+    const user = await open("/settings/shortcuts");
+    const pushToTalk = screen.getByRole("heading", { name: "Push-to-talk" }).closest("div");
+    expect(pushToTalk?.parentElement?.textContent).toContain("ShiftAltD");
+    expect(screen.getAllByText("Not set")).toHaveLength(4);
     expect(screen.queryByRole("button", { name: /push-to-talk/ })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Open its settings" }));
     expect(app.services.Settings.ConfigureShortcuts).toHaveBeenCalledOnce();
@@ -302,7 +349,7 @@ describe("desktop that manages shortcuts", () => {
 
   it("says what to do if it has no shortcuts for apps", async () => {
     app.data.state.desktop = { ...ready, status: DesktopStatus.DesktopMissing, shortcuts: null };
-    await open("/settings");
+    await open("/settings/shortcuts");
     expect(screen.getByText(/Wayland session/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Ask now" })).toBeNull();
     expect(screen.getByText(/No shortcut for dictating yet/)).toBeTruthy();
@@ -359,7 +406,7 @@ describe("first-run setup", () => {
     await user.click(next);
     expect(screen.getByRole("button", { name: "Continue" })).toHaveProperty("disabled", true);
     await user.click(screen.getByRole("button", { name: "Skip" }));
-    await user.click(screen.getByRole("button", { name: "Finish" }));
+    await user.click(screen.getByRole("button", { name: "Skip for now" }));
     await waitFor(() => {
       expect(app.runtime.Window.Close).toHaveBeenCalled();
     });
@@ -375,10 +422,11 @@ describe("first-run setup", () => {
     await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(await screen.findByRole("button", { name: "Continue" }));
-    expect(await screen.findByText(/You pressed Ctrl.*Shift/)).toBeTruthy();
+    expect(await screen.findByText("You pressed")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Use Ctrl.*Shift$/ })).toBeTruthy();
 
     app.services.Settings.CaptureShortcut.mockReturnValueOnce(pressed("Ctrl+Alt"));
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: /^Try Ctrl.*Alt again$/ }));
     expect(await screen.findByText(/That’s it/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Continue" })).toHaveProperty("disabled", false);
   });
@@ -399,5 +447,32 @@ describe("first-run setup", () => {
       expect(app.data.state.settings.shortcuts.pushToTalk).toEqual(["Ctrl+Shift"]);
     });
     expect(await screen.findByText(/That’s it/)).toBeTruthy();
+  });
+});
+
+describe("first dictation", () => {
+  it("celebrates it and offers to start", async () => {
+    app.data.state.settings.onboardingDone = false;
+    const user = await open("/");
+    await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(await screen.findByRole("button", { name: "Continue" }));
+    await user.click(screen.getByRole("button", { name: "Skip" }));
+    expect(screen.getByRole("button", { name: "Skip for now" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Start using Voocl" })).toBeNull();
+
+    const before = screen.getByRole("blockquote").textContent;
+    await user.click(screen.getByRole("button", { name: "Try another" }));
+    expect(screen.getByRole("blockquote").textContent).not.toBe(before);
+
+    app.data.history = [{ ...dictation(1, "Move the call to Thursday"), latencyMs: 820 }];
+    act(() => {
+      app.emit("history:changed");
+    });
+    expect(await screen.findByText("3 words in 0.8 s")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Start using Voocl" }));
+    await waitFor(() => {
+      expect(app.data.state.settings.onboardingDone).toBe(true);
+    });
   });
 });

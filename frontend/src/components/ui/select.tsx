@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { Check } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
 import type * as React from "react";
 
@@ -15,7 +16,7 @@ function SelectTrigger({
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        "flex h-9 w-full items-center justify-between gap-3 rounded-lg border border-line bg-paper px-3 text-left transition-colors hover:border-pencil/50 focus-visible:border-leaf focus-visible:ring-3 focus-visible:ring-leaf/20 focus-visible:outline-none [&>span]:truncate",
+        "flex h-9 w-full items-center justify-between gap-3 rounded-md border border-control bg-paper px-3 text-left transition-[border-color,box-shadow] hover:border-pencil data-[placeholder]:text-pencil focus-visible:border-leaf focus-visible:ring-3 focus-visible:ring-leaf/20 focus-visible:outline-none [&>span]:truncate",
         className,
       )}
       {...props}
@@ -42,7 +43,7 @@ function SelectContent({
         position="popper"
         sideOffset={4}
         className={cn(
-          "z-50 max-h-(--radix-select-content-available-height) w-(--radix-select-trigger-width) overflow-hidden rounded-xl border border-line bg-paper shadow-xl shadow-black/15",
+          "z-50 max-h-(--radix-select-content-available-height) w-(--radix-select-trigger-width) overflow-hidden rounded-lg border border-line bg-paper shadow-lg shadow-black/12",
           className,
         )}
         {...props}
@@ -62,12 +63,15 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "rounded-lg px-2.5 py-1.5 outline-none data-[highlighted]:bg-wash data-[state=checked]:font-semibold data-[state=checked]:text-leaf",
+        "flex items-center justify-between gap-3 rounded-sm px-2.5 py-1.5 outline-none data-[highlighted]:bg-wash data-[state=checked]:font-semibold",
         className,
       )}
       {...props}
     >
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      <SelectPrimitive.ItemIndicator>
+        <Check className="size-4 text-leaf" aria-hidden="true" />
+      </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   );
 }

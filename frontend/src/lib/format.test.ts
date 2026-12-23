@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clock, cost, count, dayLabel, duration, megabytes } from "./format";
+import { clock, cost, count, dayLabel, duration, megabytes, shortDuration } from "./format";
 
 describe("dayLabel", () => {
   const now = new Date(2026, 11, 20, 0, 30).getTime(); // a Sunday, just after midnight
@@ -23,6 +23,11 @@ describe("numbers", () => {
     [duration(45 * 60), "45 minutes"],
     [duration(59.6 * 60), "1 hour"],
     [duration(3.46 * 3600), "3.5 hours"],
+    [shortDuration(12), "12 s"],
+    [shortDuration(45 * 60), "45 min"],
+    [shortDuration(90 * 60), "1 h 30 min"],
+    [shortDuration(120 * 60), "2 h"],
+    [shortDuration(12.3 * 3600), "12 h"],
     [clock(0), "0:00"],
     [clock(59.6), "1:00"],
     [clock(3729), "1:02:09"],

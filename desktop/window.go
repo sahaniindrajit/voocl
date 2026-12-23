@@ -11,10 +11,10 @@ import (
 // Colors of the window frame, matching the page (docs/DESIGN.md). The format
 // is 0x00BBGGRR.
 const (
-	paperLight uint32 = 0x00F2F0EF
-	inkLight   uint32 = 0x001C1816
-	paperDark  uint32 = 0x00141312
-	inkDark    uint32 = 0x00F3F0EF
+	paperLight uint32 = 0x00EEEBEA
+	inkLight   uint32 = 0x001A1614
+	paperDark  uint32 = 0x00121010
+	inkDark    uint32 = 0x00F4F2F1
 )
 
 // settleTime is how long starting and closing the window take at most.

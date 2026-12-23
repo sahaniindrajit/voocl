@@ -10,8 +10,10 @@ import {
 } from "@/components/ui/alert-dialog";
 
 type ConfirmProps = {
-  /** The button that opens the dialog. */
-  children: ReactNode;
+  /** The button that opens the dialog. Without it, open says whether it's open. */
+  children?: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   title: string;
   description: string;
   /** What the confirming button says. The same words as the opening one. */
@@ -20,14 +22,22 @@ type ConfirmProps = {
 };
 
 /** Asks before something that can't be undone. */
-export function Confirm({ children, title, description, action, onConfirm }: ConfirmProps) {
+export function Confirm({
+  children,
+  open,
+  onOpenChange,
+  title,
+  description,
+  action,
+  onConfirm,
+}: ConfirmProps) {
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
+    <AlertDialog {...(open === undefined ? {} : { open })} onOpenChange={onOpenChange}>
+      {children !== undefined && <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>}
       <AlertDialogContent>
         <AlertDialogTitle>{title}</AlertDialogTitle>
         <AlertDialogDescription>{description}</AlertDialogDescription>
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="mt-6 flex justify-end gap-2">
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction onClick={onConfirm}>{action}</AlertDialogAction>
         </div>

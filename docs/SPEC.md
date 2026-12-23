@@ -359,20 +359,20 @@ Stored in SQLite. One row per completed dictation:
 
 ## 14. First-run setup
 
-One step at a time, with a progress bar on top. Earlier steps can be opened again from it.
+One step at a time, under a progress bar of four equal parts with "Step 2 of 4". Earlier steps can be opened again from it.
 
-1. **Welcome:** the logo, one sentence on what Voocl does, and **Set up Voocl**.
-2. **Microphone:** pick a device and show a live level meter.
-3. **Mode:** paste an OpenAI key, paste an Anthropic key, or choose Local.
+1. **Welcome:** the logo, "Write with your voice, in any app", a short looping animation of a dictation landing in a message, **Set up Voocl**, and the four steps named under it.
+2. **Microphone:** the live sound as a wave, as the main thing. Once the level stays up for about half a second, it says "We hear you" with a check. A picker below; **System default** names the device it stands for. "Can't hear anything?" opens tips.
+3. **Mode:** one card per mode with its benefits (OpenAI is marked **Recommended**). The chosen card shows what the mode needs: paste an OpenAI key, paste an Anthropic key, or download the local model.
    - Keys are checked with a minimal API call before saving, with a clear error if rejected.
-   - Claude and Local start the model download (~670 MB) with progress. The user can continue while it downloads.
-4. **Shortcut:** a practice. The push-to-talk shortcut is shown as large keys, and Voocl waits for the user to press it (shortcut capture, so nothing is recorded). When they do, the keys light up and **Continue** is enabled; **Skip** goes on without it.
-   - If they press other keys, it says which and offers **Use** those instead, or **Try again**.
-   - **Choose another shortcut** takes the next keys pressed as the push-to-talk shortcut; Esc keeps the old one. **Use Wispr Flow's shortcuts** and **Reset to Voocl's** switch all shortcuts.
+   - Claude and Local need the model download (~670 MB), shown on one line with its progress. **Continue** works once it has started.
+4. **Shortcut:** a practice. The push-to-talk shortcut is shown as large keys that glow softly, and Voocl waits for the user to press it (shortcut capture, so nothing is recorded). When they do, the keys turn green with a check and **Continue** is enabled; **Skip** goes on without it.
+   - If they press other keys, it shows those keys in amber with the expected ones, and offers **Use** those instead or **Try** the expected ones **again**.
+   - **Use a different shortcut** opens a menu: **Press new keys…** takes the next keys pressed as the push-to-talk shortcut (Esc keeps the old one), and the presets switch all shortcuts.
    - The hands-free shortcut is explained under it.
    - On Wayland, explain that the desktop decides, with **Ask now** (and **Skip**). The desktop then asks about shortcuts and about pressing keys, and the step shows the shortcuts it reports. On macOS, ask for Accessibility with **Open System Settings** (and **Skip**) first: macOS shows its question and System Settings opens on the right page. The practice follows once the user has switched Voocl on.
-5. **Try it:** three things to say, each showing what Voocl does (filler words and a slip taken out, punctuation without saying it, a whole message), and a text box to dictate into. While Voocl listens, the box is outlined in red.
-6. **Finish** sets `onboardingDone` and closes the window to the tray.
+5. **Try it:** one sentence at a time to read aloud, each showing what Voocl does (filler words and a slip taken out, punctuation without saying it, a whole message), with **Try another**, and a text box to dictate into. While Voocl listens, the box is outlined in red and says "Listening…". Until the first dictation, **Skip for now** finishes; after it, a check says how many words and how fast, and **Start using Voocl** finishes.
+6. Finishing sets `onboardingDone` and closes the window to the tray.
 
 ## 15. Local model
 
