@@ -74,7 +74,12 @@ export function createFakeApp() {
         UseShortcutPreset: vi.fn(nothing),
         SaveKey: vi.fn(nothing),
         DeleteKey: vi.fn(nothing),
-        CaptureShortcut: vi.fn(),
+        // Waits for a key press until a test says which, or it's canceled.
+        CaptureShortcut: vi.fn(() =>
+          Object.assign(new Promise<{ shortcut: string; usedFor: string }>(() => undefined), {
+            cancel: () => undefined,
+          }),
+        ),
         AskDesktop: vi.fn(nothing),
         AskAccessibility: vi.fn(nothing),
         ConfigureShortcuts: vi.fn(nothing),

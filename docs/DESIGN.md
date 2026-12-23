@@ -4,40 +4,40 @@ How Voocl's window looks, and why. The colors and sizes are in `frontend/src/ind
 
 ## Idea
 
-A stenographer's pad. People have turned speech into text on one for a century: faint green paper that's easy on the eyes, dark ink, and one line down the page.
+A quiet tool that stays out of the way, held to the standard of the best dictation apps. The window is a neutral frame: a sidebar on the canvas and one rounded panel that holds the page. Color is spent in one place, a single blue accent, so what's chosen and what to press next stands out.
 
-That line is the whole layout. It runs through every page:
-
-- **Left, in the margin:** what something is, when it was said, or what you say.
-- **Right, on the page:** the content, the control, or what Voocl writes.
-
-So the history has times in the margin and texts on the page. The dictionary and snippets have what's said on the left and what's written on the right. Settings have names on the left and controls on the right.
+- **Home** greets you, shows the shortcut as keys, three numbers for the week and the history as one list per day.
+- **Settings, Style, Dictionary and Snippets** are grouped lists: a titled group with an outline, rows separated by dividers, names on the left and controls on the right.
+- **Setup** shows one step at a time, with a progress bar. The shortcut step is a small practice: you press the keys, and it lights them up.
 
 ## Rules
 
-- **Red means the microphone is live or something went wrong.** Nothing else is red, also not "Delete".
-- Green marks what can be clicked and what's chosen. The main action of a form is filled with ink.
-- No cards, boxes, shadows or icons to decorate. Space and the line give structure. Shadows only for what floats: menus, dialogs and messages.
-- Fields are a line to write on.
+- **Red means the microphone is live or something went wrong.** Delete turns red only on hover.
+- Blue marks the main action, what's chosen and focus. One filled button per view.
+- Groups have a 12 px radius and a 1 px outline, no shadows. Shadows only for what floats: menus, dialogs and messages.
+- Icons (lucide) only in the navigation and for row actions such as copy and paste, always with a label for screen readers.
+- Shortcuts are shown as keys.
 - Actions for a history entry or a word appear when you point at it or reach it with the keyboard.
 - Text is plain and short. Say what happens, in sentence case. Errors say what to do next and appear where the problem is.
-- Light and dark follow the system. The title bar has the color of the page (`desktop/window.go`).
+- Light and dark follow the system. The title bar has the color of the canvas (`desktop/window.go`).
 
 ## Type
 
-[Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/) by the Braille Institute, bundled with the app. It's made so that similar letters and digits can't be confused, which suits an app about checking what was understood. Three sizes: 13, 15 and 22 px, with a line height of 24 px for texts.
+[Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/) by the Braille Institute, bundled with the app. It's made so that similar letters and digits can't be confused, which suits an app about checking what was understood. Sizes: 13, 15 and 17 px for text, 22 and 28 px for titles, with a line height of 24 px for texts. Titles are bold with slightly tight tracking; numbers are tabular.
 
 ## Colors
 
 | Name | For | Light | Dark |
 |---|---|---|---|
-| `paper` | Background | `#F1F5EF` | `#171D19` |
-| `ink` | Text, main buttons | `#1C251F` | `#E2E8E1` |
-| `pencil` | Names, hints | `#555F57` | `#9DA69D` |
-| `rule` | The line | `#CFD8CE` | `#333C35` |
-| `line` | Fields and outlines | `#7F8D82` | `#667268` |
-| `leaf` | Links, what's chosen, focus | `#1A5B3A` | `#85D2A0` |
-| `live` | Recording, errors | `#C72823` | `#F66E60` |
+| `canvas` | Behind the panel, the sidebar | `#EFF0F2` | `#121314` |
+| `paper` | The panel pages sit on | `#FDFDFE` | `#1B1C1E` |
+| `ink` | Text | `#16181C` | `#EFF0F3` |
+| `pencil` | Hints, times, secondary text | `#60636A` | `#9EA2A9` |
+| `rule` | Dividers and group outlines | `#E1E3E6` | `#292A2D` |
+| `line` | Field and control outlines | `#CFD1D5` | `#3B3D41` |
+| `leaf` | The one accent: main buttons, what’s chosen, focus, the logo | `#355EDD` | `#88A7FD` |
+| `wash` | Hover and quiet fills | `#F2F3F6` | `#242528` |
+| `live` | Recording, errors | `#DB2B33` | `#FA6863` |
 
 Text has a contrast of at least 4.5:1, outlines at least 3:1.
 
@@ -51,4 +51,4 @@ The tones should feel like a soft tap, not an alert: low notes (nothing above E5
 
 ## Logo
 
-Five sound level bars that hang from one line and form a V. `go run ./scripts/icons` draws the app and tray icons. In the window, the mark turns red while Voocl listens, and so does the tray icon. The macOS menu bar shows icons in one color, so there the icon becomes a filled tile with the bars cut out.
+Three sound level bars that end in a text cursor: what you say becomes text where the cursor is. `go run ./scripts/icons` draws the app and tray icons, and `frontend/src/components/mark.tsx` draws the same mark in the window. The app icon is the white mark on a blue tile. The tray icon is the mark alone and turns red while Voocl listens. The macOS menu bar shows icons in one color, so there the icon becomes a filled tile with the mark cut out.

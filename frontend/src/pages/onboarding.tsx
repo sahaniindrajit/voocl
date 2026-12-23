@@ -1,57 +1,70 @@
-import { type ReactNode, useState } from "react";
-import { Page, Row } from "@/components/page";
+import { type ReactNode, useCallback, useState } from "react";
+import { Logo } from "@/components/mark";
 import { MicrophonePicker } from "@/components/settings/microphone-picker";
 import { ModeNeeds } from "@/components/settings/mode-needs";
 import { ModePicker } from "@/components/settings/mode-picker";
+import { ShortcutPractice } from "@/components/setup/shortcut-practice";
 import { ShortcutsStep } from "@/components/shortcuts-step";
 import { TryIt } from "@/components/try-it";
 import { Button } from "@/components/ui/button";
+import { useAccessibility } from "@/hooks/use-accessibility";
 import { ModelState, useModel } from "@/hooks/use-model";
 import { Mode, useSettings } from "@/hooks/use-settings";
-import { useShortcuts } from "@/hooks/use-shortcuts";
 import { closeWindow } from "@/lib/close-window";
-import { modeNames } from "@/lib/names";
 import { reportError } from "@/lib/report-error";
 
-/** First-run setup: one step after the other, on one page. */
+type Step = { name: string; title: string; intro: string; content: ReactNode; footer?: ReactNode };
+
+/** First-run setup: one step at a time. */
 export function OnboardingPage() {
-  const { settings, update } = useSettings();
-  const { pushToTalk } = useShortcuts();
-  const [step, setStep] = useState(0);
+  const { update } = useSettings();
+  const [step, setStep] = useState(-1);
   const missing = useMissing();
   const next = () => {
     setStep(step + 1);
   };
 
-  const steps: { name: string; content: ReactNode; result: string }[] = [
+  if (step < 0) return <Welcome onStart={next} />;
+
+  const steps: Step[] = [
     {
       name: "Microphone",
-      result: settings.microphoneId === "" ? "System default" : "Chosen",
-      content: (
-        <>
-          <MicrophonePicker alwaysTest />
-          <Continue onClick={next} />
-        </>
-      ),
+      title: "Check your microphone",
+      intro: "Say something. The bars should move.",
+      content: <MicrophonePicker alwaysTest />,
+      footer: <Button onClick={next}>Continue</Button>,
     },
     {
       name: "Mode",
-      result: modeNames[settings.mode],
+      title: "Choose how Voocl writes",
+      intro: "You can change this at any time in Settings.",
       content: (
         <>
           <ModePicker />
-          <p className="mt-3 text-sm text-pencil">You can change this at any time.</p>
+          <div className="mt-5 overflow-hidden rounded-xl border border-rule empty:hidden">
+            <ModeNeeds />
+          </div>
+        </>
+      ),
+      footer: (
+        <>
+          <Button onClick={next} disabled={missing !== undefined}>
+            Continue
+          </Button>
+          <span className="text-sm text-pencil">{missing}</span>
         </>
       ),
     },
     {
-      name: "Shortcuts",
-      result: pushToTalk || "None yet",
-      content: <ShortcutsStep onContinue={next} />,
+      name: "Shortcut",
+      title: "Learn your shortcut",
+      intro: "Hold it to dictate in any app, and let go when you’re done.",
+      content: <ShortcutContent onContinue={next} />,
     },
     {
       name: "Try it",
-      result: "",
+      title: "Try it",
+      intro: "Your first dictation.",
       content: (
         <TryIt
           onFinish={() => {
@@ -61,62 +74,108 @@ export function OnboardingPage() {
       ),
     },
   ];
+  const current = steps[step] ?? steps[0];
+  if (current === undefined) return null;
 
   return (
-    <main className="h-full overflow-y-auto">
-      <Page title="Set up Voocl">
-        <Row className="pb-4">
-          <p className="max-w-[30rem] text-pencil">
-            Hold a key, speak, and what you said appears where your cursor is, in any app.
-          </p>
-        </Row>
-        {steps.map(({ name, content, result }, i) => (
-          <section key={name} aria-current={i === step ? "step" : undefined}>
-            <Row
-              className="py-1.5"
-              margin={
-                <h2 className={`py-1.5 ${i === step ? "font-semibold" : "text-pencil"}`}>{name}</h2>
-              }
-            >
-              {i === step && content}
-              {i < step && (
-                <p className="flex items-baseline gap-4 py-1.5">
-                  {result}
-                  <Button
-                    variant="quiet"
-                    aria-label={`Change ${name.toLowerCase()}`}
-                    onClick={() => {
-                      setStep(i);
-                    }}
-                  >
-                    Change
-                  </Button>
-                </p>
-              )}
-            </Row>
-            {i === step && name === "Mode" && (
-              <>
-                <ModeNeeds />
-                <Row>
-                  <Continue onClick={next} missing={missing} />
-                </Row>
-              </>
-            )}
-          </section>
-        ))}
-      </Page>
+    <main className="h-full overflow-y-auto bg-canvas">
+      <div className="mx-auto flex min-h-full max-w-[36rem] flex-col px-8 pt-8 pb-10">
+        <Progress names={steps.map((s) => s.name)} at={step} onBack={setStep} />
+        <section aria-label={current.name} aria-current="step" className="mt-10">
+          <h1 className="text-2xl font-bold tracking-tight">{current.title}</h1>
+          <p className="mt-1.5 mb-7 text-pencil">{current.intro}</p>
+          {current.content}
+          {current.footer !== undefined && (
+            <div className="mt-8 flex items-center gap-4">{current.footer}</div>
+          )}
+        </section>
+      </div>
     </main>
   );
 }
 
-function Continue({ onClick, missing }: { onClick: () => void; missing?: string | undefined }) {
+function Welcome({ onStart }: { onStart: () => void }) {
   return (
-    <p className="mt-5 flex items-center gap-4">
-      <Button onClick={onClick} disabled={missing !== undefined}>
-        Continue
-      </Button>
-      <span className="text-sm text-pencil">{missing}</span>
-    </p>
+    <main className="grid h-full place-items-center bg-canvas px-8">
+      <div className="max-w-[26rem] text-center">
+        <Logo className="mx-auto size-16" />
+        <h1 className="mt-7 text-2xl font-bold tracking-tight">Speak, and Voocl types</h1>
+        <p className="mt-2 text-pencil">
+          Hold a key, say what you want to write, and let go. Clean text appears where your cursor
+          is, in any app.
+        </p>
+        <Button className="mt-8 h-10 px-6" onClick={onStart}>
+          Set up Voocl
+        </Button>
+        <p className="mt-3 text-sm text-pencil">Takes about a minute.</p>
+      </div>
+    </main>
+  );
+}
+
+/** Where the user is in the setup. Earlier steps can be opened again. */
+function Progress({
+  names,
+  at,
+  onBack,
+}: {
+  names: string[];
+  at: number;
+  onBack: (step: number) => void;
+}) {
+  return (
+    <nav aria-label="Setup steps">
+      <ol className="grid grid-flow-col gap-2">
+        {names.map((name, i) => (
+          <li key={name}>
+            <button
+              type="button"
+              disabled={i >= at}
+              aria-label={i < at ? `Change ${name.toLowerCase()}` : name}
+              onClick={() => {
+                onBack(i);
+              }}
+              className="group block w-full text-left disabled:cursor-default"
+            >
+              <span
+                className={`block h-1 rounded-full transition-colors ${i <= at ? "bg-leaf" : "bg-line"}`}
+              />
+              <span
+                className={`mt-2 block text-sm ${i === at ? "font-semibold text-ink" : i < at ? "text-pencil group-hover:text-ink" : "text-pencil/70"}`}
+              >
+                {name}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+/** Practice where Voocl may watch the keyboard; elsewhere, what the desktop needs. */
+function ShortcutContent({ onContinue }: { onContinue: () => void }) {
+  const { desktop } = useSettings();
+  const accessibility = useAccessibility();
+  const [done, setDone] = useState(false);
+  const onDone = useCallback((d: boolean) => {
+    setDone(d);
+  }, []);
+  if (desktop !== null || accessibility.missing) return <ShortcutsStep onContinue={onContinue} />;
+  return (
+    <>
+      <ShortcutPractice onDone={onDone} />
+      <div className="mt-8 flex items-center gap-4">
+        <Button onClick={onContinue} disabled={!done}>
+          Continue
+        </Button>
+        {!done && (
+          <Button variant="quiet" onClick={onContinue}>
+            Skip
+          </Button>
+        )}
+      </div>
+    </>
   );
 }
 

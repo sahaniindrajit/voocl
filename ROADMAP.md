@@ -96,10 +96,10 @@ Hold a key, speak, get text pasted.
 
 ## M8: Better than Wispr Flow (from the maintainer's first test)
 
-- [ ] Redesign the app window: clean, modern, on par with Wispr Flow (sidebar with icons, a home page, history rows with actions)
-- [ ] New logo and app icon
-- [ ] Setup: an interactive shortcut step (press the shortcut to continue), with a way to change the shortcuts there
-- [ ] Setup: suggestions of what to say in "Try it", like Wispr Flow and Typeless
+- [x] Redesign the app window: clean, modern, on par with Wispr Flow (sidebar with icons, a home page, history rows with actions)
+- [x] New logo and app icon
+- [x] Setup: an interactive shortcut step (press the shortcut to continue), with a way to change the shortcuts there
+- [x] Setup: suggestions of what to say in "Try it", like Wispr Flow and Typeless
 - [x] Pleasant, short start and stop sounds instead of the high beep
 - [x] A shorter floating bar
 - [x] "System default" microphone follows the default device, such as headphones plugged in later

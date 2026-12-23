@@ -359,14 +359,20 @@ Stored in SQLite. One row per completed dictation:
 
 ## 14. First-run setup
 
-1. **Welcome:** one sentence on what Voocl does.
+One step at a time, with a progress bar on top. Earlier steps can be opened again from it.
+
+1. **Welcome:** the logo, one sentence on what Voocl does, and **Set up Voocl**.
 2. **Microphone:** pick a device and show a live level meter.
 3. **Mode:** paste an OpenAI key, paste an Anthropic key, or choose Local.
    - Keys are checked with a minimal API call before saving, with a clear error if rejected.
    - Claude and Local start the model download (~670 MB) with progress. The user can continue while it downloads.
-4. **Shortcuts:** show the defaults with an option for the Wispr Flow preset. On Wayland, explain that the desktop decides, with **Ask now** (and **Skip**). The desktop then asks about shortcuts and about pressing keys, and the step shows the shortcuts it reports. On macOS, ask for Accessibility with **Open System Settings** (and **Skip**): macOS shows its question and System Settings opens on the right page. The step continues once the user has switched Voocl on.
-5. **Try it:** "Hold Ctrl+Alt and say something", with the result shown in a text box.
-6. Set `onboardingDone` and close the window to the tray.
+4. **Shortcut:** a practice. The push-to-talk shortcut is shown as large keys, and Voocl waits for the user to press it (shortcut capture, so nothing is recorded). When they do, the keys light up and **Continue** is enabled; **Skip** goes on without it.
+   - If they press other keys, it says which and offers **Use** those instead, or **Try again**.
+   - **Choose another shortcut** takes the next keys pressed as the push-to-talk shortcut; Esc keeps the old one. **Use Wispr Flow's shortcuts** and **Reset to Voocl's** switch all shortcuts.
+   - The hands-free shortcut is explained under it.
+   - On Wayland, explain that the desktop decides, with **Ask now** (and **Skip**). The desktop then asks about shortcuts and about pressing keys, and the step shows the shortcuts it reports. On macOS, ask for Accessibility with **Open System Settings** (and **Skip**) first: macOS shows its question and System Settings opens on the right page. The practice follows once the user has switched Voocl on.
+5. **Try it:** three things to say, each showing what Voocl does (filler words and a slip taken out, punctuation without saying it, a whole message), and a text box to dictate into. While Voocl listens, the box is outlined in red.
+6. **Finish** sets `onboardingDone` and closes the window to the tray.
 
 ## 15. Local model
 

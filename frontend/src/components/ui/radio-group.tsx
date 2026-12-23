@@ -14,12 +14,12 @@ function RadioGroupItem({
     <RadioGroupPrimitive.Item
       data-slot="radio-group-item"
       className={cn(
-        "grid size-4 shrink-0 place-items-center rounded-full border border-line hover:border-ink data-[state=checked]:border-leaf",
+        "grid size-4.5 shrink-0 place-items-center rounded-full border-[1.5px] border-line bg-paper transition-colors hover:border-pencil data-[state=checked]:border-leaf data-[state=checked]:bg-leaf",
         className,
       )}
       {...props}
     >
-      <RadioGroupPrimitive.Indicator className="size-2 rounded-full bg-leaf" />
+      <RadioGroupPrimitive.Indicator className="size-1.5 rounded-full bg-on-leaf" />
     </RadioGroupPrimitive.Item>
   );
 }

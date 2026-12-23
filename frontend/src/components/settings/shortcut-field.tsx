@@ -1,3 +1,4 @@
+import { Keys } from "@/components/keys";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type Settings, useSettings } from "@/hooks/use-settings";
@@ -48,9 +49,15 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
       {rows.map((shortcut, row) => {
         const busy = capturing && row === changing;
         return (
-          <div key={shortcut} className="flex items-baseline gap-4 py-1.5">
-            <span className={busy ? "text-pencil" : "font-semibold"} aria-live="polite">
-              {busy ? "Press the new keys, or Esc" : shortcut === "" ? "None" : keys(shortcut)}
+          <div key={shortcut} className="flex min-h-9 items-center gap-4">
+            <span className={busy ? "text-pencil" : "font-medium"} aria-live="polite">
+              {busy ? (
+                "Press the new keys, or Esc"
+              ) : shortcut === "" ? (
+                "None"
+              ) : (
+                <Keys shortcut={keys(shortcut)} />
+              )}
             </span>
             <Button
               variant="quiet"

@@ -1,12 +1,8 @@
-import { Row } from "@/components/page";
-
 /** Says that the content of a page couldn't be loaded. */
 export function LoadError({ message }: { message: string }) {
   return (
-    <Row>
-      <p role="alert" className="text-live">
-        {message}
-      </p>
-    </Row>
+    <p role="alert" className="mb-6 rounded-xl bg-live/10 px-4 py-3 text-live">
+      {message}
+    </p>
   );
 }

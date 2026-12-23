@@ -61,7 +61,7 @@ afterEach(cleanup);
 describe("history", () => {
   it("shows new dictations, searches, and copies", async () => {
     const user = await open("/");
-    expect(await screen.findByText(/hold Ctrl \+ Alt and speak/)).toBeTruthy();
+    expect(await screen.findByText(/and speak in any app/)).toBeTruthy();
 
     app.data.history = [dictation(2, "Move the launch"), dictation(1, "Book the dentist")];
     act(() => {
@@ -141,7 +141,9 @@ describe("settings", () => {
   it("saves a pressed shortcut and warns if another app uses it", async () => {
     const user = await open("/settings");
     app.services.Settings.CaptureShortcut.mockReturnValueOnce(
-      Promise.resolve({ shortcut: "Ctrl+Shift+D", usedFor: "Visual Studio Code" }),
+      Object.assign(Promise.resolve({ shortcut: "Ctrl+Shift+D", usedFor: "Visual Studio Code" }), {
+        cancel: () => undefined,
+      }),
     );
     await user.click(screen.getByRole("button", { name: /^Change .* for push-to-talk$/ }));
     expect(await screen.findByText(/^Saved\. Visual Studio Code also uses/)).toBeTruthy();
@@ -152,7 +154,9 @@ describe("settings", () => {
     const user = await open("/settings");
     expect(screen.queryByRole("button", { name: /^Remove .* for push-to-talk$/ })).toBeNull();
     app.services.Settings.CaptureShortcut.mockReturnValueOnce(
-      Promise.resolve({ shortcut: "Mouse4", usedFor: "" }),
+      Object.assign(Promise.resolve({ shortcut: "Mouse4", usedFor: "" }), {
+        cancel: () => undefined,
+      }),
     );
     await user.click(screen.getByRole("button", { name: "Add another shortcut for push-to-talk" }));
     expect(await screen.findByText("mouse button 4")).toBeTruthy();
@@ -211,6 +215,7 @@ describe("macOS", () => {
     app.data.state.settings.onboardingDone = false;
     app.data.state.accessibility = Permission.PermissionUnasked;
     const user = await open("/");
+    await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(await screen.findByRole("button", { name: "Continue" }));
     expect(screen.getByText(/only with Accessibility/)).toBeTruthy();
@@ -259,6 +264,7 @@ describe("desktop that manages shortcuts", () => {
     const unasked = { ...ready, status: DesktopStatus.DesktopUnasked, shortcuts: null };
     app.data.state.desktop = unasked;
     const user = await open("/");
+    await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(await screen.findByRole("button", { name: "Continue" }));
     expect(screen.queryByText(/while you speak/)).toBeNull();
@@ -316,6 +322,7 @@ describe("first-run setup", () => {
     const downloading = { state: State.StateDownloading, done: 100e6, total: 670e6 };
     app.services.Model.Status.mockResolvedValueOnce(downloading).mockResolvedValueOnce(downloading);
     const user = await open("/");
+    await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
     const next = await screen.findByRole("button", { name: "Continue" });
     await waitFor(() => {
@@ -324,9 +331,9 @@ describe("first-run setup", () => {
     await user.click(next);
     const status = Promise.withResolvers<typeof downloading>();
     app.services.Model.Status.mockReturnValueOnce(status.promise);
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(screen.getByRole("button", { name: "Skip" }));
     expect(screen.getByLabelText("Your first dictation")).toBeTruthy();
-    expect(screen.queryByText(/say something/)).toBeNull();
+    expect(screen.queryByText(/out loud/)).toBeNull();
     status.resolve(downloading);
     expect(await screen.findByText(/still downloading: 100 of 670 MB/)).toBeTruthy();
   });
@@ -335,6 +342,7 @@ describe("first-run setup", () => {
     Object.assign(app.data.state, { hasOpenaiKey: false });
     app.data.state.settings.onboardingDone = false;
     const user = await open("/");
+    await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
     const next = await screen.findByRole("button", { name: "Continue" });
     expect(next).toHaveProperty("disabled", true); // no key yet
@@ -349,11 +357,47 @@ describe("first-run setup", () => {
       expect(next).toHaveProperty("disabled", false);
     });
     await user.click(next);
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByRole("button", { name: "Continue" })).toHaveProperty("disabled", true);
+    await user.click(screen.getByRole("button", { name: "Skip" }));
     await user.click(screen.getByRole("button", { name: "Finish" }));
     await waitFor(() => {
       expect(app.runtime.Window.Close).toHaveBeenCalled();
     });
     expect(app.data.state.settings.onboardingDone).toBe(true);
+  });
+
+  it("has the user press the shortcut before going on", async () => {
+    app.data.state.settings.onboardingDone = false;
+    const pressed = (shortcut: string) =>
+      Object.assign(Promise.resolve({ shortcut, usedFor: "" }), { cancel: () => undefined });
+    app.services.Settings.CaptureShortcut.mockReturnValueOnce(pressed("Ctrl+Shift"));
+    const user = await open("/");
+    await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(await screen.findByRole("button", { name: "Continue" }));
+    expect(await screen.findByText(/You pressed Ctrl.*Shift/)).toBeTruthy();
+
+    app.services.Settings.CaptureShortcut.mockReturnValueOnce(pressed("Ctrl+Alt"));
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText(/That’s it/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Continue" })).toHaveProperty("disabled", false);
+  });
+
+  it("takes the pressed keys as the new shortcut", async () => {
+    app.data.state.settings.onboardingDone = false;
+    app.services.Settings.CaptureShortcut.mockReturnValueOnce(
+      Object.assign(Promise.resolve({ shortcut: "Ctrl+Shift", usedFor: "" }), {
+        cancel: () => undefined,
+      }),
+    );
+    const user = await open("/");
+    await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(await screen.findByRole("button", { name: "Continue" }));
+    await user.click(await screen.findByRole("button", { name: /^Use Ctrl/ }));
+    await waitFor(() => {
+      expect(app.data.state.settings.shortcuts.pushToTalk).toEqual(["Ctrl+Shift"]);
+    });
+    expect(await screen.findByText(/That’s it/)).toBeTruthy();
   });
 });

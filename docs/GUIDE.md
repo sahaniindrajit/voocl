@@ -59,7 +59,7 @@ Voocl goes into Applications and starts. Its icon sits in the menu bar at the to
 
 ## Set up
 
-The first start takes you through a few steps: a microphone test, the mode, the shortcuts and a first dictation. Everything can be changed later in **Settings**.
+The first start takes you through a few steps: a microphone test, the mode, a quick practice of your shortcut (press it once, or pick other keys) and a first dictation, with suggestions of what to say. Everything can be changed later in **Settings**.
 
 **Pick a mode:**
 
