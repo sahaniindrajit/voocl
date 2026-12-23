@@ -134,3 +134,9 @@ func (e *Engine) Usage(ctx context.Context) (usage.Summary, error) { return e.us
 func (e *Engine) UsageDays(ctx context.Context, n int) ([]usage.Day, error) {
 	return e.usage.Days(ctx, n)
 }
+
+// WordsByHour returns the words dictated in each hour of today, local time,
+// for the Usage page's chart of today.
+func (e *Engine) WordsByHour(ctx context.Context) ([24]int, error) {
+	return e.history.WordsByHour(ctx, e.clock.Now().Local())
+}

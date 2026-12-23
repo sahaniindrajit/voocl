@@ -1,11 +1,19 @@
-import { Check, ChevronRight } from "lucide-react";
-import { Collapsible } from "radix-ui";
+import { Check } from "lucide-react";
 import { useEffect } from "react";
 import { LevelWave } from "@/components/level-meter";
 import { MicrophoneSelect } from "@/components/settings/microphone-picker";
 import { type StepNav, StepFrame } from "@/components/setup/step-frame";
+import { Disclosure } from "@/components/ui/disclosure";
 import { useMicrophoneLevel, useMicrophones } from "@/hooks/use-microphones";
 import { useSettings } from "@/hooks/use-settings";
+import { isMac, isWindows } from "@/lib/platform";
+
+/** Before Voocl hears anything: the system may ask first. */
+const askNote = isMac
+  ? "macOS may ask to allow the microphone"
+  : isWindows
+    ? "Windows may ask to allow the microphone"
+    : undefined;
 
 /**
  * The microphone step: the live sound as the main thing, and the device to
@@ -23,11 +31,12 @@ export function MicrophoneStep({ nav }: { nav: StepNav }) {
       nav={nav}
       title="Say something"
       intro="Check that Voocl hears you. Any sentence will do."
-      primary={{ label: "Continue", onClick: nav.onNext }}
+      note={heard ? undefined : askNote}
+      primary={{ label: "Continue", onClick: nav.onNext, pulse: heard }}
     >
-      <div className="rounded-lg border border-rule bg-paper px-5 pt-4 pb-3">
+      <div className="flex h-[140px] flex-col justify-center rounded-lg border border-rule bg-paper px-5">
         <LevelWave recent={recent} />
-        <div className="mt-2 flex h-6 items-center text-md">
+        <div className="mt-1 flex h-6 items-center text-base">
           {error !== undefined ? (
             <p role="alert" className="text-sm text-live">
               {error}
@@ -53,20 +62,14 @@ export function MicrophoneStep({ nav }: { nav: StepNav }) {
         {/* On the canvas, the field needs the darker outline for 3:1. */}
         <MicrophoneSelect className="border-control" />
       </label>
-      <Collapsible.Root className="group/help mt-4">
-        {/* The chevron hangs in the margin, so the words line up with the column. */}
-        <Collapsible.Trigger className="-ml-[1.125rem] flex h-7 items-center gap-1 rounded-sm text-sm font-medium text-pencil hover:text-ink">
-          <ChevronRight
-            className="size-3.5 transition-transform group-data-[state=open]/help:rotate-90"
-            aria-hidden="true"
-          />
-          Can’t hear anything?
-        </Collapsible.Trigger>
-        <Collapsible.Content className="mt-1 max-w-[60ch] text-sm text-pencil">
-          Pick another microphone above, and check that it isn’t muted. On Windows, open Settings,
-          Privacy &amp; security, Microphone, and allow desktop apps to use it.
-        </Collapsible.Content>
-      </Collapsible.Root>
+      <Disclosure
+        label="Can’t hear anything?"
+        className="mt-4"
+        contentClassName="mt-1 max-w-[60ch] text-sm text-pencil"
+      >
+        Pick another microphone above, and check that it isn’t muted. On Windows, open Settings,
+        Privacy &amp; security, Microphone, and allow desktop apps to use it.
+      </Disclosure>
     </StepFrame>
   );
 }

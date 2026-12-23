@@ -27,6 +27,8 @@ type UsageSummary struct {
 	AllTime Totals `json:"allTime"`
 	// Days are the last 30 days, oldest first and ending today.
 	Days []UsageDay `json:"days"`
+	// TodayByHour holds the words of each hour of today, from midnight.
+	TodayByHour []int `json:"todayByHour"`
 	// PricesUpdated is the date of the price table, as YYYY-MM-DD.
 	PricesUpdated string `json:"pricesUpdated"`
 }
@@ -53,9 +55,14 @@ func (u *Usage) Summary(ctx context.Context) (UsageSummary, error) {
 	if err != nil {
 		return UsageSummary{}, u.message(err)
 	}
+	hours, err := u.engine.WordsByHour(ctx)
+	if err != nil {
+		return UsageSummary{}, u.message(err)
+	}
 	out := UsageSummary{
 		Today: totalsOf(s.Today), Week: totalsOf(s.Week), Month: totalsOf(s.Month), AllTime: totalsOf(s.AllTime),
 		Days:          make([]UsageDay, len(days)),
+		TodayByHour:   hours[:],
 		PricesUpdated: usage.PricesUpdated,
 	}
 	for i, d := range days {

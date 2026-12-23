@@ -1,3 +1,4 @@
+import { Info } from "lucide-react";
 import { useId } from "react";
 import { Link } from "wouter";
 import { Page, Row, Section } from "@/components/page";
@@ -5,13 +6,12 @@ import { Pill, RadioCard } from "@/components/radio-card";
 import { AddApp, AppStyles } from "@/components/settings/app-styles";
 import { SwitchSetting } from "@/components/settings/switch-setting";
 import { Translation } from "@/components/settings/translation";
-import { Strike } from "@/components/struck";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { Mode, Style, useSettings } from "@/hooks/use-settings";
 import { styleNames } from "@/lib/names";
 import { reportError } from "@/lib/report-error";
 
-/** Words of an example; those marked out are what Clean takes out. */
+/** Words of an example; those marked out are filler words, muted in Raw, which keeps them. */
 type Words = [text: string, out?: boolean][];
 
 // Short enough for one line each, so the three cards are the same height.
@@ -51,15 +51,18 @@ export function StylePage() {
       intro="How Voocl tidies up what you say. The same sentence, spoken once, in each style."
     >
       {local && (
-        <p id={reasonId} className="mb-4 text-sm text-pencil">
-          Formal and per-app styles need an OpenAI or Claude key.{" "}
+        <div className="mb-4 flex items-center gap-3 rounded-lg border border-rule px-4 py-3 text-sm">
+          <Info className="size-4 shrink-0 text-pencil" strokeWidth={1.75} aria-hidden="true" />
+          <p id={reasonId} className="mr-auto text-pencil">
+            Formal and per-app styles need an OpenAI or Claude key.
+          </p>
           <Link
             href="/settings/transcription"
-            className="font-medium text-link underline-offset-4 hover:underline"
+            className="shrink-0 font-medium text-link underline-offset-4 hover:underline"
           >
             Change mode
           </Link>
-        </p>
+        </div>
       )}
       <RadioGroup
         aria-label="Style"
@@ -84,13 +87,11 @@ export function StylePage() {
               does={does}
               detail={
                 <span className="block truncate">
-                  {words.map(([text, out]) =>
-                    out === true ? (
-                      <Strike key={text}>{text}</Strike>
-                    ) : (
-                      <span key={text}>{text}</span>
-                    ),
-                  )}
+                  {words.map(([text, out]) => (
+                    <span key={text} className={out === true ? "text-pencil" : undefined}>
+                      {text}
+                    </span>
+                  ))}
                 </span>
               }
             />
@@ -102,7 +103,7 @@ export function StylePage() {
           <Section
             title="Apps"
             hint="Use another style in some apps, such as Raw in chats and Formal in email"
-            tools={desktop === null && apps > 0 && <AddApp />}
+            tools={desktop === null && <AddApp />}
           >
             {desktop !== null ? (
               <Row>
@@ -113,9 +114,8 @@ export function StylePage() {
             ) : apps > 0 ? (
               <AppStyles />
             ) : (
-              <Row className="flex items-center justify-between gap-4 py-2.5">
+              <Row>
                 <p className="text-pencil">No app styles yet</p>
-                <AddApp />
               </Row>
             )}
           </Section>

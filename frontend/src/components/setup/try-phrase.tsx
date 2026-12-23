@@ -56,20 +56,23 @@ function Result({ entry, onAnother }: { entry: Dictation; onAnother: () => void 
   return (
     <div aria-live="polite">
       <p className="flex h-8 items-center justify-between gap-4">
-        <span className="flex items-center gap-2 font-semibold">
-          <Check className="size-4.5 text-ok" strokeWidth={2.5} aria-hidden="true" />
-          Done in {(entry.latencyMs / 1000).toFixed(1)} s, {count(entry.words, "word")}
+        <span className="inline-flex animate-pop items-center gap-1.5 rounded-full bg-ok/12 px-2.5 py-0.5 text-xs font-medium text-ok tabular-nums">
+          <Check className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
+          <span className="sr-only">Done in </span>
+          {`${(entry.latencyMs / 1000).toFixed(1)} s · ${count(entry.words, "word")}`}
         </span>
         <Button variant="ghost" className="-mr-2" onClick={onAnother}>
           <RefreshCw />
-          Try another sentence
+          Try another
         </Button>
       </p>
       {before && (
-        <p className="mt-1 text-lg tracking-[-0.01em] text-pencil [&_s]:animate-[strike_300ms_ease-out_both]">
-          <span className="sr-only">You said: </span>
-          <Struck raw={entry.raw} text={entry.text} />
-        </p>
+        <>
+          <p className="mt-2 text-xs font-medium text-pencil">You said</p>
+          <p className="mt-0.5 text-md text-pencil [&_s]:animate-[strike_300ms_ease-out_both]">
+            <Struck raw={entry.raw} text={entry.text} />
+          </p>
+        </>
       )}
     </div>
   );

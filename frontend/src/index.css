@@ -15,17 +15,29 @@
   --rule: oklch(0.915 0.004 265);
   /* Outlines of buttons that aren't the main one. */
   --line: oklch(0.87 0.006 265);
-  /* Outlines of fields, and switches that are off: at least 3:1 on canvas, paper and wash. */
-  --control: oklch(0.62 0.01 265);
-  /* Outlines of fields at rest: quieter than control, still 3:1 on paper. */
-  --field: oklch(0.655 0.008 265);
+  /* Outlines of fields on hover, and the ring of a switch's knob: 3:1 on canvas, paper, wash and track. */
+  --control: oklch(0.55 0.01 265);
+  /* Outlines of fields at rest: 3:1 on paper and canvas. */
+  --field: oklch(0.62 0.01 265);
   /* Outlines of secondary buttons. */
-  --edge: oklch(0.8 0.006 265);
+  --edge: oklch(0.74 0.006 265);
   --wash: oklch(0.952 0.005 265);
+  /* The track of a switch that's off. */
+  --track: oklch(0.86 0.008 265);
+  /* A row that's pointed at. */
+  --row-hover: var(--wash);
   /* The chosen page in the navigation. */
-  --nav-active: oklch(0.895 0.006 265);
-  /* Bars of the usage chart other than today: quieter than leaf, 3:1 on paper. */
-  --bar: oklch(0.665 0.1 266);
+  --nav-active: oklch(0.87 0.006 265);
+  /* The logo's green, for marks that aren't controls: charts, progress, the voice. */
+  --brand: #0e5a46;
+  /* The lighter green, 3:1 on paper: the voice, the caret, chart bars other than today. */
+  --brand-ink: #23a873;
+  /* Green marks that must stand out on the canvas too: progress, today's bar. */
+  --brand-solid: #0e5a46;
+  /* Bars of the usage chart other than today: quieter than today, 3:1 on paper. */
+  --bar: var(--brand-ink);
+  /* A bar other than today that's pointed at: darker in light; in dark the same, with a ring. */
+  --bar-active: color-mix(in oklab, var(--brand-ink), black 25%);
   --leaf: oklch(0.53 0.2 266);
   /* Fills with white text on them, such as the main button: at least 4.5:1. */
   --leaf-solid: oklch(0.53 0.2 266);
@@ -49,10 +61,15 @@
     --line: oklch(0.34 0.007 265);
     --control: oklch(0.6 0.01 265);
     --field: oklch(0.53 0.008 265);
-    --edge: oklch(0.38 0.007 265);
+    --edge: oklch(0.46 0.007 265);
     --wash: oklch(0.252 0.006 265);
-    --nav-active: oklch(0.26 0.006 265);
-    --bar: oklch(0.52 0.095 266);
+    --track: oklch(0.53 0.008 265);
+    --row-hover: color-mix(in oklab, white 5%, var(--paper));
+    --nav-active: oklch(0.29 0.006 265);
+    --brand-ink: #86e3b4;
+    --brand-solid: #86e3b4;
+    --bar: color-mix(in oklab, var(--brand-ink) 50%, var(--paper));
+    --bar-active: var(--bar);
     --leaf: oklch(0.62 0.19 266);
     --leaf-solid: oklch(0.57 0.19 266);
     --on-leaf: oklch(1 0 265);
@@ -78,7 +95,13 @@
   --color-field: var(--field);
   --color-edge: var(--edge);
   --color-nav-active: var(--nav-active);
+  --color-track: var(--track);
+  --color-row-hover: var(--row-hover);
   --color-bar: var(--bar);
+  --color-bar-active: var(--bar-active);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-solid: var(--brand-solid);
   --color-leaf: var(--leaf);
   --color-leaf-solid: var(--leaf-solid);
   --color-link: var(--link);
@@ -87,7 +110,7 @@
   --color-wash: var(--wash);
   --color-live: var(--live);
 
-  /* The type scale: 12, 13, 14, 15, 17, 20, 28 and 32 px, and nothing else. */
+  /* The type scale: 12, 13, 14, 15, 17, 20, 24, 28 and 32 px, and nothing else. */
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
   --text-sm: 0.8125rem;
@@ -100,6 +123,8 @@
   --text-heading--line-height: 1.5rem;
   --text-lg: 1.25rem;
   --text-lg--line-height: 1.75rem;
+  --text-figure: 1.5rem;
+  --text-figure--line-height: 2rem;
   --text-xl: 1.75rem;
   --text-xl--line-height: 2.125rem;
   --text-2xl: 2rem;
@@ -117,9 +142,9 @@
 
   --shadow-lift: var(--lift);
 
-  --animate-press: press 1.6s ease-in-out infinite;
   --animate-pop: pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
   --animate-reveal: reveal 250ms ease-out both;
+  --animate-ring: ring 600ms ease-out 1;
 }
 
 @keyframes reveal {
@@ -133,13 +158,12 @@
   }
 }
 
-@keyframes press {
-  0%,
-  100% {
-    box-shadow: inset 0 -2px 0 var(--edge);
+@keyframes ring {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--leaf) 45%, transparent);
   }
-  50% {
-    box-shadow: inset 0 -2px 0 var(--leaf);
+  to {
+    box-shadow: 0 0 0 8px transparent;
   }
 }
 
@@ -226,8 +250,8 @@
 /*
  * The welcome demo, 9 s a loop. It starts and rests on the clean sentence, so
  * the first frame and reduced motion show the result. Then the floating bar
- * listens while the spoken words appear, the filler words are struck out, and
- * the clean sentence takes their place.
+ * shows the held keys and the voice while the spoken words appear, the filler
+ * words are struck out, and the bar leaves as the clean sentence takes their place.
  */
 @keyframes demo-clean {
   0%,
@@ -284,11 +308,11 @@
     transform: translateY(6px) scale(0.96);
   }
   31%,
-  54% {
+  71% {
     opacity: 1;
     transform: none;
   }
-  58%,
+  76%,
   100% {
     opacity: 0;
     transform: translateY(6px) scale(0.96);

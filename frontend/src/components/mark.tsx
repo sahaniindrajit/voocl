@@ -82,7 +82,7 @@ export function Wordmark({ size = "sm" }: { size?: "sm" | "lg" }) {
       viewBox="0 0 418.66 120"
       role="img"
       aria-label="Voocl"
-      className={`inline-block w-auto shrink-0 ${size === "lg" ? "h-11" : "h-7"}`}
+      className={`inline-block w-auto shrink-0 ${size === "lg" ? "h-11" : "h-6"}`}
     >
       <Shapes
         transform="translate(-2.846 -4.566) scale(1.3231)"

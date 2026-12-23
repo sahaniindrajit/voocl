@@ -30,7 +30,7 @@ export function PageHeader({ title, intro, tools }: Omit<PageProps, "children">)
         <h1 className="min-w-0 text-xl font-semibold">{title}</h1>
         {tools}
       </div>
-      {intro !== undefined && <p className="mt-1 max-w-[60ch] text-pencil">{intro}</p>}
+      {intro !== undefined && <p className="mt-1 max-w-[68ch] text-pencil">{intro}</p>}
     </header>
   );
 }
@@ -93,9 +93,9 @@ export function Section({
   );
 }
 
-/** A card that's chosen: a 1.5 px blue outline and a hint of blue. */
+/** A card that's chosen: a 1.5 px blue outline and a hint of blue, a little more in dark. */
 export const chosenCard =
-  "border-leaf bg-[color-mix(in_oklab,var(--leaf)_2.5%,var(--paper))] shadow-[0_0_0_0.5px_var(--leaf)]";
+  "border-leaf bg-[color-mix(in_oklab,var(--leaf)_2.5%,var(--paper))] shadow-[0_0_0_0.5px_var(--leaf)] dark:bg-[color-mix(in_oklab,var(--leaf)_8%,var(--paper))]";
 
 /** Rows inside a Section: dividers between them, round hover fills at the ends. */
 export const rowStyle =

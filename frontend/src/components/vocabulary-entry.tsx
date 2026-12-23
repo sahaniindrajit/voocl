@@ -1,13 +1,12 @@
-import { Pencil } from "lucide-react";
+import { cn } from "cn";
+import { Pencil, Trash2 } from "lucide-react";
 import { rowActions } from "@/components/dictation-entry";
 import { Button } from "@/components/ui/button";
-import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { MoreMenu } from "@/components/ui/menu-button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { Arrow, line } from "@/components/vocabulary-form";
 import type { Entry } from "@/hooks/use-vocabulary";
 import { reportError } from "@/lib/report-error";
-import type { VocabularyLabels } from "@/lib/vocabulary";
+import { columnOf, hasArrow, type VocabularyLabels } from "@/lib/vocabulary";
 
 type VocabularyEntryProps = {
   entry: Entry;
@@ -17,36 +16,72 @@ type VocabularyEntryProps = {
 };
 
 /**
- * A line of the dictionary or the snippets: what's said, an arrow, and what's
- * written. A word without a misheard form leaves the left empty.
+ * A line of the dictionary or the snippets, in the list's columns. Snippets:
+ * what's said, an arrow and what's written. Dictionary: the word, and what
+ * it's also heard as, quieter; a word without one leaves that empty.
  */
 export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyEntryProps) {
-  const alone = entry.said === "" || entry.said === entry.written;
+  const arrow = hasArrow(labels);
+  const said =
+    entry.said === "" || (!arrow && entry.said === entry.written)
+      ? ""
+      : labels.quoted
+        ? `“${entry.said}”`
+        : entry.said;
+  const saidText = (
+    <p
+      className={cn(
+        columnOf(labels, "said"),
+        "min-w-0 break-words select-text",
+        arrow ? "font-medium" : "text-sm text-pencil",
+      )}
+    >
+      {said}
+    </p>
+  );
+  const writtenText = (
+    <p
+      className={cn(
+        columnOf(labels, "written"),
+        "line-clamp-2 min-w-0 break-words whitespace-pre-wrap select-text",
+        arrow ? "" : "font-medium",
+      )}
+    >
+      {entry.written}
+    </p>
+  );
   return (
-    <div className={`${line} group items-baseline py-3 hover:bg-wash`}>
-      <p className="col-start-2 min-w-0 font-medium break-words select-text">
-        {alone ? "" : labels.quoted ? `“${entry.said}”` : entry.said}
-      </p>
-      {!alone && <Arrow className="translate-y-0.5" />}
-      <p className="col-start-4 line-clamp-2 min-w-0 break-words whitespace-pre-wrap select-text">
-        {entry.written}
-      </p>
+    <div className={`${line} group items-baseline py-3 hover:bg-row-hover`}>
+      {arrow ? (
+        <>
+          {saidText}
+          <Arrow className="translate-y-0.5" />
+          {writtenText}
+        </>
+      ) : (
+        <>
+          {writtenText}
+          {saidText}
+        </>
+      )}
       <div className={`col-start-5 -my-1.5 self-center ${rowActions}`}>
         <Tooltip label="Edit">
           <Button variant="icon" aria-label={`Edit ${entry.written}`} onClick={onEdit}>
             <Pencil />
           </Button>
         </Tooltip>
-        <MoreMenu label={`More for ${entry.written}`}>
-          <DropdownMenuItem
-            destructive
-            onSelect={() => {
+        <Tooltip label="Delete">
+          <Button
+            variant="icon"
+            className="enabled:hover:bg-live/10 enabled:hover:text-live"
+            aria-label={`Delete ${entry.written}`}
+            onClick={() => {
               onDelete().catch(reportError);
             }}
           >
-            Delete
-          </DropdownMenuItem>
-        </MoreMenu>
+            <Trash2 />
+          </Button>
+        </Tooltip>
       </div>
     </div>
   );

@@ -179,3 +179,31 @@ func (s *Store) Expire(ctx context.Context, days int) (removed int64, err error)
 	}
 	return res.RowsAffected()
 }
+
+// WordsByHour returns the words dictated in each hour of the day that contains
+// day, in day's time zone. Entries removed from the history are not counted.
+func (s *Store) WordsByHour(ctx context.Context, day time.Time) ([24]int, error) {
+	var hours [24]int
+	loc := day.Location()
+	from := time.Date(day.Year(), day.Month(), day.Day(), 0, 0, 0, 0, loc)
+	to := from.AddDate(0, 0, 1)
+	rows, err := s.db.QueryContext(ctx,
+		"SELECT created_at, words FROM dictations WHERE created_at >= ? AND created_at < ?",
+		from.UnixMilli(), to.UnixMilli())
+	if err != nil {
+		return hours, fmt.Errorf("read words by hour: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var at int64
+		var words int
+		if err := rows.Scan(&at, &words); err != nil {
+			return hours, fmt.Errorf("read words by hour: %w", err)
+		}
+		hours[time.UnixMilli(at).In(loc).Hour()] += words
+	}
+	if err := rows.Err(); err != nil {
+		return hours, fmt.Errorf("read words by hour: %w", err)
+	}
+	return hours, nil
+}

@@ -1,20 +1,27 @@
 import { type KeyboardEvent, useRef, useState } from "react";
 import { count } from "@/lib/format";
-import { type Bar, niceMax } from "@/lib/usage-chart";
+import { type Bar, type Chart, niceTicks } from "@/lib/usage-chart";
 
 /**
- * Words per day as bars over a baseline at 0 and a line at half the top, both
- * labelled on the left. Today is in full blue. Pointing at a bar, or moving
- * between them with the arrow keys, shows its day and words.
+ * Words per day, or per hour of today, as bars over lines at round steps,
+ * labelled on the left. Today, or this hour, is in full green; the rest in a
+ * lighter green. Pointing at a bar, or moving between them with the arrow
+ * keys, darkens it and shows its words.
  */
-export function UsageChart({ bars, caption }: { bars: Bar[]; caption: string }) {
+export function UsageChart({ chart }: { chart: Chart }) {
+  const { bars, caption } = chart;
   const [active, setActive] = useState<number>();
-  const [focus, setFocus] = useState(bars.length - 1);
+  const [focus, setFocus] = useState(() => {
+    const now = bars.findIndex((b) => b.highlight);
+    return now === -1 ? bars.length - 1 : now;
+  });
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const top = niceMax(Math.max(0, ...bars.map((b) => b.words)));
+  const ticks = niceTicks(Math.max(0, ...bars.map((b) => b.words)));
+  const top = ticks.at(-1) ?? 0;
   const total = bars.reduce((sum, b) => sum + b.words, 0);
   const share = (words: number) => (top > 0 ? words / top : 0);
   const thin = bars.length > 7;
+  const gap = bars.length > 20 ? "gap-[2px]" : thin ? "gap-[3px]" : "gap-2";
 
   const move = (e: KeyboardEvent, i: number) => {
     const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: bars.length - 1 }[e.key];
@@ -27,22 +34,22 @@ export function UsageChart({ bars, caption }: { bars: Bar[]; caption: string }) 
 
   return (
     <figure>
-      <figcaption className="mb-3 text-xs font-semibold text-pencil">{caption}</figcaption>
-      <div className="grid grid-cols-[2rem_minmax(0,1fr)]">
-        <Axis top={top} />
+      <figcaption className="mb-3 text-sm font-medium text-pencil">{caption}</figcaption>
+      <div className="grid grid-cols-[2.25rem_minmax(0,1fr)]">
+        <Axis ticks={ticks} />
         <div className="relative h-36">
-          <Lines />
+          <Lines ticks={ticks} />
           <div
             role="group"
             aria-label={`${caption}: ${count(total, "word")}`}
-            className={`relative flex h-full items-end ${thin ? "gap-[3px]" : "gap-2"}`}
+            className={`relative flex h-full items-end ${gap}`}
             onPointerLeave={() => {
               setActive(undefined);
             }}
           >
             {bars.map((bar, i) => (
               <button
-                key={bar.date}
+                key={bar.key}
                 ref={(el) => {
                   refs.current[i] = el;
                 }}
@@ -78,49 +85,64 @@ export function UsageChart({ bars, caption }: { bars: Bar[]; caption: string }) 
           )}
         </div>
         <span />
-        <BarLabels bars={bars} thin={thin} />
+        <BarLabels bars={bars} thin={thin} gap={gap} />
       </div>
     </figure>
   );
 }
 
 function BarMark({ bar, height, active }: { bar: Bar; height: number; active: boolean }) {
+  if (bar.future) return null;
   if (bar.words === 0) {
-    // An empty day: a stub on the baseline, so the day is still there.
-    return <span className="block h-0.5 w-full max-w-8 rounded-full bg-rule" />;
+    // Nothing that day or hour: a stub on the baseline, so it's still there.
+    return <span className="block h-0.5 w-full max-w-8 rounded-full bg-line" />;
   }
+  let color = bar.highlight ? "bg-brand-solid" : "bg-bar";
+  if (active && !bar.highlight) color = "bg-bar-active dark:ring-2 dark:ring-brand-ink/70";
   return (
     <span
-      className={`block w-full max-w-8 rounded-t-[3px] transition-[filter] ${
-        bar.highlight ? "bg-leaf" : "bg-bar"
-      } ${active ? "brightness-110 dark:brightness-125" : ""}`}
+      className={`block w-full max-w-8 rounded-t-[3px] transition-colors ${color} ${
+        active && bar.highlight ? "ring-2 ring-brand-solid/35" : ""
+      }`}
       style={{ height: `max(2px, ${String(height * 100)}%)` }}
     />
   );
 }
 
-/** The numbers left of the plot: the top, half of it, and 0. */
-function Axis({ top }: { top: number }) {
-  const label = "absolute right-2 -translate-y-1/2 text-xs text-pencil tabular-nums";
+/** The numbers left of the plot, one per line of the scale. */
+function Axis({ ticks }: { ticks: number[] }) {
+  const top = ticks.at(-1) ?? 0;
+  const label = "absolute right-2 -translate-y-1/2 text-sm text-pencil tabular-nums";
   return (
     <div aria-hidden="true" className="relative h-36">
-      {top > 0 && (
-        <>
-          <span className={`${label} top-0`}>{top.toLocaleString()}</span>
-          <span className={`${label} top-1/2`}>{(top / 2).toLocaleString()}</span>
-        </>
-      )}
-      <span className={`${label} top-full`}>0</span>
+      {ticks.map((tick) => (
+        <span
+          key={tick}
+          className={label}
+          style={{ top: `${String(top > 0 ? 100 - (tick / top) * 100 : 100)}%` }}
+        >
+          {tick.toLocaleString()}
+        </span>
+      ))}
     </div>
   );
 }
 
-function Lines() {
+function Lines({ ticks }: { ticks: number[] }) {
+  const top = ticks.at(-1) ?? 0;
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      <span className="absolute inset-x-0 top-0 h-px bg-rule" />
-      <span className="absolute inset-x-0 top-1/2 h-px bg-rule" />
-      <span className="absolute inset-x-0 bottom-0 h-px bg-line" />
+      {ticks.map((tick) =>
+        tick === 0 ? (
+          <span key={tick} className="absolute inset-x-0 bottom-0 h-px bg-line" />
+        ) : (
+          <span
+            key={tick}
+            className="absolute inset-x-0 h-px bg-rule"
+            style={{ top: `${String(100 - (tick / top) * 100)}%` }}
+          />
+        ),
+      )}
     </div>
   );
 }
@@ -146,20 +168,21 @@ function Tip({ bar, at, of, height }: { bar: Bar; at: number; of: number; height
   );
 }
 
-/** The days under the bars, where they don't crowd. */
-function BarLabels({ bars, thin }: { bars: Bar[]; thin: boolean }) {
+/** The days or hours under the bars, where they don't crowd. */
+function BarLabels({ bars, thin, gap }: { bars: Bar[]; thin: boolean; gap: string }) {
   return (
-    <div
-      aria-hidden="true"
-      className={`mt-2 flex text-xs text-pencil ${thin ? "gap-[3px]" : "gap-2"}`}
-    >
+    <div aria-hidden="true" className={`mt-2 flex text-sm text-pencil ${gap}`}>
       {bars.map((bar, i) => (
-        <span key={bar.date} className="relative h-4 min-w-0 flex-1">
+        <span key={bar.key} className="relative h-5 min-w-0 flex-1">
           {bar.label !== "" && (
             <span
               className={`absolute whitespace-nowrap ${
-                // Thin bars: the last label ends at the chart's edge.
-                i === bars.length - 1 && thin ? "right-0" : "left-1/2 -translate-x-1/2"
+                // Thin bars: the first label starts and the last ends at the chart's edges.
+                i === bars.length - 1 && thin
+                  ? "right-0"
+                  : i === 0 && thin
+                    ? "left-0"
+                    : "left-1/2 -translate-x-1/2"
               } ${bar.highlight ? "font-semibold text-ink" : ""}`}
             >
               {bar.label}

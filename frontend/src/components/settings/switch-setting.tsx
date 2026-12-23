@@ -14,7 +14,7 @@ export function SwitchSetting({ name, does, on, onChange }: SwitchSettingProps) 
   return (
     <label className={`${rowStyle} flex items-center justify-between gap-6 px-5 py-3.5`}>
       <span>
-        <span className="block font-medium">{name}</span>
+        <span className="block">{name}</span>
         <span className="block text-sm text-pencil">{does}</span>
       </span>
       <Switch checked={on} onCheckedChange={onChange} aria-label={name} />

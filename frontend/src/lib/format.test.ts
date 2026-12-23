@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { clock, cost, count, dayLabel, duration, megabytes, shortDuration } from "./format";
+import {
+  clock,
+  cost,
+  count,
+  dayLabel,
+  duration,
+  lastDictation,
+  megabytes,
+  oneLine,
+  shortDuration,
+} from "./format";
 
 describe("dayLabel", () => {
   const now = new Date(2026, 11, 20, 0, 30).getTime(); // a Sunday, just after midnight
@@ -38,5 +48,35 @@ describe("numbers", () => {
     [megabytes(669_600_000), "670"],
   ])("%s", (got, want) => {
     expect(got).toBe(want);
+  });
+});
+
+describe("oneLine", () => {
+  it.each([
+    ["Thanks, that works.", "Thanks, that works."],
+    ["Notes:\n\n- Freeze the copy\n- Ask support\n\n\n", "Notes: Freeze the copy · Ask support"],
+    ["Best,\nSam", "Best, · Sam"],
+    ["1. One\n2) Two\n* Three", "One · Two · Three"],
+    ["  \n\n", ""],
+  ])("%j becomes %j", (text, want) => {
+    expect(oneLine(text)).toBe(want);
+  });
+});
+
+describe("lastDictation", () => {
+  const now = new Date(2026, 11, 20, 15, 0).getTime(); // a Sunday afternoon
+  const time = (h: number, m: number) =>
+    new Date(2026, 0, 1, h, m).toLocaleTimeString(undefined, {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  it.each([
+    [new Date(2026, 11, 20, 14, 59, 40), "Last dictation just now"],
+    [new Date(2026, 11, 20, 14, 48), "Last dictation 12 min ago"],
+    [new Date(2026, 11, 20, 9, 5), `Last dictation today at ${time(9, 5)}`],
+    [new Date(2026, 11, 19, 18, 21), `Last dictation yesterday at ${time(18, 21)}`],
+    [new Date(2026, 11, 14, 12, 0), "Last dictation on Monday"],
+  ])("%s", (date, want) => {
+    expect(lastDictation(date.getTime(), now)).toBe(want);
   });
 });

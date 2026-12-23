@@ -12,7 +12,7 @@ export function Translation() {
   const languages = useLanguages();
   const raw = settings.style === Style.StyleRaw;
   const target = languages.find(({ code }) => code === settings.translateTo)?.name;
-  let hint = "Writes in the language you speak.";
+  let hint = "Translate your dictation into another language";
   if (settings.translateTo !== "") {
     hint = raw
       ? "Raw is never translated. Choose Clean or Formal."

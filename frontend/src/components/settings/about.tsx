@@ -14,11 +14,12 @@ const repository = "https://github.com/sahaniindrajit/voocl";
 export function About() {
   return (
     <>
+      {/* The name centered on the tile, the version under it. */}
       <div className="mb-8 flex items-center gap-4">
-        <Logo className="size-16" />
-        <div>
-          <Name className="mb-1.5 block h-5 w-auto" />
-          <p className="text-sm text-pencil tabular-nums">
+        <Logo className="size-14" />
+        <div className="pt-[26px]">
+          <Name className="block h-6 w-auto" />
+          <p className="mt-1.5 text-sm text-pencil tabular-nums">
             <VersionName />
           </p>
         </div>
@@ -59,7 +60,7 @@ export function About() {
           </div>
         </Setting>
       </Section>
-      <p className="max-w-[60ch] text-xs text-pencil">
+      <p className="max-w-[60ch] text-sm text-pencil">
         Local speech recognition uses Parakeet TDT 0.6B v2 by NVIDIA, licensed under CC BY 4.0, and
         runs on sherpa-onnx.
       </p>

@@ -176,3 +176,41 @@ func TestEditsCountSpokenWords(t *testing.T) {
 		t.Errorf("Add() counts %d words, %v, want the 3 spoken ones", e.Words, err)
 	}
 }
+
+func TestWordsByHour(t *testing.T) {
+	s, c, _ := testStore(t)           // the clock starts at 9:00 UTC on 1 January
+	add(t, s, "one two three")        // 9:00
+	c.Advance(30 * time.Minute)       //
+	add(t, s, "four five")            // 9:30
+	c.Advance(5 * time.Hour)          //
+	add(t, s, "six")                  // 14:30
+	c.Advance(10 * time.Hour)         //
+	add(t, s, "the next day, in UTC") // 0:30 on 2 January
+	plusTwo := time.FixedZone("UTC+2", 2*60*60)
+	tests := []struct {
+		name string
+		day  time.Time
+		want map[int]int
+	}{
+		{"the first day", start, map[int]int{9: 5, 14: 1}},
+		{"any time of the day", start.Add(14 * time.Hour), map[int]int{9: 5, 14: 1}},
+		{"the next day", start.AddDate(0, 0, 1), map[int]int{0: 5}},
+		{"another time zone", start.In(plusTwo), map[int]int{11: 5, 16: 1}},
+		{"a day without dictations", start.AddDate(0, 0, -1), map[int]int{}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := s.WordsByHour(t.Context(), tt.day)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var want [24]int
+			for h, w := range tt.want {
+				want[h] = w
+			}
+			if got != want {
+				t.Errorf("WordsByHour(%v) = %v, want %v", tt.day, got, want)
+			}
+		})
+	}
+}

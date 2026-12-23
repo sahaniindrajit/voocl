@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { ArrowRight } from "lucide-react";
 import { type KeyboardEvent, type SyntheticEvent, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -5,15 +6,15 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Entry } from "@/hooks/use-vocabulary";
 import { messageOf } from "@/lib/report-error";
-import type { Field, VocabularyLabels } from "@/lib/vocabulary";
+import { columnOf, type Field, hasArrow, type VocabularyLabels } from "@/lib/vocabulary";
 
 /** The ids of the column headings, which name the fields. */
 export type ColumnIds = Record<Field, string>;
 
 /**
- * The columns of the list: an edge, what's said, the arrow, what's written,
- * the actions and an edge. Lines take them over as a subgrid, so the columns
- * line up in the headings, the form and every line.
+ * The columns of the list: an edge, the first field, the arrow (snippets
+ * only), the second field, the actions and an edge. Lines take them over as a
+ * subgrid, so the columns line up in the headings, the form and every line.
  */
 export const columns = "grid grid-cols-[4px_minmax(0,1fr)_24px_minmax(0,1.3fr)_auto_4px] gap-x-3";
 
@@ -51,8 +52,9 @@ export function VocabularyForm({
   const [error, setError] = useState<string>();
   const missing = labels.required.some((f) => values[f].trim() === "");
   const editing = entry.id !== 0;
-  // The field to start in: the first one that's needed.
-  const start = labels.required[0] ?? "said";
+  // The field to start in: the first column's.
+  const start = labels.first;
+  const second: Field = start === "said" ? "written" : "said";
 
   const save = () => {
     if (missing) return;
@@ -77,7 +79,12 @@ export function VocabularyForm({
       "aria-invalid": error !== undefined,
       "aria-describedby": `${id}-error`,
       autoFocus: name === start,
-      className: name === "said" ? "col-start-2" : "col-start-4",
+      // The second field reaches the card's inner edge, like the buttons under it.
+      className: cn(
+        columnOf(labels, name),
+        name === start ? "" : "col-span-2",
+        name === "written" && labels.multiline ? "min-h-[3.875rem]" : "",
+      ),
       onChange: (e: { target: { value: string } }) => {
         setValues({ ...values, [name]: e.target.value });
       },
@@ -96,17 +103,18 @@ export function VocabularyForm({
       aria-label={editing ? `Change ${entry.written}` : labels.add}
       className={`${line} items-start gap-y-3 bg-leaf/[0.035] py-3`}
     >
-      {field("said")}
-      <Arrow className="mt-2.5" />
-      {field("written")}
+      {field(start)}
+      {hasArrow(labels) && <Arrow className="mt-2.5" />}
+      {field(second)}
       <p
         id={`${id}-error`}
         role="alert"
-        className="col-span-3 col-start-2 text-sm text-live empty:hidden"
+        className="col-span-4 col-start-2 text-sm text-live empty:hidden"
       >
         {error}
       </p>
-      <div className="col-span-3 col-start-2 flex items-center justify-end gap-2">
+      {/* The buttons end at the card's inner edge, under the actions column. */}
+      <div className="col-span-4 col-start-2 flex items-center justify-end gap-2">
         <span id={`${id}-hint`} className="mr-auto text-sm text-pencil">
           {missing ? labels.requiredHint : ""}
         </span>

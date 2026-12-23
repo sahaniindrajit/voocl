@@ -8,11 +8,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         /**
-         * The main action: one per view. Disabled, it stays blue at 40%, so it
-         * still reads as the next step, and says why next to it.
+         * The main action: one per view. Disabled, it turns neutral (a quiet
+         * fill, an outline and pencil text) and says why next to it.
          */
         default:
-          "h-9 border border-transparent bg-leaf-solid px-4 font-semibold text-on-leaf shadow-lift enabled:hover:bg-[color-mix(in_oklab,var(--leaf-solid),black_12%)] disabled:opacity-40 disabled:shadow-none",
+          "h-9 border border-transparent bg-leaf-solid px-4 font-semibold text-on-leaf shadow-lift enabled:hover:bg-[color-mix(in_oklab,var(--leaf-solid),black_12%)] disabled:border-line disabled:bg-wash disabled:text-pencil disabled:shadow-none",
         outline:
           "h-9 border border-edge bg-paper px-3.5 font-medium shadow-lift enabled:hover:border-control enabled:hover:bg-wash disabled:opacity-45",
         ghost:

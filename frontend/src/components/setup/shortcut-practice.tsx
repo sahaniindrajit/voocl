@@ -131,7 +131,7 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
             Keep {pushToTalk}
           </Button>
         ) : (
-          <ShortcutPresets label="Use a different shortcut" variant="text">
+          <ShortcutPresets label="Use a different shortcut" align="start">
             <DropdownMenuItem
               onSelect={() => {
                 again(true);
@@ -196,7 +196,7 @@ function Status({
         <span className="text-pencil">Hold them together, then let go. Esc keeps the old one.</span>
       ) : (
         <span className="inline-flex items-center gap-2 text-pencil">
-          <span aria-hidden="true" className="size-1.5 animate-pulse rounded-full bg-leaf" />
+          <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-leaf" />
           Waiting for {pushToTalk}…
         </span>
       );

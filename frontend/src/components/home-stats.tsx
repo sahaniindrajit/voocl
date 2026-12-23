@@ -1,40 +1,33 @@
 import type { ReactNode } from "react";
 import type { Totals } from "@/hooks/use-usage";
-import { count, shortDuration } from "@/lib/format";
+import { shortDuration } from "@/lib/format";
 
-/** The typing speed Voocl compares with, in words a minute. */
-const typing = 40;
-
-/** This week's words, speed and the typing time saved, as a quiet strip. */
+/** This week's words, speed and the typing time saved: one label, three figures. */
 export function HomeStats({ week }: { week: Totals }) {
-  const faster = week.wordsPerMinute / typing;
   return (
-    <dl className="mb-9 grid grid-cols-3 gap-6 border-y border-rule py-4">
-      <Figure name="words this week" context={count(week.dictations, "dictation")}>
-        {week.words.toLocaleString()}
-      </Figure>
-      <Figure
-        name="words per minute"
-        context={faster >= 1.1 ? `${faster.toFixed(1)}× your typing speed` : undefined}
-      >
-        {week.wordsPerMinute.toString()}
-      </Figure>
-      <Figure name="saved this week" context={`compared with typing at ${String(typing)} wpm`}>
-        {week.savedSeconds < 1 ? "–" : shortDuration(week.savedSeconds)}
-      </Figure>
-    </dl>
+    <section aria-labelledby="home-week" className="mb-10 border-y border-rule py-4">
+      <h2 id="home-week" className="text-sm font-medium text-pencil">
+        This week
+      </h2>
+      <dl className="mt-2 grid grid-cols-3 gap-6">
+        <Figure name="Words">{week.words.toLocaleString()}</Figure>
+        <Figure name="Words per minute">{week.wordsPerMinute.toString()}</Figure>
+        <Figure name="Time saved">
+          {week.savedSeconds < 1 ? "–" : shortDuration(week.savedSeconds)}
+        </Figure>
+      </dl>
+    </section>
   );
 }
 
-type FigureProps = { name: string; context?: string; children: ReactNode };
-
-/** A figure: the number, what it counts, and a line that puts it in context. */
-function Figure({ name, context, children }: FigureProps) {
+/** A figure: the number, and what it counts under it. */
+export function Figure({ name, children }: { name: string; children: ReactNode }) {
   return (
     <div className="flex flex-col">
-      <dt className="order-2 mt-1.5 text-sm text-pencil">{name}</dt>
-      <dd className="order-1 text-lg font-semibold tracking-[-0.015em] tabular-nums">{children}</dd>
-      {context !== undefined && <dd className="order-3 text-xs text-pencil">{context}</dd>}
+      <dt className="order-2 mt-0.5 text-sm text-pencil">{name}</dt>
+      <dd className="order-1 text-figure font-semibold tracking-[-0.015em] tabular-nums">
+        {children}
+      </dd>
     </div>
   );
 }

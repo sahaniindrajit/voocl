@@ -56,8 +56,10 @@ export function ModelDownload() {
         <div className="min-w-0 flex-1">
           <p className="flex items-baseline justify-between gap-3">
             <span>Speech model</span>
-            <span className="text-xs text-pencil tabular-nums">
-              {started ? `${done} of ${total} MB` : `${total} MB, once`}
+            <span className="text-sm text-pencil tabular-nums">
+              {started
+                ? `${done} of ${total} MB · ${String(Math.floor((status.done / Math.max(status.total, 1)) * 100))}%`
+                : `${total} MB, once`}
             </span>
           </p>
           {started && (
@@ -65,13 +67,18 @@ export function ModelDownload() {
               aria-label="Model download"
               value={status.done}
               max={status.total}
-              className="mt-1.5 block h-1 w-full appearance-none overflow-hidden rounded-full [&::-webkit-progress-bar]:bg-rule [&::-webkit-progress-value]:bg-ink/80 [&::-webkit-progress-value]:transition-[width]"
+              className="mt-2 block h-1.5 w-full appearance-none overflow-hidden rounded-full [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-brand-solid [&::-webkit-progress-value]:transition-[width]"
             />
           )}
         </div>
         {downloading ? (
-          <Tooltip label="Pause">
-            <Button variant="icon" aria-label="Pause the download" onClick={pause}>
+          <Tooltip label="Pause download">
+            <Button
+              variant="icon"
+              className="size-7"
+              aria-label="Pause the download"
+              onClick={pause}
+            >
               <Pause />
             </Button>
           </Tooltip>

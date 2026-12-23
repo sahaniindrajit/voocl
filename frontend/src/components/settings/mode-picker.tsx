@@ -2,7 +2,9 @@ import { Cloud, Laptop, MessageSquareText } from "lucide-react";
 import { Pill, RadioCard } from "@/components/radio-card";
 import { type KeyDraft, ModeNeeds } from "@/components/settings/mode-needs";
 import { RadioGroup } from "@/components/ui/radio-group";
+import { useModel } from "@/hooks/use-model";
 import { Mode, useSettings } from "@/hooks/use-settings";
+import { megabytes } from "@/lib/format";
 import { modeNames } from "@/lib/names";
 import { reportError } from "@/lib/report-error";
 
@@ -11,19 +13,22 @@ const modes = [
     mode: Mode.ModeOpenAI,
     icon: Cloud,
     does: "Fastest, best cleanup",
-    detail: "Typical use costs under $1 a month, billed by OpenAI",
+    detail: "Usually under $1 a month, billed by OpenAI",
+    download: false,
   },
   {
     mode: Mode.ModeClaude,
     icon: MessageSquareText,
     does: "Speech stays on this computer; only text goes to Claude",
-    detail: "Typical use costs under $1 a month, billed by Anthropic",
+    detail: "Usually under $1 a month, billed by Anthropic",
+    download: true,
   },
   {
     mode: Mode.ModeLocal,
     icon: Laptop,
     does: "Fully offline, free",
     detail: "English only",
+    download: true,
   },
 ] as const;
 
@@ -35,6 +40,9 @@ type ModePickerProps = {
 /** Chooses who turns speech into text. The chosen mode shows what it still needs. */
 export function ModePicker({ keyDraft }: ModePickerProps) {
   const { settings, update } = useSettings();
+  const { status } = useModel();
+  // The speech model's size, until it's known the one Voocl ships with.
+  const size = status === undefined ? "670" : megabytes(status.total);
   return (
     <RadioGroup
       aria-label="Mode"
@@ -45,7 +53,7 @@ export function ModePicker({ keyDraft }: ModePickerProps) {
         if (picked) update({ mode: picked.mode }).catch(reportError);
       }}
     >
-      {modes.map(({ mode, icon, does, detail }) => (
+      {modes.map(({ mode, icon, does, detail, download }) => (
         <RadioCard
           key={mode}
           value={mode}
@@ -54,7 +62,12 @@ export function ModePicker({ keyDraft }: ModePickerProps) {
           title={modeNames[mode]}
           badge={mode === Mode.ModeOpenAI && <Pill>Recommended</Pill>}
           does={does}
-          detail={<span className="-mt-1.5 block text-sm text-pencil">{detail}</span>}
+          detail={
+            <span className="-mt-1.5 block text-sm text-pencil">
+              {detail}
+              {download && ` · ${size} MB download`}
+            </span>
+          }
         >
           <ModeNeeds mode={mode} keyDraft={keyDraft} />
         </RadioCard>

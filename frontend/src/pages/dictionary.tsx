@@ -7,7 +7,8 @@ export function DictionaryPage() {
       title="Dictionary"
       intro="Names and terms Voocl should spell your way. If it keeps mishearing one, add what it hears too."
       labels={{
-        said: "Misheard as",
+        first: "written",
+        said: "Also heard as",
         written: "Word",
         saidPlaceholder: "Optional",
         writtenPlaceholder: "Such as Kubernetes",
