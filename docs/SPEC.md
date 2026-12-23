@@ -204,7 +204,7 @@ Applied after cleanup, by our code (not the LLM), in Raw style as well.
 A native, layered, top-most window that never takes focus (see [decision 0003](decisions/0003-native-floating-bar.md)).
 
 - **Position:** bottom centre of the monitor with the active window, just above the taskbar (on macOS, the Dock). DPI-aware.
-- **Look:** a pill 40 logical pixels high with fully rounded ends, dark ink (`#151B17`, slightly translucent) with light content and a soft shadow. It changes width with its content. Red is used only for a live microphone and for problems.
+- **Look:** a small pill 32 logical pixels high with fully rounded ends, dark ink (`#151B17`, slightly translucent) with light content and a soft shadow. It changes width with its content: 84 px while listening, 148 px hands-free with the time and buttons, 56 px while processing, a 32 px circle for the check mark, and as wide as the text for notices. Red is used only for a live microphone and for problems.
 - **Hidden while idle** unless "Always show floating bar" is on, in which case it shows a small, dim idle pill.
 - Appears within **50 ms** of the hotkey press.
 
