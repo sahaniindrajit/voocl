@@ -10,7 +10,7 @@ export function DictationDetails({ entry }: { entry: Dictation }) {
   const cleaned = entry.cleanupModel !== "";
   const edit = entry.style === Style.StyleEdit;
   return (
-    <div className="mt-3 mb-2 space-y-2 text-sm text-pencil">
+    <div className="mt-3 mb-1 space-y-2 rounded-lg bg-wash px-3.5 py-3 text-sm text-pencil">
       {entry.raw !== entry.text && (
         <p className="whitespace-pre-wrap select-text">
           <span className="font-semibold">{edit ? "You asked:" : "Before cleanup:"}</span>{" "}

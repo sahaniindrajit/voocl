@@ -3,12 +3,12 @@ import { Row } from "@/components/page";
 
 type SettingProps = { name: string; hint?: string | undefined; children: ReactNode };
 
-/** A setting: its name in the margin, its control on the page. */
+/** A setting: its name on the left, its control next to it. */
 export function Setting({ name, hint, children }: SettingProps) {
   return (
-    <Row className="py-2" margin={<h2 className="py-1.5 text-pencil">{name}</h2>}>
+    <Row margin={<h3 className="pt-1.5 font-medium">{name}</h3>}>
       {children}
-      {hint !== undefined && <p className="text-sm text-pencil">{hint}</p>}
+      {hint !== undefined && <p className="mt-1.5 text-sm text-pencil">{hint}</p>}
     </Row>
   );
 }

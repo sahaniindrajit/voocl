@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { LoadError } from "@/components/load-error";
-import { Page, Row } from "@/components/page";
+import { Page, Section } from "@/components/page";
 import { VocabularyEntry } from "@/components/vocabulary-entry";
 import { VocabularyForm, type VocabularyLabels } from "@/components/vocabulary-form";
 import type { Entry, useVocabulary } from "@/hooks/use-vocabulary";
@@ -20,49 +20,52 @@ export function VocabularyPage({ title, intro, labels, vocabulary }: VocabularyP
   const [added, setAdded] = useState(0); // a new key empties the form
 
   return (
-    <Page title={title}>
-      <Row>
-        <p className="max-w-[30rem] text-pencil">{intro}</p>
-      </Row>
-      <VocabularyForm
-        key={added}
-        entry={empty}
-        labels={labels}
-        focus={added > 0}
-        onSave={async (entry) => {
-          await vocabulary.save(entry);
-          setAdded(added + 1);
-        }}
-      />
+    <Page title={title} intro={intro}>
+      <Section className="mb-6">
+        <VocabularyForm
+          key={added}
+          entry={empty}
+          labels={labels}
+          focus={added > 0}
+          onSave={async (entry) => {
+            await vocabulary.save(entry);
+            setAdded(added + 1);
+          }}
+        />
+      </Section>
       {vocabulary.error !== undefined && <LoadError message={vocabulary.error} />}
-      <ul>
-        {vocabulary.entries?.map((entry) => (
-          <li key={entry.id}>
-            {editing === entry.id ? (
-              <VocabularyForm
-                entry={entry}
-                labels={labels}
-                focus
-                onSave={async (changed) => {
-                  await vocabulary.save(changed);
-                  setEditing(0);
-                }}
-                onCancel={() => {
-                  setEditing(0);
-                }}
-              />
-            ) : (
-              <VocabularyEntry
-                entry={entry}
-                onEdit={() => {
-                  setEditing(entry.id);
-                }}
-                onDelete={() => vocabulary.remove(entry.id)}
-              />
-            )}
-          </li>
-        ))}
-      </ul>
+      {vocabulary.entries !== undefined && vocabulary.entries.length > 0 && (
+        <Section>
+          <ul>
+            {vocabulary.entries.map((entry) => (
+              <li key={entry.id} className="border-rule not-first:border-t">
+                {editing === entry.id ? (
+                  <VocabularyForm
+                    entry={entry}
+                    labels={labels}
+                    focus
+                    onSave={async (changed) => {
+                      await vocabulary.save(changed);
+                      setEditing(0);
+                    }}
+                    onCancel={() => {
+                      setEditing(0);
+                    }}
+                  />
+                ) : (
+                  <VocabularyEntry
+                    entry={entry}
+                    onEdit={() => {
+                      setEditing(entry.id);
+                    }}
+                    onDelete={() => vocabulary.remove(entry.id)}
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
     </Page>
   );
 }

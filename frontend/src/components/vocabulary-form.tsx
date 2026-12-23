@@ -55,13 +55,12 @@ export function VocabularyForm({ entry, labels, focus, onSave, onCancel }: Vocab
   };
 
   return (
-    <form onSubmit={submit} onKeyDown={onKeyDown} className="py-3">
+    <form onSubmit={submit} onKeyDown={onKeyDown} className="border-rule not-first:border-t">
       <Row
         margin={
           <Input
             aria-label={labels.said}
             placeholder={labels.saidPlaceholder}
-            className="text-right"
             value={said}
             onChange={(e) => {
               setSaid(e.target.value);
@@ -69,7 +68,7 @@ export function VocabularyForm({ entry, labels, focus, onSave, onCancel }: Vocab
           />
         }
       >
-        <div className="flex items-end gap-4">
+        <div className="flex items-start gap-2">
           {labels.multiline ? (
             <Textarea
               {...field}
@@ -96,7 +95,7 @@ export function VocabularyForm({ entry, labels, focus, onSave, onCancel }: Vocab
             {onCancel === undefined ? labels.add : "Save"}
           </Button>
         </div>
-        <p id={id} role="alert" className="text-sm text-live">
+        <p id={id} role="alert" className="mt-1.5 text-sm text-live empty:hidden">
           {error}
         </p>
       </Row>

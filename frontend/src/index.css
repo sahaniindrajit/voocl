@@ -4,37 +4,42 @@
 /* The colors and the idea behind them are described in docs/DESIGN.md. */
 :root {
   color-scheme: light;
-  --paper: oklch(0.966 0.009 135);
-  --ink: oklch(0.255 0.018 155);
-  --pencil: oklch(0.475 0.018 150);
-  --rule: oklch(0.872 0.016 142);
-  --line: oklch(0.63 0.024 150);
-  --leaf: oklch(0.42 0.085 157);
-  --wash: oklch(0.925 0.017 140);
-  --live: oklch(0.54 0.195 28);
-
-  /* Width of the margin, left of the line that runs through every page. */
-  --margin: 13.25rem;
+  /* The window behind everything, and the sidebar. */
+  --canvas: oklch(0.955 0.003 265);
+  /* The panel the pages sit on. */
+  --paper: oklch(0.995 0.001 265);
+  --ink: oklch(0.21 0.008 265);
+  --pencil: oklch(0.5 0.012 265);
+  --rule: oklch(0.915 0.004 265);
+  --line: oklch(0.86 0.006 265);
+  --leaf: oklch(0.53 0.2 266);
+  --on-leaf: oklch(0.99 0 0);
+  --wash: oklch(0.965 0.004 265);
+  --live: oklch(0.58 0.21 25);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --paper: oklch(0.222 0.011 155);
-    --ink: oklch(0.925 0.011 140);
-    --pencil: oklch(0.715 0.016 145);
-    --rule: oklch(0.345 0.016 152);
-    --line: oklch(0.54 0.022 150);
-    --leaf: oklch(0.8 0.105 155);
-    --wash: oklch(0.285 0.016 153);
-    --live: oklch(0.7 0.17 28);
+    --canvas: oklch(0.185 0.004 265);
+    --paper: oklch(0.225 0.005 265);
+    --ink: oklch(0.955 0.004 265);
+    --pencil: oklch(0.71 0.012 265);
+    --rule: oklch(0.285 0.006 265);
+    --line: oklch(0.36 0.008 265);
+    --leaf: oklch(0.74 0.13 268);
+    --on-leaf: oklch(0.2 0.03 268);
+    --wash: oklch(0.265 0.006 265);
+    --live: oklch(0.7 0.18 25);
   }
 }
 
 @theme inline {
   --font-sans: "Atkinson Hyperlegible Next Variable", "Segoe UI", system-ui, sans-serif;
 
+  --color-canvas: var(--canvas);
   --color-paper: var(--paper);
+  --color-on-leaf: var(--on-leaf);
   --color-ink: var(--ink);
   --color-pencil: var(--pencil);
   --color-rule: var(--rule);
@@ -47,8 +52,12 @@
   --text-sm--line-height: 1.25rem;
   --text-base: 0.9375rem;
   --text-base--line-height: 1.5rem;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.5rem;
   --text-xl: 1.375rem;
-  --text-xl--line-height: 2rem;
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.25rem;
 }
 
 @layer base {
@@ -64,11 +73,12 @@
   }
 
   body {
-    background: var(--color-paper);
+    background: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
+    -webkit-font-smoothing: antialiased;
     -webkit-user-select: none;
     user-select: none;
   }

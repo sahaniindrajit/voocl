@@ -1,4 +1,4 @@
-import { Page, Row } from "@/components/page";
+import { Page, Row, Section } from "@/components/page";
 import { AppStyles } from "@/components/settings/app-styles";
 import { SwitchSetting } from "@/components/settings/switch-setting";
 import { Translation } from "@/components/settings/translation";
@@ -28,69 +28,73 @@ const examples = [
 export function StylePage() {
   const { settings, update, desktop } = useSettings();
   const local = settings.mode === Mode.ModeLocal;
-  const chosen = local ? Style.StyleRaw : settings.style;
+  const chosen = local && settings.style === Style.StyleFormal ? Style.StyleClean : settings.style;
 
   return (
-    <Page title="Style">
-      <Row className="pb-4">
-        <p className="max-w-[30rem] text-pencil">
-          {local
-            ? "Clean and Formal need an OpenAI or Claude key. Local mode always writes what you said."
-            : "The same sentence, spoken once, in each style."}
-        </p>
-      </Row>
+    <Page
+      title="Style"
+      intro={
+        local
+          ? "In Local mode, Clean takes out filler words and repeats. Formal needs an OpenAI or Claude key."
+          : "How Voocl tidies up what you say. The same sentence, spoken once, in each style."
+      }
+    >
       <RadioGroup
         aria-label="Style"
         value={chosen}
+        className="mb-9 grid gap-3"
         onValueChange={(value) => {
           const picked = examples.find((e) => (e.style as string) === value);
           if (picked) update({ style: picked.style }).catch(reportError);
         }}
       >
         {examples.map(({ style, does, text }) => {
-          const disabled = local && style !== Style.StyleRaw;
+          const disabled = local && style === Style.StyleFormal;
+          const active = style === chosen;
           return (
-            <label key={style} className={`block ${disabled ? "opacity-50" : ""}`}>
-              <Row
-                className="py-4"
-                margin={
-                  <>
-                    <span className="flex items-center justify-end gap-2.5 font-semibold">
-                      {styleNames[style]}
-                      <RadioGroupItem value={style} disabled={disabled} />
-                    </span>
-                    <span className="mt-0.5 block text-sm text-pencil">{does}</span>
-                  </>
-                }
-              >
-                <p className={style === chosen ? "" : "text-pencil"}>{text}</p>
-              </Row>
+            <label
+              key={style}
+              className={`grid grid-cols-[auto_11rem_minmax(0,1fr)] items-start gap-x-4 rounded-xl border px-5 py-4 transition-colors ${
+                active ? "border-leaf bg-leaf/8 ring-1 ring-leaf" : "border-rule hover:border-line"
+              } ${disabled ? "opacity-45" : ""}`}
+            >
+              <RadioGroupItem value={style} disabled={disabled} className="mt-0.5" />
+              <span>
+                <span className="block font-semibold">{styleNames[style]}</span>
+                <span className="block text-sm text-pencil">{does}</span>
+              </span>
+              <span className={`block ${active ? "" : "text-pencil"}`}>{text}</span>
             </label>
           );
         })}
       </RadioGroup>
       {!local && (
         <>
-          <div className="h-6" />
-          {desktop === null ? (
-            <AppStyles />
-          ) : (
-            <Row className="py-2" margin={<h2 className="py-1.5 text-pencil">Other style in</h2>}>
-              <p className="max-w-[30rem] py-1.5 text-pencil">
-                Wayland doesn’t tell apps which app you’re in, so one style applies everywhere.
-              </p>
-            </Row>
-          )}
-          <div className="h-4" />
-          <Translation />
-          <SwitchSetting
-            name="Programming"
-            does="Type spoken code the way it’s written: “camel case user name” becomes userName"
-            on={settings.programming}
-            onChange={(programming) => {
-              update({ programming }).catch(reportError);
-            }}
-          />
+          <Section
+            title="Apps"
+            hint="Use another style in some apps, such as Raw in chats and Formal in email."
+          >
+            {desktop === null ? (
+              <AppStyles />
+            ) : (
+              <Row>
+                <p className="text-pencil">
+                  Wayland doesn’t tell apps which app you’re in, so one style applies everywhere.
+                </p>
+              </Row>
+            )}
+          </Section>
+          <Section title="Language and code">
+            <Translation />
+            <SwitchSetting
+              name="Programming"
+              does="Type spoken code the way it’s written: “camel case user name” becomes userName"
+              on={settings.programming}
+              onChange={(programming) => {
+                update({ programming }).catch(reportError);
+              }}
+            />
+          </Section>
         </>
       )}
     </Page>

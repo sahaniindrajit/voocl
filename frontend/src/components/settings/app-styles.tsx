@@ -24,8 +24,8 @@ export function AppStyles() {
       {chosen.map(({ app, name, style }) => (
         <Row
           key={app}
-          className="py-1"
-          margin={<h2 className="truncate py-1.5 text-pencil">{name}</h2>}
+
+          margin={<h3 className="truncate pt-1.5 font-medium">{name}</h3>}
         >
           <div className="flex items-center gap-4">
             <Select
@@ -56,7 +56,7 @@ export function AppStyles() {
           </div>
         </Row>
       ))}
-      <Row className="py-1" margin={<h2 className="py-1.5 text-pencil">Other style in</h2>}>
+      <Row margin={<h3 className="pt-1.5 font-medium">Other style in</h3>}>
         <Select
           value=""
           onOpenChange={(open) => {

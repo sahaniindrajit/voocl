@@ -1,5 +1,5 @@
 import { LoadError } from "@/components/load-error";
-import { Page, Row } from "@/components/page";
+import { Page } from "@/components/page";
 import { type Totals, useUsage } from "@/hooks/use-usage";
 import { clock, cost, dateLabel, duration } from "@/lib/format";
 
@@ -19,55 +19,55 @@ const metrics: { name: string; value: (t: Totals) => string }[] = [
   { name: "Estimated cost", value: (t) => cost(t.costUsd) },
 ];
 
-const numberCell = "w-28 text-right tabular-nums last:font-semibold";
+const numberCell = "px-5 py-3 text-right tabular-nums";
 
 export function UsagePage() {
   const { summary, error } = useUsage();
   return (
-    <Page title="Usage">
+    <Page
+      title="Usage"
+      intro={
+        summary !== undefined && summary.allTime.savedSeconds >= 60
+          ? `Speaking instead of typing has saved you about ${duration(summary.allTime.savedSeconds)}.`
+          : "Your dictations are counted here, on this computer only."
+      }
+    >
       {error !== undefined && <LoadError message={error} />}
       {summary !== undefined && (
         <>
-          <Row className="pb-7">
-            <p>
-              {summary.allTime.savedSeconds >= 60
-                ? `Speaking instead of typing has saved you about ${duration(summary.allTime.savedSeconds)}.`
-                : "Your dictations are counted here, on this computer only."}
-            </p>
-          </Row>
-          <table className="table-fixed">
-            <thead className="text-sm text-pencil">
-              <tr>
-                <td className="w-(--margin)" />
-                {periods.map(([key, name]) => (
-                  <th key={key} scope="col" className={`${numberCell} pb-1 font-normal`}>
-                    {name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {metrics.map(({ name, value }) => (
-                <tr key={name}>
-                  <th scope="row" className="py-1.5 pr-5 text-right font-normal text-pencil">
-                    {name}
-                  </th>
-                  {periods.map(([key]) => (
-                    <td key={key} className={numberCell}>
-                      {value(summary[key])}
-                    </td>
+          <div className="overflow-hidden rounded-xl border border-rule">
+            <table className="w-full table-fixed">
+              <thead className="bg-wash/70 text-sm text-pencil">
+                <tr>
+                  <td className="w-[34%]" />
+                  {periods.map(([key, name]) => (
+                    <th key={key} scope="col" className={`${numberCell} font-medium`}>
+                      {name}
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <Row className="pt-7">
-            <p className="max-w-[30rem] text-sm text-pencil">
-              Costs are estimates with the providers’ prices from {dateLabel(summary.pricesUpdated)}
-              . Time saved compares with typing 40 words per minute. These totals stay when you
-              clear the history.
-            </p>
-          </Row>
+              </thead>
+              <tbody>
+                {metrics.map(({ name, value }) => (
+                  <tr key={name} className="border-t border-rule">
+                    <th scope="row" className="px-5 py-3 text-left font-medium">
+                      {name}
+                    </th>
+                    {periods.map(([key]) => (
+                      <td key={key} className={numberCell}>
+                        {value(summary[key])}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-4 max-w-[36rem] px-1 text-sm text-pencil">
+            Costs are estimates with the providers’ prices from {dateLabel(summary.pricesUpdated)}.
+            Time saved compares with typing 40 words per minute. These totals stay when you clear
+            the history.
+          </p>
         </>
       )}
     </Page>

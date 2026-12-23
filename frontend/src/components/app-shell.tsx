@@ -1,42 +1,69 @@
+import {
+  BookOpenText,
+  ChartNoAxesColumn,
+  House,
+  type LucideIcon,
+  Scissors,
+  Settings,
+  Type,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "wouter";
+import { Logo } from "@/components/mark";
 import { StatusHint } from "@/components/status-hint";
 import { UpdateNotice } from "@/components/update-notice";
 
-const pages = [
-  ["/", "History"],
-  ["/dictionary", "Dictionary"],
-  ["/snippets", "Snippets"],
-  ["/style", "Style"],
-  ["/usage", "Usage"],
-  ["/settings", "Settings"],
-] as const;
+const pages: [string, string, LucideIcon][] = [
+  ["/", "Home", House],
+  ["/dictionary", "Dictionary", BookOpenText],
+  ["/snippets", "Snippets", Scissors],
+  ["/style", "Style", Type],
+  ["/usage", "Usage", ChartNoAxesColumn],
+];
 
-/** The window with its navigation. */
+/** The window: navigation on the left, the page on a panel. */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-full">
-      <nav className="flex w-36 shrink-0 flex-col justify-between pt-5 pb-6 pl-6">
-        <ul>
-          {pages.map(([path, label]) => (
+    <div className="flex h-full bg-canvas">
+      <nav className="flex w-56 shrink-0 flex-col px-3 pt-4 pb-3">
+        <div className="mb-6 flex items-center gap-2.5 px-2.5">
+          <Logo className="size-7" />
+          <span className="text-lg font-bold tracking-tight">Voocl</span>
+        </div>
+        <ul className="space-y-0.5">
+          {pages.map(([path, label, icon]) => (
             <li key={path}>
-              <Link
-                href={path}
-                className={(active) =>
-                  `-mx-1 block rounded px-1 py-1 ${active ? "font-semibold text-ink" : "text-pencil hover:text-ink"}`
-                }
-              >
-                {label}
-              </Link>
+              <NavLink path={path} label={label} icon={icon} />
             </li>
           ))}
         </ul>
-        <div>
+        <div className="mt-auto space-y-3">
           <UpdateNotice />
           <StatusHint />
+          <NavLink path="/settings" label="Settings" icon={Settings} />
         </div>
       </nav>
-      <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
+      <main className="my-2 mr-2 min-w-0 flex-1 overflow-y-auto rounded-2xl border border-rule bg-paper">
+        {children}
+      </main>
     </div>
+  );
+}
+
+function NavLink({ path, label, icon: Icon }: { path: string; label: string; icon: LucideIcon }) {
+  return (
+    <Link
+      href={path}
+      className={(active) =>
+        `flex h-9 items-center gap-3 rounded-lg px-2.5 font-medium transition-colors ${
+          active
+            ? "bg-paper text-ink shadow-xs ring-1 ring-rule"
+            : "text-pencil hover:bg-wash hover:text-ink"
+        }`
+      }
+    >
+      <Icon className="size-[1.125rem]" strokeWidth={1.75} aria-hidden="true" />
+      {label}
+    </Link>
   );
 }

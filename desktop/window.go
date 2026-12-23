@@ -11,10 +11,10 @@ import (
 // Colors of the window frame, matching the page (docs/DESIGN.md). The format
 // is 0x00BBGGRR.
 const (
-	paperLight uint32 = 0x00EFF5F1
-	inkLight   uint32 = 0x001F251C
-	paperDark  uint32 = 0x00191D17
-	inkDark    uint32 = 0x00E1E8E2
+	paperLight uint32 = 0x00F2F0EF
+	inkLight   uint32 = 0x001C1816
+	paperDark  uint32 = 0x00141312
+	inkDark    uint32 = 0x00F3F0EF
 )
 
 // settleTime is how long starting and closing the window take at most.
@@ -40,16 +40,16 @@ func (d *desktop) openWindow() {
 		return &application.WindowTheme{TitleBarColour: &paper, TitleTextColour: &ink}
 	}
 	light, dark := frame(paperLight, inkLight), frame(paperDark, inkDark)
-	background := application.NewRGB(0xF1, 0xF5, 0xEF)
+	background := application.NewRGB(0xEF, 0xF0, 0xF2)
 	if d.app.Env.IsDarkMode() {
-		background = application.NewRGB(0x17, 0x1D, 0x19)
+		background = application.NewRGB(0x12, 0x13, 0x14)
 	}
 	configureWebView()
 	d.window = d.app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:  "main",
 		Title: appName,
-		Width: 920, Height: 660,
-		MinWidth: 760, MinHeight: 480,
+		Width: 1040, Height: 720,
+		MinWidth: 840, MinHeight: 540,
 		URL: "/",
 		// Shown until the page is loaded.
 		BackgroundColour:           background,

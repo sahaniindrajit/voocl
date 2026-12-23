@@ -9,8 +9,8 @@ export function UpdateNotice() {
   const [restarting, setRestarting] = useState(false);
   if (version === "") return null;
   return (
-    <div className="mb-6 pr-2 text-sm">
-      <p>Voocl {version} is ready.</p>
+    <div className="rounded-xl bg-leaf/12 px-3 py-2.5 text-sm">
+      <p className="font-medium">Voocl {version} is ready.</p>
       <Button
         variant="quiet"
         className="h-auto text-sm"
