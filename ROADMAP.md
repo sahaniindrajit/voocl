@@ -100,8 +100,8 @@ Hold a key, speak, get text pasted.
 - [ ] New logo and app icon
 - [ ] Setup: an interactive shortcut step (press the shortcut to continue), with a way to change the shortcuts there
 - [ ] Setup: suggestions of what to say in "Try it", like Wispr Flow and Typeless
-- [ ] Pleasant, short start and stop sounds instead of the high beep
-- [ ] A shorter floating bar
+- [x] Pleasant, short start and stop sounds instead of the high beep
+- [x] A shorter floating bar
 - [ ] "System default" microphone follows the default device, such as headphones plugged in later
 - [x] Local mode removes filler words (um, uh, ah) and repeats, and offers the cleanup levels too
 - [ ] UI review by five jurors until every part scores 9 or more out of 10

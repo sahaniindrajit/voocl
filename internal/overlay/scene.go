@@ -8,22 +8,36 @@ import (
 )
 
 // Sizes in logical pixels. The canvas is larger than the pill to leave room
-// for the longest message and the shadow.
+// for the longest message and the shadow. The pill itself stays small.
 const (
 	canvasWidth  = 600
 	canvasHeight = 64
-	pillHeight   = 40
+	pillHeight   = 32
 	pillCenterY  = canvasHeight / 2
-	padding      = 16
+	padding      = 12
 
 	barWidth  = 3
 	barPitch  = 5 // distance between bars
 	barMin    = 3
-	barMax    = 20
-	dotRadius = 4
+	barMax    = 16
+	dotRadius = 3
+	dotGap    = 8 // between the red dot and what follows it
 
-	buttonSize = 26
-	maxMessage = 380
+	buttonSize   = 22
+	buttonGap    = 3
+	buttonMargin = (pillHeight - buttonSize) / 2 // around a button at the pill's end
+	clockRoom    = 28                            // for the elapsed time, "0:00" to "5:00"
+	controlsGap  = 8                             // between the wave, the time and the buttons
+	maxMessage   = 380
+)
+
+// Pill widths. Listening fits the dot and about nine level bars; hands-free
+// adds the time and the stop and cancel buttons.
+const (
+	listeningWidth  = 84
+	handsFreeWidth  = 148
+	processingWidth = 56
+	controlsWidth   = buttonMargin + 2*buttonSize + buttonGap + controlsGap + clockRoom + controlsGap
 )
 
 // Timing of the animations.
@@ -185,18 +199,18 @@ func (s *scene) targetWidth(c *canvas) float32 {
 	switch s.view.Phase {
 	case Listening:
 		if s.view.HandsFree {
-			return 256
+			return handsFreeWidth
 		}
-		return 164
+		return listeningWidth
 	case Processing:
-		return 72
+		return processingWidth
 	case Notice:
 		w := 2*padding + c.textWidth(s.message(c))
 		if s.view.Problem {
-			w += 2*dotRadius + 10
+			w += 2*dotRadius + dotGap
 		}
 		if s.view.CanRetry {
-			w += 14 + c.textWidth(retryLabel) + 24 + 4 + buttonSize - 8
+			w += controlsGap + c.textWidth(retryLabel) + 2*retryPadding + buttonGap + buttonSize + buttonMargin - padding
 		}
 		return w
 	case Done, Idle:
@@ -244,9 +258,10 @@ func (s *scene) drawListening(c *canvas, pill rect, alpha float32, now time.Time
 
 	x := pill.x + padding
 	c.circle(x+dotRadius, pillCenterY, dotRadius, fade(live, alpha))
-	wave := rect{x: x + 2*dotRadius + 12, w: pill.x + pill.w - padding - (x + 2*dotRadius + 12)}
+	wave := rect{x: x + 2*dotRadius + dotGap}
+	wave.w = pill.x + pill.w - padding - wave.x
 	if s.view.HandsFree {
-		wave.w -= 2*buttonSize + 4 + 46 - 8
+		wave.w = pill.x + pill.w - controlsWidth - wave.x
 		s.drawControls(c, pill, alpha, now.Sub(s.view.Started))
 	}
 	s.drawWave(c, wave, alpha, now)
@@ -278,12 +293,13 @@ func (s *scene) drawWave(c *canvas, area rect, alpha float32, now time.Time) {
 
 // drawControls draws the elapsed time and the stop and cancel buttons.
 func (s *scene) drawControls(c *canvas, pill rect, alpha float32, elapsed time.Duration) {
-	right := pill.x + pill.w - (pillHeight-buttonSize)/2
+	right := pill.x + pill.w - buttonMargin
 	cancel := rect{right - buttonSize, pillCenterY - buttonSize/2, buttonSize, buttonSize}
 	stop := cancel
-	stop.x -= buttonSize + 4
+	stop.x -= buttonSize + buttonGap
 	s.drawButton(c, ActionStop, stop, alpha, true)
-	c.roundRect(rect{stop.x + 8, stop.y + 8, 10, 10}, 2, fade(paper, alpha))
+	const square = 8
+	c.roundRect(rect{stop.x + (buttonSize-square)/2, stop.y + (buttonSize-square)/2, square, square}, 2, fade(paper, alpha))
 	s.drawButton(c, ActionCancel, cancel, alpha, false)
 	drawCross(c, cancel, alpha)
 
@@ -293,7 +309,7 @@ func (s *scene) drawControls(c *canvas, pill rect, alpha float32, elapsed time.D
 	if elapsed >= warnAfter {
 		col = amber
 	}
-	c.text(clock, stop.x-10-c.textWidth(clock), pillCenterY, fade(col, alpha))
+	c.text(clock, stop.x-controlsGap-c.textWidth(clock), pillCenterY, fade(col, alpha))
 }
 
 // drawButton registers a button and draws its background.
@@ -311,7 +327,7 @@ func (s *scene) drawButton(c *canvas, a Action, area rect, alpha float32, filled
 
 func drawCross(c *canvas, area rect, alpha float32) {
 	x, y := area.x+area.w/2, area.y+area.h/2
-	const d = 4
+	const d = 3.5
 	col := fade(paper, 0.75*alpha)
 	c.line(x-d, y-d, x+d, y+d, 1.6, col)
 	c.line(x-d, y+d, x+d, y-d, 1.6, col)
@@ -346,7 +362,10 @@ func drawCheck(c *canvas, pill rect, alpha float32, elapsed time.Duration) {
 	}
 }
 
-const retryLabel = "Retry"
+const (
+	retryLabel   = "Retry"
+	retryPadding = 10 // left and right of the label
+)
 
 func (s *scene) message(c *canvas) string { return c.ellipsize(s.view.Message, maxMessage) }
 
@@ -354,18 +373,18 @@ func (s *scene) drawNotice(c *canvas, pill rect, alpha float32) {
 	x := pill.x + padding
 	if s.view.Problem {
 		c.circle(x+dotRadius, pillCenterY, dotRadius, fade(live, alpha))
-		x += 2*dotRadius + 10
+		x += 2*dotRadius + dotGap
 	}
 	text := s.message(c)
 	c.text(text, x, pillCenterY, fade(paper, alpha))
 	if !s.view.CanRetry {
 		return
 	}
-	x += c.textWidth(text) + 14
-	retry := rect{x, pillCenterY - buttonSize/2, c.textWidth(retryLabel) + 24, buttonSize}
+	x += c.textWidth(text) + controlsGap
+	retry := rect{x, pillCenterY - buttonSize/2, c.textWidth(retryLabel) + 2*retryPadding, buttonSize}
 	s.drawButton(c, ActionRetry, retry, alpha, true)
-	c.text(retryLabel, retry.x+12, pillCenterY, fade(paper, alpha))
-	dismiss := rect{retry.x + retry.w + 4, retry.y, buttonSize, buttonSize}
+	c.text(retryLabel, retry.x+retryPadding, pillCenterY, fade(paper, alpha))
+	dismiss := rect{retry.x + retry.w + buttonGap, retry.y, buttonSize, buttonSize}
 	s.drawButton(c, ActionDismiss, dismiss, alpha, false)
 	drawCross(c, dismiss, alpha)
 }
