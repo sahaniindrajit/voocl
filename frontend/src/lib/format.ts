@@ -65,12 +65,11 @@ export function cost(usd: number): string {
   return `$${usd.toFixed(usd < 0.01 ? 4 : 2)}`;
 }
 
-/** A date such as "20 December 2026" from "2026-12-20". */
+/** A short date such as "Dec 20" from "2026-12-20". */
 export function dateLabel(iso: string): string {
   return new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, {
     day: "numeric",
-    month: "long",
-    year: "numeric",
+    month: "short",
   });
 }
 
@@ -80,18 +79,25 @@ export function megabytes(bytes: number): string {
 }
 
 /**
- * A text on one line for a preview: its lines without blank ones or list
- * marks, joined by " · ", or by a space after a line that ends in a colon.
+ * The lines of a text for a preview on one line: without blank ones or list
+ * marks, and a line that ends in a colon joined to the next by a space.
  */
-export function oneLine(text: string): string {
+export function previewLines(text: string): string[] {
   const lines = text
     .split("\n")
     .map((line) => line.trim().replace(/^([-*•]|\d+[.)])\s+/, ""))
     .filter((line) => line !== "");
-  return lines.reduce((out, line, i) => {
-    if (i === 0) return line;
-    return `${out}${out.endsWith(":") ? " " : " · "}${line}`;
-  }, "");
+  return lines.reduce<string[]>((out, line) => {
+    const last = out.at(-1);
+    if (last?.endsWith(":") === true) out[out.length - 1] = `${last} ${line}`;
+    else out.push(line);
+    return out;
+  }, []);
+}
+
+/** A text on one line: its preview lines joined by " / ". */
+export function oneLine(text: string): string {
+  return previewLines(text).join(" / ");
 }
 
 /**

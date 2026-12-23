@@ -53,11 +53,14 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
 
   return (
     <div className="flex flex-col items-end">
-      <div className="flex items-center gap-1">
+      {/* The keys end on the row's edge; the menu shows left of them, over the gap. */}
+      <div className="relative -mr-2.5 flex items-center">
         <div className="flex flex-wrap justify-end gap-1.5">
           {pills.map((shortcut, index) => {
             const busy = capturing && index === changing;
             const unset = shortcut === "" && !busy;
+            // Outlined pills end on the row's edge, like the keys inside the others.
+            const edge = index === pills.length - 1 ? "mr-2.5" : "";
             return (
               <button
                 key={shortcut}
@@ -71,11 +74,11 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
                   if (busy) cancel();
                   else change(index).catch(show);
                 }}
-                className={`flex h-9 min-w-40 items-center rounded-md px-2.5 transition-[border-color,background-color,box-shadow] ${
+                className={`flex h-8 items-center rounded-md px-2.5 transition-[border-color,background-color,box-shadow] ${
                   busy
-                    ? "justify-center border border-leaf bg-leaf/[0.06] text-sm font-medium text-link ring-3 ring-leaf/20"
+                    ? `w-[140px] ${edge} justify-center border border-leaf bg-leaf/[0.06] text-md font-medium text-link ring-3 ring-leaf/20`
                     : unset
-                      ? "justify-center border border-dashed border-field text-sm font-medium text-link hover:border-leaf hover:bg-leaf/[0.04]"
+                      ? `w-[140px] ${edge} justify-center border border-dashed border-field text-md font-medium text-link hover:border-leaf hover:bg-leaf/[0.04]`
                       : "justify-end hover:bg-wash"
                 }`}
               >
@@ -98,7 +101,7 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
         </div>
         {(canAdd || removable.length > 0) && (
           // Shown when the row is pointed at or reached with the keyboard.
-          <div className="opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 has-[[data-state=open]]:opacity-100">
+          <div className="absolute top-1/2 right-full mr-1 -translate-y-1/2 opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 has-[[data-state=open]]:opacity-100">
             <MoreMenu label={`More for ${name}`}>
               {canAdd && (
                 <DropdownMenuItem
@@ -126,7 +129,6 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
             </MoreMenu>
           </div>
         )}
-        {!canAdd && removable.length === 0 && <span className="size-8" aria-hidden="true" />}
       </div>
       {note !== undefined && (
         <p

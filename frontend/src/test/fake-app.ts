@@ -98,6 +98,7 @@ export function createFakeApp() {
         List: vi.fn((search: string, _before: number, limit: number) =>
           Promise.resolve(data.history.filter((d) => d.text.includes(search)).slice(0, limit)),
         ),
+        Count: vi.fn(() => Promise.resolve(data.history.length)),
         Copy: vi.fn(nothing),
         Paste: vi.fn(nothing),
         Delete: vi.fn(nothing),

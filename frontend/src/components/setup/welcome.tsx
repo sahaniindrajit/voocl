@@ -8,7 +8,7 @@ export function Welcome({ onStart }: { onStart: () => void }) {
     <main className="grid h-full overflow-y-auto bg-canvas px-8 py-10">
       <div className="m-auto w-full max-w-[36rem] text-center">
         <Wordmark size="lg" />
-        <h1 className="mt-7 text-2xl font-semibold tracking-[-0.02em] text-balance">
+        <h1 className="mt-11 text-2xl font-semibold tracking-[-0.015em] text-balance">
           Write with your voice, in any app
         </h1>
         <p className="mx-auto mt-3 max-w-[30rem] text-balance text-pencil">
@@ -18,7 +18,8 @@ export function Welcome({ onStart }: { onStart: () => void }) {
         <div className="mt-8">
           <WelcomeDemo />
         </div>
-        <Button size="lg" className="mt-12 min-w-[200px]" onClick={onStart}>
+        {/* Clear of the demo's floating bar, which hangs 44 px under it. */}
+        <Button size="lg" className="mt-20 min-w-[200px]" onClick={onStart}>
           Set up Voocl
         </Button>
         <p className="mt-3 text-sm text-pencil">Takes about a minute</p>

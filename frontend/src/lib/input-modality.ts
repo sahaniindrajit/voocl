@@ -11,6 +11,8 @@ export function trackInputModality(root: HTMLElement): () => void {
   const keyboard = () => {
     root.dataset.input = "keyboard";
   };
+  // Until a key is pressed, focus a page moves by itself shows no ring.
+  root.dataset.input ??= "pointer";
   window.addEventListener("pointerdown", pointer, true);
   window.addEventListener("keydown", keyboard, true);
   return () => {

@@ -8,11 +8,12 @@ describe("trackInputModality", () => {
   ])("%s marks the page as %s", (event, want) => {
     const root = document.createElement("div");
     const stop = trackInputModality(root);
+    expect(root.dataset.input).toBe("pointer");
     window.dispatchEvent(new Event(event));
     expect(root.dataset.input).toBe(want);
     stop();
-    delete root.dataset.input;
+    root.dataset.input = "other";
     window.dispatchEvent(new Event(event));
-    expect(root.dataset.input).toBeUndefined();
+    expect(root.dataset.input).toBe("other");
   });
 });

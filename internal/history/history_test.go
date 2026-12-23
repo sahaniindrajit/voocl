@@ -169,6 +169,28 @@ func TestDeleteAndClearLeaveNoText(t *testing.T) {
 	}
 }
 
+func TestCount(t *testing.T) {
+	s, _, _ := testStore(t)
+	for i, want := range []int{0, 1, 2} {
+		if i > 0 {
+			add(t, s, "text")
+		}
+		got, err := s.Count(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got != want {
+			t.Errorf("Count after %d adds = %d, want %d", i, got, want)
+		}
+	}
+	if err := s.Clear(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := s.Count(t.Context()); err != nil || got != 0 {
+		t.Errorf("Count after Clear = %d, %v", got, err)
+	}
+}
+
 func TestEditsCountSpokenWords(t *testing.T) {
 	s, _, _ := testStore(t)
 	e, err := s.Add(t.Context(), Entry{Raw: "make it shorter", Final: strings.Repeat("word ", 50), Style: settings.StyleEdit})

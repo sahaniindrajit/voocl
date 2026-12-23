@@ -89,32 +89,39 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
             </p>
           ) : other !== undefined ? (
             <>
-              <p className="mb-5 text-heading font-semibold">You pressed {keys(other)}</p>
+              <p aria-live="polite" className="mb-5 text-heading font-semibold">
+                Use {keys(other)} instead?
+              </p>
               <Keys shortcut={keys(other)} size="lg" tone="other" />
             </>
           ) : (
-            <Keys shortcut={pushToTalk} size="lg" tone={done ? "done" : "waiting"} />
+            <>
+              {!done && <p className="mb-5 text-heading font-semibold">Press and hold</p>}
+              <Keys shortcut={pushToTalk} size="lg" tone={done ? "done" : "waiting"} />
+            </>
           )}
-          <p aria-live="polite" className="mt-5 min-h-6 text-center">
-            <Status result={result} pushToTalk={pushToTalk} changing={changing} />
-          </p>
+          {other === undefined && (
+            <p aria-live="polite" className="mt-5 min-h-6 text-center">
+              <Status result={result} pushToTalk={pushToTalk} changing={changing} />
+            </p>
+          )}
           {other !== undefined && (
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
               <Button
                 onClick={() => {
                   use(other).catch(fail);
                 }}
               >
-                Keep {keys(other)}
+                Use {keys(other)}
               </Button>
               <Button
-                variant="text"
-                className="text-base"
+                variant="outline"
+                className="h-9 text-base"
                 onClick={() => {
-                  again(false);
+                  setResult({ kind: "done" });
                 }}
               >
-                Use {pushToTalk}
+                Keep {pushToTalk}
               </Button>
             </div>
           )}
@@ -160,8 +167,8 @@ export function HandsFreeHint() {
   const { pushToTalk } = useShortcuts();
   if (pushToTalk === "") return <span />;
   return (
-    <p className="flex items-center gap-2 text-sm text-pencil">
-      <Info className="size-4 shrink-0" aria-hidden="true" />
+    <p className="flex items-start gap-2 text-sm text-pencil">
+      <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <span>
         For longer texts, tap <Keys shortcut="Space" muted /> while holding{" "}
         <Keys shortcut={pushToTalk} muted />. Voocl keeps listening after you let go.
@@ -187,17 +194,15 @@ function Status({
           That’s it. Hold these keys whenever you want to dictate.
         </span>
       );
-    case "other":
-      return <span className="text-pencil">Keep them, or use {pushToTalk} as planned.</span>;
     case "error":
       return <span className="text-live">{result.message}</span>;
     default:
       return changing ? (
         <span className="text-pencil">Hold them together, then let go. Esc keeps the old one.</span>
       ) : (
-        <span className="inline-flex items-center gap-2 text-pencil">
-          <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-leaf" />
-          Waiting for {pushToTalk}…
+        <span className="text-pencil">
+          <span className="sr-only">Waiting for {pushToTalk}. </span>
+          Hold them together, then let go.
         </span>
       );
   }

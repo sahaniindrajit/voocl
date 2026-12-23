@@ -3,11 +3,12 @@ import { strikeOut } from "@/lib/strike";
 
 /**
  * Words cleanup takes out, drawn the same way everywhere: pencil text with a
- * red line through it. Screen readers hear "removed" after them.
+ * 1.5 px pencil line through it; red is only for recording. Screen readers
+ * hear "removed" after them.
  */
 export function Strike({ children }: { children: ReactNode }) {
   return (
-    <s className="text-pencil decoration-live/65 decoration-[1.5px] [text-decoration-skip-ink:none]">
+    <s className="text-pencil decoration-pencil decoration-[1.5px] [text-decoration-skip-ink:none]">
       {children}
       <span className="sr-only"> (removed)</span>
     </s>

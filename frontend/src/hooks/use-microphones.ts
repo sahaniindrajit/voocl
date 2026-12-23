@@ -17,8 +17,8 @@ const interval = 60;
 const speaking = 0.12;
 const speakingFor = 8;
 
-/** The newest levels kept, for drawing them over time. */
-export const kept = 48;
+/** The newest levels kept, for drawing them over time: one per bar of the wave, 3 px and 3 px apart across 472 px. */
+export const kept = 78;
 
 type Level = {
   level: number;

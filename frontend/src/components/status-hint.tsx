@@ -1,8 +1,9 @@
-import { ChevronRight } from "lucide-react";
-import { Link } from "wouter";
+import { ChevronRight, CircleAlert } from "lucide-react";
+import { Link, useLocation } from "wouter";
 import { Keys } from "@/components/keys";
 import { useAccessibility } from "@/hooks/use-accessibility";
 import { useDesktopAccess } from "@/hooks/use-desktop-access";
+import { useMissingKey } from "@/hooks/use-missing-key";
 import { ModelState, useModel } from "@/hooks/use-model";
 import { SessionState, useSessionState } from "@/hooks/use-session-state";
 import { Mode, useSettings } from "@/hooks/use-settings";
@@ -25,10 +26,25 @@ type Status = {
 export function StatusHint() {
   const status = useStatus();
   const { pushToTalk } = useShortcuts();
+  const [location] = useLocation();
+  const missingKey = useMissingKey() !== undefined;
   const warning = status.fix !== undefined;
+  // The page already offers the fix: Home's banner, or the page it leads to.
+  const fixShown =
+    warning &&
+    ((missingKey && location === "/") ||
+      (status.fix !== undefined && location.startsWith(status.fix)));
   const first = (
     <span className="flex items-center gap-2 text-sm font-medium">
-      <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${status.dot}`} />
+      {warning ? (
+        <CircleAlert
+          className="size-3.5 shrink-0 text-warn"
+          strokeWidth={2.25}
+          aria-hidden="true"
+        />
+      ) : (
+        <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${status.dot}`} />
+      )}
       <span className={`truncate ${warning ? "text-warn" : "text-ink"}`}>{status.text}</span>
       {status.detail !== undefined && (
         <>
@@ -40,18 +56,20 @@ export function StatusHint() {
       )}
     </span>
   );
-  // Light: a white card on the canvas with a hairline; dark: a quiet fill.
+  // Light: an outline on the canvas; dark: a quiet fill.
   const box =
-    "block rounded-lg border border-ink/[0.08] bg-white/60 px-3 py-2.5 dark:border-transparent dark:bg-ink/[0.045]";
+    "block rounded-lg border border-rule px-3 py-2.5 dark:border-transparent dark:bg-ink/[0.045]";
   return (
     <div aria-live="polite">
-      {warning ? (
+      {fixShown ? (
+        <div className={box}>{first}</div>
+      ) : warning ? (
         <Link
           href={status.fix ?? "/settings"}
-          className={`${box} transition-colors hover:bg-white dark:hover:bg-ink/[0.07]`}
+          className={`${box} transition-colors hover:bg-ink/[0.04] dark:hover:bg-ink/[0.07]`}
         >
           {first}
-          <span className="mt-1 flex items-center gap-0.5 pl-4 text-xs font-medium text-warn">
+          <span className="mt-1 flex items-center gap-0.5 pl-5.5 text-sm font-medium text-warn">
             Fix in Settings
             <ChevronRight className="size-3.5" aria-hidden="true" />
           </span>
@@ -60,8 +78,8 @@ export function StatusHint() {
         <div className={box}>
           {first}
           {pushToTalk !== "" && (
-            <p className="mt-1 flex items-center gap-1.5 pl-4 text-xs text-pencil">
-              Hold <Keys shortcut={pushToTalk} muted />
+            <p className="mt-1 flex items-center gap-1.5 pl-4 text-sm text-pencil">
+              Hold <Keys shortcut={pushToTalk} size="xs" muted />
             </p>
           )}
         </div>
@@ -77,7 +95,7 @@ function useStatus(): Status {
   const { pushToTalk } = useShortcuts();
   const accessibility = useAccessibility();
   const desktop = useDesktopAccess();
-  const warn = "bg-warn";
+  const warn = "";
   const fixMode = "/settings/transcription";
 
   if (state === SessionState.StateRecording)

@@ -126,6 +126,15 @@ func (s *Store) List(ctx context.Context, q Query) ([]Entry, error) {
 	return entries, nil
 }
 
+// Count returns how many entries there are.
+func (s *Store) Count(ctx context.Context) (int, error) {
+	var n int
+	if err := s.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM dictations").Scan(&n); err != nil {
+		return 0, fmt.Errorf("count history: %w", err)
+	}
+	return n, nil
+}
+
 // Get returns one entry. ok is false if it doesn't exist.
 func (s *Store) Get(ctx context.Context, id int64) (e Entry, ok bool, err error) {
 	e, err = scan(s.db.QueryRowContext(ctx, "SELECT "+columns+" FROM dictations WHERE id = ?", id).Scan)

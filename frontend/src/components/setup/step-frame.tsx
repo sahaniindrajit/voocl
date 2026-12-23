@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { ModelState, useModel } from "@/hooks/use-model";
 import { Mode, useSettings } from "@/hooks/use-settings";
@@ -16,6 +16,8 @@ export type StepAction = {
   disabled?: boolean;
   /** Rings once, softly, when the step is done and the button is the way on. */
   pulse?: boolean;
+  /** Takes focus once it's on, so Enter goes on. Its ring shows only for the keyboard. */
+  focus?: boolean;
 };
 
 type StepFrameProps = {
@@ -32,28 +34,37 @@ type StepFrameProps = {
 };
 
 /**
- * A setup step: the progress on top, the step, and 40 px under it the same bar
- * in every step and state: a note, Back, Skip where it's allowed and the main
- * button. The bar follows the content, so there's no gap between the two, and
- * sticks to the bottom when the step is taller than the window.
+ * A setup step: the progress on top, the step, and at the window's bottom the
+ * same bar in every step and state: a note, Back, Skip where it's allowed and
+ * the main button. The step sits at most 96 px from the top, centered when
+ * the window is short, and scrolls under the bar when it's taller than the window.
  */
 export function StepFrame({ nav, title, intro, children, primary, skip, note }: StepFrameProps) {
   const titleId = useId();
   const noteId = useId();
+  const primaryRef = useRef<HTMLButtonElement>(null);
+  const focus = primary.focus === true && primary.disabled !== true;
+  useEffect(() => {
+    if (focus) primaryRef.current?.focus();
+  }, [focus]);
   return (
-    <main className="h-full overflow-y-auto bg-canvas px-8">
-      <div className="mx-auto max-w-[32rem] pt-7">
-        <Progress at={nav.at} />
-        <section aria-labelledby={titleId} className="mt-12">
-          <h1 id={titleId} className="text-xl font-semibold">
-            {title}
-          </h1>
-          <p className="mt-1.5 mb-7 max-w-[60ch] text-pencil">{intro}</p>
-          {children}
-        </section>
+    <main className="flex h-full flex-col bg-canvas">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-8">
+        <span aria-hidden="true" className="max-h-[min(12vh,96px)] flex-[1_1_0] shrink-0" />
+        <div className="mx-auto w-full max-w-[32rem] shrink-0 pt-7 pb-10">
+          <Progress at={nav.at} />
+          <section aria-labelledby={titleId} className="mt-12">
+            <h1 id={titleId} className="text-xl font-semibold">
+              {title}
+            </h1>
+            <p className="mt-1.5 mb-7 max-w-[60ch] text-pencil">{intro}</p>
+            {children}
+          </section>
+        </div>
+        <span aria-hidden="true" className="flex-[1_1_0]" />
       </div>
-      <footer className="sticky bottom-0 mt-10 bg-canvas pb-4">
-        <div className="mx-auto flex min-h-16 max-w-[32rem] items-center gap-2 border-t border-rule py-3.5">
+      <footer className="shrink-0 border-t border-rule bg-canvas px-8">
+        <div className="mx-auto flex min-h-16 max-w-[32rem] items-center gap-2 py-3.5">
           <div id={noteId} aria-live="polite" className="mr-auto min-w-0 pr-4 text-sm text-pencil">
             {note ?? <DownloadNote />}
           </div>
@@ -68,6 +79,7 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
             </Button>
           )}
           <Button
+            ref={primaryRef}
             className={`ml-2 ${primary.pulse === true ? "animate-ring" : ""}`}
             disabled={primary.disabled}
             aria-describedby={primary.disabled === true ? noteId : undefined}

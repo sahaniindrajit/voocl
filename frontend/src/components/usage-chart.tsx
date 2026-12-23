@@ -1,31 +1,33 @@
 import { type KeyboardEvent, useRef, useState } from "react";
 import { count } from "@/lib/format";
-import { type Bar, type Chart, niceTicks } from "@/lib/usage-chart";
+import { type Bar, type Chart, niceTicks, type Tick } from "@/lib/usage-chart";
 
 /**
  * Words per day, or per hour of today, as bars over lines at round steps,
  * labelled on the left. Today, or this hour, is in full green; the rest in a
- * lighter green. Pointing at a bar, or moving between them with the arrow
- * keys, darkens it and shows its words.
+ * lighter green; nothing where there were no words. Pointing at a bar, or
+ * moving between them with the arrow keys, rings it and shows its words.
  */
 export function UsageChart({ chart }: { chart: Chart }) {
-  const { bars, caption } = chart;
+  const { bars, ticks: labels, caption } = chart;
   const [active, setActive] = useState<number>();
+  // Hours still to come can't be reached.
+  const last = bars.findLastIndex((b) => !b.future);
   const [focus, setFocus] = useState(() => {
     const now = bars.findIndex((b) => b.highlight);
-    return now === -1 ? bars.length - 1 : now;
+    return now === -1 ? last : now;
   });
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const ticks = niceTicks(Math.max(0, ...bars.map((b) => b.words)));
   const top = ticks.at(-1) ?? 0;
   const total = bars.reduce((sum, b) => sum + b.words, 0);
   const share = (words: number) => (top > 0 ? words / top : 0);
-  const thin = bars.length > 7;
-  const gap = bars.length > 20 ? "gap-[2px]" : thin ? "gap-[3px]" : "gap-2";
+  // Wide bars get the full 4 px corner; thin ones, of a month or the hours, 3 px.
+  const corner = bars.length > 7 ? "rounded-t-[3px]" : "rounded-t-[4px]";
 
   const move = (e: KeyboardEvent, i: number) => {
-    const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: bars.length - 1 }[e.key];
-    if (next === undefined || next < 0 || next >= bars.length) return;
+    const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: last }[e.key];
+    if (next === undefined || next < 0 || next > last) return;
     e.preventDefault();
     setFocus(next);
     setActive(next);
@@ -42,7 +44,7 @@ export function UsageChart({ chart }: { chart: Chart }) {
           <div
             role="group"
             aria-label={`${caption}: ${count(total, "word")}`}
-            className={`relative flex h-full items-end ${gap}`}
+            className="relative flex h-full items-end"
             onPointerLeave={() => {
               setActive(undefined);
             }}
@@ -55,9 +57,10 @@ export function UsageChart({ chart }: { chart: Chart }) {
                 }}
                 type="button"
                 tabIndex={i === focus ? 0 : -1}
+                disabled={bar.future}
                 aria-label={`${bar.name}: ${count(bar.words, "word")}`}
                 onPointerEnter={() => {
-                  setActive(i);
+                  if (!bar.future) setActive(i);
                 }}
                 onFocus={() => {
                   setFocus(i);
@@ -69,9 +72,14 @@ export function UsageChart({ chart }: { chart: Chart }) {
                 onKeyDown={(e) => {
                   move(e, i);
                 }}
-                className="group/bar flex h-full min-w-0 flex-1 items-end justify-center rounded-t-[3px] focus-visible:outline-offset-1"
+                className="flex h-full min-w-0 flex-1 items-end justify-center outline-none disabled:cursor-default"
               >
-                <BarMark bar={bar} height={share(bar.words)} active={active === i} />
+                <BarMark
+                  bar={bar}
+                  height={share(bar.words)}
+                  active={active === i}
+                  corner={corner}
+                />
               </button>
             ))}
           </div>
@@ -85,25 +93,28 @@ export function UsageChart({ chart }: { chart: Chart }) {
           )}
         </div>
         <span />
-        <BarLabels bars={bars} thin={thin} gap={gap} />
+        <TickLabels ticks={labels} />
       </div>
     </figure>
   );
 }
 
-function BarMark({ bar, height, active }: { bar: Bar; height: number; active: boolean }) {
+type BarMarkProps = { bar: Bar; height: number; active: boolean; corner: string };
+
+/**
+ * A bar, half as wide as its slot. Pointed at or focused, it keeps its color
+ * and gets a ring in the text's color, the same in both themes.
+ */
+function BarMark({ bar, height, active, corner }: BarMarkProps) {
   if (bar.future) return null;
+  const ring = active ? "ring-2 ring-ink ring-offset-1 ring-offset-paper" : "";
   if (bar.words === 0) {
-    // Nothing that day or hour: a stub on the baseline, so it's still there.
-    return <span className="block h-0.5 w-full max-w-8 rounded-full bg-line" />;
+    // Nothing that day or hour: no mark, only the ring on the baseline while it's chosen.
+    return active ? <span className={`block h-1 w-1/2 rounded-[2px] ${ring}`} /> : null;
   }
-  let color = bar.highlight ? "bg-brand-solid" : "bg-bar";
-  if (active && !bar.highlight) color = "bg-bar-active dark:ring-2 dark:ring-brand-ink/70";
   return (
     <span
-      className={`block w-full max-w-8 rounded-t-[3px] transition-colors ${color} ${
-        active && bar.highlight ? "ring-2 ring-brand-solid/35" : ""
-      }`}
+      className={`block w-1/2 ${corner} ${bar.highlight ? "bg-brand-solid" : "bg-bar"} ${ring}`}
       style={{ height: `max(2px, ${String(height * 100)}%)` }}
     />
   );
@@ -168,26 +179,27 @@ function Tip({ bar, at, of, height }: { bar: Bar; at: number; of: number; height
   );
 }
 
-/** The days or hours under the bars, where they don't crowd. */
-function BarLabels({ bars, thin, gap }: { bars: Bar[]; thin: boolean; gap: string }) {
+/**
+ * Where a label goes: centered under its place, but never past the plot's
+ * edges, where it lines up with the edge instead.
+ */
+function place(at: number) {
+  if (at < 0.04) return { left: 0 };
+  if (at > 0.96) return { right: 0 };
+  return { left: `${String(at * 100)}%`, transform: "translateX(-50%)" };
+}
+
+/** The days or hours under the plot; those on its edges line up with them. */
+function TickLabels({ ticks }: { ticks: Tick[] }) {
   return (
-    <div aria-hidden="true" className={`mt-2 flex text-sm text-pencil ${gap}`}>
-      {bars.map((bar, i) => (
-        <span key={bar.key} className="relative h-5 min-w-0 flex-1">
-          {bar.label !== "" && (
-            <span
-              className={`absolute whitespace-nowrap ${
-                // Thin bars: the first label starts and the last ends at the chart's edges.
-                i === bars.length - 1 && thin
-                  ? "right-0"
-                  : i === 0 && thin
-                    ? "left-0"
-                    : "left-1/2 -translate-x-1/2"
-              } ${bar.highlight ? "font-semibold text-ink" : ""}`}
-            >
-              {bar.label}
-            </span>
-          )}
+    <div aria-hidden="true" className="relative mt-2 h-5 text-sm text-pencil">
+      {ticks.map((tick) => (
+        <span
+          key={`${tick.label}-${String(tick.at)}`}
+          className={`absolute whitespace-nowrap ${tick.strong ? "font-semibold text-ink" : ""}`}
+          style={place(tick.at)}
+        >
+          {tick.label}
         </span>
       ))}
     </div>

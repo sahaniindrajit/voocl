@@ -16,6 +16,16 @@ const app = await vi.hoisted(async () => {
 vi.mock("@wailsio/runtime", () => app.runtime);
 vi.mock("@bindings/services", () => app.services);
 
+/** Usage totals with nothing dictated. */
+const nothing = {
+  dictations: 0,
+  words: 0,
+  audioSeconds: 0,
+  costUsd: 0,
+  wordsPerMinute: 0,
+  savedSeconds: 0,
+};
+
 function dictation(id: number, text: string): Dictation {
   return {
     id,
@@ -32,6 +42,31 @@ function dictation(id: number, text: string): Dictation {
     words: 3,
     latencyMs: 800,
   };
+}
+
+/** A shortcut the fake Go side reports as pressed: at once, or once press is called. */
+function pressed(shortcut: string) {
+  return Object.assign(Promise.resolve({ shortcut, usedFor: "" }), { cancel: () => undefined });
+}
+function pressLater() {
+  const press = Promise.withResolvers<{ shortcut: string; usedFor: string }>();
+  app.services.Settings.CaptureShortcut.mockReturnValueOnce(
+    Object.assign(press.promise, { cancel: () => undefined }),
+  );
+  return (shortcut = "Ctrl+Alt") => {
+    act(() => {
+      press.resolve({ shortcut, usedFor: "" });
+    });
+  };
+}
+
+/** Continue in the setup's bar, once it's on. */
+async function goOn(user: ReturnType<typeof userEvent.setup>) {
+  const next = within(screen.getByRole("contentinfo")).getByRole("button", { name: "Continue" });
+  await waitFor(() => {
+    expect(next).toHaveProperty("disabled", false);
+  });
+  await user.click(next);
 }
 
 async function open(page: string) {
@@ -122,19 +157,11 @@ describe("history", () => {
   });
 
   it("welcomes a first run with things to try", async () => {
-    const none = {
-      dictations: 0,
-      words: 0,
-      audioSeconds: 0,
-      costUsd: 0,
-      wordsPerMinute: 0,
-      savedSeconds: 0,
-    };
     app.services.Usage.Summary.mockResolvedValue({
-      today: none,
-      week: none,
-      month: none,
-      allTime: none,
+      today: nothing,
+      week: nothing,
+      month: nothing,
+      allTime: nothing,
       days: [],
       todayByHour: [],
       pricesUpdated: "2026-12-20",
@@ -160,11 +187,38 @@ describe("history", () => {
     expect(screen.queryByText(/Dictation is paused/)).toBeNull();
   });
 
+  it("waits for the key in the first-run card while dictation is paused", async () => {
+    app.data.state.hasOpenaiKey = false;
+    app.services.Usage.Summary.mockResolvedValue({
+      today: nothing,
+      week: nothing,
+      month: nothing,
+      allTime: nothing,
+      days: [],
+      todayByHour: [],
+      pricesUpdated: "2026-12-20",
+    });
+    await open("/");
+    const card = within(await screen.findByRole("region", { name: "Start dictating" }));
+    expect(card.getByRole("heading", { level: 2 }).textContent).toMatch(
+      /^Add your key, then hold Ctrl\s*Alt to dictate$/,
+    );
+    expect(card.getByRole("textbox", { name: "Try it here" })).toHaveProperty("disabled", true);
+    // The banner offers the fix, so the sidebar doesn't repeat it.
+    expect(screen.getByRole("link", { name: "Add key" })).toBeTruthy();
+    expect(screen.queryByText("Fix in Settings")).toBeNull();
+  });
+
   it("shows a text of several lines on one line until it's opened", async () => {
     app.data.history = [dictation(1, "Notes:\n\n- Freeze the copy\n- Ask support")];
     const user = await open("/");
-    expect(await screen.findByText("Notes: Freeze the copy · Ask support")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Show more" }));
+    const entry = await screen.findByRole("article");
+    expect(entry.querySelector("p")?.textContent).toBe("Notes: Freeze the copy / Ask support");
+    // Show more ends the line under the text, after its time, app and words.
+    const more = screen.getByRole("button", { name: "Show more" });
+    expect(more.parentElement?.textContent).toMatch(/3 words\s*Show more$/);
+    await user.click(more);
+    expect(screen.getByRole("button", { name: "Show less" })).toBeTruthy();
     expect(screen.getByRole("article").querySelector("p")?.textContent).toBe(
       "Notes:\n\n- Freeze the copy\n- Ask support",
     );
@@ -221,7 +275,8 @@ describe("usage", () => {
 describe("style", () => {
   it("chooses a style for one app and goes back", async () => {
     const user = await open("/style");
-    await user.click(await screen.findByRole("combobox", { name: "Add an app" }));
+    // With no app yet, the whole row is the button.
+    await user.click(await screen.findByRole("combobox", { name: "Add an app style" }));
     await user.click(await screen.findByRole("option", { name: "Slack" }));
     await user.click(await screen.findByRole("combobox", { name: "Style in Slack" }));
     await user.click(await screen.findByRole("option", { name: "Raw" }));
@@ -236,11 +291,18 @@ describe("style", () => {
     });
   });
 
-  it("offers nothing that needs AI in Local mode", async () => {
+  it("shows what needs AI as off in Local mode, and where to change it", async () => {
     app.data.state.settings.mode = Mode.ModeLocal;
     await open("/style");
-    expect(screen.queryByRole("combobox")).toBeNull();
-    expect(screen.queryByRole("switch")).toBeNull();
+    const controls = [...screen.getAllByRole("combobox"), ...screen.getAllByRole("switch")];
+    expect(controls.length).toBeGreaterThan(0);
+    for (const control of controls) expect(control).toHaveProperty("disabled", true);
+    expect(screen.getByRole("radio", { name: "Formal" }).getAttribute("aria-describedby")).toBe(
+      screen.getByText("Not in Local mode").id,
+    );
+    expect(screen.getByRole("link", { name: "Change mode" }).getAttribute("href")).toContain(
+      "/settings/transcription",
+    );
   });
 });
 
@@ -260,6 +322,19 @@ describe("settings", () => {
     await open("/settings/about");
     expect(screen.getByRole("tab", { name: "About", selected: true })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Source code" })).toBeTruthy();
+  });
+
+  it("asks before clearing the history, with how many dictations it holds", async () => {
+    app.data.history = [dictation(1, "one"), dictation(2, "two")];
+    const user = await open("/settings");
+    await user.click(screen.getByRole("button", { name: "Clear history" }));
+    const dialog = within(await screen.findByRole("alertdialog"));
+    expect(await dialog.findByRole("heading", { name: "Delete all 2 dictations?" })).toBeTruthy();
+    expect(app.services.History.Clear).not.toHaveBeenCalled();
+    await user.click(dialog.getByRole("button", { name: "Clear history" }));
+    await waitFor(() => {
+      expect(app.services.History.Clear).toHaveBeenCalledOnce();
+    });
   });
 
   it("goes back to the old value if saving fails", async () => {
@@ -380,7 +455,14 @@ describe("dictionary and snippets", () => {
     expect(screen.getAllByRole("button", { name: "Add word" })).toHaveLength(1);
     // The word is what's needed, so typing starts there.
     expect(document.activeElement).toBe(within(form).getByRole("textbox", { name: "Word" }));
-    expect(within(form).getByRole("button", { name: "Add word" })).toHaveProperty("disabled", true);
+    // Off until there's a word, and why only once it's tried.
+    const add = within(form).getByRole("button", { name: "Add word" });
+    expect(add.getAttribute("aria-disabled")).toBe("true");
+    expect(within(form).queryByText("Type the word first")).toBeNull();
+    await user.click(add);
+    expect(within(form).getByText("Type the word first")).toBeTruthy();
+    expect(app.services.Vocabulary.SaveWord).not.toHaveBeenCalled();
+    within(form).getByRole("textbox", { name: "Word" }).focus();
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("form", { name: "Add word" })).toBeNull();
   });
@@ -538,6 +620,7 @@ describe("first-run setup", () => {
     Object.assign(app.data.state.settings, { onboardingDone: false, mode: Mode.ModeLocal });
     const downloading = { state: State.StateDownloading, done: 100e6, total: 670e6 };
     app.services.Model.Status.mockResolvedValueOnce(downloading).mockResolvedValueOnce(downloading);
+    app.services.Settings.CaptureShortcut.mockReturnValueOnce(pressed("Ctrl+Alt"));
     const user = await open("/");
     await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
@@ -546,18 +629,24 @@ describe("first-run setup", () => {
       expect(next).toHaveProperty("disabled", false);
     });
     await user.click(next);
+    await screen.findByRole("heading", { name: "Learn your shortcut" });
+    // From here on the model's status is slow to come, wherever it's asked for.
     const status = Promise.withResolvers<typeof downloading>();
-    app.services.Model.Status.mockReturnValueOnce(status.promise);
-    await user.click(screen.getByRole("button", { name: "Skip" }));
+    app.services.Model.Status.mockReturnValue(status.promise);
+    await goOn(user);
     expect(screen.getByRole("textbox", { name: "Dictate here" })).toBeTruthy();
     expect(screen.queryByText(/out loud/)).toBeNull();
     status.resolve(downloading);
     expect(await screen.findByText(/still downloading: 100 of 670 MB/)).toBeTruthy();
+    app.services.Model.Status.mockImplementation(() =>
+      Promise.resolve({ state: State.StateMissing, done: 0, total: 670e6 }),
+    );
   });
 
   it("leads through all steps", async () => {
     Object.assign(app.data.state, { hasOpenaiKey: false });
     app.data.state.settings.onboardingDone = false;
+    const press = pressLater();
     const user = await open("/");
     await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
@@ -574,9 +663,12 @@ describe("first-run setup", () => {
     expect(next).toHaveProperty("disabled", false);
     await user.click(next);
     expect(app.services.Settings.SaveKey).toHaveBeenCalledWith("openai", "sk-test");
+    // It says the key works, then goes on by itself.
+    expect(await screen.findByText("Key works")).toBeTruthy();
     expect(await screen.findByRole("heading", { name: "Learn your shortcut" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Continue" })).toHaveProperty("disabled", true);
-    await user.click(screen.getByRole("button", { name: "Skip" }));
+    press();
+    await goOn(user);
     await user.click(screen.getByRole("button", { name: "Skip for now" }));
     await waitFor(() => {
       expect(app.runtime.Window.Close).toHaveBeenCalled();
@@ -586,6 +678,7 @@ describe("first-run setup", () => {
 
   it("keeps the same bar at the bottom of every step", async () => {
     app.data.state.settings.onboardingDone = false;
+    const press = pressLater();
     const user = await open("/");
     await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
     const bar = () => within(screen.getByRole("contentinfo"));
@@ -595,14 +688,16 @@ describe("first-run setup", () => {
     expect(bar().getByRole("button", { name: "Back" })).toBeTruthy();
     await user.click(bar().getByRole("button", { name: "Continue" }));
     await screen.findByRole("heading", { name: "Learn your shortcut" });
-    // Waiting for the keys: Continue is off and says why, Skip goes on.
+    // Waiting for the keys: Continue is off and says why; pressing them is the way on.
     const next = bar().getByRole("button", { name: "Continue" });
     expect(next).toHaveProperty("disabled", true);
     expect(next.getAttribute("aria-describedby")).toBeTruthy();
     expect(document.getElementById(next.getAttribute("aria-describedby") ?? "")?.textContent).toBe(
       "Press the shortcut to continue",
     );
-    await user.click(bar().getByRole("button", { name: "Skip" }));
+    expect(bar().queryByRole("button", { name: "Skip" })).toBeNull();
+    press();
+    await goOn(user);
     expect(bar().getByRole("button", { name: "Start using Voocl" })).toHaveProperty(
       "disabled",
       true,
@@ -650,21 +745,20 @@ describe("first-run setup", () => {
 
   it("has the user press the shortcut before going on", async () => {
     app.data.state.settings.onboardingDone = false;
-    const pressed = (shortcut: string) =>
-      Object.assign(Promise.resolve({ shortcut, usedFor: "" }), { cancel: () => undefined });
     app.services.Settings.CaptureShortcut.mockReturnValueOnce(pressed("Ctrl+Shift"));
     const user = await open("/");
     await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(await screen.findByRole("button", { name: "Continue" }));
-    expect(await screen.findByText(/^You pressed Ctrl.*Shift$/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Keep Ctrl.*Shift$/ })).toBeTruthy();
+    // Other keys: use them, or keep the planned ones. Either is done.
+    expect(await screen.findByText("Use Ctrl + Shift instead?")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Use Ctrl\s\+\sShift$/ })).toBeTruthy();
     // The choice is made in the practice; the bar keeps Continue, off meanwhile.
     expect(screen.getByRole("button", { name: "Continue" })).toHaveProperty("disabled", true);
 
-    app.services.Settings.CaptureShortcut.mockReturnValueOnce(pressed("Ctrl+Alt"));
-    await user.click(screen.getByRole("button", { name: /^Use Ctrl.*Alt$/ }));
+    await user.click(screen.getByRole("button", { name: /^Keep Ctrl\s\+\sAlt$/ }));
     expect(await screen.findByText(/That’s it/)).toBeTruthy();
+    expect(app.services.Settings.Update).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Continue" })).toHaveProperty("disabled", false);
   });
 
@@ -679,7 +773,7 @@ describe("first-run setup", () => {
     await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(await screen.findByRole("button", { name: "Continue" }));
-    await user.click(await screen.findByRole("button", { name: /^Keep Ctrl/ }));
+    await user.click(await screen.findByRole("button", { name: /^Use Ctrl\s\+\sShift$/ }));
     await waitFor(() => {
       expect(app.data.state.settings.shortcuts.pushToTalk).toEqual(["Ctrl+Shift"]);
     });
@@ -690,11 +784,13 @@ describe("first-run setup", () => {
 describe("first dictation", () => {
   it("celebrates it and offers to start", async () => {
     app.data.state.settings.onboardingDone = false;
+    app.services.Settings.CaptureShortcut.mockReturnValueOnce(pressed("Ctrl+Alt"));
     const user = await open("/");
     await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(await screen.findByRole("button", { name: "Continue" }));
-    await user.click(screen.getByRole("button", { name: "Skip" }));
+    await screen.findByRole("heading", { name: "Learn your shortcut" });
+    await goOn(user);
     expect(screen.getByRole("button", { name: "Skip for now" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Start using Voocl" })).toHaveProperty(
       "disabled",
@@ -714,7 +810,7 @@ describe("first dictation", () => {
     act(() => {
       app.emit("history:changed");
     });
-    expect(await screen.findByText("0.8 s · 3 words")).toBeTruthy();
+    expect(await screen.findByText("That’s it, 0.8 s from speech to text")).toBeTruthy();
     // What was said, with the word cleanup took out struck through, once.
     expect(screen.getByText("You said")).toBeTruthy();
     expect(screen.getByText("um").tagName).toBe("S");
@@ -728,6 +824,8 @@ describe("first dictation", () => {
     expect(screen.queryByRole("blockquote")).toBeNull();
     // How to go on, once the setup is done.
     expect(screen.getByText(/keeps running in the taskbar tray/)).toBeTruthy();
+    // The way on takes focus, so Enter finishes.
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Start using Voocl" }));
     // "Try another" keeps its name after the dictation.
     expect(screen.getByRole("button", { name: "Try another" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Start using Voocl" }));

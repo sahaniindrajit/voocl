@@ -285,6 +285,9 @@ func TestHistoryActions(t *testing.T) {
 	if err := h.ClearHistory(t.Context()); err != nil {
 		t.Fatal(err)
 	}
+	if n, err := h.HistoryCount(t.Context()); err != nil || n != 0 {
+		t.Errorf("HistoryCount after clearing = %d, %v", n, err)
+	}
 	h.PasteLast(t.Context())
 	h.dictate() // Paste last did nothing, or it would have been pasted before this
 	if got := h.sys.pasted[5:]; !slices.Equal(got, []string{"second"}) {

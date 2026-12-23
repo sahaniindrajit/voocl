@@ -46,24 +46,26 @@ export function WelcomeDemo() {
                 <span
                   className={
                     out
-                      ? `animate-[demo-strike_9s_linear_infinite] bg-[linear-gradient(color-mix(in_oklab,var(--live)_65%,transparent),color-mix(in_oklab,var(--live)_65%,transparent))] bg-[length:0%_1.5px] bg-[position:0_58%] bg-no-repeat text-pencil ${loop}`
-                      : "text-pencil"
+                      ? `animate-[demo-strike_9s_linear_infinite] bg-[linear-gradient(var(--pencil),var(--pencil))] bg-[length:0%_1.5px] bg-[position:0_58%] bg-no-repeat text-pencil ${loop}`
+                      : "text-ink/70"
                   }
                 >
                   {words}
                 </span>
               </span>
             ))}
+            <Caret />
           </p>
           <p className={`animate-[demo-clean_9s_linear_infinite] [grid-area:1/1] ${loop}`}>
             Let’s move the review to Thursday.
-            <span className="ml-px inline-block h-4.5 w-px translate-y-[3px] animate-[demo-caret_1s_steps(1)_infinite] bg-brand-ink" />
+            <Caret />
           </p>
         </div>
       </div>
-      <div className="absolute inset-x-0 -bottom-4 flex justify-center">
+      {/* The bar floats 12 px under the card, clear of its outline. */}
+      <div className="absolute inset-x-0 top-full mt-3 flex justify-center">
         <div
-          className={`flex h-8 animate-[demo-bar_9s_linear_infinite] items-center gap-2.5 rounded-full bg-[oklch(0.2_0.008_265)] pr-3.5 pl-1.5 opacity-0 shadow-lg ring-1 shadow-black/25 ring-white/12 dark:bg-[oklch(0.32_0.007_265)] dark:ring-white/25 ${loop}`}
+          className={`flex h-8 animate-[demo-bar_9s_linear_infinite] items-center gap-2.5 rounded-full bg-[oklch(0.2_0.008_265)] pr-3.5 pl-1.5 opacity-0 shadow-lg ring-1 shadow-black/25 ring-white/12 dark:bg-[oklch(0.32_0.007_265)] dark:shadow-black/50 ${loop}`}
         >
           <span className="flex gap-1">
             {held.map((key) => (
@@ -87,5 +89,12 @@ export function WelcomeDemo() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** The text cursor at the end of the text, blinking. */
+function Caret() {
+  return (
+    <span className="ml-px inline-block h-4.5 w-px translate-y-[3px] animate-[demo-caret_1s_steps(1)_infinite] bg-brand-ink" />
   );
 }

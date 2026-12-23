@@ -8,6 +8,8 @@ export type KeyDraft = {
   onChange: (value: string) => void;
   /** Why saving it failed. */
   error: string | undefined;
+  /** While the provider checks it, and once it said it works. */
+  check?: "checking" | "works";
   /** Enter in the field: the same as Continue. */
   onSubmit: () => void;
 };

@@ -25,27 +25,29 @@
   /* The track of a switch that's off. */
   --track: oklch(0.86 0.008 265);
   /* A row that's pointed at. */
-  --row-hover: var(--wash);
-  /* The chosen page in the navigation. */
-  --nav-active: oklch(0.87 0.006 265);
+  --row-hover: oklch(0.955 0.006 265);
+  /* The chosen page in the navigation, with a blue icon and a medium label. */
+  --nav-active: rgb(15 23 42 / 0.06);
+  /* Badges such as "Recommended": a quiet ink tint. */
+  --badge: color-mix(in oklab, var(--ink) 9%, transparent);
   /* The logo's green, for marks that aren't controls: charts, progress, the voice. */
   --brand: #0e5a46;
   /* The lighter green, 3:1 on paper: the voice, the caret, chart bars other than today. */
   --brand-ink: #23a873;
   /* Green marks that must stand out on the canvas too: progress, today's bar. */
   --brand-solid: #0e5a46;
-  /* Bars of the usage chart other than today: quieter than today, 3:1 on paper. */
+  /* Bars of the usage chart other than today: lighter than today, 3:1 on paper. */
   --bar: var(--brand-ink);
-  /* A bar other than today that's pointed at: darker in light; in dark the same, with a ring. */
-  --bar-active: color-mix(in oklab, var(--brand-ink), black 25%);
   --leaf: oklch(0.53 0.2 266);
   /* Fills with white text on them, such as the main button: at least 4.5:1. */
   --leaf-solid: oklch(0.53 0.2 266);
   --on-leaf: oklch(1 0 265);
   /* Text links. */
   --link: oklch(0.5 0.2 266);
-  --ok: oklch(0.51 0.13 155);
-  --warn: oklch(0.5 0.13 65);
+  /* From the logo's greens: 4.5:1 on paper and canvas. */
+  --ok: #17754f;
+  /* Something is missing, with an alert icon: 4.5:1 on paper and canvas. */
+  --warn: #a84e07;
   --live: oklch(0.57 0.21 25);
   --lift: 0 1px 2px rgb(0 0 0 / 0.04);
 }
@@ -64,17 +66,16 @@
     --edge: oklch(0.46 0.007 265);
     --wash: oklch(0.252 0.006 265);
     --track: oklch(0.53 0.008 265);
-    --row-hover: color-mix(in oklab, white 5%, var(--paper));
-    --nav-active: oklch(0.29 0.006 265);
+    --row-hover: color-mix(in oklab, white 6%, var(--paper));
+    --nav-active: rgb(255 255 255 / 0.07);
     --brand-ink: #86e3b4;
     --brand-solid: #86e3b4;
-    --bar: color-mix(in oklab, var(--brand-ink) 50%, var(--paper));
-    --bar-active: var(--bar);
+    --bar: #2e9c6e;
     --leaf: oklch(0.62 0.19 266);
     --leaf-solid: oklch(0.57 0.19 266);
     --on-leaf: oklch(1 0 265);
     --link: oklch(0.78 0.11 266);
-    --ok: oklch(0.75 0.14 155);
+    --ok: #86e3b4;
     --warn: oklch(0.8 0.13 75);
     --live: oklch(0.7 0.18 25);
     --lift: 0 0 0 transparent;
@@ -98,7 +99,7 @@
   --color-track: var(--track);
   --color-row-hover: var(--row-hover);
   --color-bar: var(--bar);
-  --color-bar-active: var(--bar-active);
+  --color-badge: var(--badge);
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
   --color-brand-solid: var(--brand-solid);
@@ -226,12 +227,6 @@
     outline-offset: 2px;
   }
 
-  /* Tabs and chart bars take focus on a click too: their ring is for the keyboard. */
-  [data-input="pointer"] [role="tab"]:focus-visible,
-  [data-input="pointer"] [role="group"] > button:focus-visible {
-    outline: none;
-  }
-
   ::selection {
     background: color-mix(in oklab, var(--color-leaf) 28%, transparent);
   }
@@ -245,6 +240,19 @@
       transition-duration: 1ms !important;
     }
   }
+}
+
+/*
+ * Focus rings are for the keyboard. Controls that take focus by themselves,
+ * such as tabs, a menu's button after it closes or a step's main button,
+ * show none until a key is pressed. Outside the layers, so it wins over utilities.
+ */
+[data-input="pointer"] :focus-visible {
+  outline: none;
+}
+[data-input="pointer"] [data-slot="select-trigger"]:focus-visible:not([data-state="open"]) {
+  border-color: var(--edge);
+  box-shadow: var(--lift);
 }
 
 /*
@@ -337,6 +345,27 @@
   51%,
   100% {
     opacity: 0;
+  }
+}
+
+/* Large keys waiting to be pressed: the outline breathes toward blue. */
+@keyframes key-wait {
+  from {
+    border-color: var(--edge);
+  }
+  to {
+    border-color: var(--leaf);
+  }
+}
+
+/* Large keys pressed right: down by a pixel, on a thinner edge, and back. */
+@keyframes key-press {
+  0% {
+    transform: translateY(1px);
+    border-bottom-width: 1px;
+  }
+  100% {
+    transform: none;
   }
 }
 

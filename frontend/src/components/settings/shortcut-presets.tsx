@@ -32,7 +32,7 @@ type ShortcutPresetsProps = {
  * disclosure's: a label with a chevron, on the column's edge.
  */
 export function ShortcutPresets({
-  label = "Presets",
+  label = "Use a preset",
   children,
   align = "end",
 }: ShortcutPresetsProps) {

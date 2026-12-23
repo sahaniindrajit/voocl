@@ -1,9 +1,9 @@
 export type Field = "said" | "written";
 
 /**
- * The labels of a list. Snippets read from left to right: what's said, an
- * arrow, what's written. The dictionary starts with the word, and what it may
- * be heard as comes second, quieter, without an arrow.
+ * The labels of a list. Snippets read from left to right: what's said, then
+ * what's written. The dictionary starts with the word, and what it may be
+ * heard as comes second, quieter.
  */
 export type VocabularyLabels = {
   /** The field in the first column; the other one is second. */
@@ -27,11 +27,11 @@ export type VocabularyLabels = {
 
 /** The column of a field: the first one or the second. */
 export function columnOf(labels: VocabularyLabels, field: Field): string {
-  return labels.first === field ? "col-start-2" : "col-start-4";
+  return labels.first === field ? "col-start-2" : "col-start-3";
 }
 
-/** Whether the list reads from what's said to what's written, with an arrow between. */
-export function hasArrow(labels: VocabularyLabels): boolean {
+/** Whether the list reads from what's said to what's written, as snippets do. */
+export function saysFirst(labels: VocabularyLabels): boolean {
   return labels.first === "said";
 }
 

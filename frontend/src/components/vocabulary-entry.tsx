@@ -3,10 +3,10 @@ import { Pencil, Trash2 } from "lucide-react";
 import { rowActions } from "@/components/dictation-entry";
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
-import { Arrow, line } from "@/components/vocabulary-form";
+import { line } from "@/components/vocabulary-form";
 import type { Entry } from "@/hooks/use-vocabulary";
 import { reportError } from "@/lib/report-error";
-import { columnOf, hasArrow, type VocabularyLabels } from "@/lib/vocabulary";
+import { columnOf, saysFirst, type VocabularyLabels } from "@/lib/vocabulary";
 
 type VocabularyEntryProps = {
   entry: Entry;
@@ -17,23 +17,25 @@ type VocabularyEntryProps = {
 
 /**
  * A line of the dictionary or the snippets, in the list's columns. Snippets:
- * what's said, an arrow and what's written. Dictionary: the word, and what
- * it's also heard as, quieter; a word without one leaves that empty.
+ * what's said, then what's written, one line each, cut short with an
+ * ellipsis and whole on hover. Dictionary: the word, and what it's also heard
+ * as, quieter; a word without one leaves that empty.
  */
 export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyEntryProps) {
-  const arrow = hasArrow(labels);
+  const snippet = saysFirst(labels);
   const said =
-    entry.said === "" || (!arrow && entry.said === entry.written)
+    entry.said === "" || (!snippet && entry.said === entry.written)
       ? ""
       : labels.quoted
         ? `“${entry.said}”`
         : entry.said;
   const saidText = (
     <p
+      title={snippet ? said : undefined}
       className={cn(
         columnOf(labels, "said"),
-        "min-w-0 break-words select-text",
-        arrow ? "font-medium" : "text-sm text-pencil",
+        "min-w-0 select-text",
+        snippet ? "truncate font-medium" : "text-md break-words text-pencil",
       )}
     >
       {said}
@@ -41,21 +43,23 @@ export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyE
   );
   const writtenText = (
     <p
+      title={snippet ? entry.written : undefined}
       className={cn(
         columnOf(labels, "written"),
-        "line-clamp-2 min-w-0 break-words whitespace-pre-wrap select-text",
-        arrow ? "" : "font-medium",
+        "min-w-0 select-text",
+        snippet ? "truncate" : "font-medium break-words",
       )}
     >
-      {entry.written}
+      {snippet ? entry.written.replace(/\s*\n\s*/g, " / ") : entry.written}
     </p>
   );
   return (
-    <div className={`${line} group items-baseline py-3 hover:bg-row-hover`}>
-      {arrow ? (
+    <div
+      className={`${line} group min-h-12 items-center py-2.5 focus-within:bg-row-hover hover:bg-row-hover`}
+    >
+      {snippet ? (
         <>
           {saidText}
-          <Arrow className="translate-y-0.5" />
           {writtenText}
         </>
       ) : (
@@ -64,7 +68,7 @@ export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyE
           {saidText}
         </>
       )}
-      <div className={`col-start-5 -my-1.5 self-center ${rowActions}`}>
+      <div className={`col-start-4 -my-1 flex gap-0.5 ${rowActions}`}>
         <Tooltip label="Edit">
           <Button variant="icon" aria-label={`Edit ${entry.written}`} onClick={onEdit}>
             <Pencil />

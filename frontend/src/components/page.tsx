@@ -53,7 +53,7 @@ export function SectionHeader({ title, hint, tools, className = "" }: SectionHea
         <h2 className="text-heading font-semibold tracking-[-0.01em]">{title}</h2>
         {tools}
       </div>
-      {hint !== undefined && <p className="max-w-[60ch] text-sm text-pencil">{hint}</p>}
+      {hint !== undefined && <p className="max-w-[60ch] text-md text-pencil">{hint}</p>}
     </div>
   );
 }

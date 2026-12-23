@@ -47,7 +47,7 @@ export function HistoryPage() {
                 type="search"
                 aria-label="Search history"
                 placeholder="Search"
-                className="h-8 border-line bg-wash pl-8 text-md hover:border-control"
+                className="h-8 pl-8 text-md"
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);

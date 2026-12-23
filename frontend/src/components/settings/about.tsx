@@ -14,12 +14,12 @@ const repository = "https://github.com/sahaniindrajit/voocl";
 export function About() {
   return (
     <>
-      {/* The name centered on the tile, the version under it. */}
+      {/* The name, 28 px, and the version under it, centered on the tile together. */}
       <div className="mb-8 flex items-center gap-4">
         <Logo className="size-14" />
-        <div className="pt-[26px]">
-          <Name className="block h-6 w-auto" />
-          <p className="mt-1.5 text-sm text-pencil tabular-nums">
+        <div>
+          <Name className="block h-7 w-auto" />
+          <p className="mt-1 text-sm text-pencil tabular-nums">
             <VersionName />
           </p>
         </div>

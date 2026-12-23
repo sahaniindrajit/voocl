@@ -25,7 +25,10 @@ export function KeyField({ account, draft }: KeyFieldProps) {
   const saved = account === Account.OpenAI ? hasOpenaiKey : hasAnthropicKey;
   const { name } = accounts[account];
 
-  if (!saved && draft !== undefined) return <KeyDraftField account={account} draft={draft} />;
+  // In the setup, the field stays a moment after saving, to say the key works.
+  if (draft !== undefined && (!saved || draft.check === "works")) {
+    return <KeyDraftField account={account} draft={draft} />;
+  }
   if (!saved || replacing) {
     return (
       <KeyForm
@@ -90,43 +93,91 @@ type KeyInputProps = {
   describedBy: string;
 };
 
-/** The field, with its name above it and where to get a key above that. */
+/** The field, with its name above it, where to get a key above that, and Paste inside it. */
 function KeyInput({ account, value, onChange, error, describedBy }: KeyInputProps) {
   const { name } = accounts[account];
   const id = useId();
+  const paste = usePaste(onChange);
   return (
     <>
       <label htmlFor={id} className="mb-1 block text-sm font-medium">
         {name} API key
       </label>
       <KeyHelp account={account} />
-      <Input
-        id={id}
-        type="password"
-        autoComplete="off"
-        spellCheck={false}
-        aria-invalid={error !== undefined}
-        aria-describedby={describedBy}
-        placeholder={account === Account.Anthropic ? "sk-ant-…" : "sk-…"}
-        value={value}
-        onChange={(e) => {
-          onChange(e.target.value);
-        }}
-      />
+      <div className="relative">
+        <Input
+          id={id}
+          type="password"
+          autoComplete="off"
+          spellCheck={false}
+          aria-invalid={error !== undefined}
+          aria-describedby={describedBy}
+          placeholder={account === Account.Anthropic ? "sk-ant-…" : "sk-…"}
+          value={value}
+          className={paste === undefined ? "" : "pr-18"}
+          onChange={(e) => {
+            onChange(e.target.value);
+          }}
+        />
+        {paste !== undefined && (
+          <Button
+            variant="ghost"
+            className="absolute top-1/2 right-1 h-7 -translate-y-1/2 px-2"
+            onClick={paste}
+          >
+            Paste
+          </Button>
+        )}
+      </div>
     </>
   );
 }
 
-function KeyMessage({ error, id }: { error?: string; id: string }) {
+/**
+ * Pastes the clipboard's text into the field. Undefined where the clipboard
+ * can't be read, or once reading it failed, so the button goes away.
+ */
+function usePaste(onChange: (value: string) => void): (() => void) | undefined {
+  const [failed, setFailed] = useState(false);
+  // Older webviews have no clipboard API at all.
+  const clipboard = navigator.clipboard as Clipboard | undefined;
+  if (failed || clipboard === undefined) return undefined;
+  return () => {
+    navigator.clipboard.readText().then(
+      (text) => {
+        onChange(text.trim());
+      },
+      () => {
+        setFailed(true);
+      },
+    );
+  };
+}
+
+type KeyMessageProps = { error?: string; check?: "checking" | "works"; id: string };
+
+/** Under the field: an error, the check's progress, or where the key is kept. */
+function KeyMessage({ error, check, id }: KeyMessageProps) {
+  let message = <p className="text-sm text-pencil">Kept in your system’s password store</p>;
+  if (error !== undefined) {
+    message = (
+      <p role="alert" className="text-sm text-live">
+        {error}
+      </p>
+    );
+  } else if (check === "checking") {
+    message = <p className="text-sm text-pencil">Checking your key…</p>;
+  } else if (check === "works") {
+    message = (
+      <p className="flex animate-pop items-center gap-1.5 text-sm font-medium text-ok">
+        <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />
+        Key works
+      </p>
+    );
+  }
   return (
-    <div id={id} className="mt-1.5">
-      {error === undefined ? (
-        <p className="text-sm text-pencil">Kept in your system’s password store</p>
-      ) : (
-        <p role="alert" className="text-sm text-live">
-          {error}
-        </p>
-      )}
+    <div id={id} aria-live="polite" className="mt-1.5">
+      {message}
     </div>
   );
 }
@@ -148,7 +199,7 @@ function KeyDraftField({ account, draft }: { account: KeyAccount; draft: KeyDraf
         error={draft.error}
         describedBy={id}
       />
-      <KeyMessage error={draft.error} id={id} />
+      <KeyMessage error={draft.error} check={draft.check} id={id} />
     </form>
   );
 }
@@ -182,16 +233,25 @@ function KeyForm({ account, onSaved, onCancel }: KeyFormProps) {
   return (
     <form onSubmit={submit}>
       <KeyInput account={account} value={key} onChange={setKey} error={error} describedBy={id} />
-      <KeyMessage error={error} id={id} />
+      <KeyMessage error={error} check={checking ? "checking" : undefined} id={id} />
       <div className="mt-3 flex items-center gap-2">
         {onCancel !== undefined && (
-          <Button variant="outline" onClick={onCancel}>
+          <Button variant="outline" className="h-9 text-base" onClick={onCancel}>
             Cancel
           </Button>
         )}
-        <Button type="submit" disabled={checking || key.trim() === ""} aria-describedby={id}>
+        <Button
+          type="submit"
+          disabled={checking || key.trim() === ""}
+          aria-describedby={key.trim() === "" ? `${id}-why` : id}
+        >
           {checking ? "Checking…" : "Save key"}
         </Button>
+        {key.trim() === "" && (
+          <span id={`${id}-why`} className="text-sm text-pencil">
+            Paste a key to save it
+          </span>
+        )}
       </div>
     </form>
   );

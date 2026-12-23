@@ -60,8 +60,8 @@ export function UsagePage() {
               <Figure name="Estimated cost">{cost(totals.costUsd)}</Figure>
             </dl>
             <p className="mt-4 text-sm text-pencil">
-              Estimated with the providers’ prices from {dateLabel(summary.pricesUpdated)} and
-              typing at 40 words a minute.
+              Cost uses {dateLabel(summary.pricesUpdated)} prices. Time saved assumes typing at 40
+              wpm.
             </p>
           </TabsContent>
         )}
