@@ -53,7 +53,7 @@ export function Section({
   return (
     <section aria-label={name} className={`mb-8 ${className}`}>
       {(title !== undefined || tools !== undefined) && (
-        <div className="mb-2.5 flex min-h-8 items-end justify-between gap-4 px-1">
+        <div className="mb-2 flex min-h-8 items-end justify-between gap-4">
           <div>
             {title !== undefined && <h2 className="font-semibold">{title}</h2>}
             {hint !== undefined && <p className="max-w-[60ch] text-sm text-pencil">{hint}</p>}
@@ -65,6 +65,10 @@ export function Section({
     </section>
   );
 }
+
+/** A card that's chosen: a blue outline and a hint of blue. */
+export const chosenCard =
+  "border-leaf bg-[color-mix(in_oklab,var(--leaf)_4%,var(--paper))] shadow-[0_0_0_0.5px_var(--leaf)]";
 
 /** Rows inside a Section: dividers between them, round hover fills at the ends. */
 export const rowStyle =

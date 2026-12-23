@@ -40,7 +40,7 @@ export function HistorySettings() {
           historyActions.clear().then(() => toast("History cleared."), reportError);
         }}
       >
-        <Button variant="ghost" className="hover:bg-live/10 hover:text-live">
+        <Button variant="outline" className="enabled:hover:border-live/50 enabled:hover:text-live">
           Clear history
         </Button>
       </Confirm>

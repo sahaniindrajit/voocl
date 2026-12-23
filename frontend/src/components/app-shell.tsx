@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Logo } from "@/components/mark";
+import { Wordmark } from "@/components/mark";
 import { StatusHint } from "@/components/status-hint";
 import { UpdateNotice } from "@/components/update-notice";
 
@@ -26,9 +26,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-full bg-canvas">
       <nav aria-label="Pages" className="flex w-60 shrink-0 flex-col px-3 pt-4 pb-3">
-        <div className="mb-5 flex h-9 items-center gap-2.5 px-2">
-          <Logo className="size-7" />
-          <span className="text-[17px] font-[650] tracking-[-0.01em]">Voocl</span>
+        <div className="mb-5 flex h-9 items-center px-2">
+          <Wordmark />
         </div>
         <ul className="space-y-px">
           {pages.map(([path, label, icon]) => (
@@ -43,8 +42,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <NavLink path="/settings" label="Settings" icon={Settings} />
         </div>
       </nav>
-      <main className="my-2 mr-2 min-w-0 flex-1 overflow-y-auto rounded-xl border border-rule bg-paper shadow-lift">
-        {children}
+      <main className="my-2 mr-2 min-w-0 flex-1 overflow-hidden rounded-xl border border-line bg-paper shadow-lift dark:border-rule">
+        {/* Text fades out at the bottom edge instead of being cut off. */}
+        <div className="h-full overflow-y-auto mask-b-from-[calc(100%-1.5rem)]">{children}</div>
       </main>
     </div>
   );
@@ -60,14 +60,10 @@ function NavLink({ path, label, icon: Icon }: { path: string; label: string; ico
       className={`flex h-9 items-center gap-3 rounded-md px-2.5 transition-colors ${
         active
           ? "bg-ink/[0.07] font-semibold text-ink"
-          : "text-pencil hover:bg-ink/[0.04] hover:text-ink"
+          : "font-medium text-pencil hover:bg-ink/[0.04] hover:text-ink"
       }`}
     >
-      <Icon
-        className={`size-[1.125rem] ${active ? "text-leaf" : ""}`}
-        strokeWidth={active ? 2 : 1.75}
-        aria-hidden="true"
-      />
+      <Icon className="size-[1.125rem]" strokeWidth={active ? 2 : 1.75} aria-hidden="true" />
       {label}
     </Link>
   );

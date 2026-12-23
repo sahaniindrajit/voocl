@@ -13,7 +13,7 @@ export function UpdateNotice() {
       <p className="font-semibold">Voocl {version} is ready</p>
       <Button
         variant="ghost"
-        className="-mx-2 mt-0.5 text-link hover:bg-leaf/10 hover:text-link"
+        className="-mx-2 mt-0.5 text-link enabled:hover:bg-leaf/10 enabled:hover:text-link"
         disabled={restarting}
         onClick={() => {
           setRestarting(true);

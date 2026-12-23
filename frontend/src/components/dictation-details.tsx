@@ -32,7 +32,7 @@ export function DictationDetails({ entry }: { entry: Dictation }) {
         </p>
         <Button
           variant="ghost"
-          className="-mr-2 hover:bg-live/10 hover:text-live"
+          className="-mr-2 enabled:hover:bg-live/10 enabled:hover:text-live"
           onClick={() => {
             historyActions.remove(entry.id).catch(reportError);
           }}

@@ -12,6 +12,9 @@ export function SnippetsPage() {
         saidPlaceholder: "Such as “my address”",
         writtenPlaceholder: "The text to insert",
         multiline: true,
+        writtenFirst: false,
+        required: ["said", "written"],
+        requiredHint: "Type what you say and the text to insert first.",
         add: "Add snippet",
       }}
       none="No snippets yet."

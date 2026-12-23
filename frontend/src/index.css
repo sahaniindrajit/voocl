@@ -7,24 +7,29 @@
   /* The window behind everything, and the sidebar. */
   --canvas: oklch(0.94 0.004 265);
   /* The panel the pages sit on. */
-  --paper: oklch(1 0 0);
+  /* Neutrals keep the accent's hue, even at no chroma, so mixes with it stay blue. */
+  --paper: oklch(1 0 265);
   --ink: oklch(0.2 0.008 265);
   --pencil: oklch(0.49 0.012 265);
   /* Dividers and group outlines. */
   --rule: oklch(0.915 0.004 265);
   /* Outlines of buttons that aren't the main one. */
   --line: oklch(0.87 0.006 265);
-  /* Outlines of fields, and switches that are off: at least 3:1. */
-  --control: oklch(0.7 0.01 265);
+  /* Outlines of fields, and switches that are off: at least 3:1 on canvas, paper and wash. */
+  --control: oklch(0.62 0.01 265);
   --wash: oklch(0.962 0.004 265);
   --leaf: oklch(0.53 0.2 266);
-  --on-leaf: oklch(1 0 0);
+  /* Fills with white text on them, such as the main button: at least 4.5:1. */
+  --leaf-solid: oklch(0.53 0.2 266);
+  --on-leaf: oklch(1 0 265);
   /* Text links. */
   --link: oklch(0.5 0.2 266);
   --ok: oklch(0.52 0.13 155);
   --warn: oklch(0.55 0.13 65);
   --live: oklch(0.57 0.21 25);
   --lift: 0 1px 2px rgb(0 0 0 / 0.04);
+  /* The light catching the top edge of a large key. */
+  --key-light: oklch(1 0 265 / 0.9);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -36,15 +41,17 @@
     --pencil: oklch(0.72 0.01 265);
     --rule: oklch(0.28 0.006 265);
     --line: oklch(0.34 0.007 265);
-    --control: oklch(0.5 0.01 265);
+    --control: oklch(0.54 0.01 265);
     --wash: oklch(0.252 0.006 265);
     --leaf: oklch(0.62 0.19 266);
-    --on-leaf: oklch(1 0 0);
+    --leaf-solid: oklch(0.55 0.19 266);
+    --on-leaf: oklch(1 0 265);
     --link: oklch(0.78 0.11 266);
     --ok: oklch(0.75 0.14 155);
     --warn: oklch(0.8 0.13 75);
     --live: oklch(0.7 0.18 25);
     --lift: 0 0 0 transparent;
+    --key-light: oklch(1 0 265 / 0.07);
   }
 }
 
@@ -60,6 +67,7 @@
   --color-line: var(--line);
   --color-control: var(--control);
   --color-leaf: var(--leaf);
+  --color-leaf-solid: var(--leaf-solid);
   --color-link: var(--link);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
@@ -94,15 +102,31 @@
 
   --animate-breathe: breathe 2.4s ease-in-out infinite;
   --animate-pop: pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-reveal: reveal 250ms ease-out both;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes breathe {
   0%,
   100% {
-    box-shadow: 0 0 0 0 color-mix(in oklch, var(--leaf) 0%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--key-light),
+      0 0 0 0 color-mix(in oklab, var(--leaf) 0%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 6px color-mix(in oklch, var(--leaf) 16%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--key-light),
+      0 0 0 6px color-mix(in oklab, var(--leaf) 18%, transparent);
   }
 }
 
@@ -166,7 +190,7 @@
   }
 
   ::selection {
-    background: color-mix(in oklch, var(--color-leaf) 28%, transparent);
+    background: color-mix(in oklab, var(--color-leaf) 28%, transparent);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -180,19 +204,23 @@
   }
 }
 
-/* The welcome demo: a floating bar listens, goes away, and the sentence appears. One loop is 7 s. */
+/*
+ * The welcome demo, 8 s a loop. It rests on the sent sentence, so the first
+ * frame and reduced motion show the result: then the floating bar listens,
+ * goes away, and the sentence appears again.
+ */
 @keyframes demo-bar {
   0%,
-  10% {
+  35% {
     opacity: 0;
     transform: translateY(6px) scale(0.96);
   }
-  14%,
-  46% {
+  39%,
+  60% {
     opacity: 1;
     transform: none;
   }
-  50%,
+  64%,
   100% {
     opacity: 0;
     transform: translateY(6px) scale(0.96);
@@ -211,19 +239,27 @@
 
 @keyframes demo-text {
   0%,
-  52% {
+  28% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+  33% {
+    clip-path: inset(0 0 0 0);
+    opacity: 0;
+  }
+  34% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+  }
+  35%,
+  64% {
     clip-path: inset(0 100% 0 0);
     opacity: 1;
   }
-  62%,
-  90% {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
-  97%,
+  74%,
   100% {
     clip-path: inset(0 0 0 0);
-    opacity: 0;
+    opacity: 1;
   }
 }
 

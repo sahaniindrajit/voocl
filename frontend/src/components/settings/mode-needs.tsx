@@ -2,12 +2,26 @@ import { KeyField } from "@/components/settings/key-field";
 import { ModelDownload } from "@/components/settings/model-download";
 import { Account, Mode } from "@/hooks/use-settings";
 
+/** A key being typed in the setup, which Continue saves. */
+export type KeyDraft = {
+  value: string;
+  onChange: (value: string) => void;
+  /** Why saving it failed. */
+  error: string | undefined;
+  /** Enter in the field: the same as Continue. */
+  onSubmit: () => void;
+};
+
 /** What a mode needs to work: a key, the local model, or both. */
-export function ModeNeeds({ mode }: { mode: Mode }) {
+export function ModeNeeds({ mode, keyDraft }: { mode: Mode; keyDraft?: KeyDraft }) {
   return (
     <div className="space-y-3">
-      {mode === Mode.ModeOpenAI && <KeyField key={Account.OpenAI} account={Account.OpenAI} />}
-      {mode === Mode.ModeClaude && <KeyField key={Account.Anthropic} account={Account.Anthropic} />}
+      {mode === Mode.ModeOpenAI && (
+        <KeyField key={Account.OpenAI} account={Account.OpenAI} draft={keyDraft} />
+      )}
+      {mode === Mode.ModeClaude && (
+        <KeyField key={Account.Anthropic} account={Account.Anthropic} draft={keyDraft} />
+      )}
       {mode !== Mode.ModeOpenAI && <ModelDownload />}
     </div>
   );

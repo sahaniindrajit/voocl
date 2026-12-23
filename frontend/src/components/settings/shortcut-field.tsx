@@ -69,7 +69,7 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
                   if (busy) cancel();
                   else change(index).catch(show);
                 }}
-                className={`flex h-9 min-w-28 items-center justify-center rounded-md border px-2.5 transition-[border-color,background-color,box-shadow] ${
+                className={`flex h-9 w-40 items-center justify-center rounded-md border px-2.5 transition-[border-color,background-color,box-shadow] ${
                   busy
                     ? "border-leaf bg-leaf/[0.06] text-sm font-medium text-link ring-3 ring-leaf/20"
                     : "border-control bg-paper hover:border-pencil hover:bg-wash"

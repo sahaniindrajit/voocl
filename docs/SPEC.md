@@ -353,25 +353,26 @@ Stored in SQLite. One row per completed dictation:
 
 - The cost of each dictation is shown **inside the app only**: in the history entry details and on the Usage page. Never as a popup after dictating.
 - Cost = audio minutes × transcription price + tokens × cleanup prices. Local transcription costs $0.
-- The Usage page shows today, the last 7 days, the last 30 days and all time: dictations, words, audio minutes, estimated cost, average words per minute, and estimated time saved (words ÷ 40 wpm typing − audio time).
+- The Usage page shows today, the last 7 days, the last 30 days and all time: the estimated time saved (words ÷ 40 wpm typing − audio time) first, then a bar chart of words per day, then dictations, words and estimated cost. The chart has 7 bars for today (today highlighted) and the last 7 days, and 30 bars for the last 30 days and all time (the last 30 days). Pointing at a bar or moving to it with the arrow keys shows its day and words.
+- Home shows this week's words, average words per minute and time saved, once there's a first dictation.
 - Totals are kept per day in a separate table with numbers only, so they stay when history expires or is cleared.
 - All money is labelled **"Estimated"**, with the date the price table was last updated.
 
 ## 14. First-run setup
 
-One step at a time, under a progress bar of four equal parts with "Step 2 of 4". Earlier steps can be opened again from it.
+One step at a time, under a progress bar of four equal parts with "Step 2 of 4": the steps done and the current one are filled. A bar at the bottom keeps the step's buttons in one place, with **Back** from the second step on, and says why **Continue** is off when it is.
 
-1. **Welcome:** the logo, "Write with your voice, in any app", a short looping animation of a dictation landing in a message, **Set up Voocl**, and the four steps named under it.
+1. **Welcome:** the logo, "Write with your voice, in any app", a line saying it works with your own OpenAI or Claude key or fully offline, a short looping animation of a dictation landing in a message (it starts and rests on the sentence; with reduced motion only the sentence shows), **Set up Voocl**, and "Takes about a minute".
 2. **Microphone:** the live sound as a wave, as the main thing. Once the level stays up for about half a second, it says "We hear you" with a check. A picker below; **System default** names the device it stands for. "Can't hear anything?" opens tips.
-3. **Mode:** one card per mode with its benefits (OpenAI is marked **Recommended**). The chosen card shows what the mode needs: paste an OpenAI key, paste an Anthropic key, or download the local model.
-   - Keys are checked with a minimal API call before saving, with a clear error if rejected.
-   - Claude and Local need the model download (~670 MB), shown on one line with its progress. **Continue** works once it has started.
-4. **Shortcut:** a practice. The push-to-talk shortcut is shown as large keys that glow softly, and Voocl waits for the user to press it (shortcut capture, so nothing is recorded). When they do, the keys turn green with a check and **Continue** is enabled; **Skip** goes on without it.
-   - If they press other keys, it shows those keys in amber with the expected ones, and offers **Use** those instead or **Try** the expected ones **again**.
+3. **Mode:** one card per mode with what it does (OpenAI is marked **Recommended**). OpenAI and Claude say that typical use costs under $1 a month, billed by the provider. The chosen card shows what the mode needs: an OpenAI key, an Anthropic key, or the local model. "How to get a key" opens three steps.
+   - The key field has no Save button here: **Continue** checks the key with a minimal API call and saves it, with a clear error if rejected. Until a key is typed, Continue is off.
+   - Choosing Claude or Local starts the model download (~670 MB) right away, unless it was paused. It goes on in the background, so **Continue** works at once; the next steps show its progress in the bottom bar.
+4. **Shortcut:** a practice. The push-to-talk shortcut is shown as large keys that glow softly, and Voocl waits for the user to press it (shortcut capture, so nothing is recorded). When they do, the keys get a green ring with a check and **Continue** is enabled; **Skip** goes on without it.
+   - If they press other keys, it asks "Use Ctrl + Shift + D instead?" over those keys with an amber ring, and offers **Use** those keys or **Try** the expected ones **again**. Meanwhile the bottom bar has no Continue or Skip.
    - **Use a different shortcut** opens a menu: **Press new keys…** takes the next keys pressed as the push-to-talk shortcut (Esc keeps the old one), and the presets switch all shortcuts.
-   - The hands-free shortcut is explained under it.
+   - Under it: for longer texts, tap Space while holding the push-to-talk keys.
    - On Wayland, explain that the desktop decides, with **Ask now** (and **Skip**). The desktop then asks about shortcuts and about pressing keys, and the step shows the shortcuts it reports. On macOS, ask for Accessibility with **Open System Settings** (and **Skip**) first: macOS shows its question and System Settings opens on the right page. The practice follows once the user has switched Voocl on.
-5. **Try it:** one sentence at a time to read aloud, each showing what Voocl does (filler words and a slip taken out, punctuation without saying it, a whole message), with **Try another**, and a text box to dictate into. While Voocl listens, the box is outlined in red and says "Listening…". Until the first dictation, **Skip for now** finishes; after it, a check says how many words and how fast, and **Start using Voocl** finishes.
+5. **Try it:** one sentence at a time to read aloud, each showing what Voocl does (filler words and a slip taken out, punctuation without saying it, a whole message), with **Try another**, and a text box to dictate into. While Voocl listens, the box is outlined in red and says "Listening…". Until the first dictation, **Skip for now** finishes and **Start using Voocl** is off. After it, the sentence's card says "Done in 0.8 s · 7 words" with a check, shows the transcript with the words cleanup took out struck through, and the text. If the paste didn't reach the box, the box shows the text from the history. **Start using Voocl** finishes, and the bar says to hold the shortcut in any app.
 6. Finishing sets `onboardingDone` and closes the window to the tray.
 
 ## 15. Local model

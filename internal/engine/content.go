@@ -128,3 +128,9 @@ func (e *Engine) CopyLast() { e.session.Send(session.InputCopyLast) }
 
 // Usage returns the totals for the Usage page.
 func (e *Engine) Usage(ctx context.Context) (usage.Summary, error) { return e.usage.Summary(ctx) }
+
+// UsageDays returns the totals of the last n days, oldest first, for the
+// Usage page's chart.
+func (e *Engine) UsageDays(ctx context.Context, n int) ([]usage.Day, error) {
+	return e.usage.Days(ctx, n)
+}

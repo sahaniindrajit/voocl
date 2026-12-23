@@ -1,4 +1,4 @@
-import { Check, Info } from "lucide-react";
+import { Check, Info, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Keys } from "@/components/keys";
 import { ShortcutPresets } from "@/components/settings/shortcut-presets";
@@ -10,6 +10,9 @@ import { useShortcuts } from "@/hooks/use-shortcuts";
 import { messageOf } from "@/lib/report-error";
 import { keys } from "@/lib/shortcuts";
 
+/** Where the practice is: waiting for the keys, done, or asking what to do about other keys. */
+export type PracticeState = "waiting" | "done" | "other";
+
 type Result =
   | { kind: "waiting" }
   | { kind: "done" }
@@ -20,9 +23,9 @@ type Result =
  * Has the user press the push-to-talk shortcut once, so they know it before
  * they dictate. They can take what they pressed instead, or choose another.
  */
-export function ShortcutPractice({ onDone }: { onDone: (done: boolean) => void }) {
+export function ShortcutPractice({ onState }: { onState: (state: PracticeState) => void }) {
   const { settings, update } = useSettings();
-  const { pushToTalk, handsFree } = useShortcuts();
+  const { pushToTalk } = useShortcuts();
   const { capture, cancel } = useShortcutCapture();
   const [result, setResult] = useState<Result>({ kind: "waiting" });
   // Each round listens for one shortcut, to check it or, while changing, to use it.
@@ -66,8 +69,8 @@ export function ShortcutPractice({ onDone }: { onDone: (done: boolean) => void }
   }, [round, known]);
 
   useEffect(() => {
-    onDone(result.kind === "done");
-  }, [result.kind, onDone]);
+    onState(result.kind === "done" || result.kind === "other" ? result.kind : "waiting");
+  }, [result.kind, onState]);
 
   const again = (change: boolean) => {
     setResult({ kind: "waiting" });
@@ -78,14 +81,7 @@ export function ShortcutPractice({ onDone }: { onDone: (done: boolean) => void }
 
   return (
     <div>
-      <div
-        className={`relative grid min-h-60 place-items-center rounded-lg border px-6 py-10 transition-colors duration-300 ${done ? "border-ok/50 bg-[color-mix(in_oklch,var(--ok)_5%,var(--paper))]" : "border-rule bg-paper"}`}
-      >
-        {done && (
-          <span className="absolute top-4 right-4 grid size-6 animate-pop place-items-center rounded-full bg-ok text-paper">
-            <Check className="size-4" strokeWidth={3} aria-label="Done" />
-          </span>
-        )}
+      <div className="grid min-h-60 place-items-center rounded-lg border border-rule bg-paper px-6 py-10">
         <div className="grid place-items-center">
           {changing ? (
             <p className="flex h-14 items-center text-lg font-semibold text-pencil">
@@ -93,7 +89,10 @@ export function ShortcutPractice({ onDone }: { onDone: (done: boolean) => void }
             </p>
           ) : other !== undefined ? (
             <>
-              <p className="mb-3 text-sm font-medium text-pencil">You pressed</p>
+              <p className="mb-5 flex items-center gap-2 text-lg font-semibold">
+                <TriangleAlert className="size-5 text-warn" aria-hidden="true" />
+                Use {keys(other)} instead?
+              </p>
               <Keys shortcut={keys(other)} size="lg" tone="other" />
             </>
           ) : (
@@ -103,7 +102,7 @@ export function ShortcutPractice({ onDone }: { onDone: (done: boolean) => void }
             <Status result={result} pushToTalk={pushToTalk} changing={changing} />
           </p>
           {other !== undefined && (
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-4">
               <Button
                 onClick={() => {
                   use(other).catch(fail);
@@ -112,7 +111,8 @@ export function ShortcutPractice({ onDone }: { onDone: (done: boolean) => void }
                 Use {keys(other)}
               </Button>
               <Button
-                variant="outline"
+                variant="text"
+                className="text-base"
                 onClick={() => {
                   again(false);
                 }}
@@ -124,19 +124,10 @@ export function ShortcutPractice({ onDone }: { onDone: (done: boolean) => void }
         </div>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        {handsFree === "" ? (
-          <span />
-        ) : (
-          <p className="flex items-center gap-2 text-sm text-pencil">
-            <Info className="size-4 shrink-0" aria-hidden="true" />
-            <span>
-              For longer texts, press <Keys shortcut={handsFree} /> to start and again to stop.
-            </span>
-          </p>
-        )}
+        <HandsFreeHint />
         {changing ? (
           <Button
-            variant="ghost"
+            variant="text"
             onClick={() => {
               again(false);
             }}
@@ -144,7 +135,7 @@ export function ShortcutPractice({ onDone }: { onDone: (done: boolean) => void }
             Keep {pushToTalk}
           </Button>
         ) : (
-          <ShortcutPresets label="Use a different shortcut">
+          <ShortcutPresets label="Use a different shortcut" variant="text">
             <DropdownMenuItem
               onSelect={() => {
                 again(true);
@@ -160,6 +151,24 @@ export function ShortcutPractice({ onDone }: { onDone: (done: boolean) => void }
   );
 }
 
+/**
+ * How to dictate longer texts, with the push-to-talk keys shown above, so the
+ * two never disagree: Space while holding them locks the recording.
+ */
+export function HandsFreeHint() {
+  const { pushToTalk } = useShortcuts();
+  if (pushToTalk === "") return <span />;
+  return (
+    <p className="flex items-center gap-2 text-sm text-pencil">
+      <Info className="size-4 shrink-0" aria-hidden="true" />
+      <span>
+        For longer texts, tap <Keys shortcut="Space" muted /> while holding{" "}
+        <Keys shortcut={pushToTalk} muted />. Voocl keeps listening after you let go.
+      </span>
+    </p>
+  );
+}
+
 function Status({
   result,
   pushToTalk,
@@ -172,12 +181,13 @@ function Status({
   switch (result.kind) {
     case "done":
       return (
-        <span className="font-medium text-ok">
+        <span className="inline-flex animate-pop items-center gap-2 font-medium text-ok">
+          <Check className="size-4.5" strokeWidth={2.5} aria-hidden="true" />
           That’s it. Hold these keys whenever you want to dictate.
         </span>
       );
     case "other":
-      return <span className="text-sm text-pencil">Expected {pushToTalk}</span>;
+      return <span className="text-pencil">You pressed these instead of {pushToTalk}.</span>;
     case "error":
       return <span className="text-live">{result.message}</span>;
     default:

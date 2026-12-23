@@ -1,6 +1,6 @@
 import { Link } from "wouter";
-import { Page, Row, Section } from "@/components/page";
-import { AppStyles } from "@/components/settings/app-styles";
+import { chosenCard, Page, Row, Section } from "@/components/page";
+import { AddApp, AppStyles } from "@/components/settings/app-styles";
 import { SwitchSetting } from "@/components/settings/switch-setting";
 import { Translation } from "@/components/settings/translation";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -63,24 +63,29 @@ export function StylePage() {
               key={style}
               className={`rounded-lg border transition-[border-color,background-color,box-shadow] ${
                 active
-                  ? "border-leaf bg-[color-mix(in_oklch,var(--leaf)_4%,var(--paper))] shadow-[0_0_0_0.5px_var(--leaf)]"
+                  ? chosenCard
                   : disabled
                     ? "border-rule bg-paper"
                     : "border-rule bg-paper hover:border-control"
               }`}
             >
-              <label className={`block px-5 pt-4 pb-5 ${disabled ? "opacity-60" : ""}`}>
-                <span className="flex items-center gap-3.5">
-                  <RadioGroupItem value={style} disabled={disabled} />
-                  <span className="font-semibold">{styleNames[style]}</span>
+              <label className="grid grid-cols-[1.125rem_minmax(0,1fr)] gap-x-3.5 px-5 py-4">
+                <RadioGroupItem value={style} disabled={disabled} className="mt-[3px]" />
+                <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className={`font-semibold ${disabled ? "text-pencil" : ""}`}>
+                    {styleNames[style]}
+                  </span>
+                  {disabled && (
+                    <span className="rounded-sm bg-wash px-1.5 py-px text-xs font-medium text-pencil">
+                      Not in Local mode
+                    </span>
+                  )}
                   <span className="text-sm text-pencil">{does}</span>
                 </span>
-                <span
-                  className={`mt-3 ml-8 block rounded-md px-4 py-3 ${active ? "bg-paper shadow-[0_0_0_1px_var(--rule)]" : "bg-wash"}`}
-                >
+                <span className={`col-start-2 mt-2 block ${disabled ? "text-pencil" : ""}`}>
                   {words.map(([text, out]) =>
                     out === true ? (
-                      <s key={text} className="text-pencil decoration-pencil/70">
+                      <s key={text} className="text-pencil decoration-pencil/60">
                         {text}
                       </s>
                     ) : (
@@ -90,7 +95,7 @@ export function StylePage() {
                 </span>
               </label>
               {disabled && (
-                <p className="-mt-2 ml-[3.25rem] pb-4 text-sm text-pencil">
+                <p className="-mt-2 pb-4 pl-[3.25rem] text-sm text-pencil">
                   Needs an OpenAI or Claude key.{" "}
                   <Link
                     href="/settings/transcription"
@@ -109,6 +114,8 @@ export function StylePage() {
           <Section
             title="Apps"
             hint="Use another style in some apps, such as Raw in chats and Formal in email."
+            tools={desktop === null && <AddApp />}
+            bare={desktop === null && (settings.appStyles ?? []).length === 0}
           >
             {desktop === null ? (
               <AppStyles />
