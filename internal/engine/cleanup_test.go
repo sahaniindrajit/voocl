@@ -52,6 +52,35 @@ func TestCleanupSettings(t *testing.T) {
 	}
 }
 
+func TestLocalModeStyles(t *testing.T) {
+	tests := []struct {
+		style     settings.Style
+		want      string
+		wantStyle settings.Style
+	}{
+		{settings.StyleRaw, "um hello there", settings.StyleRaw},
+		{settings.StyleClean, "Hello there", settings.StyleClean},
+		{settings.StyleFormal, "Hello there", settings.StyleClean},
+	}
+	for _, tt := range tests {
+		t.Run(string(tt.style), func(t *testing.T) {
+			h := start(t, func(h *harness) {
+				if err := h.UpdateSettings(t.Context(), func(s *settings.Settings) { s.Style = tt.style }); err != nil {
+					t.Fatal(err)
+				}
+			})
+			h.dictate()
+			entries, err := h.History(t.Context(), history.Query{Limit: 1})
+			if err != nil || len(entries) != 1 {
+				t.Fatalf("history = %+v, %v", entries, err)
+			}
+			if e := entries[0]; e.Final != tt.want || e.Raw != "um hello there" || e.Style != tt.wantStyle {
+				t.Errorf("entry = %q from %q in style %q, want %q in style %q", e.Final, e.Raw, e.Style, tt.want, tt.wantStyle)
+			}
+		})
+	}
+}
+
 func TestStylePerApp(t *testing.T) {
 	h := start(t, func(h *harness) {
 		useMode(settings.ModeOpenAI)(h)

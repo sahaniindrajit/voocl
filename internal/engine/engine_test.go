@@ -43,7 +43,7 @@ func TestDictationInEveryMode(t *testing.T) {
 	}{
 		{settings.ModeOpenAI, "Send it to Supabase.", settings.StyleClean, []string{"/v1/audio/transcriptions", "/v1/chat/completions"}, "gpt-6-luna", false},
 		{settings.ModeClaude, "Send it to Supabase.", settings.StyleClean, []string{"/v1/messages"}, "claude-haiku-5-5", true},
-		{settings.ModeLocal, "um hello there", settings.StyleRaw, nil, "", true},
+		{settings.ModeLocal, "Hello there", settings.StyleClean, nil, "", true},
 	}
 	for _, tt := range tests {
 		t.Run(string(tt.mode), func(t *testing.T) {
@@ -240,8 +240,16 @@ func TestSaveKey(t *testing.T) {
 	}
 }
 
+// rawStyle keeps transcripts as they are, so tests can tell dictations apart.
+func rawStyle(h *harness) {
+	h.t.Helper()
+	if err := h.UpdateSettings(h.t.Context(), func(s *settings.Settings) { s.Style = settings.StyleRaw }); err != nil {
+		h.t.Fatal(err)
+	}
+}
+
 func TestHistoryActions(t *testing.T) {
-	h := start(t, nil)
+	h := start(t, rawStyle)
 	h.dictate()
 	h.sys.with(func() { h.sys.spoken = "second" })
 	h.dictate()
@@ -292,7 +300,7 @@ func TestPasteLastAfterRestart(t *testing.T) {
 		}
 		t.Skipf("the real parts aren't available here: %v", err)
 	}
-	if last, err := again.lastText(t.Context()); err != nil || last != "um hello there" {
+	if last, err := again.lastText(t.Context()); err != nil || last != "Hello there" {
 		t.Errorf("last text = %q, %v", last, err)
 	}
 	if err := again.Close(t.Context()); err != nil {

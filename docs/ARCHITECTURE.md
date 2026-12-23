@@ -76,7 +76,7 @@ type Cleaner interface {
 }
 ```
 
-`internal/cleanup` implements `Cleaner`: it owns the prompts and checks the replies. Cloud providers only implement its small `Completer` interface (send instructions and text, get a reply).
+`internal/cleanup` implements `Cleaner`: it owns the prompts and checks the replies, and `cleanup.Rules` cleans up by fixed rules for Local mode. Cloud providers only implement its small `Completer` interface (send instructions and text, get a reply).
 
 Exactly one mode is active at a time:
 
@@ -84,7 +84,7 @@ Exactly one mode is active at a time:
 |---|---|---|
 | OpenAI | `provider/openai` | `cleanup` with `provider/openai` |
 | Claude | `provider/parakeet` | `cleanup` with `provider/anthropic` (Claude Haiku) |
-| Local | `provider/parakeet` | None (always Raw) |
+| Local | `provider/parakeet` | `cleanup.Rules` (fixed rules, no model; Raw skips it) |
 
 Modes are assembled in one place (`internal/engine/setup.go`), again for every dictation, so changed settings apply to the next one. Adding a provider means a new package under `internal/provider/` plus one registration there.
 

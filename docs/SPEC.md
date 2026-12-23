@@ -12,7 +12,7 @@ Exactly one mode is active. Model IDs are settings, so users can change them, bu
 |---|---|---|---|
 | **OpenAI** (default when an OpenAI key is set) | `gpt-transcribe` | `gpt-6-luna` | OpenAI |
 | **Claude** | Parakeet (local) | `claude-haiku-5-5` | Anthropic |
-| **Local** (default with no key) | Parakeet (local) | None, raw output | None |
+| **Local** (default with no key) | Parakeet (local) | Fixed rules, no model | None |
 
 Default prices for the usage table (USD, checked 2026-11-11, verify again before each release):
 
@@ -23,7 +23,14 @@ Default prices for the usage table (USD, checked 2026-11-11, verify again before
 | `claude-haiku-5-5` | $0.10 per 1M input tokens, $0.50 per 1M output tokens (prompts up to 100K tokens) |
 | Parakeet (local) | $0 |
 
-In Local mode the Clean and Formal styles are unavailable. The style picker shows them disabled with the hint "Needs an OpenAI or Claude key".
+In Local mode there's no language model, so Clean and Formal are the same: fixed rules in `cleanup.Rules` remove what was said by accident and change no other word. Raw writes the transcript as it is.
+
+- **Fillers** are removed as whole words, in any case and drawn out: um, umm, uh, uhm, er, erm, ah, aah, ahh, hmm, mm. Never inside other words, and not "ER" in capitals or "mm" after a number. "Like", "so" and "you know" stay, because they often mean something. The commas around a filler go with it; a full stop after it moves to the word before.
+- **Repeats** of a word, right after each other and at most with a comma between, are said once: "just just" becomes "just", "I, I think" becomes "I think". Numbers and words often said twice on purpose stay: had, that, bye, very, really, so, no, yes.
+- **False starts:** a stray lowercase letter (not "a" or "i") before a word that starts with the same letter or a capital ("w we", "j I'm"), and a word said again as a contraction ("I I'm", "it it's"), are removed.
+- **Capitals and spacing:** each line and each sentence starts with a capital, "i" becomes "I", punctuation sticks to the word before it, and spaces are single. Words with capitals of their own, such as "iPhone", stay as they are.
+
+"Uh hey I j I'm just trying" becomes "Hey I'm just trying". Programming terms, translation and editing by voice still need an AI mode.
 
 ## 2. Hotkeys
 
@@ -110,7 +117,7 @@ Applies in OpenAI and Claude modes. Output is plain text only.
 
 | Style | Behaviour |
 |---|---|
-| **Raw** | No LLM call. The transcript goes straight to text rules and paste. |
+| **Raw** | No LLM call and no cleanup rules. The transcript goes straight to text rules and paste. |
 | **Clean** (default) | Remove filler words and stutters, remove accidental repetitions, apply self-corrections, fix punctuation and capitalisation, turn spoken lists into lists, format numbers, emails and phone numbers, convert spoken punctuation ("comma", "new line"). **Keep the user's words and tone.** Don't rephrase, summarise or add content. |
 | **Formal** | Everything in Clean, plus rewrite into clear, professional, grammatically complete sentences. Keep meaning and all facts. Don't add greetings, sign-offs or new information. |
 
