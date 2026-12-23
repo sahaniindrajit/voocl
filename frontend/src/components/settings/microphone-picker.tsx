@@ -63,7 +63,7 @@ export function MicrophoneSetting() {
     <Row>
       <div className="flex min-h-9 items-center justify-between gap-6">
         <div className="min-w-0">
-          <h3 className="font-medium">Microphone</h3>
+          <h3>Microphone</h3>
           {error !== undefined ? (
             <p role="alert" className="text-sm text-live">
               {error}
@@ -77,7 +77,7 @@ export function MicrophoneSetting() {
           )}
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <MicrophoneSelect className="w-80" />
+          <MicrophoneSelect className="w-64" />
           <Button
             variant="outline"
             className="w-24"

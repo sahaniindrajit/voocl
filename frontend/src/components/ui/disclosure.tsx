@@ -1,0 +1,45 @@
+import { cn } from "cn";
+import { ChevronDown } from "lucide-react";
+import { Collapsible } from "radix-ui";
+import { type ReactNode, useRef } from "react";
+
+/**
+ * What a disclosure's button looks like, and the menus that open the same
+ * way: a 14 px label with a chevron after it, on the column's edge.
+ */
+export const disclosureTrigger =
+  "group/disclosure inline-flex h-7 items-center gap-1 rounded-sm text-md font-medium text-pencil transition-colors hover:text-ink data-[state=open]:text-ink [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:transition-transform data-[state=open]:[&_svg]:rotate-180";
+
+type DisclosureProps = {
+  label: ReactNode;
+  children: ReactNode;
+  className?: string;
+  contentClassName?: string;
+};
+
+/**
+ * A label that shows more under it. Opened, the content scrolls fully into
+ * view, with room to spare at the bottom.
+ */
+export function Disclosure({ label, children, className, contentClassName }: DisclosureProps) {
+  const content = useRef<HTMLDivElement>(null);
+  return (
+    <Collapsible.Root
+      className={className}
+      onOpenChange={(open) => {
+        if (!open) return;
+        requestAnimationFrame(() => {
+          content.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        });
+      }}
+    >
+      <Collapsible.Trigger className={disclosureTrigger}>
+        {label}
+        <ChevronDown aria-hidden="true" />
+      </Collapsible.Trigger>
+      <Collapsible.Content ref={content} className={cn("mt-2 scroll-mb-6", contentClassName)}>
+        {children}
+      </Collapsible.Content>
+    </Collapsible.Root>
+  );
+}

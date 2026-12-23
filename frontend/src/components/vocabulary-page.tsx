@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { VocabularyEntry } from "@/components/vocabulary-entry";
 import { columns, line, VocabularyForm } from "@/components/vocabulary-form";
 import type { Entry, useVocabulary } from "@/hooks/use-vocabulary";
-import type { VocabularyLabels } from "@/lib/vocabulary";
+import { columnOf, fieldsOf, type VocabularyLabels } from "@/lib/vocabulary";
 
 const empty: Entry = { id: 0, said: "", written: "" };
 
@@ -21,7 +21,8 @@ type VocabularyPageProps = {
 
 /**
  * A list of what's said and what's written instead. The button next to the
- * title opens a form on top of the list; Esc or Cancel closes it.
+ * title opens a form on top of the list and hides while it's open; Esc or
+ * Cancel closes it.
  */
 export function VocabularyPage({ title, intro, labels, none, vocabulary }: VocabularyPageProps) {
   const [editing, setEditing] = useState(0);
@@ -45,9 +46,13 @@ export function VocabularyPage({ title, intro, labels, none, vocabulary }: Vocab
       }
       intro={intro}
       tools={
+        // While the form is open, its own button adds: this one steps aside.
         <Button
           variant="outline"
           aria-expanded={adding}
+          className={adding ? "invisible" : ""}
+          aria-hidden={adding || undefined}
+          inert={adding}
           onClick={() => {
             setAdding(true);
             setEditing(0);
@@ -63,12 +68,11 @@ export function VocabularyPage({ title, intro, labels, none, vocabulary }: Vocab
         <div
           className={`${line} rounded-t-[11px] border-b border-rule pt-2.5 pb-2 text-sm font-medium text-pencil`}
         >
-          <span id={columnIds.said} className="col-start-2">
-            {labels.said}
-          </span>
-          <span id={columnIds.written} className="col-start-4">
-            {labels.written}
-          </span>
+          {fieldsOf(labels).map((field) => (
+            <span key={field} id={columnIds[field]} className={columnOf(labels, field)}>
+              {labels[field]}
+            </span>
+          ))}
         </div>
         {adding && (
           <VocabularyForm

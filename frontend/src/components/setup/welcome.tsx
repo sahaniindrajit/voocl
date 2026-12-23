@@ -18,7 +18,7 @@ export function Welcome({ onStart }: { onStart: () => void }) {
         <div className="mt-8">
           <WelcomeDemo />
         </div>
-        <Button size="lg" className="mt-12" onClick={onStart}>
+        <Button size="lg" className="mt-12 min-w-[200px]" onClick={onStart}>
           Set up Voocl
         </Button>
         <p className="mt-3 text-sm text-pencil">Takes about a minute</p>

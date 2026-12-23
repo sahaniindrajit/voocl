@@ -1,30 +1,33 @@
 import { cn } from "cn";
 
 /**
- * How large keys look: plain, waiting to be pressed (a slow pulse on their
- * bottom edge), pressed right (a green edge and glow) or pressed, but other
- * keys than expected (the same in amber).
+ * How large keys look: plain, waiting to be pressed (plain; a pulsing dot next
+ * to them says so), pressed right (a green outline and a crisp ring) or
+ * pressed, but other keys than expected (the same in a neutral grey).
  */
 export type KeysTone = "plain" | "waiting" | "done" | "other";
 
 type KeysProps = {
   /** A shortcut as Voocl shows it, such as "Ctrl + Alt". */
   shortcut: string;
-  /** sm (21 px) in running text, md (24 px) in headings and instructions, lg (52 px) in the setup. */
-  size?: "sm" | "md" | "lg";
+  /**
+   * sm (21 px) in running text, md (24 px) in instructions, em (0.8 of the
+   * text, a little lowered) in headings, lg (52 px) in the setup.
+   */
+  size?: "sm" | "md" | "em" | "lg";
   tone?: KeysTone;
   /** For small keys in secondary text: their letters take its color. */
   muted?: boolean;
   className?: string;
 };
 
+// Keys are flat: a 1 px outline and a 2 px bottom edge. A state colors both
+// and adds a 2 px ring with no blur.
 const tones: Record<KeysTone, string> = {
   plain: "",
-  // A slow pulse on the bottom edge, as if the keys were about to be pressed.
-  waiting: "animate-press",
-  done: "animate-pop border-ok shadow-[inset_0_-2px_0_var(--ok),0_0_0_3px_color-mix(in_oklab,var(--ok)_18%,transparent)]",
-  other:
-    "border-warn shadow-[inset_0_-2px_0_var(--warn),0_0_0_3px_color-mix(in_oklab,var(--warn)_18%,transparent)]",
+  waiting: "",
+  done: "animate-pop border-ok ring-2 ring-ok/25 ring-offset-0",
+  other: "border-control ring-2 ring-line",
 };
 
 /** A shortcut drawn as keyboard keys. Of several, the first one. */
@@ -40,7 +43,8 @@ export function Keys({
   return (
     <span
       className={cn(
-        "inline-flex items-center align-middle",
+        "inline-flex items-center",
+        size === "em" ? "align-[-0.1em]" : "align-middle",
         size === "lg" ? "gap-2.5" : "gap-1",
         className,
       )}
@@ -52,14 +56,16 @@ export function Keys({
             "inline-grid place-items-center border border-line bg-paper font-sans whitespace-nowrap",
             size === "sm" &&
               cn(
-                "h-[21px] min-w-[21px] rounded-[5px] px-1.5 text-xs leading-none font-medium shadow-[inset_0_-1px_0_var(--line)]",
+                "h-[21px] min-w-[21px] rounded-[5px] border-b-2 px-1.5 text-xs leading-none font-medium",
                 muted ? "text-pencil" : "text-ink",
               ),
             size === "md" &&
-              "h-6 min-w-6 rounded-sm px-1.5 text-sm leading-none font-semibold text-ink shadow-[inset_0_-1.5px_0_var(--line)]",
+              "h-6 min-w-6 rounded-sm border-b-2 px-1.5 text-sm leading-none font-semibold text-ink",
+            size === "em" &&
+              "h-[1.5em] min-w-[1.5em] rounded-sm border-b-2 px-[0.4em] align-[-0.1em] text-[0.8em] leading-none font-semibold text-ink",
             size === "lg" &&
               cn(
-                "h-13 min-w-14 rounded-lg border-edge px-4.5 text-lg font-semibold text-ink shadow-[inset_0_-2px_0_var(--edge)] transition-[border-color,box-shadow] duration-200",
+                "h-13 min-w-14 rounded-lg border-b-2 border-edge px-4.5 text-lg font-semibold text-ink transition-[border-color,box-shadow] duration-200",
                 tones[tone],
               ),
           )}

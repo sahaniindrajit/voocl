@@ -1,4 +1,7 @@
-const levels = [0, 140, 280, 70, 210, 350, 105];
+import { useShortcuts } from "@/hooks/use-shortcuts";
+
+/** The delays of the five bars of the voice, so they move out of step. */
+const levels = [0, 140, 280, 70, 210];
 
 /** What's said in the demo; true marks what cleanup takes out. */
 const said: [string, boolean][] = [
@@ -10,11 +13,15 @@ const said: [string, boolean][] = [
 
 /**
  * A small loop of what Voocl does, 9 s long: in a chat, the floating bar
- * listens while the spoken words appear in grey, the filler words are struck
- * out, and the clean sentence takes their place. It starts and rests on the
- * clean sentence, which is also all that shows with reduced motion.
+ * shows the held keys and the voice while the spoken words appear in grey,
+ * the filler words are struck out, and the clean sentence takes their place
+ * as the bar goes. It starts and rests on the clean sentence, which is also
+ * all that shows with reduced motion.
  */
 export function WelcomeDemo() {
+  const { pushToTalk } = useShortcuts();
+  const first = pushToTalk.split(" or ")[0] ?? "";
+  const held = (first === "" ? "Ctrl + Alt" : first).split(/\s*\+\s*/);
   const loop = "motion-reduce:animate-none";
   return (
     <div
@@ -50,21 +57,33 @@ export function WelcomeDemo() {
           </p>
           <p className={`animate-[demo-clean_9s_linear_infinite] [grid-area:1/1] ${loop}`}>
             Let’s move the review to Thursday.
-            <span className="ml-px inline-block h-4.5 w-px translate-y-[3px] animate-[demo-caret_1s_steps(1)_infinite] bg-ink" />
+            <span className="ml-px inline-block h-4.5 w-px translate-y-[3px] animate-[demo-caret_1s_steps(1)_infinite] bg-brand-ink" />
           </p>
         </div>
       </div>
       <div className="absolute inset-x-0 -bottom-4 flex justify-center">
         <div
-          className={`flex h-8 animate-[demo-bar_9s_linear_infinite] items-center gap-[3px] rounded-full bg-[oklch(0.2_0.008_265)] px-3.5 opacity-0 shadow-lg ring-1 shadow-black/25 ring-white/12 dark:bg-[oklch(0.32_0.007_265)] dark:ring-white/25 ${loop}`}
+          className={`flex h-8 animate-[demo-bar_9s_linear_infinite] items-center gap-2.5 rounded-full bg-[oklch(0.2_0.008_265)] pr-3.5 pl-1.5 opacity-0 shadow-lg ring-1 shadow-black/25 ring-white/12 dark:bg-[oklch(0.32_0.007_265)] dark:ring-white/25 ${loop}`}
         >
-          {levels.map((delay) => (
-            <span
-              key={delay}
-              style={{ animationDelay: `${String(delay)}ms` }}
-              className="h-3.5 w-[3px] animate-[demo-level_420ms_ease-in-out_infinite] rounded-full bg-white"
-            />
-          ))}
+          <span className="flex gap-1">
+            {held.map((key) => (
+              <kbd
+                key={key}
+                className="grid h-5 min-w-5 place-items-center rounded-[5px] border border-b-2 border-white/20 bg-white/10 px-1.5 font-sans text-xs leading-none font-medium text-white"
+              >
+                {key}
+              </kbd>
+            ))}
+          </span>
+          <span className="flex items-center gap-[3px]">
+            {levels.map((delay) => (
+              <span
+                key={delay}
+                style={{ animationDelay: `${String(delay)}ms` }}
+                className="h-3.5 w-[3px] animate-[demo-level_420ms_ease-in-out_infinite] rounded-full bg-brand-ink"
+              />
+            ))}
+          </span>
         </div>
       </div>
     </div>

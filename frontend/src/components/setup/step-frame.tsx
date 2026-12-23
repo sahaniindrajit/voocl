@@ -10,7 +10,13 @@ const stepNames = ["Microphone", "Mode", "Shortcut", "Try it"];
 export type StepNav = { at: number; onBack: () => void; onNext: () => void };
 
 /** The step's main button, on the right of the bottom bar. */
-export type StepAction = { label: string; onClick: () => void; disabled?: boolean };
+export type StepAction = {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  /** Rings once, softly, when the step is done and the button is the way on. */
+  pulse?: boolean;
+};
 
 type StepFrameProps = {
   nav: StepNav;
@@ -26,28 +32,27 @@ type StepFrameProps = {
 };
 
 /**
- * A setup step: the progress on top, the step in the middle, and the same bar
- * at the bottom in every step and state: a note, Back, Skip where it's allowed
- * and the main button, so nothing moves.
+ * A setup step: the progress on top, the step, and 40 px under it the same bar
+ * in every step and state: a note, Back, Skip where it's allowed and the main
+ * button. The bar follows the content, so there's no gap between the two, and
+ * sticks to the bottom when the step is taller than the window.
  */
 export function StepFrame({ nav, title, intro, children, primary, skip, note }: StepFrameProps) {
   const titleId = useId();
   const noteId = useId();
   return (
-    <main className="flex h-full flex-col bg-canvas">
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-[36rem] px-8 pt-7 pb-10">
-          <Progress at={nav.at} />
-          <section aria-labelledby={titleId} className="mt-12">
-            <h1 id={titleId} className="text-xl font-semibold">
-              {title}
-            </h1>
-            <p className="mt-1.5 mb-7 max-w-[60ch] text-pencil">{intro}</p>
-            {children}
-          </section>
-        </div>
+    <main className="h-full overflow-y-auto bg-canvas px-8">
+      <div className="mx-auto max-w-[32rem] pt-7">
+        <Progress at={nav.at} />
+        <section aria-labelledby={titleId} className="mt-12">
+          <h1 id={titleId} className="text-xl font-semibold">
+            {title}
+          </h1>
+          <p className="mt-1.5 mb-7 max-w-[60ch] text-pencil">{intro}</p>
+          {children}
+        </section>
       </div>
-      <footer className="shrink-0 px-8">
+      <footer className="sticky bottom-0 mt-10 bg-canvas pb-4">
         <div className="mx-auto flex min-h-16 max-w-[32rem] items-center gap-2 border-t border-rule py-3.5">
           <div id={noteId} aria-live="polite" className="mr-auto min-w-0 pr-4 text-sm text-pencil">
             {note ?? <DownloadNote />}
@@ -63,7 +68,7 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
             </Button>
           )}
           <Button
-            className="ml-2"
+            className={`ml-2 ${primary.pulse === true ? "animate-ring" : ""}`}
             disabled={primary.disabled}
             aria-describedby={primary.disabled === true ? noteId : undefined}
             onClick={primary.onClick}
@@ -76,7 +81,7 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
   );
 }
 
-/** Four equal parts: the steps done and this one are blue. */
+/** Four equal parts: the steps done and this one are green. */
 function Progress({ at }: { at: number }) {
   const labelId = useId();
   const n = stepNames.length;
@@ -97,7 +102,7 @@ function Progress({ at }: { at: number }) {
         {stepNames.map((name, i) => (
           <span
             key={name}
-            className={`h-1 rounded-full transition-colors duration-500 ${i <= at ? "bg-leaf" : "bg-line"}`}
+            className={`h-1 rounded-full transition-colors duration-500 ${i <= at ? "bg-brand-solid" : "bg-line"}`}
           />
         ))}
       </div>

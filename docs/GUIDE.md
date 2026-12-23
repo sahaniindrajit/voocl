@@ -113,7 +113,7 @@ In Local mode, Clean and Formal both remove filler words like "um" and "uh", wor
 
 ## Dictionary and snippets
 
-**Dictionary:** click **Add word** and type a name or word Voocl gets wrong. If a word is always heard as something else, add that on the left too, for example "super base" for `Supabase`.
+**Dictionary:** click **Add word** and type a name or word Voocl gets wrong. If a word is always heard as something else, add that next to it under **Also heard as**, for example "super base" for `Supabase`.
 
 **Snippets:** click **Add snippet**, then type a short phrase on the left and the longer text on the right, for example "my address". Snippets can have several lines and are inserted exactly as you wrote them.
 
@@ -151,7 +151,7 @@ macOS lets Voocl notice your shortcut and paste only with **Accessibility**. Dur
 
 ## Costs
 
-Voocl is free. In OpenAI and Claude mode you pay the provider directly, usually a fraction of a cent per dictation. The **Usage** page shows your words per day and an estimate for each period, and every entry in **History** shows its own. Local mode costs nothing.
+Voocl is free. In OpenAI and Claude mode you pay the provider directly, usually a fraction of a cent per dictation. The **Usage** page shows your words per day (by the hour for today) and an estimate for each period, and every entry in **History** shows its own. Local mode costs nothing.
 
 ## Privacy
 

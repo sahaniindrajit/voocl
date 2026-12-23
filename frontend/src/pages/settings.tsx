@@ -1,5 +1,3 @@
-import { ChevronRight } from "lucide-react";
-import { Collapsible } from "radix-ui";
 import { useLocation, useParams } from "wouter";
 import { Page, Row, Section } from "@/components/page";
 import { About } from "@/components/settings/about";
@@ -10,6 +8,7 @@ import { ModelNames } from "@/components/settings/model-names";
 import { Setting } from "@/components/settings/setting";
 import { ShortcutSettings } from "@/components/settings/shortcut-settings";
 import { SwitchSetting } from "@/components/settings/switch-setting";
+import { Disclosure } from "@/components/ui/disclosure";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/segmented";
 import { useCountsInstalls } from "@/hooks/use-counts-installs";
 import { Mode, type Settings, useSettings } from "@/hooks/use-settings";
@@ -107,7 +106,7 @@ function General() {
           }}
         />
       </Section>
-      <Section title="App">
+      <Section title="System">
         <SwitchSetting
           name="Startup"
           does="Start Voocl when you sign in"
@@ -126,8 +125,6 @@ function General() {
             }}
           />
         )}
-      </Section>
-      <Section title="History">
         <Setting name="Keep dictations for" hint="Only the text, on this computer">
           <HistorySettings />
         </Setting>
@@ -144,25 +141,16 @@ function Transcription() {
         <ModePicker />
       </Section>
       {settings.mode !== Mode.ModeLocal && (
-        <Collapsible.Root className="group/advanced">
-          <Collapsible.Trigger className="-ml-5.5 flex h-8 items-center gap-1.5 rounded-sm text-heading font-semibold tracking-[-0.01em] text-ink">
-            <ChevronRight
-              className="size-4 text-pencil transition-transform group-data-[state=open]/advanced:rotate-90"
-              aria-hidden="true"
-            />
-            Advanced
-          </Collapsible.Trigger>
-          <Collapsible.Content className="mt-2.5">
-            <div className="rounded-lg border border-rule">
-              <Row>
-                <p className="mb-3 text-sm text-pencil">
-                  The provider’s models. Leave a field empty to use the default
-                </p>
-                <ModelNames />
-              </Row>
-            </div>
-          </Collapsible.Content>
-        </Collapsible.Root>
+        <Disclosure label="Advanced" className="-mt-4">
+          <div className="rounded-lg border border-rule">
+            <Row>
+              <p className="mb-3 text-sm text-pencil">
+                The provider’s models. Leave a field empty to use the default
+              </p>
+              <ModelNames />
+            </Row>
+          </div>
+        </Disclosure>
       )}
     </>
   );

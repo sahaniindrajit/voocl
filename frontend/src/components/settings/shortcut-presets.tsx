@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { Keys } from "@/components/keys";
-import { Button } from "@/components/ui/button";
+import { disclosureTrigger } from "@/components/ui/disclosure";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,26 +23,27 @@ type ShortcutPresetsProps = {
   label?: string;
   /** More items, above the presets. */
   children?: ReactNode;
-  /** text: a quiet button whose label sits on the column's edge. */
-  variant?: "ghost" | "text";
+  /** Where the menu lines up with the button: start under a column, end in a title's line. */
+  align?: "start" | "end";
 };
 
-/** A menu that replaces all shortcuts at once. */
+/**
+ * A menu that replaces all shortcuts at once. Its button looks like a
+ * disclosure's: a label with a chevron, on the column's edge.
+ */
 export function ShortcutPresets({
   label = "Presets",
   children,
-  variant = "ghost",
+  align = "end",
 }: ShortcutPresetsProps) {
   const { applyShortcutPreset } = useSettings();
   return (
     <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <Button variant={variant} className={variant === "text" ? "gap-1" : "-mr-2.5"}>
-          {label}
-          <ChevronDown />
-        </Button>
+      <DropdownMenuTrigger className={disclosureTrigger}>
+        {label}
+        <ChevronDown aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="min-w-64" align={variant === "text" ? "start" : "end"}>
+      <DropdownMenuContent className="min-w-64" align={align}>
         {children}
         <DropdownMenuLabel>Set all shortcuts</DropdownMenuLabel>
         {presets.map(({ preset, name, pushToTalk }) => (

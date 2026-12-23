@@ -3,13 +3,15 @@ import { useDeferredValue, useState } from "react";
 import { DictationEntry } from "@/components/dictation-entry";
 import { HomeEmpty } from "@/components/home-empty";
 import { HomeStats } from "@/components/home-stats";
+import { KeyBanner } from "@/components/key-banner";
 import { LoadError } from "@/components/load-error";
 import { Page, SectionHeader } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { type Dictation, useHistory } from "@/hooks/use-history";
-import { type Totals, useUsage } from "@/hooks/use-usage";
-import { count, dayLabel, shortDuration } from "@/lib/format";
+import { useNow } from "@/hooks/use-now";
+import { useUsage } from "@/hooks/use-usage";
+import { dayLabel, lastDictation } from "@/lib/format";
 
 /** The home page: what was dictated today, a few numbers, and the history. */
 export function HistoryPage() {
@@ -18,10 +20,20 @@ export function HistoryPage() {
   const { summary } = useUsage();
   const searching = search.trim() !== "";
   const empty = history.entries?.length === 0 && !searching;
+  const now = useNow();
+  const firstRun = summary !== undefined && summary.allTime.dictations === 0;
+  // The newest entry, unless a search filters the list.
+  const last = searching ? undefined : history.entries?.[0]?.createdAt;
+
+  let intro = "\u00a0"; // until the history is known, so nothing moves
+  if (firstRun) intro = "Your dictations will show up here.";
+  else if (last !== undefined) intro = `${lastDictation(last, now)}.`;
+  else if (empty) intro = "No dictations in your history.";
 
   return (
-    <Page title={greeting(new Date().getHours())} intro={<Today today={summary?.today} />}>
-      {summary !== undefined && summary.allTime.dictations > 0 && <HomeStats week={summary.week} />}
+    <Page title={firstRun ? "Welcome to Voocl" : greeting(new Date(now).getHours())} intro={intro}>
+      <KeyBanner />
+      {summary !== undefined && !firstRun && <HomeStats week={summary.week} />}
       {!empty && (
         <SectionHeader
           title="History"
@@ -77,15 +89,6 @@ function greeting(hour: number): string {
   if (hour < 5 || hour >= 18) return "Good evening";
   if (hour < 12) return "Good morning";
   return "Good afternoon";
-}
-
-/** Under the greeting: today, which the numbers below don't show. */
-function Today({ today }: { today: Totals | undefined }) {
-  if (today === undefined) return "\u00a0";
-  if (today.dictations === 0) return "Nothing dictated yet today.";
-  const words = `${count(today.dictations, "dictation")} today, ${count(today.words, "word")}`;
-  if (today.savedSeconds < 60) return `${words}.`;
-  return `${words}. You saved ${shortDuration(today.savedSeconds)} of typing.`;
 }
 
 type Day = { day: string; entries: Dictation[] };

@@ -39,7 +39,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mt-auto space-y-2">
           <UpdateNotice />
           <StatusHint />
-          <div className="mt-3 border-t border-ink/[0.07] pt-3">
+          <div className="pt-2">
             <NavLink path="/settings" label="Settings" icon={Settings} />
           </div>
         </div>
@@ -63,7 +63,11 @@ function NavLink({ path, label, icon: Icon }: { path: string; label: string; ico
         active ? "bg-nav-active text-ink" : "text-pencil hover:bg-ink/[0.045] hover:text-ink"
       }`}
     >
-      <Icon className="size-4" strokeWidth={1.75} aria-hidden="true" />
+      <Icon
+        className={`size-4 ${active ? "text-leaf" : ""}`}
+        strokeWidth={1.75}
+        aria-hidden="true"
+      />
       {label}
     </Link>
   );

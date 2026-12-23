@@ -78,3 +78,32 @@ export function dateLabel(iso: string): string {
 export function megabytes(bytes: number): string {
   return Math.round(bytes / 1_000_000).toLocaleString();
 }
+
+/**
+ * A text on one line for a preview: its lines without blank ones or list
+ * marks, joined by " · ", or by a space after a line that ends in a colon.
+ */
+export function oneLine(text: string): string {
+  const lines = text
+    .split("\n")
+    .map((line) => line.trim().replace(/^([-*•]|\d+[.)])\s+/, ""))
+    .filter((line) => line !== "");
+  return lines.reduce((out, line, i) => {
+    if (i === 0) return line;
+    return `${out}${out.endsWith(":") ? " " : " · "}${line}`;
+  }, "");
+}
+
+/**
+ * When the last dictation was, for under the greeting: "just now",
+ * "12 min ago", "today at 2:02 PM", "yesterday at 6:21 PM", "on Monday" or a date.
+ */
+export function lastDictation(at: number, now = Date.now()): string {
+  const minutes = Math.floor((now - at) / 60_000);
+  if (minutes < 1) return "Last dictation just now";
+  if (minutes < 60) return `Last dictation ${minutes.toString()} min ago`;
+  const day = dayLabel(at, now);
+  if (day === "Today" || day === "Yesterday")
+    return `Last dictation ${day.toLowerCase()} at ${timeLabel(at)}`;
+  return `Last dictation on ${day}`;
+}

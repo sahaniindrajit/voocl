@@ -88,6 +88,10 @@ func TestDictationInEveryMode(t *testing.T) {
 			if sum, err := h.Usage(t.Context()); err != nil || sum.Today.Dictations != 1 {
 				t.Errorf("usage = %+v, %v", sum.Today, err)
 			}
+			hours, err := h.WordsByHour(t.Context())
+			if want := e.CreatedAt.Local().Hour(); err != nil || hours[want] != e.Words {
+				t.Errorf("WordsByHour() = %v, %v; want %d words at %d", hours, err, e.Words, want)
+			}
 		})
 	}
 }

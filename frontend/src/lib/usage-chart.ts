@@ -2,27 +2,58 @@ import type { UsageDay } from "@bindings/services";
 
 export type Period = "today" | "week" | "month" | "allTime";
 
-/** A bar of the usage chart. */
+/** A bar of the usage chart: a day, or an hour of today. */
 export type Bar = {
-  date: string;
+  key: string;
   words: number;
   /** Under the bar, or "" where labels would crowd. */
   label: string;
   /** Long, for the tooltip and screen readers, such as "Tuesday, December 17". */
   name: string;
-  /** Today, which is in full blue in every period. */
+  /** Today, or this hour: in full green. */
   highlight: boolean;
+  /** An hour still to come: no bar at all. */
+  future: boolean;
 };
+
+/** The bars of a period, and the chart's caption, which says what they are. */
+export type Chart = { bars: Bar[]; caption: string };
 
 const dayOf = (date: string) => new Date(`${date}T00:00:00`);
 
+/** "12 AM", "6 PM", or "18" where the clock has 24 hours. */
+const hourName = (hour: number) =>
+  new Date(2026, 0, 1, hour).toLocaleTimeString(undefined, { hour: "numeric" });
+
 /**
- * The bars for a period: 7 days for today and the last 7 days, 30 days
- * otherwise. days are the last 30, oldest first and ending today.
+ * The chart of a period: today by the hour, 7 days for the last week and 30
+ * days otherwise. days are the last 30, oldest first and ending today; hours
+ * are today's 24, from midnight; hour is the current one.
  */
-export function chartBars(days: UsageDay[], period: Period): Bar[] {
-  const n = period === "today" || period === "week" ? 7 : 30;
-  const shown = days.slice(-n);
+export function chartOf(
+  period: Period,
+  days: UsageDay[],
+  hours: number[],
+  hour = new Date().getHours(),
+): Chart {
+  if (period === "today") return { bars: hourBars(hours, hour), caption: "Words by hour, today" };
+  const n = period === "week" ? 7 : 30;
+  return { bars: dayBars(days.slice(-n), n), caption: `Words per day, last ${String(n)} days` };
+}
+
+function hourBars(hours: number[], now: number): Bar[] {
+  return Array.from({ length: 24 }, (_, h) => ({
+    key: String(h),
+    words: hours[h] ?? 0,
+    // Every 6 hours, so the labels never crowd.
+    label: h % 6 === 0 ? hourName(h) : "",
+    name: `${hourName(h)} to ${hourName((h + 1) % 24)}`,
+    highlight: h === now,
+    future: h > now,
+  }));
+}
+
+function dayBars(shown: UsageDay[], n: number): Bar[] {
   return shown.map((day, i) => {
     const date = dayOf(day.date);
     const last = i === shown.length - 1;
@@ -42,21 +73,36 @@ export function chartBars(days: UsageDay[], period: Period): Bar[] {
       day: "numeric",
     });
     return {
-      date: day.date,
+      key: day.date,
       words: day.words,
       label,
       name: last ? `Today, ${long}` : long,
       highlight: last,
+      future: false,
     };
   });
 }
 
-/** A round number at or above the largest value, for the chart's top line. */
-export function niceMax(max: number): number {
-  if (max <= 0) return 0;
-  const step = 10 ** Math.floor(Math.log10(max));
-  for (const m of [1, 2, 2.5, 5, 7.5, 10]) {
-    if (m * step >= max && Number.isInteger(m * step)) return m * step;
+/**
+ * The lines of the chart's scale for a largest value: a round step of 1, 2,
+ * 2.5 or 5 times a power of ten, 2 to 4 steps, and the lowest top at or
+ * above max, with more lines where two tops tie. Steps are whole numbers, as
+ * words are.
+ */
+export function niceTicks(max: number): number[] {
+  if (max <= 0) return [0];
+  const power = Math.floor(Math.log10(max / 4));
+  let best = { top: Infinity, n: 0, step: 1 };
+  for (const e of [power, power + 1]) {
+    for (const m of [1, 2, 2.5, 5]) {
+      const step = m * 10 ** e;
+      if (step < 1 || !Number.isInteger(step)) continue;
+      const n = Math.ceil(max / step);
+      const top = n * step;
+      // One step says little; it's only for the smallest values.
+      if (n < 2 && max > 1) continue;
+      if (n <= 4 && (top < best.top || (top === best.top && n > best.n))) best = { top, n, step };
+    }
   }
-  return 10 * step;
+  return Array.from({ length: best.n + 1 }, (_, i) => i * best.step);
 }

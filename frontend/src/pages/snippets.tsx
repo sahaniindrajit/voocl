@@ -7,6 +7,7 @@ export function SnippetsPage() {
       title="Snippets"
       intro="Say a few words, get a longer text. Good for addresses, links and replies you send often."
       labels={{
+        first: "said",
         said: "You say",
         written: "Voocl inserts",
         saidPlaceholder: "Such as “my address”",

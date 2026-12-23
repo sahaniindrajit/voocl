@@ -1,3 +1,4 @@
+import { PanelBottom } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Keys } from "@/components/keys";
 import { type StepNav, StepFrame } from "@/components/setup/step-frame";
@@ -10,6 +11,7 @@ import { SessionState, useSessionState } from "@/hooks/use-session-state";
 import { Mode, useSettings } from "@/hooks/use-settings";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { megabytes } from "@/lib/format";
+import { isMac } from "@/lib/platform";
 import { reportError } from "@/lib/report-error";
 
 /** How long to wait for the paste before the box shows the text from the history. */
@@ -22,11 +24,14 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
   const [text, setText] = useState("");
   const [idea, setIdea] = useState(0);
   const [since, setSince] = useState(() => Date.now());
+  const [focused, setFocused] = useState(true);
   const first = useFirstDictation(since);
   const hintId = useId();
+  const wroteId = useId();
   useFillIn(first?.text, text, setText);
   const listening = state === SessionState.StateRecording;
   const writing = !listening && state !== SessionState.StateIdle;
+  const done = first !== undefined && text !== "";
   const another = () => {
     setIdea(idea + 1);
     if (first !== undefined) {
@@ -38,7 +43,6 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
   let note: string | undefined;
   if (first === undefined) note = "Dictate it to finish";
   else if (pushToTalk === "") note = "Add a shortcut in Settings to dictate in any app";
-  else note = "Now try it in any app";
 
   return (
     <StepFrame
@@ -54,18 +58,34 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
           <TryPhrase idea={idea} result={first} onAnother={another} />
         </div>
         <div className="relative border-t border-rule px-5 pt-4 pb-5">
+          {done && (
+            <p id={wroteId} className="mb-1 text-xs font-medium text-pencil">
+              Voocl wrote
+            </p>
+          )}
           <textarea
             autoFocus
-            rows={3}
-            aria-label="Dictate here"
-            aria-describedby={hintId}
+            rows={done ? 2 : 3}
+            aria-label={done ? undefined : "Dictate here"}
+            aria-labelledby={done ? wroteId : undefined}
+            aria-describedby={done ? undefined : hintId}
             value={text}
+            onFocus={() => {
+              setFocused(true);
+            }}
+            onBlur={() => {
+              setFocused(false);
+            }}
             onChange={(e) => {
               setText(e.target.value);
             }}
-            className={`block w-full resize-none rounded-md border bg-wash px-3.5 py-2.5 text-base outline-none select-text focus:border-leaf focus:ring-3 focus:ring-leaf/20 ${
-              listening ? "border-live" : "border-line"
-            } ${first !== undefined && text !== "" ? "animate-[reveal_250ms_300ms_ease-out_both]" : ""}`}
+            className={
+              done
+                ? "block w-full animate-[reveal_200ms_ease-out_both] resize-none bg-transparent text-lg font-medium tracking-[-0.01em] text-ink outline-none select-text"
+                : `block w-full resize-none rounded-md border bg-wash px-3.5 py-2.5 text-base outline-none select-text focus:border-leaf focus:ring-3 focus:ring-leaf/20 ${
+                    listening ? "border-live" : "border-line"
+                  }`
+            }
           />
           {text === "" && (
             <p
@@ -73,7 +93,7 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
               aria-live="polite"
               className="pointer-events-none absolute inset-x-5 top-4 px-3.5 py-2.5 text-md"
             >
-              <Hint />
+              <Hint focused={focused} />
             </p>
           )}
           {(listening || writing) && (
@@ -86,13 +106,29 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
           )}
         </div>
       </div>
+      {first !== undefined && <KeepsRunning />}
       <InstallCount />
     </StepFrame>
   );
 }
 
+/** After the first dictation: where Voocl stays, and how to use it anywhere. */
+function KeepsRunning() {
+  const { pushToTalk } = useShortcuts();
+  if (pushToTalk === "") return null;
+  return (
+    <p className="mt-4 flex animate-reveal items-center gap-2 text-sm text-pencil">
+      <PanelBottom className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      <span>
+        Voocl keeps running in the {isMac ? "menu bar" : "taskbar tray"}. Hold{" "}
+        <Keys shortcut={pushToTalk} muted /> in any app.
+      </span>
+    </p>
+  );
+}
+
 /** Inside the empty box: what to do, or why it can't work yet. */
-function Hint() {
+function Hint({ focused }: { focused: boolean }) {
   const { settings } = useSettings();
   const { pushToTalk } = useShortcuts();
   const { status } = useModel();
@@ -104,10 +140,10 @@ function Hint() {
       </span>
     );
   if (ready) {
+    if (!focused) return <span className="text-pencil">Click here first</span>;
     return (
       <>
-        Click here, then hold <Keys shortcut={pushToTalk} size="md" className="mx-0.5" /> and read
-        the sentence
+        Hold <Keys shortcut={pushToTalk} size="md" className="mx-0.5" /> and read the sentence above
       </>
     );
   }

@@ -27,7 +27,7 @@ export function AppStyles() {
     <section aria-label="Styles for apps">
       {chosen.map(({ app, name, style }) => (
         <Row key={app} className="flex items-center gap-3">
-          <h3 className="mr-auto min-w-0 truncate font-medium">{name}</h3>
+          <h3 className="mr-auto min-w-0 truncate">{name}</h3>
           <Select
             value={style}
             onValueChange={(value) => {

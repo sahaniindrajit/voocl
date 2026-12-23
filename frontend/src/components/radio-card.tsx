@@ -57,7 +57,7 @@ export function RadioCard({
           aria-labelledby={titleId}
           aria-disabled={disabled || undefined}
           aria-describedby={reasonId}
-          className="mt-[3px]"
+          className={`mt-[3px] ${disabled ? "border-line hover:border-line" : ""}`}
         />
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -68,7 +68,7 @@ export function RadioCard({
                 aria-hidden="true"
               />
             )}
-            <span id={titleId} className="font-semibold">
+            <span id={titleId} className={`font-semibold ${disabled ? "text-pencil" : ""}`}>
               {title}
             </span>
             {badge}

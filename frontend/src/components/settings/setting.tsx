@@ -8,16 +8,20 @@ type SettingProps = {
   children: ReactNode;
 };
 
-/** A setting: its name and hint on the left, its control on the right. */
+/**
+ * A setting: its name (15 px, regular) and hint on the left, its control on
+ * the right. Controls that only matter on a closer look can show on hover
+ * with group-hover/row.
+ */
 export function Setting({ name, hint, children }: SettingProps) {
   const label = (
     <div className="min-w-0">
-      <h3 className="font-medium">{name}</h3>
+      <h3>{name}</h3>
       {hint !== undefined && <p className="max-w-[60ch] text-sm text-pencil">{hint}</p>}
     </div>
   );
   return (
-    <Row>
+    <Row className="group/row">
       <div className="flex min-h-9 items-center justify-between gap-6">
         {label}
         <div className="flex shrink-0 items-center gap-1">{children}</div>

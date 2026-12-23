@@ -25,29 +25,30 @@ type Status = {
 export function StatusHint() {
   const status = useStatus();
   const { pushToTalk } = useShortcuts();
+  const warning = status.fix !== undefined;
   const first = (
-    <span className="flex items-center gap-2 text-sm">
+    <span className="flex items-center gap-2 text-sm font-medium">
       <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${status.dot}`} />
-      <span className="truncate font-medium text-ink">{status.text}</span>
-      {status.detail !== undefined && <span className="text-pencil">{status.detail}</span>}
+      <span className={`truncate ${warning ? "text-warn" : "text-ink"}`}>{status.text}</span>
+      {status.detail !== undefined && (
+        <>
+          <span aria-hidden="true" className="-mx-0.5 text-pencil">
+            ·
+          </span>
+          <span className="text-ink/70">{status.detail}</span>
+        </>
+      )}
     </span>
   );
-  const box = "block rounded-lg border px-3 py-2.5";
+  // Light: a white card on the canvas with a hairline; dark: a quiet fill.
+  const box =
+    "block rounded-lg border border-ink/[0.08] bg-white/60 px-3 py-2.5 dark:border-transparent dark:bg-ink/[0.045]";
   return (
     <div aria-live="polite">
-      {status.fix === undefined ? (
-        <div className={`${box} border-transparent bg-ink/[0.045]`}>
-          {first}
-          {pushToTalk !== "" && (
-            <p className="mt-1 flex items-center gap-1.5 pl-4 text-xs text-pencil">
-              Hold <Keys shortcut={pushToTalk} muted />
-            </p>
-          )}
-        </div>
-      ) : (
+      {warning ? (
         <Link
-          href={status.fix}
-          className={`${box} border-warn/30 bg-ink/[0.045] transition-colors hover:bg-ink/[0.07]`}
+          href={status.fix ?? "/settings"}
+          className={`${box} transition-colors hover:bg-white dark:hover:bg-ink/[0.07]`}
         >
           {first}
           <span className="mt-1 flex items-center gap-0.5 pl-4 text-xs font-medium text-warn">
@@ -55,6 +56,15 @@ export function StatusHint() {
             <ChevronRight className="size-3.5" aria-hidden="true" />
           </span>
         </Link>
+      ) : (
+        <div className={box}>
+          {first}
+          {pushToTalk !== "" && (
+            <p className="mt-1 flex items-center gap-1.5 pl-4 text-xs text-pencil">
+              Hold <Keys shortcut={pushToTalk} muted />
+            </p>
+          )}
+        </div>
       )}
     </div>
   );

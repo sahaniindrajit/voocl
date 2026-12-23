@@ -31,7 +31,7 @@ export function ShortcutsStep() {
       )}
       {desktop === null && (
         <div className="mb-3">
-          <ShortcutPresets label="Use a different shortcut" variant="text" />
+          <ShortcutPresets label="Use a different shortcut" align="start" />
         </div>
       )}
       <DesktopAccess />
