@@ -218,7 +218,7 @@ A native, layered, top-most window that never takes focus (see [decision 0003](d
 
 Only the buttons are clickable. The rest of the bar is click-through.
 
-**Sounds** (on by default, can be switched off): a short start tone, a stop tone, and an error tone. Quiet and under 200 ms each.
+**Sounds** (on by default, can be switched off): a short start tone, a stop tone, and an error tone. Soft, about -14 dBFS at their peak, and 130 to 150 ms each. Start is two soft plucked notes rising a fifth (A4 then E5), stop is the same notes falling, and the error tone is one low note (E4). Each note fades in over 4 ms and dies away exponentially, and the tone fades out over its last 12 ms, so nothing clicks.
 
 ## 9. Tray
 

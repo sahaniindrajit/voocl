@@ -41,6 +41,10 @@ So the history has times in the margin and texts on the page. The dictionary and
 
 Text has a contrast of at least 4.5:1, outlines at least 3:1.
 
+## Sounds
+
+The tones should feel like a soft tap, not an alert: low notes (nothing above E5), a pluck that dies away instead of a held beep, a little second harmonic for warmth, and a modest level. Start rises, stop falls, an error is one low note. SPEC.md §8 has the exact notes.
+
 ## Logo
 
 Five sound level bars that hang from one line and form a V. `go run ./scripts/icons` draws the app and tray icons. In the window, the mark turns red while Voocl listens, and so does the tray icon. The macOS menu bar shows icons in one color, so there the icon becomes a filled tile with the bars cut out.
