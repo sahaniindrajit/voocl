@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { Row } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
@@ -22,41 +23,38 @@ export function AppStyles() {
   return (
     <section aria-label="Styles for apps">
       {chosen.map(({ app, name, style }) => (
-        <Row
-          key={app}
-
-          margin={<h3 className="truncate pt-1.5 font-medium">{name}</h3>}
-        >
-          <div className="flex items-center gap-4">
-            <Select
-              value={style}
-              onValueChange={(value) => {
-                const next = styles.find((s) => (s as string) === value);
-                if (next) save(chosen.map((c) => (c.app === app ? { ...c, style: next } : c)));
-              }}
-            >
-              <SelectTrigger aria-label={`Style in ${name}`} className="max-w-64" />
-              <SelectContent>
-                {styles.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {styleNames[s]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button
-              variant="quiet"
-              aria-label={`Use the normal style in ${name}`}
-              onClick={() => {
-                save(chosen.filter((c) => c.app !== app));
-              }}
-            >
-              Remove
-            </Button>
-          </div>
+        <Row key={app} className="flex items-center gap-3">
+          <h3 className="mr-auto min-w-0 truncate font-medium">{name}</h3>
+          <Select
+            value={style}
+            onValueChange={(value) => {
+              const next = styles.find((s) => (s as string) === value);
+              if (next) save(chosen.map((c) => (c.app === app ? { ...c, style: next } : c)));
+            }}
+          >
+            <SelectTrigger aria-label={`Style in ${name}`} className="w-36" />
+            <SelectContent>
+              {styles.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {styleNames[s]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button
+            variant="icon"
+            className="hover:bg-live/10 hover:text-live"
+            aria-label={`Use the normal style in ${name}`}
+            title="Remove"
+            onClick={() => {
+              save(chosen.filter((c) => c.app !== app));
+            }}
+          >
+            <X />
+          </Button>
         </Row>
       ))}
-      <Row margin={<h3 className="pt-1.5 font-medium">Other style in</h3>}>
+      <Row className="flex items-center gap-3">
         <Select
           value=""
           onOpenChange={(open) => {
@@ -69,10 +67,10 @@ export function AppStyles() {
         >
           <SelectTrigger
             aria-label="Add an app"
-            className="max-w-64 text-pencil"
-            placeholder="Choose an open app"
+            className="w-auto gap-2 border-transparent px-2 font-medium text-link hover:border-transparent hover:bg-leaf/[0.06] data-[placeholder]:text-link [&>svg]:hidden"
+            placeholder="+ Add an app"
           />
-          <SelectContent>
+          <SelectContent className="w-64">
             {others.length === 0 && (
               <p className="px-3 py-1.5 text-pencil">Open the app first, then look here.</p>
             )}

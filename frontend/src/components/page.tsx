@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 type PageProps = {
-  title: string;
+  title: ReactNode;
   /** One sentence under the title on what the page is for. */
   intro?: ReactNode;
   /** Controls next to the title, such as a search field. */
@@ -12,11 +12,11 @@ type PageProps = {
 /** A page: its title, then its content in one column. */
 export function Page({ title, intro, tools, children }: PageProps) {
   return (
-    <div className="mx-auto max-w-[50rem] px-10 pt-8 pb-14">
-      <header className="mb-7 flex items-start justify-between gap-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-          {intro !== undefined && <p className="mt-1.5 max-w-[34rem] text-pencil">{intro}</p>}
+    <div className="mx-auto max-w-[50rem] px-10 pt-9 pb-14">
+      <header className="mb-8 flex items-end justify-between gap-6">
+        <div className="min-w-0">
+          <h1 className="text-xl font-semibold">{title}</h1>
+          {intro !== undefined && <p className="mt-1.5 max-w-[60ch] text-pencil">{intro}</p>}
         </div>
         {tools}
       </header>
@@ -26,27 +26,49 @@ export function Page({ title, intro, tools, children }: PageProps) {
 }
 
 type SectionProps = {
-  title?: string;
+  title?: ReactNode;
   /** Says what the section is about, under its title. */
   hint?: ReactNode;
+  /** Controls on the right of the title, such as a menu. */
+  tools?: ReactNode;
+  /** The name for screen readers, if the title isn't plain text. */
+  label?: string;
+  /** Leaves out the outline, for content that brings its own, such as cards. */
+  bare?: boolean;
   children: ReactNode;
   className?: string;
 };
 
 /** A titled group of rows on a page. */
-export function Section({ title, hint, children, className = "" }: SectionProps) {
+export function Section({
+  title,
+  hint,
+  tools,
+  label,
+  bare = false,
+  children,
+  className = "",
+}: SectionProps) {
+  const name = label ?? (typeof title === "string" ? title : undefined);
   return (
-    <section aria-label={title} className={`mb-8 ${className}`}>
-      {title !== undefined && <h2 className="mb-1 px-1 font-semibold">{title}</h2>}
-      {hint !== undefined && <p className="mb-2.5 px-1 text-sm text-pencil">{hint}</p>}
-      <div
-        className={`overflow-hidden rounded-xl border border-rule bg-paper ${title !== undefined && hint === undefined ? "mt-2.5" : ""}`}
-      >
-        {children}
-      </div>
+    <section aria-label={name} className={`mb-8 ${className}`}>
+      {(title !== undefined || tools !== undefined) && (
+        <div className="mb-2.5 flex min-h-8 items-end justify-between gap-4 px-1">
+          <div>
+            {title !== undefined && <h2 className="font-semibold">{title}</h2>}
+            {hint !== undefined && <p className="max-w-[60ch] text-sm text-pencil">{hint}</p>}
+          </div>
+          {tools}
+        </div>
+      )}
+      {bare ? children : <div className="rounded-lg border border-rule bg-paper">{children}</div>}
     </section>
   );
 }
+
+/** Rows inside a Section: dividers between them, round hover fills at the ends. */
+export const rowStyle =
+  "border-rule not-first:border-t first:rounded-t-[11px] last:rounded-b-[11px]";
 
 type RowProps = {
   /** What the row is about, on its left. */
@@ -58,13 +80,11 @@ type RowProps = {
 /** A row of a Section: a name on the left and its content next to it. */
 export function Row({ margin, children, className = "" }: RowProps) {
   if (margin === undefined) {
-    return (
-      <div className={`border-rule px-5 py-3.5 not-first:border-t ${className}`}>{children}</div>
-    );
+    return <div className={`${rowStyle} px-5 py-3.5 ${className}`}>{children}</div>;
   }
   return (
     <div
-      className={`grid grid-cols-[12rem_minmax(0,1fr)] gap-x-6 border-rule px-5 py-3.5 not-first:border-t ${className}`}
+      className={`${rowStyle} grid grid-cols-[12rem_minmax(0,1fr)] gap-x-6 px-5 py-3.5 ${className}`}
     >
       <div className="min-w-0">{margin}</div>
       <div className="min-w-0">{children}</div>

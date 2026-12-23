@@ -1,5 +1,6 @@
+import { ArrowRight } from "lucide-react";
 import { type KeyboardEvent, type SyntheticEvent, useId, useState } from "react";
-import { Row } from "@/components/page";
+import { rowStyle } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -7,26 +8,41 @@ import type { Entry } from "@/hooks/use-vocabulary";
 import { messageOf } from "@/lib/report-error";
 
 export type VocabularyLabels = {
+  /** The column headings, which also name the fields. */
   said: string;
-  saidPlaceholder: string;
   written: string;
+  saidPlaceholder: string;
   writtenPlaceholder: string;
   /** Whether what's written can have several lines. */
   multiline: boolean;
   add: string;
 };
 
+/** The ids of the column headings, which name the fields. */
+export type ColumnIds = { said: string; written: string };
+
+/** The columns of a line: what's said, an arrow, what's written, and its buttons. */
+export const columns = "grid grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,1.4fr)_auto] gap-x-3";
+
 type VocabularyFormProps = {
   entry: Entry;
   labels: VocabularyLabels;
+  columnIds: ColumnIds;
   focus: boolean;
   onSave: (entry: Entry) => Promise<void>;
   /** Only for existing entries. */
   onCancel?: () => void;
 };
 
-/** Adds or changes a line of the dictionary or the snippets. */
-export function VocabularyForm({ entry, labels, focus, onSave, onCancel }: VocabularyFormProps) {
+/** Adds or changes a line of the dictionary or the snippets, in the list's columns. */
+export function VocabularyForm({
+  entry,
+  labels,
+  columnIds,
+  focus,
+  onSave,
+  onCancel,
+}: VocabularyFormProps) {
   const id = useId();
   const [said, setSaid] = useState(entry.said);
   const [written, setWritten] = useState(entry.written);
@@ -49,43 +65,45 @@ export function VocabularyForm({ entry, labels, focus, onSave, onCancel }: Vocab
   const field = {
     value: written,
     placeholder: labels.writtenPlaceholder,
-    "aria-label": labels.written,
+    "aria-labelledby": columnIds.written,
     "aria-invalid": error !== undefined,
     "aria-describedby": id,
   };
 
   return (
-    <form onSubmit={submit} onKeyDown={onKeyDown} className="border-rule not-first:border-t">
-      <Row
-        margin={
-          <Input
-            aria-label={labels.said}
-            placeholder={labels.saidPlaceholder}
-            value={said}
+    <form
+      onSubmit={submit}
+      onKeyDown={onKeyDown}
+      className={`${rowStyle} py-3 pr-3 pl-4 ${onCancel === undefined ? "bg-wash/60" : "bg-leaf/[0.04]"}`}
+    >
+      <div className={`${columns} items-start`}>
+        <Input
+          aria-labelledby={columnIds.said}
+          placeholder={labels.saidPlaceholder}
+          value={said}
+          onChange={(e) => {
+            setSaid(e.target.value);
+          }}
+        />
+        <ArrowRight className="mt-2.5 size-4 justify-self-center text-pencil" aria-hidden="true" />
+        {labels.multiline ? (
+          <Textarea
+            {...field}
+            autoFocus={focus}
             onChange={(e) => {
-              setSaid(e.target.value);
+              setWritten(e.target.value);
             }}
           />
-        }
-      >
-        <div className="flex items-start gap-2">
-          {labels.multiline ? (
-            <Textarea
-              {...field}
-              autoFocus={focus}
-              onChange={(e) => {
-                setWritten(e.target.value);
-              }}
-            />
-          ) : (
-            <Input
-              {...field}
-              autoFocus={focus}
-              onChange={(e) => {
-                setWritten(e.target.value);
-              }}
-            />
-          )}
+        ) : (
+          <Input
+            {...field}
+            autoFocus={focus}
+            onChange={(e) => {
+              setWritten(e.target.value);
+            }}
+          />
+        )}
+        <div className="flex gap-2">
           {onCancel !== undefined && (
             <Button variant="outline" onClick={onCancel}>
               Cancel
@@ -95,10 +113,10 @@ export function VocabularyForm({ entry, labels, focus, onSave, onCancel }: Vocab
             {onCancel === undefined ? labels.add : "Save"}
           </Button>
         </div>
-        <p id={id} role="alert" className="mt-1.5 text-sm text-live empty:hidden">
-          {error}
-        </p>
-      </Row>
+      </div>
+      <p id={id} role="alert" className="mt-1.5 text-sm text-live empty:hidden">
+        {error}
+      </p>
     </form>
   );
 }

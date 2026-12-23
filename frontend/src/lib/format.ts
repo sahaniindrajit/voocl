@@ -36,6 +36,17 @@ export function duration(seconds: number): string {
   return count(Math.round(seconds / 360) / 10, "hour");
 }
 
+/** A short duration for figures, such as "45 s", "12 min", "1 h 30 min" or "12 h". */
+export function shortDuration(seconds: number): string {
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 1) return `${Math.round(seconds).toString()} s`;
+  if (minutes < 60) return `${minutes.toString()} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours >= 10 || rest === 0) return `${Math.round(minutes / 60).toLocaleString()} h`;
+  return `${hours.toString()} h ${rest.toString()} min`;
+}
+
 /** A duration for tables, such as "0:45" or "1:02:09". */
 export function clock(seconds: number): string {
   const total = Math.round(seconds);

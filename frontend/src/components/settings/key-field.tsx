@@ -1,7 +1,10 @@
+import { Check } from "lucide-react";
 import { type SyntheticEvent, useId, useState } from "react";
 import { Confirm } from "@/components/confirm";
 import { Button } from "@/components/ui/button";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { MoreMenu } from "@/components/ui/menu-button";
 import { Account, useSettings } from "@/hooks/use-settings";
 import { openLink } from "@/lib/open-link";
 import { messageOf, reportError } from "@/lib/report-error";
@@ -17,6 +20,7 @@ type KeyFieldProps = { account: keyof typeof accounts };
 export function KeyField({ account }: KeyFieldProps) {
   const { hasOpenaiKey, hasAnthropicKey, deleteKey } = useSettings();
   const [replacing, setReplacing] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const saved = account === Account.OpenAI ? hasOpenaiKey : hasAnthropicKey;
   const { name } = accounts[account];
 
@@ -38,27 +42,42 @@ export function KeyField({ account }: KeyFieldProps) {
     );
   }
   return (
-    <p className="flex flex-wrap items-baseline gap-x-4 py-1.5">
-      <span>Saved in your system’s password store.</span>
+    <div className="flex min-h-9 items-center gap-2">
+      <p className="mr-auto flex items-center gap-2">
+        <Check className="size-4 text-ok" aria-hidden="true" />
+        <span>
+          {name} key saved <span className="text-pencil">in your system’s password store</span>
+        </span>
+      </p>
       <Button
-        variant="quiet"
+        variant="ghost"
         onClick={() => {
           setReplacing(true);
         }}
       >
         Replace
       </Button>
+      <MoreMenu label={`More for the ${name} key`}>
+        <DropdownMenuItem
+          destructive
+          onSelect={() => {
+            setRemoving(true);
+          }}
+        >
+          Remove key
+        </DropdownMenuItem>
+      </MoreMenu>
       <Confirm
+        open={removing}
+        onOpenChange={setRemoving}
         title={`Remove the ${name} key?`}
         description={`Voocl can’t use ${name} until you add a key again.`}
-        action="Remove"
+        action="Remove key"
         onConfirm={() => {
           deleteKey(account).catch(reportError);
         }}
-      >
-        <Button variant="quiet">Remove</Button>
-      </Confirm>
-    </p>
+      />
+    </div>
   );
 }
 
@@ -87,7 +106,7 @@ function KeyForm({ account, onSaved, onCancel }: KeyFormProps) {
 
   return (
     <form onSubmit={submit}>
-      <div className="flex items-end gap-4">
+      <div className="flex items-center gap-2">
         <Input
           type="password"
           autoComplete="off"
@@ -107,23 +126,29 @@ function KeyForm({ account, onSaved, onCancel }: KeyFormProps) {
           </Button>
         )}
         <Button type="submit" disabled={checking || key.trim() === ""}>
-          {checking ? "Checking" : "Save key"}
+          {checking ? "Checking…" : "Save key"}
         </Button>
       </div>
-      <p id={id} role={error === undefined ? undefined : "alert"} className="mt-1 text-sm">
+      <div id={id} className="mt-1.5 flex min-h-7 items-center text-sm">
         {error === undefined ? (
-          <Button
-            variant="quiet"
-            onClick={() => {
-              openLink(page);
-            }}
-          >
-            Get a key from {name}
-          </Button>
+          <span className="text-pencil">
+            Stored in your system’s password store.{" "}
+            <Button
+              variant="link"
+              className="mx-0"
+              onClick={() => {
+                openLink(page);
+              }}
+            >
+              Get a key from {name}
+            </Button>
+          </span>
         ) : (
-          <span className="text-live">{error}</span>
+          <span role="alert" className="text-live">
+            {error}
+          </span>
         )}
-      </p>
+      </div>
     </form>
   );
 }

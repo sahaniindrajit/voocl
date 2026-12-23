@@ -1,28 +1,14 @@
 import { KeyField } from "@/components/settings/key-field";
 import { ModelDownload } from "@/components/settings/model-download";
-import { Setting } from "@/components/settings/setting";
-import { Account, Mode, useSettings } from "@/hooks/use-settings";
+import { Account, Mode } from "@/hooks/use-settings";
 
-/** What the current mode needs to work: keys and the local model. */
-export function ModeNeeds() {
-  const { mode } = useSettings().settings;
+/** What a mode needs to work: a key, the local model, or both. */
+export function ModeNeeds({ mode }: { mode: Mode }) {
   return (
-    <>
-      {mode === Mode.ModeOpenAI && (
-        <Setting name="OpenAI key">
-          <KeyField key={Account.OpenAI} account={Account.OpenAI} />
-        </Setting>
-      )}
-      {mode === Mode.ModeClaude && (
-        <Setting name="Anthropic key">
-          <KeyField key={Account.Anthropic} account={Account.Anthropic} />
-        </Setting>
-      )}
-      {mode !== Mode.ModeOpenAI && (
-        <Setting name="Speech model">
-          <ModelDownload />
-        </Setting>
-      )}
-    </>
+    <div className="space-y-3">
+      {mode === Mode.ModeOpenAI && <KeyField key={Account.OpenAI} account={Account.OpenAI} />}
+      {mode === Mode.ModeClaude && <KeyField key={Account.Anthropic} account={Account.Anthropic} />}
+      {mode !== Mode.ModeOpenAI && <ModelDownload />}
+    </div>
   );
 }

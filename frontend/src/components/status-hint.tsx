@@ -1,30 +1,75 @@
+import { ChevronRight } from "lucide-react";
+import { Link } from "wouter";
 import { Keys } from "@/components/keys";
+import { useAccessibility } from "@/hooks/use-accessibility";
+import { useDesktopAccess } from "@/hooks/use-desktop-access";
+import { ModelState, useModel } from "@/hooks/use-model";
 import { SessionState, useSessionState } from "@/hooks/use-session-state";
+import { Mode, useSettings } from "@/hooks/use-settings";
 import { useShortcuts } from "@/hooks/use-shortcuts";
+import { modeNames } from "@/lib/names";
 
-/** Says what Voocl is doing, or how to start dictating. */
+type Status = { dot: string; text: string; fix?: string };
+
+/** Says whether Voocl is ready, what it's doing, or what it still needs. */
 export function StatusHint() {
-  const state = useSessionState();
+  const status = useStatus();
   const { pushToTalk } = useShortcuts();
-  const recording = state === SessionState.StateRecording;
-  const busy = !recording && state !== SessionState.StateIdle;
-
-  let text = <>Hold to dictate in any app</>;
-  if (pushToTalk === "") text = <>No shortcut for dictating yet. Add one in Settings.</>;
-  if (recording) text = <>Listening…</>;
-  else if (busy) text = <>Writing…</>;
-
+  const body = (
+    <>
+      <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${status.dot}`} />
+      <span className="min-w-0 flex-1 truncate">{status.text}</span>
+      {status.fix === undefined && pushToTalk !== "" && status.dot === "bg-ok" && (
+        <Keys shortcut={pushToTalk} />
+      )}
+    </>
+  );
+  const box = "flex h-11 items-center gap-2 rounded-lg pr-2 pl-3 text-sm";
   return (
-    <div className="rounded-xl border border-rule bg-paper/60 px-3 py-2.5 text-sm">
-      <p aria-live="polite" className="flex items-center gap-2 text-pencil">
-        <span
-          className={`size-2 shrink-0 rounded-full ${recording ? "animate-pulse bg-live" : busy ? "bg-leaf" : "bg-pencil/40"}`}
-        />
-        {text}
-      </p>
-      {pushToTalk !== "" && !recording && !busy && (
-        <Keys shortcut={pushToTalk} pressed={false} className="mt-2" />
+    <div aria-live="polite">
+      {status.fix === undefined ? (
+        <p className={`${box} bg-ink/[0.04]`}>{body}</p>
+      ) : (
+        <Link
+          href={status.fix}
+          className={`${box} bg-paper font-medium text-ink shadow-lift ring-1 ring-rule transition-shadow hover:ring-control`}
+        >
+          {body}
+          <ChevronRight className="size-4 text-pencil" aria-hidden="true" />
+        </Link>
       )}
     </div>
   );
+}
+
+function useStatus(): Status {
+  const state = useSessionState();
+  const { settings, hasOpenaiKey, hasAnthropicKey } = useSettings();
+  const { status: model } = useModel();
+  const { pushToTalk } = useShortcuts();
+  const accessibility = useAccessibility();
+  const desktop = useDesktopAccess();
+  const warn = "bg-warn";
+  const fixMode = "/settings/transcription";
+
+  if (state === SessionState.StateRecording)
+    return { dot: "animate-pulse bg-live", text: "Listening…" };
+  if (state !== SessionState.StateIdle) return { dot: "bg-leaf", text: "Writing…" };
+  if (settings.mode === Mode.ModeOpenAI && !hasOpenaiKey)
+    return { dot: warn, text: "Add your OpenAI key", fix: fixMode };
+  if (settings.mode === Mode.ModeClaude && !hasAnthropicKey)
+    return { dot: warn, text: "Add your Anthropic key", fix: fixMode };
+  if (settings.mode !== Mode.ModeOpenAI && model?.state === ModelState.StateMissing)
+    return { dot: warn, text: "Get the speech model", fix: fixMode };
+  if (settings.mode !== Mode.ModeOpenAI && model?.state === ModelState.StateDownloading)
+    return { dot: "animate-pulse bg-leaf", text: "Downloading the speech model…" };
+  if (accessibility.missing)
+    return { dot: warn, text: "Allow Accessibility", fix: "/settings/shortcuts" };
+  if (desktop.canAsk) {
+    const text = desktop.missing === "pasting" ? "Allow Voocl to paste" : "Allow shortcuts";
+    return { dot: warn, text, fix: "/settings/shortcuts" };
+  }
+  if (pushToTalk === "")
+    return { dot: warn, text: "No shortcut for dictating yet", fix: "/settings/shortcuts" };
+  return { dot: "bg-ok", text: `Ready · ${modeNames[settings.mode]}` };
 }

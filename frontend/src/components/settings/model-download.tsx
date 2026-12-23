@@ -1,31 +1,49 @@
+import { Check } from "lucide-react";
+import { useState } from "react";
 import { Confirm } from "@/components/confirm";
 import { Button } from "@/components/ui/button";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { MoreMenu } from "@/components/ui/menu-button";
 import { ModelState, useModel } from "@/hooks/use-model";
 import { megabytes } from "@/lib/format";
 import { reportError } from "@/lib/report-error";
 
-/** Downloads or removes the local speech model. */
+/** Downloads or removes the local speech model, on one line. */
 export function ModelDownload() {
   const { status, error, download, pause, remove } = useModel();
+  const [removing, setRemoving] = useState(false);
   if (status === undefined) return null;
   const total = megabytes(status.total);
   const done = megabytes(status.done);
 
   if (status.state === ModelState.StateReady) {
     return (
-      <p className="flex flex-wrap items-baseline gap-x-4 py-1.5">
-        <span>Downloaded, {total} MB.</span>
+      <div className="flex min-h-9 items-center gap-2">
+        <p className="mr-auto flex items-center gap-2">
+          <Check className="size-4 text-ok" aria-hidden="true" />
+          Speech model downloaded <span className="text-pencil tabular-nums">{total} MB</span>
+        </p>
+        <MoreMenu label="More for the speech model">
+          <DropdownMenuItem
+            destructive
+            onSelect={() => {
+              setRemoving(true);
+            }}
+          >
+            Remove speech model
+          </DropdownMenuItem>
+        </MoreMenu>
         <Confirm
+          open={removing}
+          onOpenChange={setRemoving}
           title="Remove the speech model?"
           description={`Claude and Local mode need it. Downloading it again takes ${total} MB.`}
-          action="Remove"
+          action="Remove speech model"
           onConfirm={() => {
             remove().catch(reportError);
           }}
-        >
-          <Button variant="quiet">Remove</Button>
-        </Confirm>
-      </p>
+        />
+      </div>
     );
   }
 
@@ -33,31 +51,37 @@ export function ModelDownload() {
   const started = downloading || status.done > 0;
   return (
     <div>
-      <div className="flex items-center gap-4">
-        {started ? (
-          <progress
-            aria-label="Model download"
-            value={status.done}
-            max={status.total}
-            className="h-1.5 min-w-0 flex-1 appearance-none overflow-hidden rounded-full [&::-webkit-progress-bar]:bg-rule [&::-webkit-progress-value]:bg-leaf"
-          />
-        ) : (
-          <p className="flex-1">Recognizes speech on this computer. One download of {total} MB.</p>
-        )}
+      <div className="flex min-h-9 items-center gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="flex items-baseline justify-between gap-3">
+            <span>Speech model</span>
+            <span className="text-sm text-pencil tabular-nums">
+              {started ? `${done} of ${total} MB` : `${total} MB, once`}
+            </span>
+          </p>
+          {started && (
+            <progress
+              aria-label="Model download"
+              value={status.done}
+              max={status.total}
+              className="mt-1.5 block h-1.5 w-full appearance-none overflow-hidden rounded-full [&::-webkit-progress-bar]:bg-rule [&::-webkit-progress-value]:bg-leaf [&::-webkit-progress-value]:transition-[width]"
+            />
+          )}
+        </div>
         <Button
-          variant={downloading ? "outline" : "default"}
+          variant={downloading ? "outline" : started ? "outline" : "default"}
           onClick={downloading ? pause : download}
         >
           {downloading ? "Pause" : started ? "Continue" : "Download"}
         </Button>
       </div>
-      {started && (
-        <p className="text-sm text-pencil tabular-nums">
-          {done} of {total} MB{downloading ? ". You can close this window meanwhile." : ", paused."}
+      {downloading && (
+        <p className="mt-1 text-sm text-pencil">
+          You can go on and close this window. It keeps downloading.
         </p>
       )}
       {error !== undefined && (
-        <p role="alert" className="text-sm text-live">
+        <p role="alert" className="mt-1 text-sm text-live">
           {error}
         </p>
       )}

@@ -1,5 +1,7 @@
 import { AccessibilityAccess } from "@/components/accessibility-access";
 import { DesktopAccess } from "@/components/desktop-access";
+import { Keys } from "@/components/keys";
+import { Row, Section } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { useAccessibility } from "@/hooks/use-accessibility";
 import { useDesktopAccess } from "@/hooks/use-desktop-access";
@@ -9,8 +11,8 @@ import { Setting } from "./setting";
 import { ShortcutField } from "./shortcut-field";
 import { ShortcutPresets } from "./shortcut-presets";
 
-const handsFreeHint = "Press to start, press again to stop. Stops after 5 minutes.";
-const editHint = "Select text, hold, and say what to change. Needs OpenAI or Claude mode.";
+const handsFreeHint = "Press to start, again to stop. Stops after 5 minutes.";
+const editHint = "Select text, hold, say what to change. Not in Local mode.";
 
 /** The shortcuts: to change here, or to look up where the desktop manages them. */
 export function ShortcutSettings() {
@@ -20,31 +22,35 @@ export function ShortcutSettings() {
   return (
     <>
       {accessibility.missing && (
-        <Setting name="Permissions">
-          <AccessibilityAccess />
-        </Setting>
+        <Section title="Permissions">
+          <Row>
+            <AccessibilityAccess />
+          </Row>
+        </Section>
       )}
-      <Setting
-        name="Push-to-talk"
-        hint="Hold, speak, let go. Press Space meanwhile to go hands-free."
+      <Section
+        title="Dictation"
+        hint="Click a shortcut and press the new keys."
+        tools={<ShortcutPresets />}
       >
-        <ShortcutField action="pushToTalk" name="push-to-talk" several />
-      </Setting>
-      <Setting name="Hands-free" hint={handsFreeHint}>
-        <ShortcutField action="handsFree" name="hands-free" optional several />
-      </Setting>
-      <Setting name="Edit selection" hint={editHint}>
-        <ShortcutField action="editSelection" name="edit selection" optional />
-      </Setting>
-      <Setting name="Paste last">
-        <ShortcutField action="pasteLast" name="paste last" optional />
-      </Setting>
-      <Setting name="Copy last">
-        <ShortcutField action="copyLast" name="copy last" optional />
-      </Setting>
-      <Setting name="All shortcuts">
-        <ShortcutPresets />
-      </Setting>
+        <Setting name="Push-to-talk" hint="Hold, speak, let go. Space while holding: hands-free.">
+          <ShortcutField action="pushToTalk" name="push-to-talk" several />
+        </Setting>
+        <Setting name="Hands-free" hint={handsFreeHint}>
+          <ShortcutField action="handsFree" name="hands-free" optional several />
+        </Setting>
+        <Setting name="Edit selection" hint={editHint}>
+          <ShortcutField action="editSelection" name="edit selection" optional />
+        </Setting>
+      </Section>
+      <Section title="Last dictation">
+        <Setting name="Paste last" hint="Paste it again where your cursor is.">
+          <ShortcutField action="pasteLast" name="paste last" optional />
+        </Setting>
+        <Setting name="Copy last" hint="Put it on the clipboard.">
+          <ShortcutField action="copyLast" name="copy last" optional />
+        </Setting>
+      </Section>
     </>
   );
 }
@@ -64,33 +70,42 @@ function DesktopShortcuts() {
   return (
     <>
       {missing !== undefined && (
-        <Setting name="Permissions">
-          <DesktopAccess />
-        </Setting>
+        <Section title="Permissions">
+          <Row>
+            <DesktopAccess />
+          </Row>
+        </Section>
       )}
       {(missing === undefined || missing === "pasting" || missing === "no-pasting") && (
-        <>
-          {actions.map(({ action, name, hint }) => (
-            <Setting key={action} name={name} hint={hint}>
-              <p className="py-1.5 font-semibold">{keys(shortcuts[action] ?? "None")}</p>
-            </Setting>
-          ))}
-          <Setting name="All shortcuts">
-            <p className="py-1.5">
-              Your desktop manages these. Change them in its settings, on Voocl’s page.
-            </p>
-            {desktop?.configurable === true && (
+        <Section
+          title="Shortcuts"
+          hint="Your desktop manages these. Change them in its settings, on Voocl’s page."
+          tools={
+            desktop?.configurable === true && (
               <Button
-                variant="quiet"
+                variant="ghost"
                 onClick={() => {
                   configure().catch(reportError);
                 }}
               >
                 Open its settings
               </Button>
-            )}
-          </Setting>
-        </>
+            )
+          }
+        >
+          {actions.map(({ action, name, hint }) => {
+            const shortcut = shortcuts[action] ?? "";
+            return (
+              <Setting key={action} name={name} hint={hint}>
+                {shortcut === "" ? (
+                  <span className="text-sm text-pencil">Not set</span>
+                ) : (
+                  <Keys shortcut={keys(shortcut)} />
+                )}
+              </Setting>
+            );
+          })}
+        </Section>
       )}
     </>
   );

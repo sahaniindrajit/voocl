@@ -41,7 +41,7 @@ function Pages() {
           <Route path="/snippets" component={SnippetsPage} />
           <Route path="/style" component={StylePage} />
           <Route path="/usage" component={UsagePage} />
-          <Route path="/settings" component={SettingsPage} />
+          <Route path="/settings/:tab?" component={SettingsPage} />
           <Route component={HistoryPage} />
         </Switch>
       </AppShell>

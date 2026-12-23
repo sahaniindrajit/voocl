@@ -16,14 +16,14 @@ export function HistorySettings() {
   const options = choices.includes(days) ? choices : [...choices, days].sort((a, b) => a - b);
 
   return (
-    <div className="flex items-end gap-4">
+    <div className="flex items-center gap-2">
       <Select
         value={days.toString()}
         onValueChange={(value) => {
           update({ historyRetentionDays: Number(value) }).catch(reportError);
         }}
       >
-        <SelectTrigger aria-label="Keep history for" className="max-w-40" />
+        <SelectTrigger aria-label="Keep history for" className="w-32" />
         <SelectContent>
           {options.map((n) => (
             <SelectItem key={n} value={n.toString()}>
@@ -40,7 +40,9 @@ export function HistorySettings() {
           historyActions.clear().then(() => toast("History cleared."), reportError);
         }}
       >
-        <Button variant="outline">Clear history</Button>
+        <Button variant="ghost" className="hover:bg-live/10 hover:text-live">
+          Clear history
+        </Button>
       </Confirm>
     </div>
   );
