@@ -61,8 +61,12 @@ func (e *Engine) setup(context.Context) (session.Setup, error) {
 		if err := e.localReady(); err != nil {
 			return s, err
 		}
-		// There's no local cleanup model.
-		s.Transcriber, s.Style = e.parts.speech, settings.StyleRaw
+		// There's no local cleanup model: Clean and Formal remove fillers and
+		// stutters by rule, which is the same for both.
+		s.Transcriber = e.parts.speech
+		if s.Style != settings.StyleRaw {
+			s.Style, s.Cleaner = settings.StyleClean, cleanup.Rules{}
+		}
 	}
 	return s, nil
 }

@@ -109,7 +109,7 @@ On the **Style** page:
 
 You can also give single apps their own style, such as Raw for a chat and Formal for email, have the text written in another language, and switch on programming terms, so "camel case user name" becomes `userName`.
 
-All of this needs OpenAI or Claude mode. Local mode always writes what you said.
+In Local mode, Clean and Formal both remove filler words like "um" and "uh", words said twice by accident and broken-off starts, and fix capital letters. Nothing else changes, because there is no AI. Formal sentences, programming terms and other languages need OpenAI or Claude mode.
 
 ## Dictionary and snippets
 
