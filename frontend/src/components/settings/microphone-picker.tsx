@@ -65,7 +65,7 @@ export function MicrophoneSetting() {
         <div className="min-w-0">
           <h3>Microphone</h3>
           {error !== undefined ? (
-            <p role="alert" className="text-sm text-live">
+            <p role="alert" className="text-md text-live">
               {error}
             </p>
           ) : testing ? (
@@ -73,7 +73,7 @@ export function MicrophoneSetting() {
               <LevelMeter level={level} />
             </p>
           ) : (
-            <p className="text-sm text-pencil">Used for every dictation</p>
+            <p className="text-md text-pencil">Used for every dictation</p>
           )}
         </div>
         <div className="flex shrink-0 items-center gap-2">

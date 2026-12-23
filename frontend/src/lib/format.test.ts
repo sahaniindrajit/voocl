@@ -54,9 +54,9 @@ describe("numbers", () => {
 describe("oneLine", () => {
   it.each([
     ["Thanks, that works.", "Thanks, that works."],
-    ["Notes:\n\n- Freeze the copy\n- Ask support\n\n\n", "Notes: Freeze the copy · Ask support"],
-    ["Best,\nSam", "Best, · Sam"],
-    ["1. One\n2) Two\n* Three", "One · Two · Three"],
+    ["Notes:\n\n- Freeze the copy\n- Ask support\n\n\n", "Notes: Freeze the copy / Ask support"],
+    ["Best,\nSam", "Best, / Sam"],
+    ["1. One\n2) Two\n* Three", "One / Two / Three"],
     ["  \n\n", ""],
   ])("%j becomes %j", (text, want) => {
     expect(oneLine(text)).toBe(want);

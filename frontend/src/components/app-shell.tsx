@@ -26,7 +26,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-full bg-canvas">
       <nav aria-label="Pages" className="flex w-60 shrink-0 flex-col px-3 pt-4 pb-3">
-        <div className="mb-5 flex h-9 items-center px-2">
+        {/* The mark lines up with the icons under it, 24 px above the first. */}
+        <div className="mt-1.5 mb-6 flex h-6 items-center px-2">
           <Wordmark />
         </div>
         <ul className="space-y-px">
@@ -59,8 +60,10 @@ function NavLink({ path, label, icon: Icon }: { path: string; label: string; ico
     <Link
       href={path}
       aria-current={active ? "page" : undefined}
-      className={`flex h-9 items-center gap-3 rounded-md px-2.5 font-medium transition-colors ${
-        active ? "bg-nav-active text-ink" : "text-pencil hover:bg-ink/[0.045] hover:text-ink"
+      className={`flex h-9 items-center gap-3 rounded-md px-2.5 transition-colors ${
+        active
+          ? "bg-nav-active font-medium text-ink"
+          : "text-pencil hover:bg-ink/[0.045] hover:text-ink"
       }`}
     >
       <Icon

@@ -1,4 +1,4 @@
-import { Check, Copy, CornerDownLeft, Info, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Copy, CornerDownLeft, Info, Trash2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DictationDetails } from "@/components/dictation-details";
 import { rowStyle } from "@/components/page";
@@ -7,7 +7,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdow
 import { MoreMenu } from "@/components/ui/menu-button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { type Dictation, historyActions } from "@/hooks/use-history";
-import { count, oneLine, timeLabel } from "@/lib/format";
+import { count, previewLines, timeLabel } from "@/lib/format";
 import { reportError } from "@/lib/report-error";
 
 /**
@@ -44,28 +44,52 @@ export function DictationEntry({ entry }: { entry: Dictation }) {
         ref={textRef}
         className={`text-md select-text ${text.open ? "whitespace-pre-wrap" : "line-clamp-2"}`}
       >
-        {text.open ? entry.text : oneLine(entry.text)}
+        {text.open ? entry.text : <Preview text={entry.text} />}
       </p>
-      {text.clamped && (
-        <Button variant="text" className="h-6" aria-expanded={text.open} onClick={text.toggle}>
-          {text.open ? "Show less" : "Show more"}
-        </Button>
-      )}
-      <p className="mt-1 text-sm text-pencil">
-        <time dateTime={new Date(entry.createdAt).toISOString()} className="tabular-nums">
-          {time}
-        </time>
-        {entry.app !== "" && ` · ${entry.app}`} · {count(entry.words, "word")}
-      </p>
+      <div className="mt-1 flex h-5 items-center text-sm text-pencil">
+        <p>
+          <time dateTime={new Date(entry.createdAt).toISOString()} className="tabular-nums">
+            {time}
+          </time>
+          {entry.app !== "" && (
+            <>
+              {" · "}
+              <span className="font-medium">{entry.app}</span>
+            </>
+          )}{" "}
+          · {count(entry.words, "word")}
+        </p>
+        {text.clamped && (
+          <button
+            type="button"
+            aria-expanded={text.open}
+            onClick={text.toggle}
+            className="-my-1 ml-3 flex h-7 items-center gap-0.5 rounded-sm px-1 font-medium text-pencil transition-colors hover:text-ink"
+          >
+            {text.open ? "Show less" : "Show more"}
+            <ChevronDown
+              className={`size-3.5 transition-transform ${text.open ? "rotate-180" : ""}`}
+              aria-hidden="true"
+            />
+          </button>
+        )}
+      </div>
       {open && <DictationDetails entry={entry} />}
       <div
-        className={`absolute top-2.5 right-2 bg-[linear-gradient(to_right,transparent,var(--row-hover)_1.5rem)] pl-8 ${rowActions} ${open ? "opacity-100" : ""}`}
+        className={`absolute top-3 right-3 flex items-center gap-0.5 bg-[linear-gradient(to_right,transparent,var(--row-hover)_1.5rem)] pl-8 ${rowActions} ${open ? "opacity-100" : ""}`}
       >
-        <Tooltip label={copied.on ? "Copied" : "Copy"}>
-          <Button variant="icon" aria-label="Copy" onClick={copy}>
-            {copied.on ? <Check className="text-ok" /> : <Copy />}
-          </Button>
-        </Tooltip>
+        {copied.on ? (
+          <span className="flex h-7 items-center gap-1.5 px-2 text-sm font-medium text-ok">
+            <Check className="size-4" aria-hidden="true" />
+            Copied
+          </span>
+        ) : (
+          <Tooltip label="Copy">
+            <Button variant="icon" aria-label="Copy" onClick={copy}>
+              <Copy />
+            </Button>
+          </Tooltip>
+        )}
         <Tooltip label="Paste again">
           <Button variant="icon" aria-label="Paste again" onClick={paste}>
             <CornerDownLeft />
@@ -97,6 +121,16 @@ export function DictationEntry({ entry }: { entry: Dictation }) {
       </span>
     </article>
   );
+}
+
+/** A text on one line, its lines apart by a quiet " / ". */
+function Preview({ text }: { text: string }) {
+  return previewLines(text).map((line, i) => (
+    <span key={`${String(i)}-${line}`}>
+      {i > 0 && <span className="text-pencil">{" / "}</span>}
+      {line}
+    </span>
+  ));
 }
 
 /** A check for a moment after copying. */

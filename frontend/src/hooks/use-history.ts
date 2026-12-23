@@ -35,4 +35,5 @@ export const historyActions = {
   paste: (id: number): Promise<void> => History.Paste(id),
   remove: (id: number): Promise<void> => History.Delete(id),
   clear: (): Promise<void> => History.Clear(),
+  count: (): Promise<number> => History.Count(),
 };

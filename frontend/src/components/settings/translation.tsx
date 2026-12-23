@@ -7,7 +7,7 @@ import { reportError } from "@/lib/report-error";
 const off = "off";
 
 /** Chooses the language Voocl writes in. */
-export function Translation() {
+export function Translation({ disabled = false }: { disabled?: boolean }) {
   const { settings, update } = useSettings();
   const languages = useLanguages();
   const raw = settings.style === Style.StyleRaw;
@@ -19,8 +19,9 @@ export function Translation() {
       : `Translates your speech into ${target ?? "another language"}.`;
   }
   return (
-    <Setting name="Write in" hint={hint}>
+    <Setting name="Write in" hint={hint} disabled={disabled}>
       <Select
+        disabled={disabled}
         value={settings.translateTo === "" ? off : settings.translateTo}
         onValueChange={(code) => {
           update({ translateTo: code === off ? "" : code }).catch(reportError);

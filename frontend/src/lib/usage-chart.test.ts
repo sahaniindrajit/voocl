@@ -21,39 +21,44 @@ describe("chartOf", () => {
     expect(chart.bars.at(-1)).toMatchObject({
       key: "2026-12-30",
       words: 290,
-      label: "Today",
       name: "Today, Wednesday, December 30",
       highlight: true,
     });
     expect(chart.bars.filter((b) => b.highlight)).toHaveLength(1);
     expect(chart.bars.at(-2)?.name).toBe("Tuesday, December 29");
+    expect(chart.ticks.at(-1)).toEqual({ at: (n - 0.5) / n, label: "Today", strong: true });
   });
 
   it("shows today by the hour, this hour in full and none to come", () => {
     const chart = chartOf("today", days, hours, 14);
     expect(chart.caption).toBe("Words by hour, today");
     expect(chart.bars).toHaveLength(24);
-    expect(chart.bars.filter((b) => b.label !== "").map((b) => b.label)).toEqual([
-      "12 AM",
-      "6 AM",
-      "12 PM",
-      "6 PM",
+    expect(chart.ticks).toEqual([
+      { at: 0, label: "12 AM", strong: false },
+      { at: 0.25, label: "6 AM", strong: false },
+      { at: 0.5, label: "12 PM", strong: false },
+      { at: 14.5 / 24, label: "Now", strong: true },
+      { at: 0.75, label: "6 PM", strong: false },
+      { at: 1, label: "12 AM", strong: false },
     ]);
     expect(chart.bars[14]).toMatchObject({ words: 28, name: "2 PM to 3 PM", highlight: true });
     expect(chart.bars.filter((b) => b.highlight)).toHaveLength(1);
     expect(chart.bars.filter((b) => b.future)).toHaveLength(9);
   });
 
+  it.each([
+    [13, ["12 AM", "6 AM", "Now", "6 PM", "12 AM"]],
+    [23, ["12 AM", "6 AM", "12 PM", "6 PM", "Now"]],
+    [0, ["Now", "6 AM", "12 PM", "6 PM", "12 AM"]],
+  ])("at %i, Now takes the place of an hour it would crowd", (hour, want) => {
+    expect(chartOf("today", days, hours, hour).ticks.map((t) => t.label)).toEqual(want);
+  });
+
   it("labels every day of a week and every 7th of a month", () => {
-    expect(chartOf("week", days, hours).bars.every((b) => b.label !== "")).toBe(true);
-    const month = chartOf("month", days, hours).bars;
-    expect(month.filter((b) => b.label !== "").map((b) => b.key)).toEqual([
-      "2026-12-02",
-      "2026-12-09",
-      "2026-12-16",
-      "2026-12-23",
-      "2026-12-30",
-    ]);
+    expect(chartOf("week", days, hours).ticks).toHaveLength(7);
+    const month = chartOf("month", days, hours).ticks;
+    expect(month.map((t) => t.label)).toEqual(["Dec 2", "Dec 9", "Dec 16", "Dec 23", "Today"]);
+    expect(month[0]?.at).toBe(1.5 / 30);
   });
 
   it("copes with fewer days", () => {

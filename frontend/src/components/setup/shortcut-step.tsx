@@ -46,7 +46,6 @@ export function ShortcutStep({ nav }: { nav: StepNav }) {
     <StepFrame
       {...frame}
       note={notes[state]}
-      skip={done ? undefined : skip}
       primary={{ label: "Continue", onClick: nav.onNext, disabled: !done }}
     >
       <ShortcutPractice onState={onState} />

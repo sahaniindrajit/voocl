@@ -43,6 +43,12 @@ func (h *History) List(ctx context.Context, search string, before int64, limit i
 	return list, h.message(err)
 }
 
+// Count returns how many dictations the history holds.
+func (h *History) Count(ctx context.Context) (int, error) {
+	n, err := h.engine.HistoryCount(ctx)
+	return n, h.message(err)
+}
+
 // Copy puts the text of a dictation on the clipboard.
 func (h *History) Copy(ctx context.Context, id int64) error {
 	return h.message(h.engine.CopyEntry(ctx, id))

@@ -3,7 +3,6 @@ import { Struck } from "@/components/struck";
 import { Button } from "@/components/ui/button";
 import type { Dictation } from "@/hooks/use-history";
 import { Style } from "@/hooks/use-settings";
-import { count } from "@/lib/format";
 
 /** Things to say, each showing something Voocl does. */
 const ideas = [
@@ -56,10 +55,9 @@ function Result({ entry, onAnother }: { entry: Dictation; onAnother: () => void 
   return (
     <div aria-live="polite">
       <p className="flex h-8 items-center justify-between gap-4">
-        <span className="inline-flex animate-pop items-center gap-1.5 rounded-full bg-ok/12 px-2.5 py-0.5 text-xs font-medium text-ok tabular-nums">
-          <Check className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
-          <span className="sr-only">Done in </span>
-          {`${(entry.latencyMs / 1000).toFixed(1)} s · ${count(entry.words, "word")}`}
+        <span className="inline-flex animate-pop items-center gap-2 text-base font-semibold text-ok tabular-nums">
+          <Check className="size-4.5" strokeWidth={2.5} aria-hidden="true" />
+          {`That’s it, ${(entry.latencyMs / 1000).toFixed(1)} s from speech to text`}
         </span>
         <Button variant="ghost" className="-mr-2" onClick={onAnother}>
           <RefreshCw />

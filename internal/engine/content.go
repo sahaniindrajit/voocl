@@ -66,6 +66,11 @@ func (e *Engine) History(ctx context.Context, q history.Query) ([]history.Entry,
 	return e.history.List(ctx, q)
 }
 
+// HistoryCount returns how many dictations the history holds.
+func (e *Engine) HistoryCount(ctx context.Context) (int, error) {
+	return e.history.Count(ctx)
+}
+
 // DeleteEntry removes a dictation from history.
 func (e *Engine) DeleteEntry(ctx context.Context, id int64) error {
 	return e.afterDeleting(ctx, e.history.Delete(ctx, id))

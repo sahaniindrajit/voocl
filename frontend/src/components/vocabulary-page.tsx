@@ -38,7 +38,7 @@ export function VocabularyPage({ title, intro, labels, none, vocabulary }: Vocab
         <span className="flex items-center gap-2.5">
           {title}
           {entries !== undefined && entries.length > 0 && (
-            <span className="rounded-full bg-wash px-2 py-px text-xs font-medium text-pencil tabular-nums">
+            <span className="inline-flex h-5 items-center rounded-full bg-badge px-2 text-xs font-medium text-ink/80 tabular-nums">
               {entries.length}
             </span>
           )}
@@ -66,7 +66,7 @@ export function VocabularyPage({ title, intro, labels, none, vocabulary }: Vocab
       {vocabulary.error !== undefined && <LoadError message={vocabulary.error} />}
       <section aria-label={title} className={`${columns} rounded-lg border border-rule`}>
         <div
-          className={`${line} rounded-t-[11px] border-b border-rule pt-2.5 pb-2 text-sm font-medium text-pencil`}
+          className={`${line} h-9 items-center rounded-t-[11px] border-b border-rule text-sm font-medium text-pencil`}
         >
           {fieldsOf(labels).map((field) => (
             <span key={field} id={columnIds[field]} className={columnOf(labels, field)}>

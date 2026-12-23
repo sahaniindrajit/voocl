@@ -6,8 +6,6 @@ export type Period = "today" | "week" | "month" | "allTime";
 export type Bar = {
   key: string;
   words: number;
-  /** Under the bar, or "" where labels would crowd. */
-  label: string;
   /** Long, for the tooltip and screen readers, such as "Tuesday, December 17". */
   name: string;
   /** Today, or this hour: in full green. */
@@ -16,8 +14,14 @@ export type Bar = {
   future: boolean;
 };
 
-/** The bars of a period, and the chart's caption, which says what they are. */
-export type Chart = { bars: Bar[]; caption: string };
+/**
+ * A label under the plot. at is where it sits, from 0 (the left edge) to 1
+ * (the right edge); labels at the edges line up with them.
+ */
+export type Tick = { at: number; label: string; strong: boolean };
+
+/** The bars of a period, the labels under them, and the caption, which says what they are. */
+export type Chart = { bars: Bar[]; ticks: Tick[]; caption: string };
 
 const dayOf = (date: string) => new Date(`${date}T00:00:00`);
 
@@ -36,37 +40,62 @@ export function chartOf(
   hours: number[],
   hour = new Date().getHours(),
 ): Chart {
-  if (period === "today") return { bars: hourBars(hours, hour), caption: "Words by hour, today" };
+  if (period === "today") {
+    return { bars: hourBars(hours, hour), ticks: hourTicks(hour), caption: "Words by hour, today" };
+  }
   const n = period === "week" ? 7 : 30;
-  return { bars: dayBars(days.slice(-n), n), caption: `Words per day, last ${String(n)} days` };
+  const shown = days.slice(-n);
+  return {
+    bars: dayBars(shown),
+    ticks: dayTicks(shown, n),
+    caption: `Words per day, last ${String(n)} days`,
+  };
 }
 
 function hourBars(hours: number[], now: number): Bar[] {
   return Array.from({ length: 24 }, (_, h) => ({
     key: String(h),
     words: hours[h] ?? 0,
-    // Every 6 hours, so the labels never crowd.
-    label: h % 6 === 0 ? hourName(h) : "",
     name: `${hourName(h)} to ${hourName((h + 1) % 24)}`,
     highlight: h === now,
     future: h > now,
   }));
 }
 
-function dayBars(shown: UsageDay[], n: number): Bar[] {
+/**
+ * The hours of a day on its edges and every 6 hours between them, midnight
+ * at both ends, and "Now" under the current hour, in place of an hour it
+ * would crowd.
+ */
+function hourTicks(now: number): Tick[] {
+  const at = (now + 0.5) / 24;
+  const hours = [0, 6, 12, 18, 24]
+    .filter((h) => Math.abs(h - (now + 0.5)) >= 2.5)
+    .map((h) => ({ at: h / 24, label: hourName(h % 24), strong: false }));
+  return [...hours, { at, label: "Now", strong: true }].sort((a, b) => a.at - b.at);
+}
+
+/** Every day of a week; every 7th day back from today of a month; today in full. */
+function dayTicks(shown: UsageDay[], n: number): Tick[] {
+  const ticks: Tick[] = [];
+  shown.forEach((day, i) => {
+    const back = shown.length - 1 - i;
+    if (n !== 7 && back % 7 !== 0) return;
+    const date = dayOf(day.date);
+    let label = date.toLocaleDateString(
+      undefined,
+      n === 7 ? { weekday: "short" } : { month: "short", day: "numeric" },
+    );
+    if (back === 0) label = "Today";
+    ticks.push({ at: (i + 0.5) / shown.length, label, strong: back === 0 });
+  });
+  return ticks;
+}
+
+function dayBars(shown: UsageDay[]): Bar[] {
   return shown.map((day, i) => {
     const date = dayOf(day.date);
     const last = i === shown.length - 1;
-    // Every day of a week; every 7th day back from today of a month.
-    const labelled = n === 7 || (shown.length - 1 - i) % 7 === 0;
-    let label = "";
-    if (last) label = "Today";
-    else if (labelled) {
-      label =
-        n === 7
-          ? date.toLocaleDateString(undefined, { weekday: "short" })
-          : date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-    }
     const long = date.toLocaleDateString(undefined, {
       weekday: "long",
       month: "long",
@@ -75,7 +104,6 @@ function dayBars(shown: UsageDay[], n: number): Bar[] {
     return {
       key: day.date,
       words: day.words,
-      label,
       name: last ? `Today, ${long}` : long,
       highlight: last,
       future: false,

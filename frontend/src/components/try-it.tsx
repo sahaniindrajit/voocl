@@ -51,7 +51,12 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
       intro="Read a sentence aloud, and watch it turn into clean text."
       note={note}
       skip={first === undefined ? { label: "Skip for now", onClick: onFinish } : undefined}
-      primary={{ label: "Start using Voocl", onClick: onFinish, disabled: first === undefined }}
+      primary={{
+        label: "Start using Voocl",
+        onClick: onFinish,
+        disabled: first === undefined,
+        focus: done,
+      }}
     >
       <div className="rounded-lg border border-rule bg-paper">
         <div className="px-5 pt-3 pb-4">
@@ -82,8 +87,8 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
             className={
               done
                 ? "block w-full animate-[reveal_200ms_ease-out_both] resize-none bg-transparent text-lg font-medium tracking-[-0.01em] text-ink outline-none select-text"
-                : `block w-full resize-none rounded-md border bg-wash px-3.5 py-2.5 text-base outline-none select-text focus:border-leaf focus:ring-3 focus:ring-leaf/20 ${
-                    listening ? "border-live" : "border-line"
+                : `block w-full resize-none rounded-md border bg-paper px-3.5 py-2.5 text-base outline-none select-text focus:border-leaf focus:ring-3 focus:ring-leaf/20 ${
+                    listening ? "border-live" : "border-field hover:border-control"
                   }`
             }
           />
@@ -142,9 +147,9 @@ function Hint({ focused }: { focused: boolean }) {
   if (ready) {
     if (!focused) return <span className="text-pencil">Click here first</span>;
     return (
-      <>
-        Hold <Keys shortcut={pushToTalk} size="md" className="mx-0.5" /> and read the sentence above
-      </>
+      <span className="text-pencil">
+        Hold <Keys shortcut={pushToTalk} muted className="mx-0.5" /> and read the sentence above
+      </span>
     );
   }
   if (status === undefined) return "\u00a0"; // until the model's status is known

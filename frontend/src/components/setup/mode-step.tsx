@@ -1,9 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ModePicker } from "@/components/settings/mode-picker";
 import { type StepNav, StepFrame } from "@/components/setup/step-frame";
 import { ModelState, useModel } from "@/hooks/use-model";
 import { Account, Mode, useSettings } from "@/hooks/use-settings";
 import { messageOf } from "@/lib/report-error";
+
+/** How long "Key works" shows before the next step. */
+const worksFor = 700;
 
 /**
  * The mode step. The key is typed into the chosen card and saved by Continue;
@@ -14,7 +17,9 @@ export function ModeStep({ nav }: { nav: StepNav }) {
   const [draft, setDraft] = useState({ mode: settings.mode, key: "" });
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
+  const [works, setWorks] = useState(false);
   useAutoDownload(settings.mode);
+  useLater(works, nav.onNext, worksFor);
 
   const account =
     settings.mode === Mode.ModeOpenAI
@@ -35,9 +40,14 @@ export function ModeStep({ nav }: { nav: StepNav }) {
     setError(undefined);
     setSaving(true);
     saveKey(account, key)
-      .then(nav.onNext, (e: unknown) => {
-        setError(messageOf(e));
-      })
+      .then(
+        () => {
+          setWorks(true);
+        },
+        (e: unknown) => {
+          setError(messageOf(e));
+        },
+      )
       .finally(() => {
         setSaving(false);
       });
@@ -46,7 +56,6 @@ export function ModeStep({ nav }: { nav: StepNav }) {
   // The chosen card shows the download, so the bar doesn't repeat it.
   let note = "";
   if (needsKey && key === "") note = "Paste your key to continue";
-  else if (saving) note = "Checking your key…";
 
   return (
     <StepFrame
@@ -57,7 +66,7 @@ export function ModeStep({ nav }: { nav: StepNav }) {
       primary={{
         label: "Continue",
         onClick: next,
-        disabled: (needsKey && key === "") || saving,
+        disabled: (needsKey && key === "") || saving || works,
       }}
     >
       <ModePicker
@@ -68,11 +77,30 @@ export function ModeStep({ nav }: { nav: StepNav }) {
             setDraft({ mode: settings.mode, key: value });
           },
           error,
+          check: saving ? "checking" : works ? "works" : undefined,
           onSubmit: next,
         }}
       />
     </StepFrame>
   );
+}
+
+/** Once on, calls go after a moment: here, to see that the key works before the next step. */
+function useLater(on: boolean, go: () => void, ms: number) {
+  // The latest go, so new renders don't restart the wait.
+  const latest = useRef(go);
+  useEffect(() => {
+    latest.current = go;
+  });
+  useEffect(() => {
+    if (!on) return;
+    const timer = setTimeout(() => {
+      latest.current();
+    }, ms);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [on, ms]);
 }
 
 /** Starts the speech model's download once a mode that needs it is chosen. */

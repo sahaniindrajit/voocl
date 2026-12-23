@@ -130,7 +130,7 @@ Both lists read from left to right: what you say, then what Voocl writes. `Esc` 
 | Copy the last dictation | Not set |
 | Cancel | `Esc` |
 
-Change them in **Settings → Shortcuts**: click a shortcut and press the new keys. Extra mouse buttons work too, and push-to-talk and hands-free can have more than one shortcut. Used to holding Ctrl and the Windows key? Choose it under **Presets** in Settings, Shortcuts.
+Change them in **Settings → Shortcuts**: click a shortcut and press the new keys. Extra mouse buttons work too, and push-to-talk and hands-free can have more than one shortcut. Used to holding Ctrl and the Windows key? Choose it under **Use a preset** in Settings, Shortcuts.
 
 ### On Wayland
 

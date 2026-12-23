@@ -1,5 +1,5 @@
 import { useLocation, useParams } from "wouter";
-import { Page, Row, Section } from "@/components/page";
+import { Page, Section } from "@/components/page";
 import { About } from "@/components/settings/about";
 import { HistorySettings } from "@/components/settings/history-settings";
 import { MicrophoneSetting } from "@/components/settings/microphone-picker";
@@ -142,13 +142,8 @@ function Transcription() {
       </Section>
       {settings.mode !== Mode.ModeLocal && (
         <Disclosure label="Advanced" className="-mt-4">
-          <div className="rounded-lg border border-rule">
-            <Row>
-              <p className="mb-3 text-sm text-pencil">
-                The provider’s models. Leave a field empty to use the default
-              </p>
-              <ModelNames />
-            </Row>
+          <div className="rounded-lg border border-rule bg-paper">
+            <ModelNames />
           </div>
         </Disclosure>
       )}

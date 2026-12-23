@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { Keys } from "@/components/keys";
 import { buttonVariants } from "@/components/ui/button";
 import { fieldStyle } from "@/components/ui/input";
+import { useMissingKey } from "@/hooks/use-missing-key";
 import { useSettings } from "@/hooks/use-settings";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { count } from "@/lib/format";
@@ -18,6 +19,11 @@ const prompts = [
 export function HomeEmpty() {
   const { settings } = useSettings();
   const { pushToTalk } = useShortcuts();
+  // Without a key, nothing can be dictated, so the box waits too.
+  const paused = useMissingKey() !== undefined;
+  let placeholder = `Click here, then hold ${pushToTalk.split(" or ")[0] ?? ""} and speak`;
+  if (pushToTalk === "") placeholder = "Try it here once you have a shortcut";
+  else if (paused) placeholder = "Try it here once your key is added";
   const link = buttonVariants({ variant: "ghost", className: "-ml-2.5 gap-1.5" });
   return (
     <>
@@ -28,6 +34,11 @@ export function HomeEmpty() {
         <h2 className="text-lg font-semibold">
           {pushToTalk === "" ? (
             "Add a shortcut in Settings to start"
+          ) : paused ? (
+            <>
+              Add your key, then hold <Keys shortcut={pushToTalk} size="em" className="mx-0.5" /> to
+              dictate
+            </>
           ) : (
             <>
               Hold <Keys shortcut={pushToTalk} size="em" className="mx-0.5" /> in any app and start
@@ -42,12 +53,9 @@ export function HomeEmpty() {
         <textarea
           rows={3}
           aria-label="Try it here"
-          placeholder={
-            pushToTalk === ""
-              ? "Try it here once you have a shortcut"
-              : `Click here, then hold ${pushToTalk.split(" or ")[0] ?? ""} and speak`
-          }
-          className={`${fieldStyle} mt-5 block resize-none py-2.5`}
+          disabled={paused || pushToTalk === ""}
+          placeholder={placeholder}
+          className={`${fieldStyle} mt-5 block resize-none py-2.5 disabled:cursor-not-allowed disabled:border-line disabled:bg-wash disabled:opacity-100`}
         />
         <h3 className="mt-5 text-sm font-medium text-pencil">Try saying</h3>
         <ul className="mt-1.5 space-y-1 text-md text-pencil">

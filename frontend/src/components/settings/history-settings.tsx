@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { toast } from "sonner";
 import { Confirm } from "@/components/confirm";
 import { Button } from "@/components/ui/button";
@@ -32,18 +33,45 @@ export function HistorySettings() {
           ))}
         </SelectContent>
       </Select>
+      <ClearHistory />
+    </div>
+  );
+}
+
+/**
+ * Deletes every dictation, after a dialog that says how many. The count is
+ * read as the dialog opens, so it's never out of date.
+ */
+function ClearHistory() {
+  const [open, setOpen] = useState(false);
+  const [total, setTotal] = useState<number>();
+  const show = () => {
+    setTotal(undefined);
+    historyActions.count().then(setTotal, reportError);
+    setOpen(true);
+  };
+  let title = "Delete all dictations?";
+  if (total === 1) title = "Delete your one dictation?";
+  else if (total !== undefined) title = `Delete all ${total.toLocaleString()} dictations?`;
+  return (
+    <>
+      <Button
+        variant="outline"
+        className="text-live enabled:hover:border-[color-mix(in_oklab,var(--live)_45%,var(--paper))] enabled:hover:bg-live/8"
+        onClick={show}
+      >
+        Clear history
+      </Button>
       <Confirm
-        title="Clear the history?"
-        description="This deletes the text of all dictations. Usage totals stay."
+        open={open}
+        onOpenChange={setOpen}
+        title={title}
+        description="This deletes their text from this computer. Usage totals stay."
         action="Clear history"
         onConfirm={() => {
           historyActions.clear().then(() => toast("History cleared."), reportError);
         }}
-      >
-        <Button variant="ghost" className="h-9 enabled:hover:bg-live/8 enabled:hover:text-live">
-          Clear history
-        </Button>
-      </Confirm>
-    </div>
+      />
+    </>
   );
 }

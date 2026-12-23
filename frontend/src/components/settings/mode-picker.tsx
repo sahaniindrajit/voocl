@@ -1,4 +1,4 @@
-import { Cloud, Laptop, MessageSquareText } from "lucide-react";
+import { Cloud, Laptop, ShieldCheck } from "lucide-react";
 import { Pill, RadioCard } from "@/components/radio-card";
 import { type KeyDraft, ModeNeeds } from "@/components/settings/mode-needs";
 import { RadioGroup } from "@/components/ui/radio-group";
@@ -18,7 +18,8 @@ const modes = [
   },
   {
     mode: Mode.ModeClaude,
-    icon: MessageSquareText,
+    // Speech stays here, protected; only the text goes out to be cleaned up.
+    icon: ShieldCheck,
     does: "Speech stays on this computer; only text goes to Claude",
     detail: "Usually under $1 a month, billed by Anthropic",
     download: true,
