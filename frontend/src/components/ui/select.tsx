@@ -10,8 +10,13 @@ function Select(props: React.ComponentProps<typeof SelectPrimitive.Root>) {
 function SelectTrigger({
   className,
   placeholder,
+  icon,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.Trigger> & { placeholder?: string }) {
+}: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
+  placeholder?: string;
+  /** Before the value, such as a + on a button that adds. */
+  icon?: React.ReactNode;
+}) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
@@ -21,6 +26,7 @@ function SelectTrigger({
       )}
       {...props}
     >
+      {icon}
       <SelectPrimitive.Value placeholder={placeholder} />
       <SelectPrimitive.Icon asChild>
         <svg viewBox="0 0 12 12" className="size-3 shrink-0 fill-none stroke-pencil stroke-[1.5]">

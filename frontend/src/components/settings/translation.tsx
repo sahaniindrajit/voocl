@@ -11,15 +11,15 @@ export function Translation() {
   const { settings, update } = useSettings();
   const languages = useLanguages();
   const raw = settings.style === Style.StyleRaw;
+  const target = languages.find(({ code }) => code === settings.translateTo)?.name;
+  let hint = "Writes in the language you speak.";
+  if (settings.translateTo !== "") {
+    hint = raw
+      ? "Raw is never translated. Choose Clean or Formal."
+      : `Translates your speech into ${target ?? "another language"}.`;
+  }
   return (
-    <Setting
-      name="Write in"
-      hint={
-        raw && settings.translateTo !== ""
-          ? "Raw is never translated. Choose Clean or Formal."
-          : "You speak English, and Voocl translates."
-      }
-    >
+    <Setting name="Write in" hint={hint}>
       <Select
         value={settings.translateTo === "" ? off : settings.translateTo}
         onValueChange={(code) => {
@@ -28,7 +28,7 @@ export function Translation() {
       >
         <SelectTrigger aria-label="Write in" className="w-48" />
         <SelectContent>
-          <SelectItem value={off}>English, as spoken</SelectItem>
+          <SelectItem value={off}>Same as spoken</SelectItem>
           {languages.map(({ code, name }) => (
             <SelectItem key={code} value={code}>
               {name}

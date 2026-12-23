@@ -1,41 +1,97 @@
-import { Mark } from "@/components/mark";
+import { useState } from "react";
+import { Wordmark } from "@/components/mark";
+import { Section } from "@/components/page";
+import { Setting } from "@/components/settings/setting";
 import { Button } from "@/components/ui/button";
+import { useUpdate } from "@/hooks/use-update";
 import { useVersion } from "@/hooks/use-version";
 import { openLink } from "@/lib/open-link";
+import { reportError } from "@/lib/report-error";
 
-const links = [
-  ["Source code", "https://github.com/sahaniindrajit/voocl"],
-  ["Report a problem", "https://github.com/sahaniindrajit/voocl/issues"],
-] as const;
+const repository = "https://github.com/sahaniindrajit/voocl";
 
-/** The version, links and credits. */
+/** The version, privacy, links and credits. */
 export function About() {
-  const version = useVersion();
   return (
-    <div className="px-5 py-5">
-      <div className="flex items-center gap-3">
-        <Mark className="size-6 text-leaf" />
-        <p className="font-semibold">
-          {version === undefined || version === "dev" ? "Voocl" : `Voocl ${version}`}
-        </p>
-        <div className="ml-auto flex gap-4">
-          {links.map(([name, url]) => (
+    <>
+      <div className="mb-6">
+        <Wordmark />
+      </div>
+      <Section label="About Voocl">
+        <Setting name="Version" hint={<VersionHint />}>
+          <UpdateButton />
+        </Setting>
+        <Setting
+          name="Privacy"
+          hint="Audio and text go only to the provider you choose. History stays here."
+        >
+          <Button
+            variant="outline"
+            onClick={() => {
+              openLink(`${repository}/blob/main/docs/GUIDE.md#privacy`);
+            }}
+          >
+            Read more
+          </Button>
+        </Setting>
+        <Setting name="Source" hint="Free software under the GPL-3.0.">
+          <div className="flex gap-2">
             <Button
-              key={name}
-              variant="link"
+              variant="outline"
               onClick={() => {
-                openLink(url);
+                openLink(repository);
               }}
             >
-              {name}
+              Source code
             </Button>
-          ))}
-        </div>
-      </div>
-      <p className="mt-3 max-w-[60ch] text-sm text-pencil">
-        Free software under the GPL-3.0. Local speech recognition uses Parakeet TDT 0.6B v2 by
-        NVIDIA, licensed under CC BY 4.0, and runs on sherpa-onnx.
+            <Button
+              variant="outline"
+              onClick={() => {
+                openLink(`${repository}/issues`);
+              }}
+            >
+              Report a problem
+            </Button>
+          </div>
+        </Setting>
+      </Section>
+      <p className="max-w-[60ch] text-xs text-pencil">
+        Local speech recognition uses Parakeet TDT 0.6B v2 by NVIDIA, licensed under CC BY 4.0, and
+        runs on sherpa-onnx.
       </p>
-    </div>
+    </>
+  );
+}
+
+function VersionHint() {
+  const version = useVersion();
+  const update = useUpdate();
+  const name = version === undefined || version === "dev" ? "A local build" : `Voocl ${version}`;
+  if (update.version === "") return <span className="tabular-nums">{name}</span>;
+  return (
+    <span className="tabular-nums">
+      {name}. Voocl {update.version} is ready to install.
+    </span>
+  );
+}
+
+/** Installs a downloaded new version. Nothing while there's none. */
+function UpdateButton() {
+  const { version, restart } = useUpdate();
+  const [restarting, setRestarting] = useState(false);
+  if (version === "") return null;
+  return (
+    <Button
+      disabled={restarting}
+      onClick={() => {
+        setRestarting(true);
+        restart().catch((error: unknown) => {
+          setRestarting(false);
+          reportError(error);
+        });
+      }}
+    >
+      Restart to update
+    </Button>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { LevelMeter } from "@/components/level-meter";
+import { Row } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { useMicrophoneLevel, useMicrophones } from "@/hooks/use-microphones";
@@ -17,6 +18,10 @@ export function MicrophoneSelect({ className }: { className?: string }) {
     microphones !== undefined &&
     !microphones.some((m) => m.id === settings.microphoneId);
   const current = microphones?.find((m) => m.default)?.name;
+  const chosen =
+    settings.microphoneId === ""
+      ? current
+      : microphones?.find((m) => m.id === settings.microphoneId)?.name;
 
   return (
     <Select
@@ -25,7 +30,7 @@ export function MicrophoneSelect({ className }: { className?: string }) {
         update({ microphoneId: id === systemDefault ? "" : id }).catch(reportError);
       }}
     >
-      <SelectTrigger aria-label="Microphone" className={className} />
+      <SelectTrigger aria-label="Microphone" title={chosen} className={className} />
       <SelectContent>
         <SelectItem value={systemDefault}>
           System default
@@ -44,8 +49,11 @@ export function MicrophoneSelect({ className }: { className?: string }) {
   );
 }
 
-/** Chooses a microphone, and tests whether it hears anything. */
-export function MicrophonePicker() {
+/**
+ * The microphone setting: its name on the left, and the picker with a test on
+ * the right. While testing, the level shows under the name.
+ */
+export function MicrophoneSetting() {
   const { settings } = useSettings();
   const { error: listError } = useMicrophones();
   const [testing, setTesting] = useState(false);
@@ -53,28 +61,35 @@ export function MicrophonePicker() {
   const error = listError ?? testError;
 
   return (
-    <div>
-      <div className="flex items-center gap-2">
-        <MicrophoneSelect className="max-w-[26rem]" />
-        <Button
-          variant="outline"
-          onClick={() => {
-            setTesting(!testing);
-          }}
-        >
-          {testing ? "Stop test" : "Test"}
-        </Button>
-        {testing && error === undefined && (
-          <span className="ml-2">
-            <LevelMeter level={level} />
-          </span>
-        )}
+    <Row>
+      <div className="flex min-h-9 items-center justify-between gap-6">
+        <div className="min-w-0">
+          <h3 className="font-medium">Microphone</h3>
+          {error !== undefined ? (
+            <p role="alert" className="text-sm text-live">
+              {error}
+            </p>
+          ) : testing ? (
+            <p className="flex h-5 items-center" aria-label="Sound level">
+              <LevelMeter level={level} />
+            </p>
+          ) : (
+            <p className="text-sm text-pencil">Used for every dictation</p>
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <MicrophoneSelect className="w-[280px]" />
+          <Button
+            variant="outline"
+            className="w-24"
+            onClick={() => {
+              setTesting(!testing);
+            }}
+          >
+            {testing ? "Stop" : "Test"}
+          </Button>
+        </div>
       </div>
-      {error !== undefined && (
-        <p role="alert" className="mt-1.5 text-sm text-live">
-          {error}
-        </p>
-      )}
-    </div>
+    </Row>
   );
 }

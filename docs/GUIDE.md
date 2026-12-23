@@ -71,7 +71,7 @@ The first start takes you through a few steps: a microphone test, the mode, a qu
 
 Voocl understands English in all three.
 
-An API key isn't the same as a ChatGPT or Claude subscription: you pay the provider for what you use. Claude and Local mode download a speech model once, about 670 MB.
+An API key isn't the same as a ChatGPT or Claude subscription: you pay the provider for what you use, typically under $1 a month. During the setup, **Continue** checks and saves the key you paste. Claude and Local mode download a speech model once, about 670 MB. The download starts as soon as you pick the mode and goes on in the background while you finish the setup.
 
 After setup the window closes and Voocl waits in the tray, next to the clock. Windows may hide the icon behind the **^** arrow; drag it out to always see it. Click it to open Voocl.
 
@@ -86,7 +86,7 @@ After setup the window closes and Voocl waits in the tray, next to the clock. Wi
 A small bar at the bottom of the screen shows that Voocl is listening. If you started with push-to-talk and want to keep going without holding the keys, press `Space`.
 
 - **Paste it again:** `Alt+Shift+Z` pastes your last dictation once more.
-- **Send a message right away:** switch on **Enter key** in Settings. If you end with "press enter", Voocl presses it after the text.
+- **Send a message right away:** switch on **Say “press enter”** in Settings. If you end with "press enter", Voocl presses it after the text.
 - **Music while you dictate:** switch on **Mute** in Settings.
 
 ## Edit text by voice
@@ -113,7 +113,7 @@ In Local mode, Clean and Formal both remove filler words like "um" and "uh", wor
 
 ## Dictionary and snippets
 
-**Dictionary:** add names and words Voocl gets wrong. If a word is always heard as something else, add that too, for example `Supabase`, sounds like "super base".
+**Dictionary:** add names and words Voocl gets wrong. If a word is always heard as something else, add that too, for example `Supabase`, misheard as "super base".
 
 **Snippets:** say a short phrase and get a longer text, for example "my address". Snippets can have several lines and are inserted exactly as you wrote them.
 
@@ -149,7 +149,7 @@ macOS lets Voocl notice your shortcut and paste only with **Accessibility**. Dur
 
 ## Costs
 
-Voocl is free. In OpenAI and Claude mode you pay the provider directly, usually a fraction of a cent per dictation. The **Usage** page shows an estimate for each period, and every entry in **History** shows its own. Local mode costs nothing.
+Voocl is free. In OpenAI and Claude mode you pay the provider directly, usually a fraction of a cent per dictation. The **Usage** page shows your words per day and an estimate for each period, and every entry in **History** shows its own. Local mode costs nothing.
 
 ## Privacy
 

@@ -98,3 +98,51 @@ func TestSummary(t *testing.T) {
 		t.Errorf("Summary() = %+v, want %+v", got, want)
 	}
 }
+
+func TestDays(t *testing.T) {
+	db, err := database.Open(t.Context(), filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	now := time.Date(2026, 3, 2, 23, 30, 0, 0, time.Local)
+	s := NewStore(db, clock.NewFake(now))
+	one := Totals{Dictations: 1, Words: 10, Audio: 6 * time.Second}
+	for _, daysAgo := range []int{0, 0, 2, 3, 40} {
+		if err := Add(t.Context(), db, now.AddDate(0, 0, -daysAgo), one); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tests := []struct {
+		name string
+		n    int
+		want []Day
+	}{
+		{"none", 0, nil},
+		{"today", 1, []Day{{"2026-03-02", 20, 2, 12 * time.Second}}},
+		{"three days across a month", 3, []Day{
+			{"2026-02-28", 10, 1, 6 * time.Second},
+			{"2026-03-01", 0, 0, 0},
+			{"2026-03-02", 20, 2, 12 * time.Second},
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := s.Days(t.Context(), tt.n)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(got) != len(tt.want) {
+				t.Fatalf("Days(%d) = %+v, want %+v", tt.n, got, tt.want)
+			}
+			for i := range got {
+				if got[i] != tt.want[i] {
+					t.Errorf("Days(%d)[%d] = %+v, want %+v", tt.n, i, got[i], tt.want[i])
+				}
+			}
+		})
+	}
+	if got, err := s.Days(t.Context(), 30); err != nil || len(got) != 30 || got[29].Words != 20 {
+		t.Errorf("Days(30) = %d days, %v", len(got), err)
+	}
+}

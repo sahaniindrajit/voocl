@@ -4,14 +4,12 @@ import { DesktopAccess } from "@/components/desktop-access";
 import { Keys } from "@/components/keys";
 import { ShortcutPresets } from "@/components/settings/shortcut-presets";
 import { Button } from "@/components/ui/button";
-import { useAccessibility } from "@/hooks/use-accessibility";
 import { useDesktopAccess } from "@/hooks/use-desktop-access";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 
-/** The step of the setup about shortcuts. */
-export function ShortcutsStep({ onContinue }: { onContinue: () => void }) {
-  const { desktop, canAsk } = useDesktopAccess();
-  const accessibility = useAccessibility();
+/** The setup's shortcut step where the desktop or macOS decides. Continue is in the step's bar. */
+export function ShortcutsStep({ onSkip }: { onSkip: () => void }) {
+  const { desktop } = useDesktopAccess();
   const { pushToTalk, handsFree } = useShortcuts();
   return (
     <>
@@ -27,31 +25,26 @@ export function ShortcutsStep({ onContinue }: { onContinue: () => void }) {
         <p className="mb-5 flex items-center gap-2 text-sm text-pencil">
           <Info className="size-4 shrink-0" aria-hidden="true" />
           <span>
-            For longer texts, press <Keys shortcut={handsFree} /> to start and again to stop.{" "}
+            For longer texts, press <Keys shortcut={handsFree} muted /> to start and again to stop.{" "}
             {desktop === null ? "Esc cancels." : "The ✕ on the floating bar cancels."}
           </span>
         </p>
       )}
       {desktop === null && (
         <div className="mb-3">
-          <ShortcutPresets label="Use a different shortcut" />
+          <ShortcutPresets label="Use a different shortcut" variant="text" />
         </div>
       )}
       <DesktopAccess>
-        <Button variant="ghost" onClick={onContinue}>
+        <Button variant="outline" onClick={onSkip}>
           Skip
         </Button>
       </DesktopAccess>
       <AccessibilityAccess>
-        <Button variant="ghost" onClick={onContinue}>
+        <Button variant="outline" onClick={onSkip}>
           Skip
         </Button>
       </AccessibilityAccess>
-      {!canAsk && !accessibility.missing && (
-        <p className="mt-8">
-          <Button onClick={onContinue}>Continue</Button>
-        </p>
-      )}
     </>
   );
 }

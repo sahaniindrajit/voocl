@@ -24,15 +24,17 @@ export function StatusHint() {
       )}
     </>
   );
-  const box = "flex h-11 items-center gap-2 rounded-lg pr-2 pl-3 text-sm";
+  // One surface for every state: only the dot and the words change, and amber
+  // tints it while something is missing.
+  const box = "flex h-11 items-center gap-2.5 rounded-lg pr-2 pl-3.5 text-sm";
   return (
     <div aria-live="polite">
       {status.fix === undefined ? (
-        <p className={`${box} bg-ink/[0.04]`}>{body}</p>
+        <p className={`${box} bg-ink/[0.045]`}>{body}</p>
       ) : (
         <Link
           href={status.fix}
-          className={`${box} bg-paper font-medium text-ink shadow-lift ring-1 ring-rule transition-shadow hover:ring-control`}
+          className={`${box} bg-warn/12 font-medium text-ink transition-colors hover:bg-warn/18`}
         >
           {body}
           <ChevronRight className="size-4 text-pencil" aria-hidden="true" />

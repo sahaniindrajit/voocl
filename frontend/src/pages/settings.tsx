@@ -4,7 +4,7 @@ import { useLocation, useParams } from "wouter";
 import { Page, Row, Section } from "@/components/page";
 import { About } from "@/components/settings/about";
 import { HistorySettings } from "@/components/settings/history-settings";
-import { MicrophonePicker } from "@/components/settings/microphone-picker";
+import { MicrophoneSetting } from "@/components/settings/microphone-picker";
 import { ModePicker } from "@/components/settings/mode-picker";
 import { ModelNames } from "@/components/settings/model-names";
 import { Setting } from "@/components/settings/setting";
@@ -57,9 +57,7 @@ export function SettingsPage() {
           <Transcription />
         </TabsContent>
         <TabsContent value="about">
-          <Section title="About Voocl">
-            <About />
-          </Section>
+          <About />
         </TabsContent>
       </Page>
     </Tabs>
@@ -75,12 +73,10 @@ function General() {
   return (
     <>
       <Section title="Dictation">
-        <Setting name="Microphone" stacked>
-          <MicrophonePicker />
-        </Setting>
+        <MicrophoneSetting />
         <SwitchSetting
-          name="Enter key"
-          does="Say “press enter” at the end to send"
+          name="Say “press enter”"
+          does="Ends your dictation with Enter, to send"
           on={settings.pressEnter}
           onChange={(pressEnter) => {
             set({ pressEnter });
@@ -149,7 +145,7 @@ function Transcription() {
       </Section>
       {settings.mode !== Mode.ModeLocal && (
         <Collapsible.Root className="group/advanced">
-          <Collapsible.Trigger className="-ml-1 flex h-8 items-center gap-1.5 rounded-md px-1 font-semibold text-ink">
+          <Collapsible.Trigger className="flex h-8 items-center gap-1.5 rounded-sm font-semibold text-ink">
             <ChevronRight
               className="size-4 text-pencil transition-transform group-data-[state=open]/advanced:rotate-90"
               aria-hidden="true"

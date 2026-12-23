@@ -14,9 +14,7 @@ export function MicrophoneCheck() {
 
   return (
     <div>
-      <div
-        className={`rounded-lg border bg-paper px-5 pt-5 pb-4 transition-colors duration-300 ${heard ? "border-ok/50" : "border-rule"}`}
-      >
+      <div className="rounded-lg border border-rule bg-paper px-5 pt-5 pb-4">
         <LevelWave recent={recent} />
         <p
           aria-live="polite"
@@ -43,14 +41,14 @@ export function MicrophoneCheck() {
         <MicrophoneSelect />
       </label>
       <Collapsible.Root className="group/help mt-4">
-        <Collapsible.Trigger className="-ml-1 flex h-7 items-center gap-1 rounded-sm px-1 text-sm font-medium text-pencil hover:text-ink">
+        <Collapsible.Trigger className="flex h-7 items-center gap-1 rounded-sm text-sm font-medium text-pencil hover:text-ink">
           <ChevronRight
             className="size-3.5 transition-transform group-data-[state=open]/help:rotate-90"
             aria-hidden="true"
           />
           Can’t hear anything?
         </Collapsible.Trigger>
-        <Collapsible.Content className="mt-1 max-w-[60ch] pl-5 text-sm text-pencil">
+        <Collapsible.Content className="mt-1 max-w-[60ch] pl-[1.125rem] text-sm text-pencil">
           Pick another microphone above, and check that it isn’t muted. On Windows, open Settings,
           Privacy &amp; security, Microphone, and allow desktop apps to use it.
         </Collapsible.Content>

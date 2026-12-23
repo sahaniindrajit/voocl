@@ -7,24 +7,34 @@ export function Mark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
       <g className="fill-current">
-        <rect x="1" y="8.5" width="3" height="7" rx="1.5" />
-        <rect x="6" y="6" width="3" height="12" rx="1.5" />
-        <rect x="11" y="4" width="3" height="16" rx="1.5" />
-        <rect x="17.5" y="1.5" width="3" height="21" rx="1.5" />
-        <rect x="15.5" y="1.5" width="7" height="3" rx="1.5" />
-        <rect x="15.5" y="19.5" width="7" height="3" rx="1.5" />
+        <rect x="0.8" y="8.3" width="3.4" height="7.4" rx="1.7" />
+        <rect x="5.8" y="5.8" width="3.4" height="12.4" rx="1.7" />
+        <rect x="10.8" y="3.8" width="3.4" height="16.4" rx="1.7" />
+        <rect x="17.3" y="1.3" width="3.4" height="21.4" rx="1.7" />
+        <rect x="15.3" y="1.3" width="7.4" height="3.4" rx="1.7" />
+        <rect x="15.3" y="19.3" width="7.4" height="3.4" rx="1.7" />
       </g>
     </svg>
   );
 }
 
-/** The app icon: the mark on a blue tile, lit from above. */
+/** The app icon: the mark on a blue tile, lit softly from above. */
 export function Logo({ className }: { className?: string }) {
   return (
     <span
-      className={`grid shrink-0 place-items-center rounded-[23%] bg-linear-to-b from-[#5B7CFF] to-[#3149D8] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_1px_2px_rgb(20_30_90/0.25)] ${className ?? ""}`}
+      className={`grid shrink-0 place-items-center rounded-[23%] bg-linear-to-b from-[#406CED] to-[#335CDB] text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12),inset_0_1px_0_rgb(255_255_255/0.22),0_1px_2px_rgb(20_30_90/0.22)] ${className ?? ""}`}
     >
       <Mark className="size-[58%]" />
+    </span>
+  );
+}
+
+/** The logo and the name, as they appear in the sidebar, About and the welcome. */
+export function Wordmark({ className }: { className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-2.5 ${className ?? ""}`}>
+      <Logo className="size-7" />
+      <span className="text-lg font-semibold tracking-[-0.015em]">Voocl</span>
     </span>
   );
 }

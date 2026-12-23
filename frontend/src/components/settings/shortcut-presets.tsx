@@ -23,20 +23,26 @@ type ShortcutPresetsProps = {
   label?: string;
   /** More items, above the presets. */
   children?: ReactNode;
+  /** text: a quiet button whose label sits on the column's edge. */
+  variant?: "ghost" | "text";
 };
 
 /** A menu that replaces all shortcuts at once. */
-export function ShortcutPresets({ label = "Presets", children }: ShortcutPresetsProps) {
+export function ShortcutPresets({
+  label = "Presets",
+  children,
+  variant = "ghost",
+}: ShortcutPresetsProps) {
   const { applyShortcutPreset } = useSettings();
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost">
+        <Button variant={variant} className={variant === "text" ? "gap-1" : "-mr-2.5"}>
           {label}
           <ChevronDown />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="min-w-64">
+      <DropdownMenuContent className="min-w-64" align={variant === "text" ? "start" : "end"}>
         {children}
         <DropdownMenuLabel>Set all shortcuts</DropdownMenuLabel>
         {presets.map(({ preset, name, pushToTalk }) => (

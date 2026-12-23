@@ -16,6 +16,14 @@ export function LevelMeter({ level }: { level: number }) {
   );
 }
 
+/**
+ * How tall a bar of the wave is, in percent. Speech is mostly quiet, so the
+ * square root spreads it out; the cap keeps loud parts from all looking alike.
+ */
+function barHeight(level: number): number {
+  return Math.round(Math.min(0.8, Math.sqrt(Math.max(0, level)) * 0.85) * 100);
+}
+
 /** The last moments of sound as a wave, newest on the right. */
 export function LevelWave({ recent }: { recent: number[] }) {
   const padded = [...Array<number>(Math.max(kept - recent.length, 0)).fill(0), ...recent];
@@ -25,7 +33,7 @@ export function LevelWave({ recent }: { recent: number[] }) {
         <span
           // The bars stay in place; only their heights change.
           key={i}
-          style={{ height: `${String(Math.max(8, Math.min(1, level * 1.4) * 100))}%` }}
+          style={{ height: `max(4px, ${String(barHeight(level))}%)` }}
           className={`flex-1 rounded-full transition-[height] duration-75 ${level >= 0.04 ? "bg-leaf" : "bg-control/50"}`}
         />
       ))}

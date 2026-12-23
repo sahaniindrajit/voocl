@@ -77,7 +77,7 @@ export function ModelDownload() {
       </div>
       {downloading && (
         <p className="mt-1 text-sm text-pencil">
-          You can go on and close this window. It keeps downloading.
+          Downloads in the background. You can go on, or close this window.
         </p>
       )}
       {error !== undefined && (
