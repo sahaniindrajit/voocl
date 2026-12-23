@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Keys } from "@/components/keys";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
@@ -56,6 +57,7 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
         <div className="flex flex-wrap justify-end gap-1.5">
           {pills.map((shortcut, index) => {
             const busy = capturing && index === changing;
+            const unset = shortcut === "" && !busy;
             return (
               <button
                 key={shortcut}
@@ -69,10 +71,12 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
                   if (busy) cancel();
                   else change(index).catch(show);
                 }}
-                className={`flex h-9 w-40 items-center justify-center rounded-md border px-2.5 transition-[border-color,background-color,box-shadow] ${
+                className={`flex h-9 w-40 items-center justify-center rounded-md px-2.5 transition-[border-color,background-color,box-shadow] ${
                   busy
-                    ? "border-leaf bg-leaf/[0.06] text-sm font-medium text-link ring-3 ring-leaf/20"
-                    : "border-control bg-paper hover:border-pencil hover:bg-wash"
+                    ? "border border-leaf bg-leaf/[0.06] text-sm font-medium text-link ring-3 ring-leaf/20"
+                    : unset
+                      ? "border border-dashed border-field text-sm font-medium text-link hover:border-leaf hover:bg-leaf/[0.04]"
+                      : "bg-wash hover:bg-[color-mix(in_oklab,var(--wash),var(--ink)_5%)]"
                 }`}
               >
                 {busy ? (
@@ -80,8 +84,11 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
                     <span className="size-1.5 animate-pulse rounded-full bg-leaf" />
                     Press keys…
                   </span>
-                ) : shortcut === "" ? (
-                  <span className="text-sm text-pencil">Not set</span>
+                ) : unset ? (
+                  <span className="flex items-center gap-1">
+                    <Plus className="size-3.5" aria-hidden="true" />
+                    Set shortcut
+                  </span>
                 ) : (
                   <Keys shortcut={keys(shortcut)} />
                 )}

@@ -1,26 +1,40 @@
 import type { ReactNode } from "react";
 import type { Totals } from "@/hooks/use-usage";
-import { shortDuration } from "@/lib/format";
+import { count, shortDuration } from "@/lib/format";
 
-/** This week's words, speed and the typing time saved, as three equal figures. */
+/** The typing speed Voocl compares with, in words a minute. */
+const typing = 40;
+
+/** This week's words, speed and the typing time saved, as a quiet strip. */
 export function HomeStats({ week }: { week: Totals }) {
+  const faster = week.wordsPerMinute / typing;
   return (
-    <dl className="mb-10 grid grid-cols-3 rounded-lg bg-wash py-5">
-      <Figure name="words this week">{week.words.toLocaleString()}</Figure>
-      <Figure name="words per minute">{week.wordsPerMinute.toString()}</Figure>
-      <Figure name="saved this week">
+    <dl className="mb-9 grid grid-cols-3 gap-6 border-y border-rule py-4">
+      <Figure name="words this week" context={count(week.dictations, "dictation")}>
+        {week.words.toLocaleString()}
+      </Figure>
+      <Figure
+        name="words per minute"
+        context={faster >= 1.1 ? `${faster.toFixed(1)}× your typing speed` : undefined}
+      >
+        {week.wordsPerMinute.toString()}
+      </Figure>
+      <Figure name="saved this week" context={`compared with typing at ${String(typing)} wpm`}>
         {week.savedSeconds < 1 ? "–" : shortDuration(week.savedSeconds)}
       </Figure>
     </dl>
   );
 }
 
-/** A figure: the number, then what it counts. Used on Home and Usage. */
-export function Figure({ name, children }: { name: string; children: ReactNode }) {
+type FigureProps = { name: string; context?: string; children: ReactNode };
+
+/** A figure: the number, what it counts, and a line that puts it in context. */
+function Figure({ name, context, children }: FigureProps) {
   return (
-    <div className="flex flex-col-reverse border-rule px-6 not-first:border-l">
-      <dt className="text-sm text-pencil">{name}</dt>
-      <dd className="text-xl font-semibold tracking-[-0.02em] tabular-nums">{children}</dd>
+    <div className="flex flex-col">
+      <dt className="order-2 mt-1.5 text-sm text-pencil">{name}</dt>
+      <dd className="order-1 text-lg font-semibold tracking-[-0.015em] tabular-nums">{children}</dd>
+      {context !== undefined && <dd className="order-3 text-xs text-pencil">{context}</dd>}
     </div>
   );
 }

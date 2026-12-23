@@ -1,5 +1,7 @@
+import { BookA, Scissors } from "lucide-react";
 import { Link } from "wouter";
 import { Keys } from "@/components/keys";
+import { buttonVariants } from "@/components/ui/button";
 import { fieldStyle } from "@/components/ui/input";
 import { useSettings } from "@/hooks/use-settings";
 import { useShortcuts } from "@/hooks/use-shortcuts";
@@ -9,15 +11,16 @@ import { count } from "@/lib/format";
 export function HomeEmpty() {
   const { settings } = useSettings();
   const { pushToTalk } = useShortcuts();
+  const link = buttonVariants({ variant: "ghost", className: "-ml-2.5 gap-1.5" });
   return (
-    <section aria-label="Start dictating" className="rounded-lg bg-wash px-7 pt-7 pb-6">
+    <section aria-label="Start dictating" className="rounded-lg border border-rule px-7 pt-6 pb-5">
       <h2 className="text-lg font-semibold">
         {pushToTalk === "" ? (
           "Add a shortcut in Settings to start"
         ) : (
           <>
-            Hold <Keys shortcut={pushToTalk} size="md" className="mx-0.5" /> in any app and start
-            talking
+            Hold <Keys shortcut={pushToTalk} size="md" className="mx-0.5 -translate-y-px" /> in any
+            app and start talking
           </>
         )}
       </h2>
@@ -28,14 +31,20 @@ export function HomeEmpty() {
       <textarea
         rows={3}
         aria-label="Try it here"
-        placeholder="Try it here: click into this box, hold the keys and speak"
-        className={`${fieldStyle} mt-5 block resize-none py-2.5`}
+        placeholder={
+          pushToTalk === ""
+            ? "Try it here once you have a shortcut"
+            : `Click here, then hold ${pushToTalk.split(" or ")[0] ?? ""} and speak`
+        }
+        className={`${fieldStyle} mt-5 block resize-none border-line bg-wash py-2.5 hover:border-control`}
       />
-      <p className="mt-4 flex gap-5 text-sm">
-        <Link href="/dictionary" className="font-medium text-pencil hover:text-ink hover:underline">
+      <p className="mt-3 flex gap-4">
+        <Link href="/dictionary" className={link}>
+          <BookA aria-hidden="true" />
           Add names to the dictionary
         </Link>
-        <Link href="/snippets" className="font-medium text-pencil hover:text-ink hover:underline">
+        <Link href="/snippets" className={`${link} ml-0`}>
+          <Scissors aria-hidden="true" />
           Add a snippet
         </Link>
       </p>

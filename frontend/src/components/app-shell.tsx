@@ -39,7 +39,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mt-auto space-y-2">
           <UpdateNotice />
           <StatusHint />
-          <NavLink path="/settings" label="Settings" icon={Settings} />
+          <div className="mt-3 border-t border-ink/[0.07] pt-3">
+            <NavLink path="/settings" label="Settings" icon={Settings} />
+          </div>
         </div>
       </nav>
       <main className="my-2 mr-2 min-w-0 flex-1 overflow-hidden rounded-xl border border-line bg-paper shadow-lift dark:border-rule">
@@ -57,13 +59,11 @@ function NavLink({ path, label, icon: Icon }: { path: string; label: string; ico
     <Link
       href={path}
       aria-current={active ? "page" : undefined}
-      className={`flex h-9 items-center gap-3 rounded-md px-2.5 transition-colors ${
-        active
-          ? "bg-ink/[0.07] font-semibold text-ink"
-          : "font-medium text-pencil hover:bg-ink/[0.04] hover:text-ink"
+      className={`flex h-9 items-center gap-3 rounded-md px-2.5 font-medium transition-colors ${
+        active ? "bg-nav-active text-ink" : "text-pencil hover:bg-ink/[0.045] hover:text-ink"
       }`}
     >
-      <Icon className="size-[1.125rem]" strokeWidth={active ? 2 : 1.75} aria-hidden="true" />
+      <Icon className="size-4" strokeWidth={1.75} aria-hidden="true" />
       {label}
     </Link>
   );

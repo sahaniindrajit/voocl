@@ -32,9 +32,8 @@ export function MicrophoneSelect({ className }: { className?: string }) {
     >
       <SelectTrigger aria-label="Microphone" title={chosen} className={className} />
       <SelectContent>
-        <SelectItem value={systemDefault}>
+        <SelectItem value={systemDefault} hint={current === undefined ? undefined : `, ${current}`}>
           System default
-          {current !== undefined && <span className="font-normal text-pencil"> · {current}</span>}
         </SelectItem>
         {missing && (
           <SelectItem value={settings.microphoneId}>Not connected, using default</SelectItem>
@@ -78,7 +77,7 @@ export function MicrophoneSetting() {
           )}
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <MicrophoneSelect className="w-[280px]" />
+          <MicrophoneSelect className="w-80" />
           <Button
             variant="outline"
             className="w-24"

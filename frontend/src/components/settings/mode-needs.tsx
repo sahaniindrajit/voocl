@@ -15,7 +15,7 @@ export type KeyDraft = {
 /** What a mode needs to work: a key, the local model, or both. */
 export function ModeNeeds({ mode, keyDraft }: { mode: Mode; keyDraft?: KeyDraft }) {
   return (
-    <div className="space-y-3">
+    <div className="space-y-5">
       {mode === Mode.ModeOpenAI && (
         <KeyField key={Account.OpenAI} account={Account.OpenAI} draft={keyDraft} />
       )}

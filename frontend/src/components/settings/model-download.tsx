@@ -1,9 +1,10 @@
-import { Check } from "lucide-react";
+import { Check, Pause } from "lucide-react";
 import { useState } from "react";
 import { Confirm } from "@/components/confirm";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { MoreMenu } from "@/components/ui/menu-button";
+import { Tooltip } from "@/components/ui/tooltip";
 import { ModelState, useModel } from "@/hooks/use-model";
 import { megabytes } from "@/lib/format";
 import { reportError } from "@/lib/report-error";
@@ -51,11 +52,11 @@ export function ModelDownload() {
   const started = downloading || status.done > 0;
   return (
     <div>
-      <div className="flex min-h-9 items-center gap-4">
+      <div className="flex min-h-9 items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="flex items-baseline justify-between gap-3">
             <span>Speech model</span>
-            <span className="text-sm text-pencil tabular-nums">
+            <span className="text-xs text-pencil tabular-nums">
               {started ? `${done} of ${total} MB` : `${total} MB, once`}
             </span>
           </p>
@@ -64,19 +65,24 @@ export function ModelDownload() {
               aria-label="Model download"
               value={status.done}
               max={status.total}
-              className="mt-1.5 block h-1.5 w-full appearance-none overflow-hidden rounded-full [&::-webkit-progress-bar]:bg-rule [&::-webkit-progress-value]:bg-leaf [&::-webkit-progress-value]:transition-[width]"
+              className="mt-1.5 block h-1 w-full appearance-none overflow-hidden rounded-full [&::-webkit-progress-bar]:bg-rule [&::-webkit-progress-value]:bg-ink/80 [&::-webkit-progress-value]:transition-[width]"
             />
           )}
         </div>
-        <Button
-          variant={downloading ? "outline" : started ? "outline" : "default"}
-          onClick={downloading ? pause : download}
-        >
-          {downloading ? "Pause" : started ? "Continue" : "Download"}
-        </Button>
+        {downloading ? (
+          <Tooltip label="Pause">
+            <Button variant="icon" aria-label="Pause the download" onClick={pause}>
+              <Pause />
+            </Button>
+          </Tooltip>
+        ) : (
+          <Button variant={started ? "outline" : "default"} onClick={download}>
+            {started ? "Continue" : "Download"}
+          </Button>
+        )}
       </div>
       {downloading && (
-        <p className="mt-1 text-sm text-pencil">
+        <p className="mt-1.5 text-sm text-pencil">
           Downloads in the background. You can go on, or close this window.
         </p>
       )}

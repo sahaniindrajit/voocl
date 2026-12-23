@@ -75,7 +75,7 @@ function General() {
       <Section title="Dictation">
         <MicrophoneSetting />
         <SwitchSetting
-          name="Say “press enter”"
+          name="Voice command “press enter”"
           does="Ends your dictation with Enter, to send"
           on={settings.pressEnter}
           onChange={(pressEnter) => {
@@ -91,8 +91,8 @@ function General() {
           }}
         />
         <SwitchSetting
-          name="Mute"
-          does="Silence music and videos while you speak"
+          name="Mute other sounds while dictating"
+          does="Silences your speakers until you stop"
           on={settings.muteMedia}
           onChange={(muteMedia) => {
             set({ muteMedia });
@@ -119,7 +119,7 @@ function General() {
         {countsInstalls && (
           <SwitchSetting
             name="Install count"
-            does="Send a random ID, version and OS once a day. Nothing else."
+            does="Once a day: a random ID, the version and the OS, nothing else"
             on={settings.telemetry}
             onChange={(telemetry) => {
               set({ telemetry });
@@ -128,7 +128,7 @@ function General() {
         )}
       </Section>
       <Section title="History">
-        <Setting name="Keep dictations for" hint="Only the text, on this computer.">
+        <Setting name="Keep dictations for" hint="Only the text, on this computer">
           <HistorySettings />
         </Setting>
       </Section>
@@ -140,12 +140,12 @@ function Transcription() {
   const { settings } = useSettings();
   return (
     <>
-      <Section title="Mode" hint="Who turns your speech into text. Change it any time." bare>
+      <Section title="Mode" hint="Who turns your speech into text. Change it any time" bare>
         <ModePicker />
       </Section>
       {settings.mode !== Mode.ModeLocal && (
         <Collapsible.Root className="group/advanced">
-          <Collapsible.Trigger className="flex h-8 items-center gap-1.5 rounded-sm font-semibold text-ink">
+          <Collapsible.Trigger className="-ml-5.5 flex h-8 items-center gap-1.5 rounded-sm text-heading font-semibold tracking-[-0.01em] text-ink">
             <ChevronRight
               className="size-4 text-pencil transition-transform group-data-[state=open]/advanced:rotate-90"
               aria-hidden="true"
@@ -156,7 +156,7 @@ function Transcription() {
             <div className="rounded-lg border border-rule">
               <Row>
                 <p className="mb-3 text-sm text-pencil">
-                  The provider’s models. Leave a field empty to use the default.
+                  The provider’s models. Leave a field empty to use the default
                 </p>
                 <ModelNames />
               </Row>

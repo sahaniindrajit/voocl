@@ -10,7 +10,7 @@ export type Bar = {
   label: string;
   /** Long, for the tooltip and screen readers, such as "Tuesday, December 17". */
   name: string;
-  /** Today, while the chart is about today. */
+  /** Today, which is in full blue in every period. */
   highlight: boolean;
 };
 
@@ -36,14 +36,17 @@ export function chartBars(days: UsageDay[], period: Period): Bar[] {
           ? date.toLocaleDateString(undefined, { weekday: "short" })
           : date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
     }
+    const long = date.toLocaleDateString(undefined, {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+    });
     return {
       date: day.date,
       words: day.words,
       label,
-      name: last
-        ? "Today"
-        : date.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }),
-      highlight: period === "today" && last,
+      name: last ? `Today, ${long}` : long,
+      highlight: last,
     };
   });
 }

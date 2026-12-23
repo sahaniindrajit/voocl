@@ -1,6 +1,7 @@
-import { chosenCard } from "@/components/page";
+import { Cloud, Laptop, MessageSquareText } from "lucide-react";
+import { Pill, RadioCard } from "@/components/radio-card";
 import { type KeyDraft, ModeNeeds } from "@/components/settings/mode-needs";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { RadioGroup } from "@/components/ui/radio-group";
 import { Mode, useSettings } from "@/hooks/use-settings";
 import { modeNames } from "@/lib/names";
 import { reportError } from "@/lib/report-error";
@@ -8,18 +9,21 @@ import { reportError } from "@/lib/report-error";
 const modes = [
   {
     mode: Mode.ModeOpenAI,
-    does: "The fastest, with the best cleanup. Your speech goes to OpenAI.",
-    cost: "Typical use costs under $1 a month, billed by OpenAI.",
+    icon: Cloud,
+    does: "Fastest, best cleanup",
+    detail: "Typical use costs under $1 a month, billed by OpenAI",
   },
   {
     mode: Mode.ModeClaude,
-    does: "Speech is written down on this computer. Only the text goes to Claude.",
-    cost: "Typical use costs under $1 a month, billed by Anthropic.",
+    icon: MessageSquareText,
+    does: "Speech stays on this computer; only text goes to Claude",
+    detail: "Typical use costs under $1 a month, billed by Anthropic",
   },
   {
     mode: Mode.ModeLocal,
-    does: "Free and offline: nothing leaves this computer. English only.",
-    cost: undefined,
+    icon: Laptop,
+    does: "Fully offline, free",
+    detail: "English only",
   },
 ] as const;
 
@@ -41,36 +45,20 @@ export function ModePicker({ keyDraft }: ModePickerProps) {
         if (picked) update({ mode: picked.mode }).catch(reportError);
       }}
     >
-      {modes.map(({ mode, does, cost }) => {
-        const chosen = settings.mode === mode;
-        return (
-          <div
-            key={mode}
-            className={`rounded-lg border transition-[border-color,background-color,box-shadow] ${
-              chosen ? chosenCard : "border-rule bg-paper hover:border-control"
-            }`}
-          >
-            <label className="flex gap-3.5 px-4 py-3.5">
-              <RadioGroupItem value={mode} className="mt-[3px]" />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-baseline gap-2.5">
-                  <span className="font-semibold">{modeNames[mode]}</span>
-                  {mode === Mode.ModeOpenAI && (
-                    <span className="text-sm font-medium text-link">Recommended</span>
-                  )}
-                </span>
-                <span className="mt-0.5 block text-sm text-pencil">{does}</span>
-                {cost !== undefined && <span className="block text-sm text-pencil">{cost}</span>}
-              </span>
-            </label>
-            {chosen && (
-              <div className="border-t border-leaf/20 px-4 pt-3.5 pb-3 pl-12">
-                <ModeNeeds mode={mode} keyDraft={keyDraft} />
-              </div>
-            )}
-          </div>
-        );
-      })}
+      {modes.map(({ mode, icon, does, detail }) => (
+        <RadioCard
+          key={mode}
+          value={mode}
+          chosen={settings.mode === mode}
+          icon={icon}
+          title={modeNames[mode]}
+          badge={mode === Mode.ModeOpenAI && <Pill>Recommended</Pill>}
+          does={does}
+          detail={<span className="-mt-1.5 block text-sm text-pencil">{detail}</span>}
+        >
+          <ModeNeeds mode={mode} keyDraft={keyDraft} />
+        </RadioCard>
+      ))}
     </RadioGroup>
   );
 }

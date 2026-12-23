@@ -45,14 +45,13 @@ export function KeyField({ account, draft }: KeyFieldProps) {
   }
   return (
     <div className="flex min-h-9 items-center gap-2">
-      <p className="mr-auto flex items-center gap-2">
-        <Check className="size-4 text-ok" aria-hidden="true" />
-        <span>
-          {name} key saved <span className="text-pencil">in your system’s password store</span>
-        </span>
+      <p className="mr-auto flex min-w-0 items-center gap-2">
+        <Check className="size-4 shrink-0 text-ok" aria-hidden="true" />
+        <span className="font-medium">{name} key</span>
+        <span className="truncate text-sm text-pencil">Saved in your system’s password store</span>
       </p>
       <Button
-        variant="ghost"
+        variant="outline"
         onClick={() => {
           setReplacing(true);
         }}
@@ -91,30 +90,38 @@ type KeyInputProps = {
   describedBy: string;
 };
 
+/** The field, with its name above it and where to get a key above that. */
 function KeyInput({ account, value, onChange, error, describedBy }: KeyInputProps) {
   const { name } = accounts[account];
+  const id = useId();
   return (
-    <Input
-      type="password"
-      autoComplete="off"
-      spellCheck={false}
-      aria-label={`${name} key`}
-      aria-invalid={error !== undefined}
-      aria-describedby={describedBy}
-      placeholder={`Paste your ${name} key`}
-      value={value}
-      onChange={(e) => {
-        onChange(e.target.value);
-      }}
-    />
+    <>
+      <label htmlFor={id} className="mb-1 block text-sm font-medium">
+        {name} API key
+      </label>
+      <KeyHelp account={account} />
+      <Input
+        id={id}
+        type="password"
+        autoComplete="off"
+        spellCheck={false}
+        aria-invalid={error !== undefined}
+        aria-describedby={describedBy}
+        placeholder={account === Account.Anthropic ? "sk-ant-…" : "sk-…"}
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value);
+        }}
+      />
+    </>
   );
 }
 
-function KeyMessage({ account, error, id }: { account: KeyAccount; error?: string; id: string }) {
+function KeyMessage({ error, id }: { error?: string; id: string }) {
   return (
     <div id={id} className="mt-1.5">
       {error === undefined ? (
-        <KeyHelp account={account} />
+        <p className="text-sm text-pencil">Kept in your system’s password store</p>
       ) : (
         <p role="alert" className="text-sm text-live">
           {error}
@@ -141,7 +148,7 @@ function KeyDraftField({ account, draft }: { account: KeyAccount; draft: KeyDraf
         error={draft.error}
         describedBy={id}
       />
-      <KeyMessage account={account} error={draft.error} id={id} />
+      <KeyMessage error={draft.error} id={id} />
     </form>
   );
 }
@@ -174,8 +181,9 @@ function KeyForm({ account, onSaved, onCancel }: KeyFormProps) {
 
   return (
     <form onSubmit={submit}>
-      <div className="flex items-center gap-2">
-        <KeyInput account={account} value={key} onChange={setKey} error={error} describedBy={id} />
+      <KeyInput account={account} value={key} onChange={setKey} error={error} describedBy={id} />
+      <KeyMessage error={error} id={id} />
+      <div className="mt-3 flex items-center gap-2">
         {onCancel !== undefined && (
           <Button variant="outline" onClick={onCancel}>
             Cancel
@@ -185,7 +193,6 @@ function KeyForm({ account, onSaved, onCancel }: KeyFormProps) {
           {checking ? "Checking…" : "Save key"}
         </Button>
       </div>
-      <KeyMessage account={account} error={error} id={id} />
     </form>
   );
 }

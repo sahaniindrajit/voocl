@@ -1,4 +1,4 @@
-import { Check, Info, TriangleAlert } from "lucide-react";
+import { Check, Info } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Keys } from "@/components/keys";
 import { ShortcutPresets } from "@/components/settings/shortcut-presets";
@@ -81,18 +81,15 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
 
   return (
     <div>
-      <div className="grid min-h-60 place-items-center rounded-lg border border-rule bg-paper px-6 py-10">
+      <div className="grid min-h-[16.25rem] place-items-center rounded-lg border border-rule bg-paper px-6 py-8">
         <div className="grid place-items-center">
           {changing ? (
-            <p className="flex h-14 items-center text-lg font-semibold text-pencil">
+            <p className="flex h-13 items-center text-heading font-semibold text-pencil">
               Press the keys you want to use
             </p>
           ) : other !== undefined ? (
             <>
-              <p className="mb-5 flex items-center gap-2 text-lg font-semibold">
-                <TriangleAlert className="size-5 text-warn" aria-hidden="true" />
-                Use {keys(other)} instead?
-              </p>
+              <p className="mb-5 text-heading font-semibold">You pressed {keys(other)}</p>
               <Keys shortcut={keys(other)} size="lg" tone="other" />
             </>
           ) : (
@@ -102,13 +99,13 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
             <Status result={result} pushToTalk={pushToTalk} changing={changing} />
           </p>
           {other !== undefined && (
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-4">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
               <Button
                 onClick={() => {
                   use(other).catch(fail);
                 }}
               >
-                Use {keys(other)}
+                Keep {keys(other)}
               </Button>
               <Button
                 variant="text"
@@ -117,14 +114,13 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
                   again(false);
                 }}
               >
-                Try {pushToTalk} again
+                Use {pushToTalk}
               </Button>
             </div>
           )}
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <HandsFreeHint />
+      <div className="mt-3 flex min-h-7 flex-wrap items-center justify-between gap-x-4 gap-y-2">
         {changing ? (
           <Button
             variant="text"
@@ -147,6 +143,11 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
           </ShortcutPresets>
         )}
       </div>
+      {done && (
+        <div className="mt-4 animate-reveal">
+          <HandsFreeHint />
+        </div>
+      )}
     </div>
   );
 }
@@ -187,15 +188,16 @@ function Status({
         </span>
       );
     case "other":
-      return <span className="text-pencil">You pressed these instead of {pushToTalk}.</span>;
+      return <span className="text-pencil">Keep them, or use {pushToTalk} as planned.</span>;
     case "error":
       return <span className="text-live">{result.message}</span>;
     default:
-      return (
-        <span className="text-pencil">
-          {changing
-            ? "Hold them together, then let go. Esc keeps the old one."
-            : `Press and hold ${pushToTalk}, then let go.`}
+      return changing ? (
+        <span className="text-pencil">Hold them together, then let go. Esc keeps the old one.</span>
+      ) : (
+        <span className="inline-flex items-center gap-2 text-pencil">
+          <span aria-hidden="true" className="size-1.5 animate-pulse rounded-full bg-leaf" />
+          Waiting for {pushToTalk}…
         </span>
       );
   }

@@ -1,10 +1,12 @@
+import { Plus } from "lucide-react";
 import { useId, useState } from "react";
 import { LoadError } from "@/components/load-error";
-import { Page, rowStyle } from "@/components/page";
+import { Page } from "@/components/page";
+import { Button } from "@/components/ui/button";
 import { VocabularyEntry } from "@/components/vocabulary-entry";
-import { columns, VocabularyForm } from "@/components/vocabulary-form";
+import { columns, line, VocabularyForm } from "@/components/vocabulary-form";
 import type { Entry, useVocabulary } from "@/hooks/use-vocabulary";
-import { order, type VocabularyLabels } from "@/lib/vocabulary";
+import type { VocabularyLabels } from "@/lib/vocabulary";
 
 const empty: Entry = { id: 0, said: "", written: "" };
 
@@ -17,60 +19,87 @@ type VocabularyPageProps = {
   vocabulary: ReturnType<typeof useVocabulary>;
 };
 
-/** A list of what's said and what's written instead, with a form to add a line on top. */
+/**
+ * A list of what's said and what's written instead. The button next to the
+ * title opens a form on top of the list; Esc or Cancel closes it.
+ */
 export function VocabularyPage({ title, intro, labels, none, vocabulary }: VocabularyPageProps) {
   const [editing, setEditing] = useState(0);
+  const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(0); // a new key empties the form
   const id = useId();
   const columnIds = { said: `${id}-said`, written: `${id}-written` };
   const entries = vocabulary.entries;
-  const [first, second] = order(labels);
 
   return (
     <Page
       title={
-        <span className="flex items-baseline gap-2.5">
+        <span className="flex items-center gap-2.5">
           {title}
           {entries !== undefined && entries.length > 0 && (
-            <span className="text-lg font-normal text-pencil tabular-nums">{entries.length}</span>
+            <span className="rounded-full bg-wash px-2 py-px text-xs font-medium text-pencil tabular-nums">
+              {entries.length}
+            </span>
           )}
         </span>
       }
       intro={intro}
+      tools={
+        <Button
+          variant="outline"
+          aria-expanded={adding}
+          onClick={() => {
+            setAdding(true);
+            setEditing(0);
+          }}
+        >
+          <Plus />
+          {labels.add}
+        </Button>
+      }
     >
       {vocabulary.error !== undefined && <LoadError message={vocabulary.error} />}
-      <section aria-label={title} className="rounded-lg border border-rule">
+      <section aria-label={title} className={`${columns} rounded-lg border border-rule`}>
         <div
-          className={`${columns} border-b border-rule pt-2.5 pr-3 pb-2 pl-4 text-sm font-medium text-pencil [&>span]:px-[13px]`}
+          className={`${line} rounded-t-[11px] border-b border-rule pt-2.5 pb-2 text-sm font-medium text-pencil`}
         >
-          <span id={columnIds[first]}>{labels[first]}</span>
-          <span />
-          <span id={columnIds[second]}>{labels[second]}</span>
+          <span id={columnIds.said} className="col-start-2">
+            {labels.said}
+          </span>
+          <span id={columnIds.written} className="col-start-4">
+            {labels.written}
+          </span>
         </div>
-        <VocabularyForm
-          key={added}
-          entry={empty}
-          labels={labels}
-          columnIds={columnIds}
-          focus={added > 0}
-          onSave={async (entry) => {
-            await vocabulary.save(entry);
-            setAdded(added + 1);
-          }}
-        />
-        {entries?.length === 0 && (
-          <p className={`${rowStyle} px-5 py-6 text-center text-pencil`}>{none}</p>
+        {adding && (
+          <VocabularyForm
+            key={added}
+            entry={empty}
+            labels={labels}
+            columnIds={columnIds}
+            onSave={async (entry) => {
+              await vocabulary.save(entry);
+              setAdded(added + 1);
+            }}
+            onCancel={() => {
+              setAdding(false);
+            }}
+          />
+        )}
+        {entries?.length === 0 && !adding && (
+          <p className="col-span-full px-5 py-8 text-center text-pencil">{none}</p>
         )}
         {entries !== undefined && entries.length > 0 && (
-          <ul className="border-t border-rule">
+          <ul className={`${line} ${adding ? "border-t border-rule" : ""}`}>
             {entries.map((entry) => (
-              <li key={entry.id} className={rowStyle}>
+              <li
+                key={entry.id}
+                className={`${line} border-rule not-first:border-t last:overflow-hidden last:rounded-b-[11px]`}
+              >
                 {editing === entry.id ? (
                   <VocabularyForm
                     entry={entry}
                     labels={labels}
                     columnIds={columnIds}
-                    focus
                     onSave={async (changed) => {
                       await vocabulary.save(changed);
                       setEditing(0);
@@ -85,6 +114,7 @@ export function VocabularyPage({ title, intro, labels, none, vocabulary }: Vocab
                     labels={labels}
                     onEdit={() => {
                       setEditing(entry.id);
+                      setAdding(false);
                     }}
                     onDelete={() => vocabulary.remove(entry.id)}
                   />

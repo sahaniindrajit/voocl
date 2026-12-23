@@ -30,7 +30,7 @@ export function ShortcutSettings() {
       )}
       <Section
         title="Dictation"
-        hint="Click a shortcut and press the new keys."
+        hint="Click a shortcut and press the new keys"
         tools={<ShortcutPresets />}
       >
         <Setting name="Push-to-talk" hint="Hold, speak, let go. Space while holding: hands-free.">
@@ -44,10 +44,10 @@ export function ShortcutSettings() {
         </Setting>
       </Section>
       <Section title="Last dictation">
-        <Setting name="Paste last" hint="Paste it again where your cursor is.">
+        <Setting name="Paste last" hint="Paste it again where your cursor is">
           <ShortcutField action="pasteLast" name="paste last" optional />
         </Setting>
-        <Setting name="Copy last" hint="Put it on the clipboard.">
+        <Setting name="Copy last" hint="Put it on the clipboard">
           <ShortcutField action="copyLast" name="copy last" optional />
         </Setting>
       </Section>

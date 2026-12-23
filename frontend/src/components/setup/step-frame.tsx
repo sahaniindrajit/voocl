@@ -9,25 +9,30 @@ const stepNames = ["Microphone", "Mode", "Shortcut", "Try it"];
 /** Where a step is in the setup, and how to move on from it. */
 export type StepNav = { at: number; onBack: () => void; onNext: () => void };
 
+/** The step's main button, on the right of the bottom bar. */
+export type StepAction = { label: string; onClick: () => void; disabled?: boolean };
+
 type StepFrameProps = {
   nav: StepNav;
   title: string;
   intro: ReactNode;
   children: ReactNode;
-  /** The buttons on the right of the bar at the bottom, the main one last. */
-  actions?: ReactNode;
-  /** A line on the left of that bar, such as why Continue is off. */
+  /** The main button. It's always there, so the bar never changes shape. */
+  primary: StepAction;
+  /** A quiet way past the step, left of the main button. */
+  skip?: StepAction;
+  /** A line on the left of the bar, such as why the main button is off. */
   note?: ReactNode;
-  /** The id the note gets, so buttons can point to it with aria-describedby. */
-  noteId?: string;
 };
 
 /**
- * A setup step: the progress on top, the step in the middle, and a bar at the
- * bottom with Back and the step's actions, so they stay in one place.
+ * A setup step: the progress on top, the step in the middle, and the same bar
+ * at the bottom in every step and state: a note, Back, Skip where it's allowed
+ * and the main button, so nothing moves.
  */
-export function StepFrame({ nav, title, intro, children, actions, note, noteId }: StepFrameProps) {
+export function StepFrame({ nav, title, intro, children, primary, skip, note }: StepFrameProps) {
   const titleId = useId();
+  const noteId = useId();
   return (
     <main className="flex h-full flex-col bg-canvas">
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -42,8 +47,8 @@ export function StepFrame({ nav, title, intro, children, actions, note, noteId }
           </section>
         </div>
       </div>
-      <footer className="shrink-0 border-t border-rule">
-        <div className="mx-auto flex min-h-16 max-w-[36rem] items-center gap-2 px-8 py-3.5">
+      <footer className="shrink-0 px-8">
+        <div className="mx-auto flex min-h-16 max-w-[32rem] items-center gap-2 border-t border-rule py-3.5">
           <div id={noteId} aria-live="polite" className="mr-auto min-w-0 pr-4 text-sm text-pencil">
             {note ?? <DownloadNote />}
           </div>
@@ -52,7 +57,19 @@ export function StepFrame({ nav, title, intro, children, actions, note, noteId }
               Back
             </Button>
           )}
-          {actions}
+          {skip !== undefined && (
+            <Button variant="text" className="h-9 px-2 text-base" onClick={skip.onClick}>
+              {skip.label}
+            </Button>
+          )}
+          <Button
+            className="ml-2"
+            disabled={primary.disabled}
+            aria-describedby={primary.disabled === true ? noteId : undefined}
+            onClick={primary.onClick}
+          >
+            {primary.label}
+          </Button>
         </div>
       </footer>
     </main>
