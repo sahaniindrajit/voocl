@@ -1,5 +1,4 @@
 import { KeyField } from "@/components/settings/key-field";
-import { ModelDownload } from "@/components/settings/model-download";
 import { Account, Mode } from "@/hooks/use-settings";
 
 /** A key being typed in the setup, which Continue saves. */
@@ -14,17 +13,14 @@ export type KeyDraft = {
   onSubmit: () => void;
 };
 
-/** What a mode needs to work: a key, the local model, or both. */
+/**
+ * The key a mode needs, inside its card. The speech model, which two modes
+ * share, has its own row under the cards.
+ */
 export function ModeNeeds({ mode, keyDraft }: { mode: Mode; keyDraft?: KeyDraft }) {
-  return (
-    <div className="space-y-5">
-      {mode === Mode.ModeOpenAI && (
-        <KeyField key={Account.OpenAI} account={Account.OpenAI} draft={keyDraft} />
-      )}
-      {mode === Mode.ModeClaude && (
-        <KeyField key={Account.Anthropic} account={Account.Anthropic} draft={keyDraft} />
-      )}
-      {mode !== Mode.ModeOpenAI && <ModelDownload />}
-    </div>
-  );
+  if (mode === Mode.ModeOpenAI)
+    return <KeyField key={Account.OpenAI} account={Account.OpenAI} draft={keyDraft} />;
+  if (mode === Mode.ModeClaude)
+    return <KeyField key={Account.Anthropic} account={Account.Anthropic} draft={keyDraft} />;
+  return null;
 }

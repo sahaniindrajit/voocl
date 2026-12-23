@@ -1,8 +1,8 @@
-import { type Totals, Usage } from "@bindings/services";
+import { type Totals, type UsageDay, Usage } from "@bindings/services";
 import { useGoEvent } from "./use-go-event";
 import { useLoaded } from "./use-loaded";
 
-export type { Totals };
+export type { Totals, UsageDay };
 
 const load = () => Usage.Summary();
 

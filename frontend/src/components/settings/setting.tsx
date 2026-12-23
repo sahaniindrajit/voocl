@@ -6,7 +6,7 @@ type SettingProps = {
   /** Says what the setting does, under its name. */
   hint?: ReactNode;
   children: ReactNode;
-  /** Off for now: the row fades, and its hint or section says why. */
+  /** Off for now: its control fades to 45%, and its hint or section says why. */
   disabled?: boolean;
 };
 
@@ -23,10 +23,12 @@ export function Setting({ name, hint, children, disabled = false }: SettingProps
     </div>
   );
   return (
-    <Row className={`group/row ${disabled ? "opacity-55" : ""}`}>
+    <Row className="group/row">
       <div className="flex min-h-9 items-center justify-between gap-6">
         {label}
-        <div className="flex shrink-0 items-center gap-1">{children}</div>
+        <div className={`flex shrink-0 items-center gap-1 ${disabled ? "opacity-45" : ""}`}>
+          {children}
+        </div>
       </div>
     </Row>
   );

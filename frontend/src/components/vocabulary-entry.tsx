@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import { Pencil, Trash2 } from "lucide-react";
 import { rowActions } from "@/components/dictation-entry";
+import { LineBreak } from "@/components/line-break";
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { line } from "@/components/vocabulary-form";
@@ -23,19 +24,14 @@ type VocabularyEntryProps = {
  */
 export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyEntryProps) {
   const snippet = saysFirst(labels);
-  const said =
-    entry.said === "" || (!snippet && entry.said === entry.written)
-      ? ""
-      : labels.quoted
-        ? `“${entry.said}”`
-        : entry.said;
+  const said = entry.said === "" || (!snippet && entry.said === entry.written) ? "" : entry.said;
   const saidText = (
     <p
       title={snippet ? said : undefined}
       className={cn(
         columnOf(labels, "said"),
         "min-w-0 select-text",
-        snippet ? "truncate font-medium" : "text-md break-words text-pencil",
+        snippet ? "truncate text-md font-medium" : "text-md break-words text-pencil",
       )}
     >
       {said}
@@ -47,10 +43,10 @@ export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyE
       className={cn(
         columnOf(labels, "written"),
         "min-w-0 select-text",
-        snippet ? "truncate" : "font-medium break-words",
+        snippet ? "truncate text-md text-pencil" : "font-medium break-words",
       )}
     >
-      {snippet ? entry.written.replace(/\s*\n\s*/g, " / ") : entry.written}
+      {snippet ? <OneLine text={entry.written} /> : entry.written}
     </p>
   );
   return (
@@ -89,4 +85,17 @@ export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyE
       </div>
     </div>
   );
+}
+
+/** A text on one line, its lines apart by a quiet ↵. */
+function OneLine({ text }: { text: string }) {
+  return text
+    .split(/\s*\n\s*/)
+    .filter((line) => line !== "")
+    .map((line, i) => (
+      <span key={`${String(i)}-${line}`}>
+        {i > 0 && <LineBreak />}
+        {line}
+      </span>
+    ));
 }

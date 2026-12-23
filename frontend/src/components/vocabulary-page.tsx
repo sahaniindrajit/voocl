@@ -64,7 +64,10 @@ export function VocabularyPage({ title, intro, labels, none, vocabulary }: Vocab
       }
     >
       {vocabulary.error !== undefined && <LoadError message={vocabulary.error} />}
-      <section aria-label={title} className={`${columns} rounded-lg border border-rule`}>
+      <section
+        aria-label={title}
+        className={`${columns} rounded-lg border border-rule bg-paper shadow-card`}
+      >
         <div
           className={`${line} h-9 items-center rounded-t-[11px] border-b border-rule text-sm font-medium text-pencil`}
         >

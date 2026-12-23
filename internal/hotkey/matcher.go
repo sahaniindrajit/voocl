@@ -283,16 +283,19 @@ func (m *matcher) forget(keys []Key, now time.Time) result {
 type capture struct {
 	best Shortcut
 	done func(Shortcut, bool)
+	// held is told the modifiers held as they change. Optional.
+	held func(Modifiers)
 }
 
 // startCapture makes the matcher hide all keys and report the next
-// combination to done. ok is false when the user pressed Esc.
-func (m *matcher) startCapture(done func(s Shortcut, ok bool)) {
+// combination to done. ok is false when the user pressed Esc. held, if not
+// nil, is told the modifiers held each time they change.
+func (m *matcher) startCapture(done func(s Shortcut, ok bool), held func(Modifiers)) {
 	m.stopCapture()
 	m.talking = false
 	m.held = map[Key]Modifiers{}
 	m.mods = 0
-	m.capture = &capture{done: done}
+	m.capture = &capture{done: done, held: held}
 }
 
 // stopCapture ends a capture in progress without a result.
@@ -308,10 +311,14 @@ func (m *matcher) handleCapture(key Key, down bool) result {
 	r := result{swallow: true}
 	switch {
 	case down && isMod:
+		before := m.mods
 		m.held[key] = mod
 		m.updateMods()
 		if m.mods.count() >= c.best.Mods.count() {
 			c.best = Shortcut{Mods: m.mods}
+		}
+		if c.held != nil && m.mods != before {
+			c.held(m.mods)
 		}
 	case down && key == KeyEscape && m.mods == 0:
 		m.finishCapture(Shortcut{}, false, key)

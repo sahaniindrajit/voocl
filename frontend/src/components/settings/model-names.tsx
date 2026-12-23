@@ -39,7 +39,7 @@ export function ModelNames() {
           aria-label={name}
           defaultValue={settings.models[key]}
           spellCheck={false}
-          className="h-8 w-[260px] text-md"
+          className="h-8 w-60 text-md"
           onBlur={(e) => {
             const value = e.target.value.trim();
             if (value === settings.models[key]) return;

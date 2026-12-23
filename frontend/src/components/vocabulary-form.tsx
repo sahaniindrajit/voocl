@@ -40,8 +40,6 @@ export function VocabularyForm({
   const id = useId();
   const [values, setValues] = useState({ said: entry.said, written: entry.written });
   const [error, setError] = useState<string>();
-  // The hint on what's missing waits for a first try to save.
-  const [tried, setTried] = useState(false);
   const missing = labels.required.some((f) => values[f].trim() === "");
   const editing = entry.id !== 0;
   // The field to start in: the first column's.
@@ -49,7 +47,6 @@ export function VocabularyForm({
   const second: Field = start === "said" ? "written" : "said";
 
   const save = () => {
-    setTried(true);
     if (missing) return;
     setError(undefined);
     onSave({ id: entry.id, ...values }).catch((e: unknown) => {
@@ -74,6 +71,8 @@ export function VocabularyForm({
       autoFocus: name === start,
       className: cn(
         columnOf(labels, name),
+        // The second field reaches the card's inner edge, as the buttons under it do.
+        name === second && "col-span-2",
         "h-8 text-md",
         name === "written" && labels.multiline ? "min-h-[3.875rem]" : "",
       ),
@@ -107,7 +106,7 @@ export function VocabularyForm({
       {/* The buttons end at the card's inner edge, under the actions column. */}
       <div className="col-span-3 col-start-2 flex items-center justify-end gap-2">
         <span id={`${id}-hint`} className="mr-auto text-sm text-pencil">
-          {missing && tried ? labels.requiredHint : ""}
+          {missing ? labels.requiredHint : ""}
         </span>
         <Button variant="ghost" className="h-9 text-base" onClick={onCancel}>
           Cancel

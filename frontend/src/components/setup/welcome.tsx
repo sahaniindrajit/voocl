@@ -18,8 +18,8 @@ export function Welcome({ onStart }: { onStart: () => void }) {
         <div className="mt-8">
           <WelcomeDemo />
         </div>
-        {/* Clear of the demo's floating bar, which hangs 44 px under it. */}
-        <Button size="lg" className="mt-20 min-w-[200px]" onClick={onStart}>
+        {/* 40 px under the card; the demo's floating bar hangs 16 px into that. */}
+        <Button size="lg" className="mt-10 min-w-[200px]" onClick={onStart}>
           Set up Voocl
         </Button>
         <p className="mt-3 text-sm text-pencil">Takes about a minute</p>

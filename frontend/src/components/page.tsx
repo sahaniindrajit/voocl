@@ -88,14 +88,18 @@ export function Section({
       {(title !== undefined || tools !== undefined) && (
         <SectionHeader title={title} hint={hint} tools={tools} />
       )}
-      {bare ? children : <div className="rounded-lg border border-rule bg-paper">{children}</div>}
+      {bare ? (
+        children
+      ) : (
+        <div className="rounded-lg border border-rule bg-paper shadow-card">{children}</div>
+      )}
     </section>
   );
 }
 
-/** A card that's chosen: a 1.5 px blue outline and a hint of blue, a little more in dark. */
+/** A card that's chosen: a 1.5 px blue outline and a 6% tint of blue, 8% in dark. */
 export const chosenCard =
-  "border-leaf bg-[color-mix(in_oklab,var(--leaf)_2.5%,var(--paper))] shadow-[0_0_0_0.5px_var(--leaf)] dark:bg-[color-mix(in_oklab,var(--leaf)_8%,var(--paper))]";
+  "border-leaf bg-[color-mix(in_oklab,var(--leaf)_6%,var(--paper))] shadow-[0_0_0_0.5px_var(--leaf)] dark:bg-[color-mix(in_oklab,var(--leaf)_8%,var(--paper))]";
 
 /** Rows inside a Section: dividers between them, round hover fills at the ends. */
 export const rowStyle =

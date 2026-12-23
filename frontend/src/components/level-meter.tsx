@@ -19,36 +19,46 @@ export function LevelMeter({ level }: { level: number }) {
 /** The quietest level drawn above the idle line, in decibels below full scale. */
 const floor = -48;
 
+/** The tallest a bar gets, in percent of the box, at full scale; speech peaks near 70%. */
+const tallest = 96;
+
 /**
- * How tall a bar of the wave is, from 0 to 1 of the most it may be. Loudness
- * is heard on a log scale, so the level, an RMS, is drawn in decibels.
+ * How tall a bar of the wave is, from 0 to 1. Loudness is heard on a log
+ * scale, so the level, an RMS, is drawn in decibels, and cubed, so quiet
+ * sounds stay small and speech rises and falls instead of filling the box.
  */
 function barHeight(level: number): number {
   if (level <= 0) return 0;
   const db = 20 * Math.log10(Math.min(level, 1));
-  return Math.max(0, Math.min(1, (db - floor) / -floor));
+  const share = Math.max(0, Math.min(1, (db - floor) / -floor));
+  return share ** 3;
 }
 
 /**
  * The last moments of sound as a rolling wave, newest on the right: bars 3 px
  * wide and 3 px apart across the whole card, from the start. Quiet bars are a
- * 2 px line in a faint logo green; sound grows them both ways from the middle,
- * up to 70% of the box, in the full green. The same in both themes.
+ * 2 px line in the voice's green at 40%; sound grows them both ways from the
+ * middle, with speech peaking near 70% of the box, and they ease back down. Older sound fades
+ * toward the left, to 30%. The same in both themes.
  */
 export function LevelWave({ recent }: { recent: number[] }) {
   const padded = [...Array<number>(Math.max(kept - recent.length, 0)).fill(0), ...recent];
+  const last = Math.max(padded.length - 1, 1);
   return (
     <span aria-hidden="true" className="flex h-20 w-full items-center justify-between">
       {padded.map((level, i) => {
-        const height = barHeight(level);
-        const loud = height > 0.04;
+        const height = barHeight(level) * tallest;
+        const loud = height >= 3;
         return (
           <span
             // The bars stay in place; only their heights change.
             key={i}
-            style={{ height: loud ? `max(2px, ${String(Math.round(height * 70))}%)` : "2px" }}
-            className={`w-[3px] shrink-0 rounded-full transition-[height] duration-[80ms] ease-out ${
-              loud ? "bg-brand-ink" : "bg-brand-ink/25"
+            style={{
+              height: loud ? `${height.toFixed(1)}%` : "2px",
+              opacity: loud ? 0.3 + (0.7 * i) / last : undefined,
+            }}
+            className={`w-[3px] shrink-0 rounded-full transition-[height] duration-[120ms] ease-out ${
+              loud ? "bg-brand-ink" : "bg-brand-ink/40"
             }`}
           />
         );

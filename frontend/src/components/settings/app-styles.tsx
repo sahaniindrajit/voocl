@@ -26,7 +26,7 @@ export function AppStyles({ disabled = false }: { disabled?: boolean }) {
   return (
     <section aria-label="Styles for apps">
       {chosen.map(({ app, name, style }) => (
-        <Row key={app} className={`flex items-center gap-3 ${disabled ? "opacity-55" : ""}`}>
+        <Row key={app} className="flex items-center gap-3">
           <h3 className="mr-auto min-w-0 truncate">{name}</h3>
           <Select
             value={style}
@@ -36,7 +36,7 @@ export function AppStyles({ disabled = false }: { disabled?: boolean }) {
               if (next) save(chosen.map((c) => (c.app === app ? { ...c, style: next } : c)));
             }}
           >
-            <SelectTrigger aria-label={`Style in ${name}`} className="w-36" />
+            <SelectTrigger aria-label={`Style in ${name}`} className="w-36 disabled:opacity-45" />
             <SelectContent>
               {styles.map((s) => (
                 <SelectItem key={s} value={s}>
@@ -64,22 +64,11 @@ export function AppStyles({ disabled = false }: { disabled?: boolean }) {
   );
 }
 
-type AddAppProps = {
-  /**
-   * While no app has a style: the whole row is the button, outlined with
-   * dashes, instead of a quiet button next to the section's title.
-   */
-  empty?: boolean;
-  disabled?: boolean;
-};
-
 const quiet =
-  "-mr-2.5 h-8 w-auto gap-1.5 border-transparent bg-transparent px-2.5 shadow-none text-md font-medium text-pencil hover:border-transparent hover:bg-wash hover:text-ink data-[placeholder]:text-pencil [&>svg:last-child]:hidden";
-const dashed =
-  "h-12 w-full justify-center gap-1.5 rounded-lg border-dashed bg-transparent shadow-none border-field text-md font-medium text-link hover:border-leaf hover:bg-leaf/[0.04] data-[placeholder]:text-link disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:border-field disabled:hover:bg-transparent [&>span]:flex-none [&>svg:last-child]:hidden";
+  "-mr-2.5 h-8 w-auto gap-1.5 border-transparent bg-transparent px-2.5 shadow-none text-md font-medium text-pencil enabled:hover:border-transparent enabled:hover:bg-wash enabled:hover:text-ink data-[placeholder]:text-pencil disabled:opacity-45 [&>svg:last-child]:hidden";
 
-/** Adds an app from the ones that are open. */
-export function AddApp({ empty = false, disabled = false }: AddAppProps) {
+/** Adds an app from the ones that are open: a quiet button on the right of the section's title. */
+export function AddApp({ disabled = false }: { disabled?: boolean }) {
   const { chosen, save, style } = useAppStyles();
   const { apps, reload } = useOpenApps();
   const others = apps.filter(({ app }) => !chosen.some((c) => c.app === app));
@@ -97,11 +86,11 @@ export function AddApp({ empty = false, disabled = false }: AddAppProps) {
     >
       <SelectTrigger
         aria-label="Add an app style"
-        className={empty ? dashed : quiet}
-        placeholder={empty ? "Add an app style" : "Add an app"}
+        className={quiet}
+        placeholder="Add an app"
         icon={<Plus className="size-4" aria-hidden="true" />}
       />
-      <SelectContent className="w-64" align={empty ? "center" : "end"}>
+      <SelectContent className="w-64" align="end">
         {others.length === 0 && (
           <p className="px-3 py-1.5 text-pencil">Open the app first, then look here.</p>
         )}

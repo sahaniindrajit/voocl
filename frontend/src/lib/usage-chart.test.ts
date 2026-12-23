@@ -1,5 +1,6 @@
+import type { UsageDay } from "@bindings/services";
 import { describe, expect, it } from "vitest";
-import { chartOf, niceTicks } from "./usage-chart";
+import { chartOf, niceTicks, weekChange } from "./usage-chart";
 
 const days = Array.from({ length: 30 }, (_, i) => ({
   date: `2026-12-${String(i + 1).padStart(2, "0")}`,
@@ -79,5 +80,33 @@ describe("niceTicks", () => {
     [2400, [0, 1000, 2000, 3000]],
   ])("%i → %j", (max, want) => {
     expect(niceTicks(max)).toEqual(want);
+  });
+});
+
+describe("weekChange", () => {
+  const day = (words: number, audioSeconds: number): UsageDay => ({
+    date: "2026-12-01",
+    words,
+    dictations: 1,
+    audioSeconds,
+  });
+  // 50 words take 75 s to type; spoken in 15 s, they save a minute.
+  const saving = (minutes: number) => day(minutes * 50, minutes * 15);
+  const week = (d: UsageDay) => Array.from({ length: 7 }, () => d);
+  it.each([
+    ["more than the week before", [...week(saving(1)), ...week(saving(2))], 7 * 60],
+    ["less", [...week(saving(2)), ...week(saving(1))], -7 * 60],
+    ["nothing the week before", [...week(day(0, 0)), ...week(saving(1))], undefined],
+    [
+      "under 14 days",
+      week(saving(1))
+        .slice(0, 6)
+        .concat(week(saving(1))),
+      undefined,
+    ],
+  ])("%s", (_, days, want) => {
+    const got = weekChange(days);
+    if (want === undefined) expect(got).toBeUndefined();
+    else expect(got).toBeCloseTo(want);
   });
 });

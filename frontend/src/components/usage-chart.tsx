@@ -5,12 +5,14 @@ import { type Bar, type Chart, niceTicks, type Tick } from "@/lib/usage-chart";
 /**
  * Words per day, or per hour of today, as bars over lines at round steps,
  * labelled on the left. Today, or this hour, is in full green; the rest in a
- * lighter green; nothing where there were no words. Pointing at a bar, or
- * moving between them with the arrow keys, rings it and shows its words.
+ * lighter green; nothing where there were no words. Pointing at a bar dims
+ * the others and shows its words; moving between them with the arrow keys
+ * rings the bar instead.
  */
 export function UsageChart({ chart }: { chart: Chart }) {
   const { bars, ticks: labels, caption } = chart;
   const [active, setActive] = useState<number>();
+  const [pointed, setPointed] = useState<number>();
   // Hours still to come can't be reached.
   const last = bars.findLastIndex((b) => !b.future);
   const [focus, setFocus] = useState(() => {
@@ -47,6 +49,7 @@ export function UsageChart({ chart }: { chart: Chart }) {
             className="relative flex h-full items-end"
             onPointerLeave={() => {
               setActive(undefined);
+              setPointed(undefined);
             }}
           >
             {bars.map((bar, i) => (
@@ -60,7 +63,9 @@ export function UsageChart({ chart }: { chart: Chart }) {
                 disabled={bar.future}
                 aria-label={`${bar.name}: ${count(bar.words, "word")}`}
                 onPointerEnter={() => {
-                  if (!bar.future) setActive(i);
+                  if (bar.future) return;
+                  setActive(i);
+                  setPointed(i);
                 }}
                 onFocus={() => {
                   setFocus(i);
@@ -72,12 +77,12 @@ export function UsageChart({ chart }: { chart: Chart }) {
                 onKeyDown={(e) => {
                   move(e, i);
                 }}
-                className="flex h-full min-w-0 flex-1 items-end justify-center outline-none disabled:cursor-default"
+                className="group/bar flex h-full min-w-0 flex-1 items-end justify-center outline-none disabled:cursor-default"
               >
                 <BarMark
                   bar={bar}
                   height={share(bar.words)}
-                  active={active === i}
+                  dim={pointed !== undefined && pointed !== i}
                   corner={corner}
                 />
               </button>
@@ -99,22 +104,25 @@ export function UsageChart({ chart }: { chart: Chart }) {
   );
 }
 
-type BarMarkProps = { bar: Bar; height: number; active: boolean; corner: string };
+type BarMarkProps = { bar: Bar; height: number; dim: boolean; corner: string };
+
+/** The ring of a bar reached with the keyboard, in the text's color in both themes. */
+const ring =
+  "group-focus-visible/bar:ring-2 group-focus-visible/bar:ring-ink group-focus-visible/bar:ring-offset-1 group-focus-visible/bar:ring-offset-paper";
 
 /**
- * A bar, half as wide as its slot. Pointed at or focused, it keeps its color
- * and gets a ring in the text's color, the same in both themes.
+ * A bar, half as wide as its slot. While another bar is pointed at, it fades
+ * to 45%; reached with the keyboard, it gets a ring.
  */
-function BarMark({ bar, height, active, corner }: BarMarkProps) {
+function BarMark({ bar, height, dim, corner }: BarMarkProps) {
   if (bar.future) return null;
-  const ring = active ? "ring-2 ring-ink ring-offset-1 ring-offset-paper" : "";
   if (bar.words === 0) {
-    // Nothing that day or hour: no mark, only the ring on the baseline while it's chosen.
-    return active ? <span className={`block h-1 w-1/2 rounded-[2px] ${ring}`} /> : null;
+    // Nothing that day or hour: no mark, only the ring on the baseline while it's focused.
+    return <span className={`block h-1 w-1/2 rounded-[2px] ${ring}`} />;
   }
   return (
     <span
-      className={`block w-1/2 ${corner} ${bar.highlight ? "bg-brand-solid" : "bg-bar"} ${ring}`}
+      className={`block w-1/2 transition-opacity duration-150 ${corner} ${bar.highlight ? "bg-brand-solid" : "bg-bar"} ${dim ? "opacity-45" : ""} ${ring}`}
       style={{ height: `max(2px, ${String(height * 100)}%)` }}
     />
   );
