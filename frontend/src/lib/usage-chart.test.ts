@@ -1,6 +1,6 @@
 import type { UsageDay } from "@bindings/services";
 import { describe, expect, it } from "vitest";
-import { chartOf, niceTicks, weekChange } from "./usage-chart";
+import { chartOf, niceTicks, periodChange } from "./usage-chart";
 
 const days = Array.from({ length: 30 }, (_, i) => ({
   date: `2026-12-${String(i + 1).padStart(2, "0")}`,
@@ -45,6 +45,9 @@ describe("chartOf", () => {
     expect(chart.bars[14]).toMatchObject({ words: 28, name: "2 PM to 3 PM", highlight: true });
     expect(chart.bars.filter((b) => b.highlight)).toHaveLength(1);
     expect(chart.bars.filter((b) => b.future)).toHaveLength(9);
+    // A dashed line marks this hour.
+    expect(chart.now).toBe(14.5 / 24);
+    expect(chartOf("week", days, hours, 14).now).toBeUndefined();
   });
 
   it.each([
@@ -83,7 +86,7 @@ describe("niceTicks", () => {
   });
 });
 
-describe("weekChange", () => {
+describe("periodChange", () => {
   const day = (words: number, audioSeconds: number): UsageDay => ({
     date: "2026-12-01",
     words,
@@ -93,19 +96,23 @@ describe("weekChange", () => {
   // 50 words take 75 s to type; spoken in 15 s, they save a minute.
   const saving = (minutes: number) => day(minutes * 50, minutes * 15);
   const week = (d: UsageDay) => Array.from({ length: 7 }, () => d);
+  const month = (d: UsageDay) => Array.from({ length: 30 }, () => d);
   it.each([
-    ["more than the week before", [...week(saving(1)), ...week(saving(2))], 7 * 60],
-    ["less", [...week(saving(2)), ...week(saving(1))], -7 * 60],
-    ["nothing the week before", [...week(day(0, 0)), ...week(saving(1))], undefined],
+    ["30 days against the 30 before", 30, [...month(saving(2)), ...month(saving(1))], -30 * 60],
+    ["under 60 days for 30", 30, [...week(saving(1)), ...month(saving(1))], undefined],
+    ["more than the week before", 7, [...week(saving(1)), ...week(saving(2))], 7 * 60],
+    ["less", 7, [...week(saving(2)), ...week(saving(1))], -7 * 60],
+    ["nothing the week before", 7, [...week(day(0, 0)), ...week(saving(1))], undefined],
     [
       "under 14 days",
+      7,
       week(saving(1))
         .slice(0, 6)
         .concat(week(saving(1))),
       undefined,
     ],
-  ])("%s", (_, days, want) => {
-    const got = weekChange(days);
+  ])("%s", (_, n, days, want) => {
+    const got = periodChange(days, n);
     if (want === undefined) expect(got).toBeUndefined();
     else expect(got).toBeCloseTo(want);
   });

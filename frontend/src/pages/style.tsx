@@ -1,3 +1,4 @@
+import { Info } from "lucide-react";
 import { type ReactNode, useId } from "react";
 import { Link } from "wouter";
 import { Page, Row, Section } from "@/components/page";
@@ -35,17 +36,34 @@ const examples: { style: Style; does: string; preview: ReactNode }[] = [
   },
 ];
 
-/** Under a section's title in Local mode: why it's off, and where to change that. */
+/**
+ * Under a section's title in Local mode, after its own description: why it's
+ * off, and where to change that.
+ */
 function NeedsKey() {
   return (
+    <span className="mt-0.5 flex items-center gap-1.5 text-md text-pencil">
+      <Info className="size-3.5 shrink-0" aria-hidden="true" />
+      <span>
+        Needs an OpenAI or Claude key.{" "}
+        <Link
+          href="/settings/transcription"
+          className="font-medium text-link underline-offset-4 hover:underline"
+        >
+          Change mode
+        </Link>
+      </span>
+    </span>
+  );
+}
+
+/** A section's description, with the Local mode note under it when that applies. */
+function Hint({ text, local }: { text?: string; local: boolean }) {
+  if (!local) return text;
+  return (
     <>
-      Needs an OpenAI or Claude key.{" "}
-      <Link
-        href="/settings/transcription"
-        className="font-medium text-link underline-offset-4 hover:underline"
-      >
-        Change mode
-      </Link>
+      {text !== undefined && <span className="block">{text}</span>}
+      <NeedsKey />
     </>
   );
 }
@@ -91,7 +109,7 @@ export function StylePage() {
               does={does}
               detail={
                 <span
-                  className={`block rounded-md bg-ink/[0.045] px-3 py-2.5 text-md ${disabled ? "opacity-45" : ""}`}
+                  className={`block rounded-md bg-ink/[0.045] px-3 py-1.5 text-md ${disabled ? "opacity-45" : ""}`}
                 >
                   {preview}
                 </span>
@@ -103,11 +121,10 @@ export function StylePage() {
       <Section
         title="Apps"
         hint={
-          local ? (
-            <NeedsKey />
-          ) : (
-            "Use another style in some apps, such as Raw in chats and Formal in email"
-          )
+          <Hint
+            local={local}
+            text="Use another style in some apps, such as Raw in chats and Formal in email"
+          />
         }
         tools={desktop === null && <AddApp disabled={local} />}
       >
@@ -125,7 +142,7 @@ export function StylePage() {
           </Row>
         )}
       </Section>
-      <Section title="Language and code" hint={local ? <NeedsKey /> : undefined}>
+      <Section title="Language and code" hint={local ? <Hint local /> : undefined}>
         <Translation disabled={local} />
         <SwitchSetting
           name="Programming"

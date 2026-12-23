@@ -41,6 +41,19 @@ export function Mark({ className }: { className?: string }) {
   );
 }
 
+/** The tray icon: the shapes alone in the text's color, as the taskbar shows them. */
+export function TrayIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 256 256" aria-hidden="true" className={className}>
+      <Shapes
+        transform="translate(39.138 36.706) scale(1.8708)"
+        quoteClass="fill-current"
+        cursorClass="stroke-current"
+      />
+    </svg>
+  );
+}
+
 /** The app icon: a white quote and a light green cursor on a green tile. */
 export function Logo({ className }: { className?: string }) {
   return (
@@ -75,14 +88,18 @@ function Letters({ transform }: { transform?: string }) {
   );
 }
 
-/** The mark and the name, as they appear in the sidebar and the welcome. */
+/**
+ * The mark and the name, as they appear in the sidebar and the welcome. In
+ * the sidebar the mark is 22 px tall: the drawing is 27.5 px, the mark 80%
+ * of it, starting 7% of its height in from the left.
+ */
 export function Wordmark({ size = "sm" }: { size?: "sm" | "lg" }) {
   return (
     <svg
       viewBox="0 0 418.66 120"
       role="img"
       aria-label="Voocl"
-      className={`inline-block w-auto shrink-0 ${size === "lg" ? "h-11" : "h-6"}`}
+      className={`inline-block w-auto shrink-0 ${size === "lg" ? "h-11" : "h-[27.5px]"}`}
     >
       <Shapes
         transform="translate(-2.846 -4.566) scale(1.3231)"

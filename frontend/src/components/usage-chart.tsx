@@ -1,16 +1,17 @@
 import { type KeyboardEvent, useRef, useState } from "react";
+import { groupLabel } from "@/components/page";
 import { count } from "@/lib/format";
 import { type Bar, type Chart, niceTicks, type Tick } from "@/lib/usage-chart";
 
 /**
  * Words per day, or per hour of today, as bars over lines at round steps,
- * labelled on the left. Today, or this hour, is in full green; the rest in a
- * lighter green; nothing where there were no words. Pointing at a bar dims
- * the others and shows its words; moving between them with the arrow keys
- * rings the bar instead.
+ * labelled on the left. Today, or this hour, is in the strongest green; the
+ * rest weaker; nothing where there were no words; a dashed line marks this
+ * hour. Pointing at a bar dims the others and shows its words above the plot;
+ * moving between them with the arrow keys rings the bar instead.
  */
 export function UsageChart({ chart }: { chart: Chart }) {
-  const { bars, ticks: labels, caption } = chart;
+  const { bars, ticks: labels, caption, now } = chart;
   const [active, setActive] = useState<number>();
   const [pointed, setPointed] = useState<number>();
   // Hours still to come can't be reached.
@@ -38,11 +39,13 @@ export function UsageChart({ chart }: { chart: Chart }) {
 
   return (
     <figure>
-      <figcaption className="mb-3 text-sm font-medium text-pencil">{caption}</figcaption>
-      <div className="grid grid-cols-[2.25rem_minmax(0,1fr)]">
+      <figcaption className={groupLabel}>{caption}</figcaption>
+      {/* 40 px over the plot are kept for the words of the bar pointed at. */}
+      <div className="grid grid-cols-[2.25rem_minmax(0,1fr)] pt-10">
         <Axis ticks={ticks} />
         <div className="relative h-36">
           <Lines ticks={ticks} />
+          {now !== undefined && <NowLine at={now} />}
           <div
             role="group"
             aria-label={`${caption}: ${count(total, "word")}`}
@@ -89,12 +92,7 @@ export function UsageChart({ chart }: { chart: Chart }) {
             ))}
           </div>
           {active !== undefined && bars[active] !== undefined && (
-            <Tip
-              bar={bars[active]}
-              at={active}
-              of={bars.length}
-              height={share(bars[active].words)}
-            />
+            <Tip bar={bars[active]} at={active} of={bars.length} />
           )}
         </div>
         <span />
@@ -112,7 +110,7 @@ const ring =
 
 /**
  * A bar, half as wide as its slot. While another bar is pointed at, it fades
- * to 45%; reached with the keyboard, it gets a ring.
+ * to 35% of its own color; reached with the keyboard, it gets a ring.
  */
 function BarMark({ bar, height, dim, corner }: BarMarkProps) {
   if (bar.future) return null;
@@ -122,7 +120,7 @@ function BarMark({ bar, height, dim, corner }: BarMarkProps) {
   }
   return (
     <span
-      className={`block w-1/2 transition-opacity duration-150 ${corner} ${bar.highlight ? "bg-brand-solid" : "bg-bar"} ${dim ? "opacity-45" : ""} ${ring}`}
+      className={`block w-1/2 transition-opacity duration-150 ${corner} ${bar.highlight ? "bg-brand-solid" : "bg-bar"} ${dim ? "opacity-35" : ""} ${ring}`}
       style={{ height: `max(2px, ${String(height * 100)}%)` }}
     />
   );
@@ -166,8 +164,25 @@ function Lines({ ticks }: { ticks: number[] }) {
   );
 }
 
-/** The day and its words, 8 px above the bar and inside the chart's edges. */
-function Tip({ bar, at, of, height }: { bar: Bar; at: number; of: number; height: number }) {
+/**
+ * This hour: a dashed line in pencil from the top of the plot to its base,
+ * behind the bars, over "Now".
+ */
+function NowLine({ at }: { at: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-y-0 w-px -translate-x-1/2 bg-[repeating-linear-gradient(to_bottom,var(--pencil)_0_3px,transparent_3px_6px)] opacity-60"
+      style={{ left: `${String(at * 100)}%` }}
+    />
+  );
+}
+
+/**
+ * The day and its words, 6 px above the top line of the plot, so it never
+ * covers a taller bar next to it, and inside the chart's edges.
+ */
+function Tip({ bar, at, of }: { bar: Bar; at: number; of: number }) {
   const x = (at + 0.5) / of;
   const align =
     x < 0.15
@@ -179,7 +194,7 @@ function Tip({ bar, at, of, height }: { bar: Bar; at: number; of: number; height
     <p
       aria-hidden="true"
       className={`pointer-events-none absolute z-10 rounded-sm bg-ink px-2 py-1 text-xs whitespace-nowrap text-paper shadow-md ${align}`}
-      style={{ left: `${String(x * 100)}%`, bottom: `calc(${String(height * 100)}% + 8px)` }}
+      style={{ left: `${String(x * 100)}%`, bottom: "calc(100% + 6px)" }}
     >
       <span className="block opacity-80">{bar.name}</span>
       <span className="block font-semibold tabular-nums">{count(bar.words, "word")}</span>

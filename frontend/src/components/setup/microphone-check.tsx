@@ -57,19 +57,20 @@ export function MicrophoneStep({ nav }: { nav: StepNav }) {
           )}
         </div>
       </div>
+      {/* Help sits right under the sound it's about. */}
+      <Disclosure
+        label="Can’t hear anything?"
+        className="mt-3"
+        contentClassName="mt-1 max-w-[60ch] text-sm text-pencil"
+      >
+        Pick another microphone below, and check that it isn’t muted. On Windows, open Settings,
+        Privacy &amp; security, Microphone, and allow desktop apps to use it.
+      </Disclosure>
       <label className="mt-6 block">
-        <span className="mb-1.5 block text-sm font-medium">Microphone</span>
+        <span className="mb-1.5 block text-sm font-medium text-pencil">Microphone</span>
         {/* On the canvas, the field needs the darker outline for 3:1. */}
         <MicrophoneSelect className="border-control" />
       </label>
-      <Disclosure
-        label="Can’t hear anything?"
-        className="mt-4"
-        contentClassName="mt-1 max-w-[60ch] text-sm text-pencil"
-      >
-        Pick another microphone above, and check that it isn’t muted. On Windows, open Settings,
-        Privacy &amp; security, Microphone, and allow desktop apps to use it.
-      </Disclosure>
     </StepFrame>
   );
 }

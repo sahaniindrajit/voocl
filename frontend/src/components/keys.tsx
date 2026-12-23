@@ -3,7 +3,7 @@ import { cn } from "cn";
 /**
  * How large keys look: plain, waiting to be pressed (neutral, on a quiet
  * fill), pressed right (a green outline and tint) or pressed, but other keys
- * than expected (a darker neutral outline).
+ * than expected (neutral like waiting keys: nothing about them is right yet).
  */
 export type KeysTone = "plain" | "waiting" | "done" | "other";
 
@@ -11,8 +11,8 @@ type KeysProps = {
   /** A shortcut as Voocl shows it, such as "Ctrl + Alt". */
   shortcut: string;
   /**
-   * sm (21 px, 12 px) in running text and the sidebar, md (24 px) in instructions, em (1.3 of their
-   * own 0.8 em, raised 0.1 em) in headings, lg (52 px) in the setup.
+   * sm (21 px, 12 px) in running text and the sidebar, md (24 px) in instructions, em (24 px,
+   * 15 px, centered on the text and down 1 px) in headings, lg (52 px) in the setup.
    */
   size?: "sm" | "md" | "em" | "lg";
   tone?: KeysTone;
@@ -28,7 +28,7 @@ const tones: Record<KeysTone, string> = {
   plain: "border-field",
   waiting: "border-line bg-wash",
   done: "animate-[key-press_220ms_ease-out] border-ok bg-[color-mix(in_oklab,var(--ok)_10%,var(--paper))]",
-  other: "border-control",
+  other: "border-line bg-wash",
 };
 
 /** A large key held down while waiting: green, as it will be once the shortcut is done. */
@@ -49,7 +49,8 @@ export function Keys({
     <span
       className={cn(
         "inline-flex items-center",
-        size === "em" ? "align-[0.1em]" : "align-middle",
+        "align-middle",
+        size === "em" && "translate-y-px",
         size === "lg" ? "gap-2.5" : "gap-1",
         className,
       )}
@@ -68,7 +69,7 @@ export function Keys({
             size === "md" &&
               "h-6 min-w-6 rounded-sm border-b-2 px-1.5 text-sm leading-none font-semibold text-ink",
             size === "em" &&
-              "h-[1.3em] min-w-[1.3em] rounded-sm border-b-2 px-[0.35em] text-[0.8em] leading-none font-semibold text-ink",
+              "h-6 min-w-6 rounded-sm border-b-2 px-1.5 text-base leading-none font-semibold text-ink",
             size === "lg" &&
               cn(
                 "h-13 min-w-14 rounded-lg border-[1.5px] border-b-2 px-4.5 text-lg font-semibold text-ink transition-[border-color,background-color] duration-150",

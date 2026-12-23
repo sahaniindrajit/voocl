@@ -79,25 +79,16 @@ export function megabytes(bytes: number): string {
 }
 
 /**
- * The lines of a text for a preview on one line: without blank ones or list
- * marks, and a line that ends in a colon joined to the next by a space.
+ * A text for a preview of a few lines, which keeps its line breaks: without
+ * blank lines, so none of the lines shown is empty, and without spaces at the
+ * ends of lines.
  */
-export function previewLines(text: string): string[] {
-  const lines = text
+export function previewText(text: string): string {
+  return text
     .split("\n")
-    .map((line) => line.trim().replace(/^([-*•]|\d+[.)])\s+/, ""))
-    .filter((line) => line !== "");
-  return lines.reduce<string[]>((out, line) => {
-    const last = out.at(-1);
-    if (last?.endsWith(":") === true) out[out.length - 1] = `${last} ${line}`;
-    else out.push(line);
-    return out;
-  }, []);
-}
-
-/** A text on one line: its preview lines joined by " / ". */
-export function oneLine(text: string): string {
-  return previewLines(text).join(" / ");
+    .map((line) => line.trim())
+    .filter((line) => line !== "")
+    .join("\n");
 }
 
 /**

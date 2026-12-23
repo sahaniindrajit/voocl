@@ -26,3 +26,14 @@ export function keys(shortcut: string, mac = isMac): string {
 export function anyOf(shortcuts: string[] | null, mac = isMac): string {
   return (shortcuts ?? []).map((s) => keys(s, mac)).join(" or ");
 }
+
+/**
+ * What to do with the keys held so far: hold them together, add the ones
+ * still missing, or let go once they're all down.
+ */
+export function nextStep(shortcut: string, held: string[]): string {
+  const missing = shortcut.split(/\s*\+\s*/).filter((k) => k !== "" && !held.includes(k));
+  if (held.length === 0) return "Hold them together, then let go.";
+  if (missing.length === 0) return "Keep holding… now let go.";
+  return `Now add ${missing.join(" and ")}.`;
+}

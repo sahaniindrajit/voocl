@@ -18,6 +18,12 @@ export function SnippetsPage() {
         add: "Add snippet",
       }}
       none="No snippets yet. Add an address, a link or a reply you send often."
+      note={(entries) => {
+        const said = entries[0]?.said;
+        return said === undefined
+          ? "Say a snippet’s words anywhere in a dictation, and Voocl inserts its text."
+          : `Say “${said}” anywhere in a dictation, and Voocl inserts its text.`;
+      }}
       vocabulary={useVocabulary(snippets)}
     />
   );

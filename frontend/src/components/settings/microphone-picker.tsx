@@ -1,3 +1,4 @@
+import { Mic, Square } from "lucide-react";
 import { useState } from "react";
 import { LevelMeter } from "@/components/level-meter";
 import { Row } from "@/components/page";
@@ -49,7 +50,7 @@ export function MicrophoneSelect({ className }: { className?: string }) {
 }
 
 /**
- * The microphone setting: its name and a test on the left, the picker on the
+ * The microphone setting: its name on the left; a test and the picker on the
  * right. While testing, the level shows under the name.
  */
 export function MicrophoneSetting() {
@@ -60,12 +61,14 @@ export function MicrophoneSetting() {
   const error = listError ?? testError;
   const test = (
     <Button
-      variant="text"
-      className="h-5"
+      variant="ghost"
+      className="text-md"
+      aria-pressed={testing}
       onClick={() => {
         setTesting(!testing);
       }}
     >
+      {testing ? <Square /> : <Mic />}
       {testing ? "Stop" : "Test"}
     </Button>
   );
@@ -80,20 +83,19 @@ export function MicrophoneSetting() {
               {error}
             </p>
           ) : testing ? (
-            <p className="flex h-5 items-center gap-3">
+            <p className="flex h-5 items-center">
               <span aria-label="Sound level">
                 <LevelMeter level={level} />
               </span>
-              {test}
             </p>
           ) : (
-            <p className="flex h-5 items-center gap-3 text-md text-pencil">
-              Used for every dictation
-              {test}
-            </p>
+            <p className="text-md text-pencil">Used for every dictation</p>
           )}
         </div>
-        <MicrophoneSelect className="w-60 shrink-0" />
+        <div className="flex shrink-0 items-center gap-2">
+          {test}
+          <MicrophoneSelect className="w-60" />
+        </div>
       </div>
     </Row>
   );

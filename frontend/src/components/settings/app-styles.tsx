@@ -1,4 +1,5 @@
 import { Plus, X } from "lucide-react";
+import { rowActions } from "@/components/dictation-entry";
 import { Row } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -26,7 +27,7 @@ export function AppStyles({ disabled = false }: { disabled?: boolean }) {
   return (
     <section aria-label="Styles for apps">
       {chosen.map(({ app, name, style }) => (
-        <Row key={app} className="flex items-center gap-3">
+        <Row key={app} className="group flex items-center gap-1">
           <h3 className="mr-auto min-w-0 truncate">{name}</h3>
           <Select
             value={style}
@@ -36,7 +37,7 @@ export function AppStyles({ disabled = false }: { disabled?: boolean }) {
               if (next) save(chosen.map((c) => (c.app === app ? { ...c, style: next } : c)));
             }}
           >
-            <SelectTrigger aria-label={`Style in ${name}`} className="w-36 disabled:opacity-45" />
+            <SelectTrigger aria-label={`Style in ${name}`} className="w-60 disabled:opacity-45" />
             <SelectContent>
               {styles.map((s) => (
                 <SelectItem key={s} value={s}>
@@ -45,11 +46,12 @@ export function AppStyles({ disabled = false }: { disabled?: boolean }) {
               ))}
             </SelectContent>
           </Select>
+          {/* Shown when the row is pointed at or reached with the keyboard, like other lists. */}
           <Tooltip label="Remove">
             <Button
               variant="icon"
               disabled={disabled}
-              className="enabled:hover:bg-live/10 enabled:hover:text-live"
+              className={`enabled:hover:bg-live/10 enabled:hover:text-live ${rowActions}`}
               aria-label={`Use the normal style in ${name}`}
               onClick={() => {
                 save(chosen.filter((c) => c.app !== app));

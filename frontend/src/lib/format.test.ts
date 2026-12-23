@@ -7,7 +7,7 @@ import {
   duration,
   lastDictation,
   megabytes,
-  oneLine,
+  previewText,
   shortDuration,
 } from "./format";
 
@@ -51,15 +51,18 @@ describe("numbers", () => {
   });
 });
 
-describe("oneLine", () => {
+describe("previewText", () => {
   it.each([
     ["Thanks, that works.", "Thanks, that works."],
-    ["Notes:\n\n- Freeze the copy\n- Ask support\n\n\n", "Notes: Freeze the copy / Ask support"],
-    ["Best,\nSam", "Best, / Sam"],
-    ["1. One\n2) Two\n* Three", "One / Two / Three"],
+    [
+      "Notes:\n\n- Freeze the copy\n- Ask support\n\n\n",
+      "Notes:\n- Freeze the copy\n- Ask support",
+    ],
+    ["Best,\nSam", "Best,\nSam"],
+    ["  One  \n \n\tTwo", "One\nTwo"],
     ["  \n\n", ""],
   ])("%j becomes %j", (text, want) => {
-    expect(oneLine(text)).toBe(want);
+    expect(previewText(text)).toBe(want);
   });
 });
 

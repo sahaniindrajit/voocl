@@ -110,7 +110,9 @@ export function createFakeApp() {
         ),
         SaveWord: vi.fn(nothing),
         DeleteWord: vi.fn(nothing),
-        Snippets: vi.fn(() => Promise.resolve([])),
+        Snippets: vi.fn(() =>
+          Promise.resolve<{ id: number; trigger: string; replacement: string }[]>([]),
+        ),
         SaveSnippet: vi.fn(nothing),
         DeleteSnippet: vi.fn(nothing),
       },

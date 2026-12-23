@@ -20,7 +20,7 @@ export function KeyBanner() {
       <p className="mr-auto">
         <span className="font-medium">Dictation is paused:</span> add your {provider} key.
       </p>
-      <Link href="/settings/transcription" className={buttonVariants()}>
+      <Link href="/settings/transcription" className={buttonVariants({ size: "sm" })}>
         Add key
       </Link>
     </div>

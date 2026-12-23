@@ -17,33 +17,39 @@ type VocabularyEntryProps = {
 };
 
 /**
- * A line of the dictionary or the snippets, in the list's columns. Snippets:
- * what's said, then what's written, one line each, cut short with an
- * ellipsis and whole on hover. Dictionary: the word, and what it's also heard
- * as, quieter; a word without one leaves that empty.
+ * A line of the dictionary or the snippets, in the list's columns, each on one
+ * line cut short with an ellipsis and whole on hover. Snippets: what's said,
+ * then what's written. Dictionary: the word, and what it's also heard as,
+ * quieter; a word without one shows a dash.
  */
 export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyEntryProps) {
   const snippet = saysFirst(labels);
   const said = entry.said === "" || (!snippet && entry.said === entry.written) ? "" : entry.said;
   const saidText = (
     <p
-      title={snippet ? said : undefined}
+      title={said === "" ? undefined : said}
       className={cn(
         columnOf(labels, "said"),
-        "min-w-0 select-text",
-        snippet ? "truncate text-md font-medium" : "text-md break-words text-pencil",
+        "min-w-0 truncate text-md select-text",
+        snippet ? "font-medium" : "text-pencil",
       )}
     >
-      {said}
+      {said === "" ? (
+        <span role="img" aria-label="none">
+          —
+        </span>
+      ) : (
+        said
+      )}
     </p>
   );
   const writtenText = (
     <p
-      title={snippet ? entry.written : undefined}
+      title={entry.written}
       className={cn(
         columnOf(labels, "written"),
-        "min-w-0 select-text",
-        snippet ? "truncate text-md text-pencil" : "font-medium break-words",
+        "min-w-0 truncate select-text",
+        snippet ? "text-md text-pencil" : "font-medium",
       )}
     >
       {snippet ? <OneLine text={entry.written} /> : entry.written}
@@ -64,7 +70,7 @@ export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyE
           {saidText}
         </>
       )}
-      <div className={`col-start-4 -my-1 flex gap-0.5 ${rowActions}`}>
+      <div className={`col-start-4 -my-1 flex justify-end gap-1 ${rowActions}`}>
         <Tooltip label="Edit">
           <Button variant="icon" aria-label={`Edit ${entry.written}`} onClick={onEdit}>
             <Pencil />
@@ -87,7 +93,7 @@ export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyE
   );
 }
 
-/** A text on one line, its lines apart by a quiet ↵. */
+/** A text on one line, its lines apart by a small return arrow. */
 function OneLine({ text }: { text: string }) {
   return text
     .split(/\s*\n\s*/)

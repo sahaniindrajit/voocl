@@ -18,8 +18,6 @@ export type StepAction = {
   pulse?: boolean;
   /** Takes focus once it's on, so Enter goes on. Its ring shows only for the keyboard. */
   focus?: boolean;
-  /** Left out while the step itself offers the choices, so no main button competes with them. */
-  hidden?: boolean;
 };
 
 type StepFrameProps = {
@@ -27,10 +25,12 @@ type StepFrameProps = {
   title: string;
   intro: ReactNode;
   children: ReactNode;
-  /** The main button. It's there unless hidden, so the bar keeps its shape. */
+  /** The main button, always there: off, with the note saying why, until the step is done. */
   primary: StepAction;
-  /** A quiet way past the step, left of the main button. */
+  /** A quiet way past the step, left of Back, so the buttons right of it never move. */
   skip?: StepAction;
+  /** The last step only: its part of the progress fills once it's done. */
+  finished?: boolean;
   /** A line on the left of the bar, such as why the main button is off. */
   note?: ReactNode;
 };
@@ -38,11 +38,20 @@ type StepFrameProps = {
 /**
  * A setup step, anchored to the top: the progress 72 px from the top in every
  * step and state, the step under it, and at the window's bottom the same bar
- * in every step and state: a note, Back, Skip where it's allowed and the main
+ * in every step and state: a note, Skip where it's allowed, Back and the main
  * button. Only the step scrolls, and it fades out above the bar while there's
  * more of it.
  */
-export function StepFrame({ nav, title, intro, children, primary, skip, note }: StepFrameProps) {
+export function StepFrame({
+  nav,
+  title,
+  intro,
+  children,
+  primary,
+  skip,
+  note,
+  finished,
+}: StepFrameProps) {
   const titleId = useId();
   const noteId = useId();
   const primaryRef = useRef<HTMLButtonElement>(null);
@@ -55,7 +64,7 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
     <main className="flex h-full flex-col bg-canvas">
       <div className="shrink-0 px-8 pt-[72px]">
         <div className="mx-auto w-full max-w-[32rem]">
-          <Progress at={nav.at} />
+          <Progress at={nav.at} finished={finished} />
         </div>
       </div>
       <div
@@ -63,7 +72,7 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
         className={`min-h-0 flex-1 overflow-y-auto px-8 ${more ? "mask-b-from-[calc(100%-1.5rem)]" : ""}`}
       >
         <section aria-labelledby={titleId} className="mx-auto w-full max-w-[32rem] pt-8 pb-10">
-          <h1 id={titleId} className="text-xl font-semibold">
+          <h1 id={titleId} className="text-xl type-display">
             {title}
           </h1>
           <p className="mt-1.5 mb-6 max-w-[60ch] text-pencil">{intro}</p>
@@ -75,27 +84,25 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
           <div id={noteId} aria-live="polite" className="mr-auto min-w-0 pr-4 text-sm text-pencil">
             {note ?? <DownloadNote />}
           </div>
+          {skip !== undefined && (
+            <Button variant="ghost" className="h-9 text-base" onClick={skip.onClick}>
+              {skip.label}
+            </Button>
+          )}
           {nav.at > 0 && (
             <Button variant="ghost" className="h-9 text-base" onClick={nav.onBack}>
               Back
             </Button>
           )}
-          {skip !== undefined && (
-            <Button variant="text" className="h-9 px-2 text-base" onClick={skip.onClick}>
-              {skip.label}
-            </Button>
-          )}
-          {!primary.hidden && (
-            <Button
-              ref={primaryRef}
-              className={`ml-2 ${primary.pulse === true ? "animate-ring" : ""}`}
-              disabled={primary.disabled}
-              aria-describedby={primary.disabled === true ? noteId : undefined}
-              onClick={primary.onClick}
-            >
-              {primary.label}
-            </Button>
-          )}
+          <Button
+            ref={primaryRef}
+            className={`ml-2 ${primary.pulse === true ? "animate-ring" : ""}`}
+            disabled={primary.disabled}
+            aria-describedby={primary.disabled === true ? noteId : undefined}
+            onClick={primary.onClick}
+          >
+            {primary.label}
+          </Button>
         </div>
       </footer>
     </main>
@@ -128,8 +135,11 @@ function useMoreBelow() {
   return [ref, more] as const;
 }
 
-/** Four equal parts: the steps done and this one are green. */
-function Progress({ at }: { at: number }) {
+/**
+ * Four equal parts: the steps done and this one are green. The last part
+ * fills, over 250 ms, only once the last step is finished.
+ */
+function Progress({ at, finished }: { at: number; finished?: boolean }) {
   const labelId = useId();
   const n = stepNames.length;
   return (
@@ -149,7 +159,11 @@ function Progress({ at }: { at: number }) {
         {stepNames.map((name, i) => (
           <span
             key={name}
-            className={`h-1 rounded-full transition-colors duration-500 ${i <= at ? "bg-brand-solid" : "bg-line"}`}
+            className={`h-1 rounded-full transition-colors duration-250 ${
+              i < at || (i === at && (i < n - 1 || finished !== false))
+                ? "bg-brand-solid"
+                : "bg-line"
+            }`}
           />
         ))}
       </div>

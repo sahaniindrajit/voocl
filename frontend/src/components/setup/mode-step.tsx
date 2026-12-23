@@ -5,21 +5,24 @@ import { ModelState, useModel } from "@/hooks/use-model";
 import { Account, Mode, useSettings } from "@/hooks/use-settings";
 import { messageOf } from "@/lib/report-error";
 
-/** How long "Key works" shows before the next step. */
-const worksFor = 700;
+/** How long "Key saved" shows before the next step, after Continue saved it. */
+const savedFor = 700;
 
 /**
- * The mode step. The key is typed into the chosen card and saved by Continue;
- * the speech model starts downloading as soon as a mode needs it.
+ * The mode step. The key goes into the chosen card: pasted, it's checked and
+ * saved at once, as in the settings; typed, Continue or Enter saves it. The
+ * speech model starts downloading as soon as a mode needs it.
  */
 export function ModeStep({ nav }: { nav: StepNav }) {
   const { settings, hasOpenaiKey, hasAnthropicKey, saveKey } = useSettings();
   const [draft, setDraft] = useState({ mode: settings.mode, key: "" });
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
-  const [works, setWorks] = useState(false);
+  // Once saved: go on by itself after Continue, or wait for it after a paste.
+  const [savedIn, setSaved] = useState<{ mode: Mode; then: "advance" | "stay" }>();
+  const saved = savedIn?.mode === settings.mode ? savedIn.then : undefined;
   useAutoDownload(settings.mode);
-  useLater(works, nav.onNext, worksFor);
+  useLater(saved === "advance", nav.onNext, savedFor);
 
   const account =
     settings.mode === Mode.ModeOpenAI
@@ -27,22 +30,18 @@ export function ModeStep({ nav }: { nav: StepNav }) {
       : settings.mode === Mode.ModeClaude
         ? Account.Anthropic
         : undefined;
-  const saved = account === Account.OpenAI ? hasOpenaiKey : hasAnthropicKey;
-  const needsKey = account !== undefined && !saved;
+  const hasKey = account === Account.OpenAI ? hasOpenaiKey : hasAnthropicKey;
+  const needsKey = account !== undefined && !hasKey;
   const key = draft.mode === settings.mode ? draft.key.trim() : "";
 
-  const next = () => {
-    if (!needsKey) {
-      nav.onNext();
-      return;
-    }
-    if (key === "" || saving) return;
+  const save = (value: string, then: "advance" | "stay") => {
+    if (account === undefined || value === "" || saving) return;
     setError(undefined);
     setSaving(true);
-    saveKey(account, key)
+    saveKey(account, value)
       .then(
         () => {
-          setWorks(true);
+          setSaved({ mode: settings.mode, then });
         },
         (e: unknown) => {
           setError(messageOf(e));
@@ -52,8 +51,11 @@ export function ModeStep({ nav }: { nav: StepNav }) {
         setSaving(false);
       });
   };
+  const next = () => {
+    if (needsKey) save(key, "advance");
+    else nav.onNext();
+  };
 
-  // The chosen card shows the download, so the bar doesn't repeat it.
   let note = "";
   if (needsKey && key === "") note = "Paste your key to continue";
 
@@ -66,7 +68,8 @@ export function ModeStep({ nav }: { nav: StepNav }) {
       primary={{
         label: "Continue",
         onClick: next,
-        disabled: (needsKey && key === "") || saving || works,
+        disabled: (needsKey && key === "") || saving || saved === "advance",
+        focus: saved === "stay",
       }}
     >
       <ModePicker
@@ -77,8 +80,12 @@ export function ModeStep({ nav }: { nav: StepNav }) {
             setDraft({ mode: settings.mode, key: value });
           },
           error,
-          check: saving ? "checking" : works ? "works" : undefined,
+          check: saving ? "checking" : saved !== undefined ? "saved" : undefined,
           onSubmit: next,
+          onPaste: (value) => {
+            setDraft({ mode: settings.mode, key: value });
+            save(value, "stay");
+          },
         }}
       />
     </StepFrame>

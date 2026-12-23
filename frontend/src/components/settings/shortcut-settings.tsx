@@ -33,10 +33,7 @@ export function ShortcutSettings() {
         hint="Click a shortcut and press the new keys"
         tools={<ShortcutPresets />}
       >
-        <Setting
-          name="Push-to-talk"
-          hint="Hold to talk, let go to paste. Tap Space while holding to keep listening."
-        >
+        <Setting name="Push-to-talk" hint="Hold to talk. Tap Space to keep listening.">
           <ShortcutField action="pushToTalk" name="push-to-talk" several />
         </Setting>
         <Setting name="Hands-free" hint={handsFreeHint}>
