@@ -102,7 +102,7 @@ Hold a key, speak, get text pasted.
 - [ ] Setup: suggestions of what to say in "Try it", like Wispr Flow and Typeless
 - [x] Pleasant, short start and stop sounds instead of the high beep
 - [x] A shorter floating bar
-- [ ] "System default" microphone follows the default device, such as headphones plugged in later
+- [x] "System default" microphone follows the default device, such as headphones plugged in later
 - [x] Local mode removes filler words (um, uh, ah) and repeats, and offers the cleanup levels too
 - [ ] UI review by five jurors until every part scores 9 or more out of 10
 

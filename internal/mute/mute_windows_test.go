@@ -4,6 +4,8 @@ import (
 	"errors"
 	"testing"
 	"unsafe"
+
+	"github.com/sahaniindrajit/voocl/internal/win32"
 )
 
 // isMuted reads the default speakers' state. It skips the test without
@@ -11,22 +13,23 @@ import (
 func isMuted(t *testing.T) bool {
 	t.Helper()
 	var muted bool
-	err := withEnumerator(func(enumerator *object) error {
-		var device, volume *object
-		if err := enumerator.call(enumeratorGetDefault, 0, 0, uintptr(unsafe.Pointer(&device))); err != nil {
+	err := win32.WithDeviceEnumerator(func(enumerator *win32.Object) error {
+		device, err := win32.DefaultDevice(enumerator, win32.FlowRender, win32.RoleConsole)
+		if err != nil {
 			return err
 		}
-		defer device.release()
-		if err := device.call(deviceActivate, uintptr(unsafe.Pointer(&idEndpointVolume)), clsctxAll, 0, uintptr(unsafe.Pointer(&volume))); err != nil {
+		defer device.Release()
+		volume, err := endpointVolume(device)
+		if err != nil {
 			return err
 		}
-		defer volume.release()
+		defer volume.Release()
 		var on int32
-		err := volume.call(volumeGetMute, uintptr(unsafe.Pointer(&on)))
+		err = volume.Call(volumeGetMute, uintptr(unsafe.Pointer(&on)))
 		muted = on != 0
 		return err
 	})
-	if errors.Is(err, errNotFound) {
+	if errors.Is(err, win32.ErrNotFound) {
 		t.Skip("no speakers")
 	}
 	if err != nil {

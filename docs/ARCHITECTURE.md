@@ -120,7 +120,7 @@ voocl/
 │   ├── telemetry/          # anonymous install ping
 │   ├── update/             # keeps the newest version ready to install
 │   ├── clock/              # time abstraction, with a fake for tests
-│   ├── win32/              # Win32 key input and windows shared by Windows code
+│   ├── win32/              # Win32 key input, windows and sound devices shared by Windows code
 │   ├── x11/                # X server connection, keys and windows shared by Linux code
 │   ├── portal/             # desktop portals on Wayland: shortcuts and key presses over D-Bus
 │   ├── wayland/            # Wayland protocol in Go: the clipboard through data control
