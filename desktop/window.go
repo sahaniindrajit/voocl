@@ -14,7 +14,7 @@ import (
 // surface (docs/DESIGN.md). The format is 0x00BBGGRR.
 const (
 	frameLight uint32 = 0x002F3B0C
-	frameDark  uint32 = 0x000C0D0A
+	frameDark  uint32 = 0x001F270A
 	frameInk   uint32 = 0x00F4F7F5
 )
 
@@ -50,7 +50,7 @@ func (d *desktop) openWindow() {
 	}
 	background := application.NewRGB(0x0C, 0x3B, 0x2F)
 	if isDark {
-		background = application.NewRGB(0x0A, 0x0D, 0x0C)
+		background = application.NewRGB(0x0A, 0x27, 0x1F)
 	}
 	configureWebView()
 	d.window = d.app.Window.NewWithOptions(application.WebviewWindowOptions{
@@ -62,6 +62,8 @@ func (d *desktop) openWindow() {
 		// Shown until the page is loaded.
 		BackgroundColour:           background,
 		DefaultContextMenuDisabled: true,
+		// On Windows, Ctrl with + and - zooms, for people who need larger text.
+		ZoomControlEnabled: true,
 		// The page is still most of the time. Drawing it without the graphics card
 		// takes a third of the memory and avoids trouble with some drivers.
 		Linux: application.LinuxWindow{WebviewGpuPolicy: application.WebviewGpuPolicyNever},
