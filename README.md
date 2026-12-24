@@ -17,7 +17,7 @@ Bring your own API key, or run it entirely on your computer.
 </div>
 
 > [!NOTE]
-> The first release is being prepared, so the install commands below don't work yet. Until then, you can [build Voocl yourself](#build-it-yourself).
+> Voocl isn't released yet. Until then, its files are drafts on the [Releases](https://github.com/sahaniindrajit/voocl/releases) page, which only people who can edit this repository see. Everyone else can [build Voocl](#build-it-yourself).
 
 ## How it works
 
@@ -52,39 +52,33 @@ Voocl has no subscription and no word limits. With a key, you pay the provider d
 
 ## Install
 
-**Windows** 10 (1809 or newer) or 11, in PowerShell:
+Download the file for your system from the newest version on the [Releases](https://github.com/sahaniindrajit/voocl/releases) page.
 
-```powershell
-irm https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install.ps1 | iex
-```
+| System | File | Then |
+|---|---|---|
+| **Windows** 10 (1809 or newer) or 11 | `voocl-windows-amd64.exe` | Open it. If Windows warns about an unknown publisher, choose **More info**, then **Run anyway** |
+| **macOS** 12 or newer | `voocl-macos.zip` | Unzip it, move `Voocl.app` to Applications and run the command below |
+| **Ubuntu, Debian** | `voocl-linux-amd64.deb` | `sudo apt install ./voocl-linux-amd64.deb` |
+| **Fedora** | `voocl-linux-amd64.rpm` | `sudo dnf install ./voocl-linux-amd64.rpm` |
+| **openSUSE** | `voocl-linux-amd64.rpm` | `sudo zypper install --allow-unsigned-rpm ./voocl-linux-amd64.rpm` |
+| **Other Linux** | `voocl-linux-amd64.AppImage` | `chmod +x voocl-linux-amd64.AppImage`, then open it |
 
-**Linux or macOS**, in a terminal:
+On a Mac, Voocl isn't signed by Apple yet, so macOS blocks it until you run this once:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install.sh | sh
+xattr -dr com.apple.quarantine /Applications/Voocl.app
 ```
 
-Run the same command again to update. Both scripts check the download against the release's checksums, and you can read them first: [Windows](scripts/install.ps1), [Linux and macOS](scripts/install.sh).
+**To update**, quit Voocl from its tray icon and do the same with the newer file. On a Mac, [allow Accessibility again](docs/GUIDE.md#update-and-uninstall) afterwards. Voocl can't update itself before the first release.
 
 <details>
-<summary><b>Requirements, Scoop and uninstalling</b></summary>
+<summary><b>Requirements and uninstalling</b></summary>
 
 <br>
 
-- **Windows:** installs for your user account, without administrator rights. To remove Voocl, go to **Settings → Apps → Installed apps**. You can also install it with [Scoop](https://scoop.sh):
-
-  ```powershell
-  scoop install https://github.com/sahaniindrajit/voocl/releases/latest/download/voocl.json
-  ```
-
-- **Linux:** needs a 64-bit Intel or AMD processor, and Ubuntu 24.04, Debian 13, Fedora 40 or something as new. It works in X11 sessions, and in Wayland sessions on GNOME 48, KDE Plasma 6 or newer. Debian, Ubuntu, Fedora and openSUSE get a package, which asks for your password. Other systems get an AppImage in `~/.local/bin`.
-- **macOS:** needs macOS 12 or newer, on Apple silicon or Intel. Releases aren't signed by Apple yet, so a `Voocl.app` downloaded with a browser won't open without a detour through System Settings. The script avoids that.
-
-To remove Voocl on Linux or macOS:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/sahaniindrajit/voocl/main/scripts/install.sh | sh -s -- --uninstall
-```
+- **Windows:** needs no administrator rights, but Microsoft WebView2, which Windows 11 and up-to-date Windows 10 have. To remove Voocl, switch off **Start Voocl when you sign in** in its settings, quit it and delete the file.
+- **Linux:** needs a 64-bit Intel or AMD processor, and Ubuntu 24.04, Debian 13, Fedora 40 or something as new. It works in X11 sessions, and in Wayland sessions on GNOME 48, KDE Plasma 6 or newer. The AppImage needs FUSE. To remove Voocl, uninstall the package `voocl` or delete the AppImage.
+- **macOS:** runs on Apple silicon and Intel. To remove Voocl, quit it and move `Voocl.app` to the Trash.
 
 </details>
 
