@@ -89,8 +89,8 @@ func takeBackAt(words []word, at int) (kind takeBack, length int) {
 	for i < len(words) && words[i].lead == "" {
 		w := words[i].lower()
 		switch {
-		case w == "correction" && words[i].trail == "":
-			goto rest // "correction fluid"
+		case w == "correction" && words[i].trail == "", isNoOne(words[i:]):
+			goto rest // "correction fluid", "no one came"
 		case hesitations[w]:
 			hesitated++
 			i++
@@ -145,6 +145,17 @@ rest:
 		return maybeTakeBack, i - at
 	}
 	return notTakeBack, 0
+}
+
+// isNoOne reports whether words start with a "no" that belongs to a number:
+// "no one", "no two are the same", "No. 5".
+func isNoOne(words []word) bool {
+	if len(words) < 2 || words[0].lower() != "no" {
+		return false
+	}
+	next := words[1].lower()
+	return words[0].trail == "" && (next == "one" || next == "two") ||
+		words[0].trail == "." && next != "" && unicode.IsDigit(rune(next[0]))
 }
 
 // lower is the word in lowercase, with a plain apostrophe.
@@ -220,7 +231,7 @@ func correct(words []word, at, end int, kind takeBack) (fixed []word, next int, 
 		if from, replacement, ok := replaceSameKind(before, after, start, words[end-1], kind); ok {
 			return replace(from, replacement)
 		}
-		if from, same, ok := saidAgain(before, after, start, kind, newSentence); ok {
+		if from, same, ok := saidAgain(before, after, start, kind, words[end-1], newSentence); ok {
 			replacement := slices.Clone(after)
 			for i := range same {
 				replacement[i].core = before[from+i].core // not the capital of a new sentence
@@ -231,8 +242,19 @@ func correct(words []word, at, end int, kind takeBack) (fixed []word, next int, 
 	if kind != erase || (words[end-1].trail == "" && len(after) > 0) {
 		return nil, 0, false
 	}
+	if len(after) > 0 && (!sentenceStarts[after[0].lower()] || hasPhrase(after, "i", "mean")) && (!endsSentence(words[end-1].trail) || isFragment(after)) {
+		// "Normal, scratch that, low levels": what comes next goes with the
+		// sentence before, but it isn't clear where.
+		return nil, 0, false
+	}
 	return slices.Concat(before[:start], after), start, true
 }
+
+// sentenceStarts are words that often start a sentence, so what's before
+// "scratch that" is taken back as a whole.
+var sentenceStarts = wordSet("i i'm i'll i've i'd we we're we'll you he she it it's they there this that that's let's let please thanks " +
+	"thank hi hello hey dear can could will would should do does did is are what when where who why how which maybe " +
+	"call write send tell ask remind make add book put use give go check open try move start stop see meet get take ok okay yes no and so but scratch strike")
 
 // isFragment reports whether words start with a few words that aren't a whole
 // sentence, such as "By Tuesday."
@@ -249,9 +271,22 @@ func saidMostAgain(sentence, after []word) bool { return sameWords(sentence, aft
 // saidAgain looks for the place in the last sentence where the speaker started
 // over: "the report on Friday, no wait, on Monday" starts over at "on". It
 // returns how many words are the same.
-func saidAgain(before, after []word, start int, kind takeBack, newSentence bool) (from, same int, ok bool) {
+func saidAgain(before, after []word, start int, kind takeBack, phrase word, newSentence bool) (from, same int, ok bool) {
+	// The more is taken back, the more has to be said again. "I mean" is often
+	// only a filler, so it takes back less.
+	most := map[bool]int{true: 4, false: 8}
+	if phrase.lower() == "mean" {
+		if phrase.trail == "" && isVerbAfterTo(after) {
+			return 0, 0, false // "I mean to call him"
+		}
+		most = map[bool]int{true: 3, false: 5}
+	}
 	for j := start; j < len(before); j++ {
-		if n := sameWords(before[j:], after); n > 0 && n >= same {
+		n := sameWords(before[j:], after)
+		if n < 3 && len(before)-j > most[n == 1] && (j > start || !saidAnew(before[j:], after)) {
+			continue
+		}
+		if n > 0 && n >= same {
 			from, same = j, n
 		}
 	}
@@ -269,8 +304,34 @@ func saidAgain(before, after []word, start int, kind takeBack, newSentence bool)
 		if kind != erase && newSentence && !linking[first] {
 			return 0, 0, false
 		}
+		if leadsOn[before[len(before)-1].lower()] {
+			return 0, 0, false // "for the money because, I mean, the guy knows"
+		}
 	}
 	return from, same, true
+}
+
+// saidAnew reports whether after is the sentence said again with something
+// changed: "ask Priya to review it, sorry, ask Sam to review it".
+func saidAnew(sentence, after []word) bool {
+	after = after[:phraseEnd(after)]
+	same := 0
+	for _, w := range after {
+		if containsWords(sentence, []word{w}) {
+			same++
+		}
+	}
+	return 2*same >= len(after) && 2*same >= len(sentence)
+}
+
+// leadsOn are words that lead on to a new thought.
+var leadsOn = wordSet("because and but so or if that when while")
+
+// isVerbAfterTo reports whether words start with "to" and what's probably a
+// verb: "to call him", but not "to the office" or "to Priya".
+func isVerbAfterTo(words []word) bool {
+	return len(words) > 1 && words[0].lower() == "to" && words[0].trail == "" &&
+		!linking[words[1].lower()] && !isName(words[1]) && kindOf(words[1]) == otherWord
 }
 
 // replaceSameKind handles a replacement that starts with the same kind of word

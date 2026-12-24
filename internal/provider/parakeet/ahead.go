@@ -63,7 +63,9 @@ func (t *Transcriber) workAhead(ctx context.Context, onDraft func(text string)) 
 			} else if told != drafted && onDraft != nil {
 				// Still quiet after the draft was done, so this may be the end.
 				told = drafted
-				onDraft(t.draftText())
+				if text, ok := t.draftText(); ok {
+					onDraft(text)
+				}
 			}
 		}
 		if err != nil {
@@ -120,7 +122,12 @@ func (t *Transcriber) addPart(recording int, p part) {
 	}
 }
 
+// setDraft keeps a draft, but not one that ends with a comma: with more of the
+// pause, the model may write a full stop.
 func (t *Transcriber) setDraft(recording int, p part) {
+	if strings.HasSuffix(p.text, ",") {
+		p = part{}
+	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	if t.ahead.recording == recording {
@@ -136,15 +143,19 @@ func (t *Transcriber) timeFor(samples []int16) time.Duration {
 	return time.Duration(t.pace * float64(len(samples)))
 }
 
-// draftText returns the text of the running recording up to the last draft.
-func (t *Transcriber) draftText() string {
+// draftText returns the text of the running recording up to the last draft. ok
+// is false if that wasn't kept.
+func (t *Transcriber) draftText() (text string, ok bool) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
+	if len(t.ahead.draft.samples) == 0 {
+		return "", false
+	}
 	var texts []string
 	for _, p := range t.ahead.done {
 		texts = append(texts, p.text)
 	}
-	return join(append(texts, t.ahead.draft.text))
+	return join(append(texts, t.ahead.draft.text)), true
 }
 
 // takeParts returns the texts of what's already done of a recording, and the

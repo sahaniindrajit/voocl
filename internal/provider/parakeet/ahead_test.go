@@ -220,3 +220,15 @@ func TestDraftsInPauses(t *testing.T) {
 		})
 	}
 }
+
+func TestDraftWithACommaIsDropped(t *testing.T) {
+	tr := &Transcriber{}
+	tr.setDraft(0, part{[]int16{1}, "On Friday,"})
+	if text, ok := tr.draftText(); ok {
+		t.Errorf("draftText() = %q, want none", text)
+	}
+	tr.setDraft(0, part{[]int16{1}, "On Friday."})
+	if text, ok := tr.draftText(); !ok || text != "On Friday." {
+		t.Errorf("draftText() = %q, %t", text, ok)
+	}
+}
