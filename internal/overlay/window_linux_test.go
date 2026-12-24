@@ -120,7 +120,7 @@ func TestBarShowsAndHides(t *testing.T) {
 		t.Errorf("the bar is at %d,%d with width %d", g.X, g.Y, g.Width)
 	}
 	// Near the left end of the pill there's only ink, and nothing around it.
-	const inkColor = 0x151B17
+	const inkColor = 0x181817
 	waitFor(t, "the pill", func() bool {
 		c := s.pixel(g.X+canvasWidth/2, g.Y+pillCenterY-pillHeight/2+4)
 		for shift := 0; shift < 24; shift += 8 {
