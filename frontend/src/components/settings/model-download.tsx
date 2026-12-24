@@ -1,4 +1,4 @@
-import { CheckCircleIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react";
+import { CheckIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Confirm } from "@/components/confirm";
 import { Button } from "@/components/ui/button";
@@ -21,9 +21,8 @@ export function ModelDownload() {
     return (
       <div className="flex min-h-8 items-center gap-2">
         <p className="mr-auto flex items-center gap-2 text-md font-medium">
-          <CheckCircleIcon className="size-5 text-ok" weight="fill" aria-hidden="true" />
-          Speech model downloaded{" "}
-          <span className="text-sm font-normal text-pencil tabular-nums">{total} MB</span>
+          <CheckIcon className="size-4 text-ok" weight="bold" aria-hidden="true" />
+          Speech model downloaded
         </p>
         <MoreMenu label="More for the speech model" className="-mr-2">
           <DropdownMenuItem
@@ -68,7 +67,7 @@ export function ModelDownload() {
               aria-label="Model download"
               value={status.done}
               max={status.total}
-              className="mt-1.5 block h-1 w-full appearance-none overflow-hidden rounded-full [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-leaf [&::-webkit-progress-value]:transition-[width]"
+              className="mt-1.5 block h-1 w-full appearance-none overflow-hidden rounded-full [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-accent [&::-webkit-progress-value]:transition-[width]"
             />
           )}
         </div>

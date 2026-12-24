@@ -6,7 +6,7 @@ export const chartTip =
 export function TipText({ words, name }: { words: string; name: string }) {
   return (
     <>
-      <span className="font-semibold tabular-nums">{words}</span>
+      <span className="font-semibold">{words}</span>
       <span className="opacity-80">{name}</span>
     </>
   );

@@ -29,9 +29,8 @@ function useAppStyles() {
 }
 
 /**
- * The apps with another style, each with its icon, its style and a button
- * that goes back to the normal one, then a row to add one: "No apps yet" on
- * its left while there's none, and "+ Add an app" on its right.
+ * The apps with another style, each with its icon, a button that goes
+ * back to the normal style, and its style at the edge.
  */
 export function AppStyles({ disabled = false }: { disabled?: boolean }) {
   const { chosen, save } = useAppStyles();
@@ -56,29 +55,8 @@ export function AppStyles({ disabled = false }: { disabled?: boolean }) {
       {chosen.map(({ app, name, style }, i) => (
         <Row key={app} className={`group ${appRow}`}>
           <AppIcon name={name} />
-          <h3 className="mr-auto min-w-0 truncate font-medium">{name}</h3>
-          <Select
-            value={style}
-            disabled={disabled}
-            onValueChange={(value) => {
-              const next = styles.find((s) => (s as string) === value);
-              if (next) void save(chosen.map((c) => (c.app === app ? { ...c, style: next } : c)));
-            }}
-          >
-            <SelectTrigger
-              data-app-row={placeOf(i, chosen)}
-              aria-label={`Style in ${name}`}
-              className="w-40 scroll-my-14"
-            />
-            <SelectContent>
-              {styles.map((s) => (
-                <SelectItem key={s} value={s}>
-                  {styleNames[s]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <RowActions className="-mr-2">
+          <h3 className="mr-auto min-w-0 truncate text-md font-medium">{name}</h3>
+          <RowActions>
             <Tooltip label={`Remove ${name}`}>
               <Button
                 variant="icon"
@@ -93,18 +71,34 @@ export function AppStyles({ disabled = false }: { disabled?: boolean }) {
               </Button>
             </Tooltip>
           </RowActions>
+          <Select
+            value={style}
+            disabled={disabled}
+            onValueChange={(value) => {
+              const next = styles.find((s) => (s as string) === value);
+              if (next) void save(chosen.map((c) => (c.app === app ? { ...c, style: next } : c)));
+            }}
+          >
+            <SelectTrigger
+              data-app-row={placeOf(i, chosen)}
+              aria-label={`Style in ${name}`}
+              className="w-52 scroll-my-14"
+            />
+            <SelectContent>
+              {styles.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {styleNames[s]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </Row>
       ))}
-      <Row className={`${appRow} justify-end`}>
-        {chosen.length === 0 && <p className="mr-auto text-pencil">No apps yet</p>}
-        <AddApp
-          disabled={disabled}
-          // Its style is what to choose next.
-          onAdd={() => {
-            focusLater(`[data-app-row="${String(chosen.length)}/${String(chosen.length + 1)}"]`);
-          }}
-        />
-      </Row>
+      {chosen.length === 0 && (
+        <Row className={appRow}>
+          <p className="text-md text-pencil">No apps yet</p>
+        </Row>
+      )}
     </>
   );
 }
@@ -112,16 +106,17 @@ export function AppStyles({ disabled = false }: { disabled?: boolean }) {
 /** A row's place, as a name for its select. */
 const placeOf = (i: number, all: unknown[]) => `${String(i)}/${String(all.length)}`;
 
-/** An app's row, and the one to add one, as tall as each other. */
-const appRow = "flex min-h-15 items-center gap-3";
+/** An app's row, and the one that says there's none, as tall as each other. */
+const appRow = "flex min-h-13 items-center gap-3";
 
-/** The last row's button: quiet, as the other buttons in rows. */
+/** The button on the section's line: quiet, as the other ones there. */
 const addLook =
   "h-8 w-auto shrink-0 gap-1.5 border-transparent bg-fill px-3 text-md font-medium data-[placeholder]:text-ink enabled:hover:border-transparent enabled:hover:bg-fill-hover [&>svg:last-child]:hidden";
 
 /** Adds an app from the ones that are open. */
-function AddApp({ disabled = false, onAdd }: { disabled?: boolean; onAdd: () => void }) {
+export function AddAppStyle({ disabled = false }: { disabled?: boolean }) {
   const added = useRef(false);
+  const focusLater = useFocusLater();
   const { chosen, save, style } = useAppStyles();
   const { apps, reload } = useOpenApps();
   const others = apps.filter(({ app }) => !chosen.some((c) => c.app === app));
@@ -136,7 +131,8 @@ function AddApp({ disabled = false, onAdd }: { disabled?: boolean; onAdd: () => 
         const picked = others.find(({ app }) => app === value);
         if (picked === undefined) return;
         added.current = true;
-        onAdd();
+        // Its style is what to choose next.
+        focusLater(`[data-app-row="${String(chosen.length)}/${String(chosen.length + 1)}"]`);
         void save([...chosen, { app: picked.app, name: picked.name, style }]);
       }}
     >

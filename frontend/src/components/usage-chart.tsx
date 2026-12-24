@@ -1,5 +1,4 @@
 import { type CSSProperties, type KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
-import { groupLabel } from "@/components/page";
 import { chartTip, TipText } from "@/components/chart-tip";
 import { Axis, Lines, NowLine, TickLabels } from "@/components/usage-chart-parts";
 import { count } from "@/lib/format";
@@ -7,8 +6,8 @@ import { type Bar, type Chart, chartTicks, tipPlace } from "@/lib/usage-chart";
 
 /**
  * Words per day, or per hour of today, as bars over lines at round steps,
- * labelled on the left. Today, or this hour, is white; the
- * rest mint; nothing where there were no words; a dashed line marks this
+ * labelled on the left. Today, or this hour, is ink; the
+ * rest gray; nothing where there were no words; a dashed line marks this
  * hour, with "Now" at its top. Pointing at a bar fades all the others and shows its words in a band over the plot, never over another bar
  * or the title, with a guide down to it; "Now" hides while they come within
  * 8 px of it; moving between them with the
@@ -29,7 +28,9 @@ export function UsageChart({ chart }: { chart: Chart }) {
   });
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const ticks = chartTicks(Math.max(0, ...bars.map((b) => b.words)));
-  const top = ticks.at(-1) ?? 0;
+  // A week or a year of months has room for its numbers over the bars, so it needs no scale.
+  const labelled = bars.length <= 12;
+  const top = labelled ? Math.max(0, ...bars.map((b) => b.words)) : (ticks.at(-1) ?? 0);
   const total = bars.reduce((sum, b) => sum + b.words, 0);
   const share = (words: number) => (top > 0 ? words / top : 0);
   // The axis is as wide as its longest number, so that number starts on the card's padding.
@@ -47,10 +48,8 @@ export function UsageChart({ chart }: { chart: Chart }) {
   return (
     <figure>
       <figcaption className="flex items-baseline justify-between gap-4">
-        <span className={groupLabel}>{unit}</span>
-        {average !== undefined && (
-          <span className="text-sm font-medium tabular-nums">{average}</span>
-        )}
+        <span className="text-heading font-semibold">{unit}</span>
+        {average !== undefined && <span className="text-sm text-pencil">{average}</span>}
       </figcaption>
       {/*
        * A 32 px band between what a bar counts and the plot, of its own: the
@@ -58,12 +57,12 @@ export function UsageChart({ chart }: { chart: Chart }) {
        * or a bar.
        */}
       <div
-        className="grid grid-cols-[calc(var(--axis)+0.75rem)_minmax(0,1fr)] pt-8 text-sm"
+        className={`grid text-sm ${labelled ? "pt-1" : "grid-cols-[calc(var(--axis)+0.75rem)_minmax(0,1fr)] pt-8"}`}
         style={{ "--axis": axis } as CSSProperties}
       >
-        <Axis ticks={ticks} />
-        <div className="relative h-34 tall:h-40">
-          <Lines ticks={ticks} />
+        {!labelled && <Axis ticks={ticks} />}
+        <div className={`relative ${labelled ? "h-32 tall:h-40" : "h-30 tall:h-36"}`}>
+          <Lines ticks={labelled ? [0] : ticks} />
           {now !== undefined && <NowLine at={now} hidden={active !== undefined && nearNow} />}
           <div
             role="group"
@@ -99,18 +98,27 @@ export function UsageChart({ chart }: { chart: Chart }) {
                 onKeyDown={(e) => {
                   move(e, i);
                 }}
-                className="group/bar flex h-full min-w-0 flex-1 items-end justify-center outline-none disabled:cursor-default"
+                className="group/bar flex h-full min-w-0 flex-1 flex-col items-center justify-end outline-none disabled:cursor-default"
               >
+                {labelled && bar.words > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className={`mb-1 text-sm leading-5 ${bar.highlight ? "font-semibold text-ink" : "text-pencil"}`}
+                  >
+                    {bar.words.toLocaleString()}
+                  </span>
+                )}
                 <BarMark
                   bar={bar}
                   height={share(bar.words)}
                   dim={pointed !== undefined && pointed !== i}
-                  wide={bars.length > 12}
+                  wide={!labelled}
+                  labelled={labelled}
                 />
               </button>
             ))}
           </div>
-          {active !== undefined && bars[active] !== undefined && (
+          {!labelled && active !== undefined && bars[active] !== undefined && (
             <Tip
               bar={bars[active]}
               at={active}
@@ -120,42 +128,46 @@ export function UsageChart({ chart }: { chart: Chart }) {
             />
           )}
         </div>
-        <span />
+        {!labelled && <span />}
         <TickLabels ticks={labels} />
       </div>
     </figure>
   );
 }
 
-type BarMarkProps = { bar: Bar; height: number; dim: boolean; wide: boolean };
+type BarMarkProps = { bar: Bar; height: number; dim: boolean; wide: boolean; labelled: boolean };
 
 /** Bars while another is pointed at: solid, so the lines behind them don't show through. */
 const faded = {
-  now: "bg-[color-mix(in_srgb,var(--bar-now)_45%,var(--stage))]",
-  rest: "bg-[color-mix(in_srgb,var(--bar)_45%,var(--stage))]",
+  now: "bg-[color-mix(in_srgb,var(--bar-now)_45%,var(--page))]",
+  rest: "bg-[color-mix(in_srgb,var(--bar)_45%,var(--page))]",
 };
 
 /** The ring of a bar reached with the keyboard, in the text's color in both themes. */
 const ring =
-  "group-focus-visible/bar:ring-2 group-focus-visible/bar:ring-ink group-focus-visible/bar:ring-offset-1 group-focus-visible/bar:ring-offset-stage";
+  "group-focus-visible/bar:ring-2 group-focus-visible/bar:ring-ink group-focus-visible/bar:ring-offset-1 group-focus-visible/bar:ring-offset-page";
 
 /**
- * A bar, round on top like the bars of the voice and square on the baseline:
- * half as wide as its slot, 20 px at most, or 70% of it for hours and the days of a month. While another bar is pointed at, it fades;
+ * A bar, three fifths as wide as its slot, 44 px at most, or 70% of it for hours and the days of a month. While another bar is pointed at, it fades;
  * reached with the keyboard, it gets a ring.
  */
-function BarMark({ bar, height, dim, wide }: BarMarkProps) {
+function BarMark({ bar, height, dim, wide, labelled }: BarMarkProps) {
   if (bar.future) return null;
-  const width = wide ? "w-[70%]" : "w-1/2 max-w-5";
+  const width = wide ? "w-[70%]" : "w-3/5 max-w-11";
   if (bar.words === 0) {
     // Nothing that day or hour: no mark, only the ring on the baseline while it's focused.
     return <span className={`block h-1 ${width} rounded-xs ${ring}`} />;
   }
   return (
     <span
-      className={`block ${width} ${wide ? "rounded-t-[6px]" : "rounded-t-[10px]"} transition-colors duration-150 ${dim ? faded[bar.highlight ? "now" : "rest"] : bar.highlight ? "bg-bar-now" : "bg-bar"} ${ring}`}
+      className={`block shrink-0 ${width} ${wide ? "rounded-t-[2px]" : "rounded-t-xs"} transition-colors duration-150 ${dim ? faded[bar.highlight ? "now" : "rest"] : bar.highlight ? "bg-bar-now" : "bg-bar"} ${ring}`}
       data-mark={bar.highlight ? "on" : ""}
-      style={{ height: `max(2px, ${String(height * 100)}%)` }}
+      // Under a number, 24 px of the plot are the number's.
+      style={{
+        height: labelled
+          ? `max(2px, calc((100% - 1.5rem) * ${String(height)}))`
+          : `max(2px, ${String(height * 100)}%)`,
+      }}
     />
   );
 }

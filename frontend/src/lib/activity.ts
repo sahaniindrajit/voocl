@@ -114,15 +114,6 @@ export function cellName(date: string): string {
   });
 }
 
-/** The same where there's little room, such as "Tue, Dec 17". */
-export function cellShortName(date: string): string {
-  return dayOf(date).toLocaleDateString(undefined, {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
-}
-
 /** The words of each month, oldest first, for screen readers. */
 export function monthTotals(days: UsageDay[]): { name: string; words: number }[] {
   const totals: { key: string; name: string; words: number }[] = [];
@@ -148,4 +139,10 @@ export function bestDay(days: UsageDay[]): UsageDay | undefined {
     undefined,
   );
   return best;
+}
+
+/** How many weeks back the first day with words is, with that week and this one. */
+export function weeksSince(days: UsageDay[]): number {
+  const first = days.findIndex((d) => d.words > 0);
+  return first === -1 ? 0 : Math.ceil((days.length - first) / 7) + 1;
 }

@@ -1,11 +1,3 @@
-import {
-  CoinsIcon,
-  CpuIcon,
-  type Icon,
-  LightningIcon,
-  MicrophoneIcon,
-  PenNibIcon,
-} from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { Struck } from "@/components/struck";
 import type { Dictation } from "@/hooks/use-history";
@@ -25,7 +17,7 @@ export function DictationDetails({ entry, struck }: DictationDetailsProps) {
   const edit = entry.style === Style.StyleEdit;
   const models = `${entry.transcribeModel}${cleaned ? `, ${entry.cleanupModel}` : ""}`;
   return (
-    <div className="mt-3 animate-reveal border-t border-rule pt-3 pb-1">
+    <div className="mt-3 animate-reveal rounded-lg bg-wash px-4 py-3.5">
       {entry.raw !== entry.text && !struck && (
         <div className="mb-3.5">
           <h4 className="text-sm font-medium text-pencil">{edit ? "You asked" : "You said"}</h4>
@@ -34,22 +26,13 @@ export function DictationDetails({ entry, struck }: DictationDetailsProps) {
           </p>
         </div>
       )}
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm @2xl:grid-cols-4">
-        <Fact icon={MicrophoneIcon} name="Spoken in">
-          {duration(entry.audioSeconds)}
-        </Fact>
-        <Fact icon={LightningIcon} name="Ready in">
-          {(entry.latencyMs / 1000).toFixed(1)} s
-        </Fact>
-        {cleaned && !edit && (
-          <Fact icon={PenNibIcon} name="Style">
-            {styleNames[entry.style]}
-          </Fact>
-        )}
-        <Fact icon={CoinsIcon} name="Estimated cost">
-          {cost(entry.costUsd)}
-        </Fact>
-        <Fact icon={CpuIcon} name={`${modeNames[entry.mode]} mode`} className="col-span-full">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm @2xl:grid-cols-5">
+        <Fact name="Words">{entry.words.toLocaleString()}</Fact>
+        <Fact name="Spoken in">{duration(entry.audioSeconds)}</Fact>
+        <Fact name="Ready in">{(entry.latencyMs / 1000).toFixed(1)} s</Fact>
+        {cleaned && !edit && <Fact name="Style">{styleNames[entry.style]}</Fact>}
+        <Fact name="Estimated cost">{cost(entry.costUsd)}</Fact>
+        <Fact name={`${modeNames[entry.mode]} mode`} className="col-span-full">
           <span className="select-text">{models}</span>
         </Fact>
       </dl>
@@ -57,16 +40,13 @@ export function DictationDetails({ entry, struck }: DictationDetailsProps) {
   );
 }
 
-type FactProps = { icon: Icon; name: string; children: ReactNode; className?: string };
+type FactProps = { name: string; children: ReactNode; className?: string };
 
-function Fact({ icon: Icon, name, children, className = "" }: FactProps) {
+function Fact({ name, children, className = "" }: FactProps) {
   return (
     <div className={`min-w-0 ${className}`}>
-      <dt className="flex items-center gap-1.5 text-pencil">
-        <Icon className="size-3.5" weight="bold" aria-hidden="true" />
-        {name}
-      </dt>
-      <dd className="mt-0.5 truncate font-medium text-ink tabular-nums">{children}</dd>
+      <dt className="text-pencil">{name}</dt>
+      <dd className="mt-0.5 truncate font-medium text-ink">{children}</dd>
     </div>
   );
 }

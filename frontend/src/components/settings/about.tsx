@@ -1,9 +1,7 @@
-import { CodeIcon, RocketLaunchIcon, ShieldCheckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Logo, Name } from "@/components/mark";
 import { Section } from "@/components/page";
 import { Setting } from "@/components/settings/setting";
-import { VoiceBars } from "@/components/voice-bars";
 import { Button } from "@/components/ui/button";
 import { useUpdate } from "@/hooks/use-update";
 import { useVersion } from "@/hooks/use-version";
@@ -17,26 +15,18 @@ export function About() {
   return (
     <>
       <h2 className="sr-only">About Voocl</h2>
-      <div className="mb-5 rounded-lg bg-stage">
-        <div
-          data-theme="dark"
-          data-stage=""
-          className="flex items-center gap-6 px-8 py-9 text-ink max-[30rem]:flex-wrap max-[30rem]:gap-4 max-[30rem]:px-5"
-        >
-          <Logo className="size-18" />
-          <div className="mr-auto">
-            <Name className="block h-8 w-auto" />
-            <p className="mt-2.5 text-pencil tabular-nums">
-              Write with your voice, in any app · <VersionName />
-            </p>
-          </div>
-          <VoiceBars className="h-16 gap-1.5 @max-2xl:hidden [&>span]:w-2" />
+      <div className="mt-3 mb-8 flex items-center gap-4">
+        <Logo className="size-14" />
+        <div>
+          <Name className="block h-6 w-auto" />
+          <p className="mt-1.5 text-md text-pencil">
+            <VersionName />
+          </p>
         </div>
       </div>
       <Section label="About Voocl">
         <UpdateSetting />
         <Setting
-          icon={ShieldCheckIcon}
           name="Privacy"
           hint="Audio and text go only to the provider you choose. History stays here."
         >
@@ -50,25 +40,26 @@ export function About() {
             Read more
           </Button>
         </Setting>
-        <Setting icon={CodeIcon} name="Source" hint="Free software under the GPL-3.0">
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button
-              variant="secondary"
-              onClick={() => {
-                openLink(repository);
-              }}
-            >
-              Source code
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                openLink(`${repository}/issues`);
-              }}
-            >
-              Report a problem
-            </Button>
-          </div>
+        <Setting name="Source code" hint="Free software under the GPL-3.0">
+          <Button
+            variant="secondary"
+            aria-label="Open the source code"
+            onClick={() => {
+              openLink(repository);
+            }}
+          >
+            Open
+          </Button>
+        </Setting>
+        <Setting name="Problems and ideas" hint="Tell us on GitHub">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              openLink(`${repository}/issues`);
+            }}
+          >
+            Report a problem
+          </Button>
         </Setting>
       </Section>
       <p className="max-w-[60ch] text-sm text-pencil">
@@ -89,11 +80,7 @@ function UpdateSetting() {
   const update = useUpdate();
   if (update.version === "") return null;
   return (
-    <Setting
-      icon={RocketLaunchIcon}
-      name="Update"
-      hint={`Voocl ${update.version} is ready to install`}
-    >
+    <Setting name="Update" hint={`Voocl ${update.version} is ready to install`}>
       <UpdateButton />
     </Setting>
   );

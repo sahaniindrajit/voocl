@@ -18,7 +18,7 @@ import { count } from "@/lib/format";
 const slot = { x: 14, y: 17 };
 const stroke = { dx: 1.75, dy: 4.75, width: 5.5 };
 
-/** A day without words: a dot, as an hour without any on Home, so the days with some stand out by shape too. */
+/** A day without words: a dot, so the days with some stand out by shape too. */
 function Dot({ x, y, className = "" }: { x: number; y: number; className?: string }) {
   return <circle cx={x} cy={y} r={1.6} className={`fill-control stroke-none ${className}`} />;
 }
@@ -45,24 +45,16 @@ type ActivityCalendarProps = {
   days: UsageDay[];
   /** How many weeks to show. */
   weeks: number;
-  /** Only the days, without the names of months and weekdays, where there's little room. */
-  compact?: boolean;
-  /** Told the day pointed at, to say it somewhere else than over the days. */
-  onPoint?: (cell: Cell | undefined) => void;
 };
 
 /**
  * Words per day as a calendar, a column per week. Pointing at a day, or going
- * to it with the arrow keys, Home and End, rings it and says its words over it. Screen readers get the
- * totals of each month, or of the days shown when there are few.
+ * to it with the arrow keys, Home and End, rings it and says its words over it.
+ * Screen readers get the totals of each month.
  */
-export function ActivityCalendar({ days, weeks, compact = false, onPoint }: ActivityCalendarProps) {
+export function ActivityCalendar({ days, weeks }: ActivityCalendarProps) {
   const calendar = useMemo(() => calendarOf(days, weeks, firstWeekday()), [days, weeks]);
-  const [active, setCell] = useState<Cell>();
-  const setActive = (cell: Cell | undefined) => {
-    setCell(cell);
-    onPoint?.(cell);
-  };
+  const [active, setActive] = useState<Cell>();
   const width = weeks * slot.x;
   const height = 7 * slot.y;
   const x = (week: number) => (week + 0.5) * slot.x;
@@ -92,9 +84,9 @@ export function ActivityCalendar({ days, weeks, compact = false, onPoint }: Acti
   };
 
   return (
-    <div className={compact ? "" : "grid grid-cols-[2.25rem_minmax(0,1fr)] text-xs text-pencil"}>
-      {!compact && <Months months={calendar.months} weeks={weeks} />}
-      {!compact && <Weekdays names={calendar.weekdays} />}
+    <div className="grid grid-cols-[2.25rem_minmax(0,1fr)] text-xs text-pencil">
+      <Months months={calendar.months} weeks={weeks} />
+      <Weekdays names={calendar.weekdays} />
       <div className="relative">
         <div
           role="application"
@@ -155,32 +147,22 @@ export function ActivityCalendar({ days, weeks, compact = false, onPoint }: Acti
             </g>
           </svg>
         </div>
-        {active !== undefined && onPoint === undefined && (
+        {active !== undefined && (
           <Tip cell={active} x={x(active.week) / width} y={(y(active.row) - slot.y / 2) / height} />
         )}
         <p role="status" className="sr-only">
           {active !== undefined && `${cellName(active.date)}: ${count(active.words, "word")}`}
         </p>
-        {compact ? (
-          <p className="sr-only">{totalOf(calendar.cells)}</p>
-        ) : (
-          <ul className="sr-only">
-            {monthTotals(days).map(({ name, words }) => (
-              <li key={name}>
-                {name}: {count(words, "word")}
-              </li>
-            ))}
-          </ul>
-        )}
+        <ul className="sr-only">
+          {monthTotals(days).map(({ name, words }) => (
+            <li key={name}>
+              {name}: {count(words, "word")}
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
-}
-
-/** The words of the days shown, and on how many of them there were any. */
-function totalOf(cells: Cell[]): string {
-  const words = cells.reduce((sum, c) => sum + c.words, 0);
-  return `${count(words, "word")} on ${count(cells.filter((c) => c.words > 0).length, "day")}`;
 }
 
 /** The months' names, each over its first week. */

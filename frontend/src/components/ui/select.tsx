@@ -22,7 +22,7 @@ function SelectTrigger({
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        "flex h-8 w-full items-center justify-between gap-2 rounded-md border border-field bg-paper pr-2 pl-3 text-left text-md font-medium transition-[border-color,box-shadow,opacity,background-color] focus-visible:border-leaf focus-visible:shadow-[0_0_0_2px_var(--leaf)] focus-visible:outline-none enabled:hover:border-pencil disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-pencil [&>span]:truncate",
+        "flex h-8 w-full items-center justify-between gap-2 rounded-md border border-field bg-paper pr-2 pl-3 text-left text-md font-medium transition-[border-color,box-shadow,opacity,background-color] focus-visible:border-accent focus-visible:shadow-[0_0_0_2px_var(--accent)] focus-visible:outline-none enabled:hover:border-pencil disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-pencil [&>span]:truncate",
         className,
       )}
       {...props}
@@ -87,7 +87,7 @@ function SelectItem({
         {hint !== undefined && <span className="font-normal text-pencil">{hint}</span>}
       </span>
       <SelectPrimitive.ItemIndicator>
-        <CheckIcon className="size-4 text-leaf" weight="bold" aria-hidden="true" />
+        <CheckIcon className="size-4 text-accent" weight="bold" aria-hidden="true" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   );

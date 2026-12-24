@@ -1,33 +1,19 @@
-import {
-  CalendarCheckIcon,
-  ChartBarIcon,
-  CoinsIcon,
-  FireIcon,
-  GaugeIcon,
-  type Icon,
-  MicrophoneIcon,
-  StarIcon,
-  TextAaIcon,
-  TrophyIcon,
-} from "@phosphor-icons/react";
 import { type ReactNode, useState } from "react";
 import { ActivityCalendar, ActivityLegend } from "@/components/activity-calendar";
 import { EmptyState } from "@/components/empty-state";
-import { Figure } from "@/components/figure";
 import { Keys } from "@/components/keys";
 import { LoadError } from "@/components/load-error";
-import { card, groupLabel, Page } from "@/components/page";
+import { Page } from "@/components/page";
 import { TopApps } from "@/components/top-apps";
 import { UsageChart } from "@/components/usage-chart";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/segmented";
-import { VoiceBars } from "@/components/voice-bars";
-import { Mode, useSettings } from "@/hooks/use-settings";
+import { useSettings } from "@/hooks/use-settings";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { type Totals, type UsageDay, type UsageSummary, useUsage } from "@/hooks/use-usage";
 import { useWidth } from "@/hooks/use-width";
-import { bestDay } from "@/lib/activity";
+import { bestDay, weeksSince } from "@/lib/activity";
 import { cost, count, dateLabel, noValue, savedLabel, shortDuration } from "@/lib/format";
-import { chartOf, type Period, periodChange, savedOn, typingSpeed } from "@/lib/usage-chart";
+import { chartOf, type Period, periodChange, savedOn } from "@/lib/usage-chart";
 
 const periods: [Period, string][] = [
   ["today", "Today"],
@@ -80,12 +66,12 @@ function Change({ period, days }: { period: Period; days: UsageDay[] }) {
       </>
     );
   }
-  return <dd className="mt-0.5 h-5 text-sm text-pencil tabular-nums">{text}</dd>;
+  return <p className="mt-1 h-5 text-md text-pencil">{text}</p>;
 }
 
 /**
- * The time saved over the words per day as a chart, the period's totals in
- * tiles, the year as a calendar, and the apps the words went into.
+ * The time saved, the period's totals in a sentence and its words as a chart, then
+ * the year as a calendar, and the apps the words went into.
  */
 export function UsagePage() {
   const { summary, error, retry } = useUsage();
@@ -121,42 +107,33 @@ export function UsagePage() {
         {started && totals !== undefined && (
           <>
             <TabsContent value={period}>
-              <section
-                aria-label={periodNames[period]}
-                className="grid gap-4 @2xl:grid-cols-[minmax(0,1fr)_15.5rem] @4xl:grid-cols-[minmax(0,1fr)_19rem] @min-[72rem]:grid-cols-[minmax(0,1fr)_21.25rem]"
-              >
-                <div className="min-w-0 rounded-lg border border-transparent bg-stage">
-                  <div data-theme="dark" data-stage="" className="h-full px-5 pt-4 pb-4 text-ink">
-                    <h2 className="sr-only">{periodNames[period]}</h2>
-                    <dl className="mb-4">
-                      <dt className={groupLabel}>Time saved compared with typing</dt>
-                      <dd className="mt-1 type-display text-hero tabular-nums">
-                        {totals.savedSeconds < 1 ? noValue : savedLabel(totals.savedSeconds)}
-                      </dd>
-                      <Change
-                        period={period}
-                        days={(period === "allTime" ? summary.year : summary.days) ?? []}
-                      />
-                    </dl>
-                    <UsageChart
-                      key={period}
-                      chart={chartOf(
-                        period,
-                        summary.days ?? [],
-                        summary.todayByHour ?? [],
-                        summary.year ?? [],
-                      )}
+              <section aria-label={periodNames[period]}>
+                <h2 className="sr-only">{periodNames[period]}</h2>
+                <Summary
+                  totals={totals}
+                  change={
+                    <Change
+                      period={period}
+                      days={(period === "allTime" ? summary.year : summary.days) ?? []}
                     />
-                  </div>
-                </div>
-                <Figures totals={totals} local={settings.mode === Mode.ModeLocal} />
+                  }
+                />
+                <UsageChart
+                  key={period}
+                  chart={chartOf(
+                    period,
+                    summary.days ?? [],
+                    summary.todayByHour ?? [],
+                    summary.year ?? [],
+                  )}
+                />
               </section>
             </TabsContent>
             <Activity summary={summary} />
             <TopApps apps={summary.apps ?? []} days={settings.historyRetentionDays} />
-            <p className="mt-5 text-sm text-pencil">
+            <p className="mt-10 border-t border-rule pt-4 text-sm text-pencil">
               Cost uses {dateLabel(summary.pricesUpdated)} prices. Time saved assumes typing at 40
-              wpm.
+              words a minute.
             </p>
           </>
         )}
@@ -170,155 +147,84 @@ function NothingYet() {
   const { pushToTalk } = useShortcuts();
   return (
     <EmptyState
-      icon={ChartBarIcon}
       title="Your first dictation starts this page"
       text="The time you save, your words day by day, your streak, and the apps you dictate into."
     >
-      <div className="grid justify-items-center gap-4 text-center">
-        <VoiceBars className="h-12 gap-1.5 [&>span]:w-1.5" />
-        <p className="font-medium">
-          {pushToTalk === "" ? (
-            "Add a shortcut in Settings to start"
-          ) : (
-            <>
-              Hold <Keys shortcut={pushToTalk} size="md" className="mx-1" /> in any app and talk
-            </>
-          )}
-        </p>
-      </div>
+      <p className="font-medium">
+        {pushToTalk === "" ? (
+          "Add a shortcut in Settings to start"
+        ) : (
+          <>
+            Hold <Keys shortcut={pushToTalk} size="md" className="mx-1" /> in any app and talk
+          </>
+        )}
+      </p>
     </EmptyState>
   );
 }
 
-/** A printed page, in words. */
-const pageWords = 250;
-
-/** The period's totals, each on a line with what puts it in proportion. */
-function Figures({ totals, local }: { totals: Totals; local: boolean }) {
-  const { words, dictations, wordsPerMinute, costUsd } = totals;
-  const pages = Math.round(words / pageWords);
-  const faster = wordsPerMinute / typingSpeed;
+/** The time saved, large, and what it took in a sentence. */
+function Summary({ totals, change }: { totals: Totals; change: ReactNode }) {
+  const { words, dictations, wordsPerMinute, costUsd, savedSeconds } = totals;
   return (
-    <dl className={`${card} grid divide-y divide-rule px-5 py-1`}>
-      <Figure
-        icon={TextAaIcon}
-        name="Words"
-        note={pages > 0 ? `About ${count(pages, "page")}` : "Less than a page"}
-      >
-        {words.toLocaleString()}
-      </Figure>
-      <Figure
-        icon={GaugeIcon}
-        name="Speed"
-        note={faster >= 1.1 ? `${faster.toFixed(1)}× typing` : "Words per minute"}
-      >
-        {wordsPerMinute === 0 ? (
-          noValue
+    <div className="mb-9">
+      <p className="text-2xl type-display tracking-[-0.015em]">
+        {savedSeconds < 1 ? "Nothing saved yet" : `${savedLabel(savedSeconds)} saved`}
+      </p>
+      {change}
+      <p className={`mt-4 ${sentence}`}>
+        {dictations === 0 ? (
+          "No dictations yet."
         ) : (
           <>
-            {wordsPerMinute} <span className="text-base text-pencil">wpm</span>
+            You said {count(words, "word")} in {count(dictations, "dictation")}
+            {wordsPerMinute > 0 && <>, at {count(wordsPerMinute, "word")} a minute</>}
+            {costUsd > 0 && <>, for about {cost(costUsd)}</>}.
           </>
         )}
-      </Figure>
-      <Figure
-        icon={MicrophoneIcon}
-        name="Dictations"
-        note={dictations > 0 ? `${count(Math.round(words / dictations), "word")} each` : "None yet"}
-      >
-        {dictations.toLocaleString()}
-      </Figure>
-      <Figure
-        icon={CoinsIcon}
-        name="Estimated cost"
-        note={local && costUsd === 0 ? "On this computer" : "Paid to your provider"}
-      >
-        {cost(costUsd)}
-      </Figure>
-    </dl>
+      </p>
+    </div>
   );
 }
 
-/** A year of weeks and this one, and half of that where a year's days would be too small. */
-const yearWeeks = { all: 53, half: 26, minWidth: 560 };
+/** Numbers told in a sentence. */
+const sentence = "max-w-[68ch] text-pretty";
 
-/** The year as a calendar, with the streaks and the best day over it. */
+/**
+ * A year of weeks and this one; half of that where a year's days would be too
+ * small. It starts with the first dictation, but isn't shorter than 32 weeks.
+ */
+const yearWeeks = { all: 53, least: 32, half: 26, minWidth: 560 };
+
+/** The days since the first dictation, up to a year, as a calendar, with the streaks and the best day in a sentence under it. */
 function Activity({ summary }: { summary: UsageSummary }) {
   const days = summary.year ?? [];
   const best = bestDay(days);
+  const weeks = Math.min(yearWeeks.all, Math.max(yearWeeks.least, weeksSince(days)));
+  const words = days.reduce((sum, d) => sum + d.words, 0);
   const { current, longest, activeDays } = summary.streak;
   const [ref, width] = useWidth<HTMLDivElement>();
   const half = width !== undefined && width < yearWeeks.minWidth;
   return (
-    <section aria-label="Your year" className={`${card} mt-6 px-5 pt-4 pb-4.5`}>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 className="text-heading font-semibold tracking-[-0.012em]">Your year</h2>
-          <p className="text-md text-pencil">
-            {best === undefined
-              ? "Every day you dictate fills in a stroke"
-              : count(
-                  days.reduce((sum, d) => sum + d.words, 0),
-                  "word",
-                )}
-          </p>
-        </div>
+    <section aria-label="Day by day" className="mt-11">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-heading font-semibold">Day by day</h2>
         <ActivityLegend />
       </div>
-      <div ref={ref} className="mt-3">
-        <ActivityCalendar days={days} weeks={half ? yearWeeks.half : yearWeeks.all} />
+      <div ref={ref} className="mt-4">
+        <ActivityCalendar days={days} weeks={half ? yearWeeks.half : weeks} />
       </div>
-      <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-rule pt-4 @2xl:grid-cols-[1fr_1fr_1fr_auto] @4xl:grid-cols-4 @4xl:gap-x-10">
-        <Record icon={FireIcon} on={current > 0} flame name="Current streak">
-          {count(current, "day")}
-        </Record>
-        <Record icon={TrophyIcon} on={longest > 0} name="Longest streak">
-          {count(longest, "day")}
-        </Record>
-        <Record icon={CalendarCheckIcon} on={activeDays > 0} name="Active days">
-          {activeDays.toLocaleString()}
-        </Record>
-        <Record icon={StarIcon} on={best !== undefined} name="Best day">
-          {best === undefined ? (
-            noValue
-          ) : (
-            <span className="whitespace-nowrap">{count(best.words, "word")}</span>
-          )}
-          {best !== undefined && (
-            <>
-              {" "}
-              <span className="font-normal whitespace-nowrap text-pencil">
-                on {dateLabel(best.date)}
-              </span>
-            </>
-          )}
-        </Record>
-      </dl>
+      <p className={`mt-4 ${sentence}`}>
+        {best === undefined ? (
+          "Every day you dictate fills in a stroke."
+        ) : (
+          <>
+            {count(words, "word")} on {count(activeDays, "day")}, the most on {dateLabel(best.date)}{" "}
+            with {count(best.words, "word")}. Your streak is {count(current, "day")}, and your
+            longest {count(longest, "day")}.
+          </>
+        )}
+      </p>
     </section>
-  );
-}
-
-type RecordProps = {
-  icon: Icon;
-  /** Whether there's anything yet; without, the icon is gray. */
-  on: boolean;
-  flame?: boolean;
-  name: string;
-  children: ReactNode;
-};
-
-function Record({ icon: Icon, on, flame = false, name, children }: RecordProps) {
-  const color = !on ? "text-control" : flame ? "text-flame" : "text-leaf";
-  return (
-    <div className="flex min-w-0 items-start gap-2.5">
-      <Icon
-        className={`mt-0.5 size-5 shrink-0 ${color}`}
-        weight={flame ? "fill" : "duotone"}
-        aria-hidden="true"
-      />
-      <div className="min-w-0">
-        <dt className="text-sm text-pencil">{name}</dt>
-        <dd className="font-semibold tabular-nums">{children}</dd>
-      </div>
-    </div>
   );
 }

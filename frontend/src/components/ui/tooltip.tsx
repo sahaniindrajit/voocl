@@ -5,8 +5,6 @@ type TooltipProps = {
   label: string;
   side?: "top" | "right";
   align?: "center" | "end";
-  /** Over the green frame, which is dark in both themes: light, to stand out from it. */
-  onFrame?: boolean;
   className?: string;
   children: ReactNode;
 };
@@ -16,7 +14,6 @@ export function Tooltip({
   label,
   side = "top",
   align = "center",
-  onFrame = false,
   className = "",
   children,
 }: TooltipProps) {
@@ -36,7 +33,6 @@ export function Tooltip({
           <TooltipPrimitive.Content
             side={side}
             align={align}
-            data-theme={onFrame ? "dark" : undefined}
             sideOffset={6}
             className={`z-50 rounded-sm bg-ink px-2 py-1 text-xs font-medium text-paper shadow-float select-none ${className}`}
           >

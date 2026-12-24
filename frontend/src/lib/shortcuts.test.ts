@@ -20,7 +20,7 @@ it("names keys as Macs do", () => {
 });
 
 it.each([
-  { held: [], want: "Hold them together, then let go." },
+  { held: [], want: "" },
   { held: ["Ctrl"], want: "Now add Alt." },
   { held: ["Alt"], want: "Now add Ctrl." },
   { held: ["Ctrl", "Alt"], want: "Keep holding…" },

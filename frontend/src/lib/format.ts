@@ -52,12 +52,6 @@ export function savedLabel(seconds: number): string {
   return seconds < 60 ? "<1 min" : shortDuration(seconds);
 }
 
-/** Time saved in a title: "32 minutes", or "1 h 5 min" from an hour on. */
-export function savedFigure(seconds: number): string {
-  const minutes = Math.round(seconds / 60);
-  return minutes < 60 ? count(minutes, "minute") : shortDuration(seconds);
-}
-
 /** A duration for tables, such as "0:45" or "1:02:09". */
 export function clock(seconds: number): string {
   const total = Math.round(seconds);
@@ -118,3 +112,9 @@ export function lastDictation(at: number, now = Date.now()): string {
 
 /** In place of a figure there's nothing to count for yet. */
 export const noValue = "—";
+
+/** Letters of Vietnamese the app's typeface doesn't have. */
+const missingLetters = /[\u01A0\u01A1\u01AF\u01B0\u1EA0-\u1EF9]/;
+
+/** The class for a text in the system's typeface, if the app's lacks some of its letters. */
+export const fontFor = (text: string) => (missingLetters.test(text) ? "font-system" : "");

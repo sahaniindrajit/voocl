@@ -26,7 +26,7 @@ function AlertDialogContent({
 }
 
 function AlertDialogTitle(props: React.ComponentProps<typeof AlertDialogPrimitive.Title>) {
-  return <AlertDialogPrimitive.Title className="type-display text-lg" {...props} />;
+  return <AlertDialogPrimitive.Title className="type-title text-lg" {...props} />;
 }
 
 function AlertDialogDescription(

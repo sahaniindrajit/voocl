@@ -36,7 +36,7 @@ export function TryPhrase({ idea, onAnother, result }: TryPhraseProps) {
         Read this aloud
         {another}
       </p>
-      <blockquote className="type-display text-figure leading-9 text-balance text-ink">
+      <blockquote className="text-lead tracking-[-0.015em] text-balance text-ink">
         “{shown.say}”
       </blockquote>
       <p className="mt-2 text-sm text-pencil">{shown.watch}</p>
@@ -49,7 +49,7 @@ function Result({ entry, another }: { entry: Dictation; another: ReactNode }) {
   return (
     <div aria-live="polite">
       <p className="flex h-8 items-center justify-between gap-4">
-        <span className="inline-flex animate-pop items-center gap-2 text-base font-semibold text-ok tabular-nums">
+        <span className="inline-flex animate-pop items-center gap-2 text-base font-semibold text-ok">
           <CheckIcon className="size-4.5" weight="bold" aria-hidden="true" />
           {`That’s it, ${(entry.latencyMs / 1000).toFixed(1)} s from speech to text`}
         </span>

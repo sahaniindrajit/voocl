@@ -40,7 +40,7 @@ export function RetentionSelect({ hintId }: { hintId: string }) {
       <SelectTrigger
         aria-label="Keep dictations for"
         aria-describedby={hintId}
-        className="w-60 max-w-full"
+        className="w-52 max-w-full"
       />
       <SelectContent>
         {options.map((n) => (
@@ -76,8 +76,13 @@ export function ClearHistory() {
   }
   return (
     <>
-      <Button variant="secondary" aria-label="Clear all history" onClick={show}>
-        Clear all
+      <Button
+        variant="secondary"
+        className="text-live"
+        aria-label="Clear all history"
+        onClick={show}
+      >
+        Clear all…
       </Button>
       <Confirm
         open={open}

@@ -1,8 +1,7 @@
 import { cn } from "cn";
 
 /**
- * How large keys look: plain, waiting to be pressed (neutral, on a quiet
- * fill), pressed right (green) or pressed, but other keys than expected
+ * How large keys look: plain, waiting to be pressed (neutral), pressed right (filled) or pressed, but other keys than expected
  * (neutral like waiting keys: nothing about them is right yet).
  */
 export type KeysTone = "plain" | "waiting" | "done" | "other";
@@ -19,26 +18,24 @@ type KeysProps = {
   tone?: KeysTone;
   /** For keys in secondary text, small or in a heading: their letters take its color. */
   muted?: boolean;
-  /** Large keys being held right now, by their names as shown: each turns green. */
+  /** Without an outline, inside a field that has one. */
+  flat?: boolean;
+  /** Large keys being held right now, by their names as shown: each fills. */
   lit?: string[];
   className?: string;
 };
 
-/**
- * A large key pressed right: green letters on a tint of green, with a 2 px
- * green outline (1.5 px and a half-pixel inset ring, so the key keeps its size).
- */
-const green =
-  "border-leaf bg-tint text-leaf shadow-[inset_0_0_0_0.5px_var(--leaf)] dark:shadow-none";
+/** A large key pressed right: filled with ink. */
+const pressed = "border-accent bg-accent text-on-accent dark:bg-accent";
 
-/** Held down while waiting: green, and a pixel lower, as a pressed key is. */
-const held = `${green} translate-y-px`;
+/** Held down while waiting: filled, and a pixel lower, as a pressed key is. */
+const held = `${pressed} translate-y-px`;
 
 const tones: Record<KeysTone, string> = {
   plain: "bg-paper",
-  waiting: "bg-wash",
-  done: `${green} animate-[key-press_220ms_ease-out]`,
-  other: "bg-wash",
+  waiting: "bg-paper",
+  done: `${pressed} animate-[key-press_220ms_ease-out]`,
+  other: "bg-paper",
 };
 
 /** A shortcut drawn as keyboard keys. Of several, the first one. */
@@ -47,6 +44,7 @@ export function Keys({
   size = "sm",
   tone = "plain",
   muted = false,
+  flat = false,
   lit = [],
   className,
 }: KeysProps) {
@@ -57,6 +55,8 @@ export function Keys({
       className={cn(
         "inline-flex items-center align-middle",
         size === "lg" ? "gap-2.5" : "gap-1",
+        // Its letters on the baseline of the text it's in.
+        (size === "sm" || size === "em") && "relative top-px",
         className,
       )}
     >
@@ -66,7 +66,9 @@ export function Keys({
           data-held={size === "lg" && lit.includes(key) ? "" : undefined}
           className={cn(
             "inline-grid place-items-center font-sans whitespace-nowrap",
-            "border border-b-2 border-line bg-paper dark:border-white/15 dark:bg-white/[0.07]",
+            flat
+              ? "bg-fill"
+              : "border border-b-2 border-line bg-paper dark:border-white/15 dark:bg-white/[0.07]",
             size === "sm" &&
               cn(
                 "h-5 min-w-5 rounded-sm px-1.5 text-xs leading-none font-medium",

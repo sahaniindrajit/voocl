@@ -1,6 +1,7 @@
 import { CaretDownIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { Keys } from "@/components/keys";
+import { buttonVariants } from "@/components/ui/button";
 import { disclosureTrigger } from "@/components/ui/disclosure";
 import {
   DropdownMenu,
@@ -31,8 +32,7 @@ type ShortcutPresetsProps = {
 };
 
 /**
- * A menu that replaces all shortcuts at once. Its button looks like a
- * disclosure's: a label with a chevron, on the column's edge.
+ * A menu that replaces all shortcuts at once: a label with a chevron.
  */
 export function ShortcutPresets({
   label = "Presets",
@@ -51,13 +51,15 @@ export function ShortcutPresets({
       );
     }, reportError);
   };
+  // On a group's line it's a button like the others there; under a card, a quiet label.
+  const look = label === "Presets" ? buttonVariants({ variant: "secondary" }) : disclosureTrigger;
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger
         data-presets=""
         disabled={disabled}
         aria-label={label === "Presets" ? "Shortcut presets" : undefined}
-        className={`${disclosureTrigger} shrink-0 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-pencil`}
+        className={`${look} shrink-0 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-3.5`}
       >
         {label}
         <CaretDownIcon weight="bold" aria-hidden="true" />
