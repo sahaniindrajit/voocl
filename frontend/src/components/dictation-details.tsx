@@ -1,32 +1,72 @@
+import {
+  CoinsIcon,
+  CpuIcon,
+  type Icon,
+  LightningIcon,
+  MicrophoneIcon,
+  PenNibIcon,
+} from "@phosphor-icons/react";
+import type { ReactNode } from "react";
 import { Struck } from "@/components/struck";
 import type { Dictation } from "@/hooks/use-history";
 import { Style } from "@/hooks/use-settings";
-import { cost, count, duration } from "@/lib/format";
+import { cost, duration } from "@/lib/format";
 import { modeNames, styleNames } from "@/lib/names";
 
-/** What was said, how long it took and what it cost. */
-export function DictationDetails({ entry }: { entry: Dictation }) {
+type DictationDetailsProps = {
+  entry: Dictation;
+  /** The entry's text shows what was cut already, so it isn't said again. */
+  struck: boolean;
+};
+
+/** What was said, with what cleanup cut struck through, and how it was made. */
+export function DictationDetails({ entry, struck }: DictationDetailsProps) {
   const cleaned = entry.cleanupModel !== "";
   const edit = entry.style === Style.StyleEdit;
+  const models = `${entry.transcribeModel}${cleaned ? `, ${entry.cleanupModel}` : ""}`;
   return (
-    <div className="mt-3 mb-1 rounded-md border border-rule bg-paper px-4 py-3 text-sm text-pencil">
-      {entry.raw !== entry.text && (
-        <p className="mb-2 whitespace-pre-wrap text-ink select-text">
-          <span className="font-semibold">{edit ? "You asked: " : "Before cleanup: "}</span>
-          {edit ? entry.raw : <Struck raw={entry.raw} text={entry.text} />}
-        </p>
+    <div className="mt-3 animate-reveal border-t border-rule pt-3 pb-1">
+      {entry.raw !== entry.text && !struck && (
+        <div className="mb-3.5">
+          <h4 className="text-sm font-medium text-pencil">{edit ? "You asked" : "You said"}</h4>
+          <p className="mt-0.5 max-w-[78ch] text-md whitespace-pre-wrap select-text">
+            {edit ? entry.raw : <Struck raw={entry.raw} text={entry.text} />}
+          </p>
+        </div>
       )}
-      <p>
-        {count(entry.words, "word")} in {duration(entry.audioSeconds)}
-        {entry.app === "" ? "" : `, in ${entry.app}`}, ready {(entry.latencyMs / 1000).toFixed(1)} s
-        after you stopped. {modeNames[entry.mode]} mode
-        {cleaned && !edit ? `, ${styleNames[entry.style]} style` : ""}. Estimated cost{" "}
-        {cost(entry.costUsd)}.
-      </p>
-      <p className="mt-2 truncate select-text">
-        {entry.transcribeModel}
-        {cleaned ? `, ${entry.cleanupModel}` : ""}
-      </p>
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm @2xl:grid-cols-4">
+        <Fact icon={MicrophoneIcon} name="Spoken in">
+          {duration(entry.audioSeconds)}
+        </Fact>
+        <Fact icon={LightningIcon} name="Ready in">
+          {(entry.latencyMs / 1000).toFixed(1)} s
+        </Fact>
+        {cleaned && !edit && (
+          <Fact icon={PenNibIcon} name="Style">
+            {styleNames[entry.style]}
+          </Fact>
+        )}
+        <Fact icon={CoinsIcon} name="Estimated cost">
+          {cost(entry.costUsd)}
+        </Fact>
+        <Fact icon={CpuIcon} name={`${modeNames[entry.mode]} mode`} className="col-span-full">
+          <span className="select-text">{models}</span>
+        </Fact>
+      </dl>
+    </div>
+  );
+}
+
+type FactProps = { icon: Icon; name: string; children: ReactNode; className?: string };
+
+function Fact({ icon: Icon, name, children, className = "" }: FactProps) {
+  return (
+    <div className={`min-w-0 ${className}`}>
+      <dt className="flex items-center gap-1.5 text-pencil">
+        <Icon className="size-3.5" weight="bold" aria-hidden="true" />
+        {name}
+      </dt>
+      <dd className="mt-0.5 truncate font-medium text-ink tabular-nums">{children}</dd>
     </div>
   );
 }

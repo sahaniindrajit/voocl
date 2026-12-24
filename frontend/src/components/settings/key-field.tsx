@@ -1,5 +1,11 @@
-import { Check, ClipboardPaste, LoaderCircle } from "lucide-react";
+import {
+  CheckCircleIcon,
+  CheckIcon,
+  CircleNotchIcon,
+  ClipboardTextIcon,
+} from "@phosphor-icons/react";
 import { type SyntheticEvent, useId, useState } from "react";
+import { keyStore } from "@/lib/platform";
 import { Confirm } from "@/components/confirm";
 import { KeyHelp } from "@/components/settings/key-help";
 import type { KeyDraft } from "@/components/settings/mode-needs";
@@ -8,6 +14,7 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { MoreMenu } from "@/components/ui/menu-button";
 import { Tooltip } from "@/components/ui/tooltip";
+import { useFocusLater } from "@/hooks/use-focus-later";
 import { Account, useSettings } from "@/hooks/use-settings";
 import { accounts, type KeyAccount } from "@/lib/accounts";
 import { messageOf, reportError } from "@/lib/report-error";
@@ -25,45 +32,38 @@ export function KeyField({ account, draft }: KeyFieldProps) {
   const [removing, setRemoving] = useState(false);
   const saved = account === Account.OpenAI ? hasOpenaiKey : hasAnthropicKey;
   const { name } = accounts[account];
+  const focusLater = useFocusLater();
+  const back = () => {
+    setReplacing(false);
+    focusLater("[data-replace]");
+  };
 
   // In the setup, the field stays after saving, to say the key is saved.
   if (draft !== undefined && (!saved || draft.check === "saved")) {
     return <KeyDraftField account={account} draft={draft} />;
   }
   if (!saved || replacing) {
-    return (
-      <KeyForm
-        account={account}
-        onSaved={() => {
-          setReplacing(false);
-        }}
-        onCancel={
-          replacing
-            ? () => {
-                setReplacing(false);
-              }
-            : undefined
-        }
-      />
-    );
+    return <KeyForm account={account} onSaved={back} onCancel={replacing ? back : undefined} />;
   }
   return (
     <div className="flex min-h-9 items-center gap-2">
-      <p className="mr-auto flex min-w-0 items-center gap-2">
-        <Check className="size-4 shrink-0 text-ok" aria-hidden="true" />
+      <p className="mr-auto flex min-w-0 flex-wrap items-center gap-x-2">
+        <CheckCircleIcon className="size-5 shrink-0 text-ok" weight="fill" aria-hidden="true" />
         {/* The same label and note as the field's, so the row reads the same saved or not. */}
         <span className="text-md font-medium">{name} key saved</span>
-        <span className="truncate text-sm text-pencil">Kept in your password store</span>
+        <span className="text-sm text-pencil">Kept in {keyStore}</span>
       </p>
       <Button
-        variant="outline"
+        variant="secondary"
+        data-replace=""
         onClick={() => {
           setReplacing(true);
+          focusLater('[data-fix="key"]');
         }}
       >
         Replace
       </Button>
-      <MoreMenu label={`More for the ${name} key`}>
+      <MoreMenu label={`More for the ${name} key`} className="-mr-2">
         <DropdownMenuItem
           destructive
           onSelect={() => {
@@ -137,7 +137,7 @@ function KeyInput({ account, value, onChange, onPaste, error, check }: KeyInputP
           placeholder={account === Account.Anthropic ? "sk-ant-…" : "sk-…"}
           value={value}
           readOnly={busy}
-          className={paste === undefined ? "" : "pr-9"}
+          className={`h-9 ${paste === undefined ? "" : "pr-10"}`}
           onChange={(e) => {
             onChange(e.target.value);
           }}
@@ -148,15 +148,15 @@ function KeyInput({ account, value, onChange, onPaste, error, check }: KeyInputP
         />
         {paste !== undefined && (
           <Tooltip label="Paste key">
-            {/* A 28 px target inside the 32 px field, its icon in pencil and ink on hover. */}
+            {/* A 28 px target inside the 36 px field, its icon in pencil and ink on hover. */}
             <Button
               variant="icon"
               aria-label="Paste key"
               disabled={busy}
-              className="absolute top-1/2 right-0.5 size-7 -translate-y-1/2 rounded-[5px] [&_svg]:size-4"
+              className="absolute top-1/2 right-1 size-7 -translate-y-1/2 rounded-sm [&_svg]:size-4"
               onClick={paste}
             >
-              <ClipboardPaste />
+              <ClipboardTextIcon />
             </Button>
           </Tooltip>
         )}
@@ -193,13 +193,13 @@ function usePaste(onChange: (value: string) => void): (() => void) | undefined {
 
 /** Right of the field's name: where the key is kept, or how its check goes. */
 function KeyStatus({ check, id }: { check?: "checking" | "saved"; id: string }) {
-  let message = <>Kept in your password store</>;
+  let message = <>Kept in {keyStore}</>;
   if (check === "checking") {
     message = (
       <>
-        <LoaderCircle
+        <CircleNotchIcon
           className="size-3 shrink-0 animate-spin motion-reduce:animate-none"
-          strokeWidth={2.5}
+          weight="bold"
           aria-hidden="true"
         />
         Checking your key…
@@ -208,7 +208,7 @@ function KeyStatus({ check, id }: { check?: "checking" | "saved"; id: string }) 
   } else if (check === "saved") {
     message = (
       <span className="flex animate-pop items-center gap-1.5 font-medium text-ok">
-        <Check className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
+        <CheckIcon className="size-3.5" weight="bold" aria-hidden="true" />
         Key saved
       </span>
     );
@@ -253,7 +253,7 @@ type KeyFormProps = {
 
 /**
  * The settings' field, the same as the setup's: a pasted key is checked and
- * saved at once; a typed one by Enter or Save, which shows only for it.
+ * saved at once; a typed one by Enter or Save.
  */
 function KeyForm({ account, onSaved, onCancel }: KeyFormProps) {
   const { saveKey } = useSettings();
@@ -280,7 +280,12 @@ function KeyForm({ account, onSaved, onCancel }: KeyFormProps) {
   const typed = key.trim() !== "" && !checking;
 
   return (
-    <form onSubmit={submit}>
+    <form
+      onSubmit={submit}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onCancel?.();
+      }}
+    >
       <KeyInput
         account={account}
         value={key}
@@ -292,20 +297,16 @@ function KeyForm({ account, onSaved, onCancel }: KeyFormProps) {
         error={error}
         check={checking ? "checking" : undefined}
       />
-      {(onCancel !== undefined || typed) && (
-        <div className="mt-3 flex items-center gap-2">
-          {onCancel !== undefined && (
-            <Button variant="outline" onClick={onCancel}>
-              Cancel
-            </Button>
-          )}
-          {typed && (
-            <Button type="submit" size="sm">
-              Save key
-            </Button>
-          )}
-        </div>
-      )}
+      <div className="mt-4 flex items-center justify-end gap-2">
+        {onCancel !== undefined && (
+          <Button variant="ghost" size="md" onClick={onCancel}>
+            Cancel
+          </Button>
+        )}
+        <Button type="submit" size="md" aria-disabled={!typed || undefined}>
+          Save key
+        </Button>
+      </div>
     </form>
   );
 }

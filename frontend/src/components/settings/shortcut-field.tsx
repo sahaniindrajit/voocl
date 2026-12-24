@@ -1,4 +1,4 @@
-import { Pencil } from "lucide-react";
+import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Keys } from "@/components/keys";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
@@ -53,7 +53,7 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
   };
 
   const menu = (canAdd || removable.length > 0) && (
-    <MoreMenu label={`More for ${name}`} className="size-7 rounded-[5px] [&_svg]:size-4">
+    <MoreMenu label={`More for ${name}`} className="size-7 rounded-sm [&_svg]:size-4">
       {canAdd && (
         <DropdownMenuItem
           aria-label={`Add another shortcut for ${name}`}
@@ -81,8 +81,8 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
   );
 
   return (
-    <div className="flex flex-col items-end">
-      <div className="flex flex-col gap-1.5">
+    <div className="flex max-w-full flex-col items-end">
+      <div className="flex max-w-full flex-col gap-1.5">
         {pills.map((shortcut, index) => {
           const busy = capturing && index === changing;
           const unset = shortcut === "" && !busy;
@@ -92,19 +92,21 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
           return (
             <div
               key={shortcut}
-              // The fields' outline at rest, on the paper; hover changes only the fill, and focus
-              // and recording turn it into the blue ring.
-              className={`group/field relative h-8 w-60 rounded-md border shadow-lift transition-[border-color,background-color,box-shadow] ${
+              // The fields' outline at rest, stronger on hover; focus and recording turn it into
+              // the green ring.
+              data-slot="shortcut-field"
+              className={`group/field relative h-8 w-60 max-w-full rounded-md border transition-[border-color,background-color,box-shadow] ${
                 busy
                   ? "border-leaf bg-paper shadow-[0_0_0_1px_var(--leaf)]"
-                  : "border-field bg-paper hover:bg-wash has-focus-visible:border-leaf has-focus-visible:shadow-[0_0_0_1px_var(--leaf)]"
+                  : "border-field bg-paper hover:border-pencil has-focus-visible:border-leaf has-focus-visible:shadow-[0_0_0_2px_var(--leaf)]"
               }`}
             >
               <button
                 type="button"
-                aria-live="polite"
                 aria-label={
-                  busy ? "Cancel" : `Change ${keys(shortcut) || "the shortcut"} for ${name}`
+                  busy
+                    ? `Cancel changing the shortcut for ${name}`
+                    : `Change ${keys(shortcut) || "the shortcut"} for ${name}`
                 }
                 title={busy ? "Esc to cancel" : "Click and press new keys"}
                 onClick={() => {
@@ -123,15 +125,22 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
                 ) : (
                   <Keys shortcut={keys(shortcut)} />
                 )}
+                {busy && (
+                  <span className="pr-2 text-sm text-pencil" aria-hidden="true">
+                    Esc to cancel
+                  </span>
+                )}
                 {!busy && (
-                  <span className="grid size-7 shrink-0 place-items-center text-pencil opacity-0 transition-opacity group-hover/field:opacity-100 group-has-[:focus-visible]/field:opacity-100">
-                    <Pencil className="size-4" aria-hidden="true" />
+                  <span
+                    className={`grid size-7 shrink-0 place-items-center text-pencil opacity-90 transition-opacity group-hover/field:opacity-100 group-has-[:focus-visible]/field:opacity-100 ${withMenu ? "max-[24rem]:hidden" : ""}`}
+                  >
+                    <PencilSimpleIcon className="size-4" aria-hidden="true" />
                   </span>
                 )}
               </button>
               {withMenu && (
-                // Inside the field, shown when the row is pointed at or reached with the keyboard.
-                <div className="absolute top-px right-px opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 has-[[data-state=open]]:opacity-100">
+                // Inside the field, quiet until the row is pointed at or reached with the keyboard.
+                <div className="absolute top-px right-px opacity-90 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 has-[[data-state=open]]:opacity-100">
                   {menu}
                 </div>
               )}
@@ -139,6 +148,9 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
           );
         })}
       </div>
+      <span role="status" className="sr-only">
+        {capturing && "Press the new keys. Esc cancels."}
+      </span>
       {note !== undefined && (
         <p
           role="alert"

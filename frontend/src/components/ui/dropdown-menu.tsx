@@ -5,6 +5,10 @@ import type * as React from "react";
 const DropdownMenu = MenuPrimitive.Root;
 const DropdownMenuTrigger = MenuPrimitive.Trigger;
 
+/** What floats over the page: menus and the lists of selects. */
+export const floating =
+  "z-50 overflow-hidden rounded-float border border-outline bg-raised shadow-float data-[state=open]:animate-[reveal_120ms_ease-out_both]";
+
 function DropdownMenuContent({
   className,
   ...props
@@ -15,10 +19,7 @@ function DropdownMenuContent({
         data-slot="dropdown-menu-content"
         align="end"
         sideOffset={4}
-        className={cn(
-          "z-50 min-w-44 overflow-hidden rounded-lg border border-line bg-paper p-1 shadow-lg shadow-black/12",
-          className,
-        )}
+        className={cn(floating, "min-w-46 p-1", className)}
         {...props}
       />
     </MenuPrimitive.Portal>
@@ -35,9 +36,8 @@ function DropdownMenuItem({ className, destructive = false, ...props }: ItemProp
     <MenuPrimitive.Item
       data-slot="dropdown-menu-item"
       className={cn(
-        "flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-wash [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-pencil",
-        destructive &&
-          "text-live data-[highlighted]:bg-live/10 [&_svg]:text-live",
+        "flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-md outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-fill-soft [&_svg]:size-[17px] [&_svg]:shrink-0 [&_svg]:text-pencil",
+        destructive && "text-live data-[highlighted]:bg-live/10 [&_svg]:text-live",
         className,
       )}
       {...props}
@@ -51,7 +51,7 @@ function DropdownMenuLabel({
 }: React.ComponentProps<typeof MenuPrimitive.Label>) {
   return (
     <MenuPrimitive.Label
-      className={cn("px-2.5 pt-1.5 pb-1 text-sm font-medium text-pencil", className)}
+      className={cn("px-2.5 pt-1.5 pb-1 text-xs font-medium text-pencil", className)}
       {...props}
     />
   );

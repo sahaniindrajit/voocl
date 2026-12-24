@@ -1,22 +1,22 @@
 import { type CSSProperties, type KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
 import { groupLabel } from "@/components/page";
+import { chartTip, TipText } from "@/components/chart-tip";
 import { Axis, Lines, NowLine, TickLabels } from "@/components/usage-chart-parts";
 import { count } from "@/lib/format";
 import { type Bar, type Chart, chartTicks, tipPlace } from "@/lib/usage-chart";
 
 /**
  * Words per day, or per hour of today, as bars over lines at round steps,
- * labelled on the left. Today, or this hour, is in the strongest green; the
- * rest weaker; nothing where there were no words; a dashed line marks this
- * hour, with "Now" at its top. Pointing at a bar dims all the others to one
- * tint and shows its words in a band over the plot, never over another bar
+ * labelled on the left. Today, or this hour, is white; the
+ * rest mint; nothing where there were no words; a dashed line marks this
+ * hour, with "Now" at its top. Pointing at a bar fades all the others and shows its words in a band over the plot, never over another bar
  * or the title, with a guide down to it; "Now" hides while they come within
  * 8 px of it; moving between them with the
  * arrow keys rings the bar instead. Over the band, what a bar counts; the
  * period is on the tabs above.
  */
 export function UsageChart({ chart }: { chart: Chart }) {
-  const { bars, ticks: labels, caption, unit, now } = chart;
+  const { bars, ticks: labels, caption, unit, average, now } = chart;
   const [active, setActive] = useState<number>();
   const [pointed, setPointed] = useState<number>();
   // Whether the words of the bar pointed at come close to "Now", which then hides.
@@ -46,18 +46,23 @@ export function UsageChart({ chart }: { chart: Chart }) {
 
   return (
     <figure>
-      <figcaption className={groupLabel}>{unit}</figcaption>
+      <figcaption className="flex items-baseline justify-between gap-4">
+        <span className={groupLabel}>{unit}</span>
+        {average !== undefined && (
+          <span className="text-sm font-medium tabular-nums">{average}</span>
+        )}
+      </figcaption>
       {/*
-       * A 28 px band between what a bar counts and the plot, of its own: the
+       * A 32 px band between what a bar counts and the plot, of its own: the
        * words of the bar pointed at and "Now" lie in it, never over the title
        * or a bar.
        */}
       <div
-        className="grid grid-cols-[calc(var(--axis)+0.75rem)_minmax(0,1fr)] pt-7 text-sm"
+        className="grid grid-cols-[calc(var(--axis)+0.75rem)_minmax(0,1fr)] pt-8 text-sm"
         style={{ "--axis": axis } as CSSProperties}
       >
         <Axis ticks={ticks} />
-        <div className="relative h-43">
+        <div className="relative h-34 tall:h-40">
           <Lines ticks={ticks} />
           {now !== undefined && <NowLine at={now} hidden={active !== undefined && nearNow} />}
           <div
@@ -124,29 +129,32 @@ export function UsageChart({ chart }: { chart: Chart }) {
 
 type BarMarkProps = { bar: Bar; height: number; dim: boolean; wide: boolean };
 
+/** Bars while another is pointed at: solid, so the lines behind them don't show through. */
+const faded = {
+  now: "bg-[color-mix(in_srgb,var(--bar-now)_45%,var(--stage))]",
+  rest: "bg-[color-mix(in_srgb,var(--bar)_45%,var(--stage))]",
+};
+
 /** The ring of a bar reached with the keyboard, in the text's color in both themes. */
 const ring =
-  "group-focus-visible/bar:ring-2 group-focus-visible/bar:ring-ink group-focus-visible/bar:ring-offset-1 group-focus-visible/bar:ring-offset-paper";
+  "group-focus-visible/bar:ring-2 group-focus-visible/bar:ring-ink group-focus-visible/bar:ring-offset-1 group-focus-visible/bar:ring-offset-stage";
 
 /**
- * A bar with 3 px corners on top and square on the baseline: half as wide as
- * its slot for days, 36 px at most, and for the 24 hours its whole slot but 2 px, so they
- * read as one shape. While another bar is pointed at, it takes the dimmed
- * tint, today's a step stronger, so it still stands out; reached with the
- * keyboard, it gets a ring.
+ * A bar, round on top like the bars of the voice and square on the baseline:
+ * half as wide as its slot, 20 px at most, or 70% of it for hours and the days of a month. While another bar is pointed at, it fades;
+ * reached with the keyboard, it gets a ring.
  */
 function BarMark({ bar, height, dim, wide }: BarMarkProps) {
   if (bar.future) return null;
-  const width = wide ? "w-[calc(100%-2px)]" : "w-1/2 max-w-9";
+  const width = wide ? "w-[70%]" : "w-1/2 max-w-5";
   if (bar.words === 0) {
     // Nothing that day or hour: no mark, only the ring on the baseline while it's focused.
-    return <span className={`block h-1 ${width} rounded-[2px] ${ring}`} />;
+    return <span className={`block h-1 ${width} rounded-xs ${ring}`} />;
   }
-  let fill = bar.highlight ? "bg-bar-today" : "bg-bar";
-  if (dim) fill = bar.highlight ? "bg-bar-dim-today" : "bg-bar-dim";
   return (
     <span
-      className={`block ${width} rounded-t-[3px] transition-colors duration-150 ${fill} ${ring}`}
+      className={`block ${width} ${wide ? "rounded-t-[6px]" : "rounded-t-[10px]"} transition-colors duration-150 ${dim ? faded[bar.highlight ? "now" : "rest"] : bar.highlight ? "bg-bar-now" : "bg-bar"} ${ring}`}
+      data-mark={bar.highlight ? "on" : ""}
       style={{ height: `max(2px, ${String(height * 100)}%)` }}
     />
   );
@@ -174,11 +182,10 @@ function Tip({ bar, at, of, height, onNearNow }: TipProps) {
       <p
         ref={ref}
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-[calc(100%+2px)] z-10 flex h-6 items-center gap-2 rounded-sm bg-ink px-2 text-xs whitespace-nowrap text-paper shadow-md"
+        className={`${chartTip} bottom-[calc(100%+2px)]`}
         style={{ left }}
       >
-        <span className="opacity-80">{bar.name}</span>
-        <span className="font-semibold tabular-nums">{count(bar.words, "word")}</span>
+        <TipText words={count(bar.words, "word")} name={bar.name} />
       </p>
     </>
   );

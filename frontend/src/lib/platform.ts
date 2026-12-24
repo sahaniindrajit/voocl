@@ -4,3 +4,10 @@ export const isMac = typeof navigator !== "undefined" && navigator.userAgent.inc
 /** Whether Voocl runs on Windows. */
 export const isWindows =
   typeof navigator !== "undefined" && navigator.userAgent.includes("Windows");
+
+/** Where the system keeps API keys, for "Kept in …". */
+export const keyStore = isWindows
+  ? "Windows Credential Manager"
+  : isMac
+    ? "your Mac’s Keychain"
+    : "your system’s keyring";

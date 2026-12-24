@@ -146,3 +146,53 @@ func TestDays(t *testing.T) {
 		t.Errorf("Days(30) = %d days, %v", len(got), err)
 	}
 }
+
+func TestStreaksOf(t *testing.T) {
+	tests := []struct {
+		name  string
+		days  []string
+		today string
+		want  Streaks
+	}{
+		{"nothing yet", nil, "2026-03-02", Streaks{}},
+		{"only today", []string{"2026-03-02"}, "2026-03-02", Streaks{Current: 1, Longest: 1, ActiveDays: 1}},
+		{"three days up to today", []string{"2026-02-28", "2026-03-01", "2026-03-02"}, "2026-03-02", Streaks{Current: 3, Longest: 3, ActiveDays: 3}},
+		{"nothing yet today keeps the streak", []string{"2026-02-28", "2026-03-01"}, "2026-03-02", Streaks{Current: 2, Longest: 2, ActiveDays: 2}},
+		{"a missed day ends it", []string{"2026-02-27", "2026-02-28"}, "2026-03-02", Streaks{Current: 0, Longest: 2, ActiveDays: 2}},
+		{"an older run is the longest", []string{"2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-03-01", "2026-03-02"}, "2026-03-02", Streaks{Current: 2, Longest: 4, ActiveDays: 6}},
+		{"across a year", []string{"2025-12-30", "2025-12-31", "2026-01-01"}, "2026-01-01", Streaks{Current: 3, Longest: 3, ActiveDays: 3}},
+		{"across a leap day", []string{"2028-02-28", "2028-02-29", "2028-03-01"}, "2028-03-01", Streaks{Current: 3, Longest: 3, ActiveDays: 3}},
+		{"an unreadable day is skipped", []string{"soon", "2026-03-01", "2026-03-02"}, "2026-03-02", Streaks{Current: 2, Longest: 2, ActiveDays: 2}},
+		{"a clock set back", []string{"2026-03-05"}, "2026-03-02", Streaks{Current: 0, Longest: 1, ActiveDays: 1}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := streaksOf(tt.days, tt.today); got != tt.want {
+				t.Errorf("streaksOf() = %+v, want %+v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestStreaks(t *testing.T) {
+	db, err := database.Open(t.Context(), filepath.Join(t.TempDir(), "test.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	now := time.Date(2026, 3, 2, 9, 0, 0, 0, time.Local)
+	s := NewStore(db, clock.NewFake(now))
+	if got, err := s.Streaks(t.Context()); err != nil || got != (Streaks{}) {
+		t.Fatalf("Streaks() = %+v, %v, want none", got, err)
+	}
+	one := Totals{Dictations: 1, Words: 10, Audio: 6 * time.Second}
+	for _, daysAgo := range []int{1, 1, 2, 3, 10, 11, 12, 13, 14} {
+		if err := Add(t.Context(), db, now.AddDate(0, 0, -daysAgo), one); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := Streaks{Current: 3, Longest: 5, ActiveDays: 8}
+	if got, err := s.Streaks(t.Context()); err != nil || got != want {
+		t.Errorf("Streaks() = %+v, %v, want %+v", got, err, want)
+	}
+}

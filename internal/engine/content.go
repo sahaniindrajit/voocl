@@ -3,6 +3,7 @@ package engine
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/sahaniindrajit/voocl/internal/history"
 	"github.com/sahaniindrajit/voocl/internal/session"
@@ -71,17 +72,43 @@ func (e *Engine) HistoryCount(ctx context.Context) (int, error) {
 	return e.history.Count(ctx)
 }
 
-// DeleteEntry removes a dictation from history.
+// undoFor is how long RestoreEntry can bring back a deleted dictation.
+const undoFor = time.Minute
+
+// DeleteEntry removes a dictation from history. For a minute, RestoreEntry
+// can bring it back from memory.
 func (e *Engine) DeleteEntry(ctx context.Context, id int64) error {
-	return e.afterDeleting(ctx, e.history.Delete(ctx, id))
+	entry, ok, err := e.history.Get(ctx, id)
+	if err != nil || !ok {
+		return err
+	}
+	if err := e.history.Delete(ctx, id); err != nil {
+		return err
+	}
+	e.deleted.Store(id, &entry)
+	e.clock.AfterFunc(undoFor, func() { e.deleted.CompareAndDelete(id, &entry) })
+	return e.afterDeleting(ctx, nil)
+}
+
+// RestoreEntry puts back a dictation that was just deleted. It does nothing if
+// that was too long ago.
+func (e *Engine) RestoreEntry(ctx context.Context, id int64) error {
+	value, _ := e.deleted.LoadAndDelete(id)
+	entry, ok := value.(*history.Entry)
+	if !ok {
+		return nil
+	}
+	return e.afterDeleting(ctx, e.history.Restore(ctx, *entry))
 }
 
 // ClearHistory removes all dictations from history.
 func (e *Engine) ClearHistory(ctx context.Context) error {
+	e.deleted.Clear()
 	return e.afterDeleting(ctx, e.history.Clear(ctx))
 }
 
-// afterDeleting makes sure Paste last doesn't bring back deleted text.
+// afterDeleting makes sure Paste last doesn't bring back deleted text, and
+// does bring back restored text.
 func (e *Engine) afterDeleting(ctx context.Context, err error) error {
 	if err != nil {
 		return err
@@ -140,8 +167,20 @@ func (e *Engine) UsageDays(ctx context.Context, n int) ([]usage.Day, error) {
 	return e.usage.Days(ctx, n)
 }
 
+// UsageStreaks returns the runs of days in a row with dictations, for the
+// Usage page.
+func (e *Engine) UsageStreaks(ctx context.Context) (usage.Streaks, error) {
+	return e.usage.Streaks(ctx)
+}
+
 // WordsByHour returns the words dictated in each hour of today, local time,
 // for the Usage page's chart of today.
 func (e *Engine) WordsByHour(ctx context.Context) ([24]int, error) {
 	return e.history.WordsByHour(ctx, e.clock.Now().Local())
+}
+
+// WordsByApp returns the words dictated into each app, the most first, as far
+// back as the history goes, for the Usage page.
+func (e *Engine) WordsByApp(ctx context.Context) ([]history.AppWords, error) {
+	return e.history.WordsByApp(ctx)
 }

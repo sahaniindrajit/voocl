@@ -1,9 +1,9 @@
-import { Check, RefreshCw } from "lucide-react";
+import { ArrowsClockwiseIcon, CheckIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { Struck } from "@/components/struck";
 import { Button } from "@/components/ui/button";
 import type { Dictation } from "@/hooks/use-history";
-import { Style } from "@/hooks/use-settings";
+import { Style, useSettings } from "@/hooks/use-settings";
 import { trySentences } from "@/lib/try-sentences";
 
 type TryPhraseProps = {
@@ -20,10 +20,12 @@ type TryPhraseProps = {
  * another" is in the same place, with the same name, in every state.
  */
 export function TryPhrase({ idea, onAnother, result }: TryPhraseProps) {
-  const shown = trySentences[idea % trySentences.length] ?? trySentences[0];
+  const { settings } = useSettings();
+  const sentences = trySentences(settings.mode);
+  const shown = sentences[idea % sentences.length] ?? sentences[0];
   const another = (
     <Button variant="ghost" className="-mr-2" onClick={onAnother}>
-      <RefreshCw />
+      <ArrowsClockwiseIcon />
       Try another
     </Button>
   );
@@ -34,10 +36,10 @@ export function TryPhrase({ idea, onAnother, result }: TryPhraseProps) {
         Read this aloud
         {another}
       </p>
-      <blockquote className="text-lg font-semibold tracking-[-0.01em] text-ink">
+      <blockquote className="type-display text-figure leading-9 text-balance text-ink">
         “{shown.say}”
       </blockquote>
-      <p className="mt-1 text-sm text-pencil">{shown.watch}</p>
+      <p className="mt-2 text-sm text-pencil">{shown.watch}</p>
     </div>
   );
 }
@@ -48,7 +50,7 @@ function Result({ entry, another }: { entry: Dictation; another: ReactNode }) {
     <div aria-live="polite">
       <p className="flex h-8 items-center justify-between gap-4">
         <span className="inline-flex animate-pop items-center gap-2 text-base font-semibold text-ok tabular-nums">
-          <Check className="size-4.5" strokeWidth={2.5} aria-hidden="true" />
+          <CheckIcon className="size-4.5" weight="bold" aria-hidden="true" />
           {`That’s it, ${(entry.latencyMs / 1000).toFixed(1)} s from speech to text`}
         </span>
         {another}

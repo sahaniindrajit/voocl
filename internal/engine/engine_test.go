@@ -282,6 +282,20 @@ func TestHistoryActions(t *testing.T) {
 	if last := h.sys.pasted[len(h.sys.pasted)-1]; last != "um hello there" {
 		t.Errorf("Paste last gave %q after deleting the newest entry", last)
 	}
+	if err := h.RestoreEntry(t.Context(), first.ID); err != nil { // it wasn't deleted
+		t.Fatal(err)
+	}
+	if n, err := h.HistoryCount(t.Context()); err != nil || n != 1 {
+		t.Errorf("HistoryCount after restoring an entry that's there = %d, %v, want 1", n, err)
+	}
+	for range 2 { // the second time does nothing
+		if err := h.RestoreEntry(t.Context(), entries[0].ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n, err := h.HistoryCount(t.Context()); err != nil || n != 2 {
+		t.Errorf("HistoryCount after restoring = %d, %v, want 2", n, err)
+	}
 	if err := h.ClearHistory(t.Context()); err != nil {
 		t.Fatal(err)
 	}

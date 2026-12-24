@@ -104,7 +104,7 @@ If it isn't what you wanted, `Ctrl+Z` brings the old text back in most apps.
 On the **Style** page:
 
 - **Raw:** exactly as you said it.
-- **Clean:** without filler words, repeats and slips. "Tuesday, no wait, Thursday" becomes "Thursday".
+- **Clean:** without filler words, repeats and corrections. "Tuesday, no wait, Thursday" becomes "Thursday".
 - **Formal:** in complete, professional sentences.
 
 You can also give single apps their own style, such as Raw for a chat and Formal for email, have the text written in another language, and switch on programming terms, so "camel case user name" becomes `userName`.
@@ -117,7 +117,17 @@ In Local mode, Clean and Formal both remove filler words like "um" and "uh", wor
 
 **Snippets:** click **Add snippet**, then type a short phrase on the left and the longer text on the right, for example "my address". Snippets can have several lines (`Shift+Enter` starts a new one; `Enter` saves) and are inserted exactly as you wrote them, wherever you say the phrase in a dictation. Both lists apply in every mode, including Local.
 
-Both lists read from left to right: what you say, then what Voocl writes. `Esc` closes the form.
+`Esc` closes the form. If you delete one by accident, click **Undo** in the message that appears, or press `Ctrl+Z`.
+
+## Home and Usage
+
+**Home** shows today's words, your streak and your history. Copy a dictation with the button on its right, or point at it to paste it again; the **…** menu has its details, with what cleanup took out, and **Delete**, which you can undo for a few seconds, also with `Ctrl+Z`. `Ctrl+F` searches the history by text or by app.
+
+**Usage** shows the time you saved, your words by day, a calendar of your year and the apps you dictate into. All of it is counted on your computer only.
+
+## Light, dark and larger text
+
+Voocl follows your system's theme. To keep it light or dark, choose it in **Settings › General**, or use the button at the bottom of the sidebar. On Windows, `Ctrl` with `+` and `-` makes everything in the window larger or smaller.
 
 ## Shortcuts
 
@@ -130,7 +140,7 @@ Both lists read from left to right: what you say, then what Voocl writes. `Esc` 
 | Copy the last dictation | Not set |
 | Cancel | `Esc` |
 
-Change them in **Settings → Shortcuts**: click a shortcut and press the new keys. Extra mouse buttons work too, and push-to-talk and hands-free can have more than one shortcut. Used to holding Ctrl and the Windows key? Choose it under **Use a preset** in Settings, Shortcuts.
+Change them in **Settings → Shortcuts**: click a shortcut and press the new keys. Extra mouse buttons work too, and push-to-talk and hands-free can have more than one shortcut. Used to holding Ctrl and the Windows key? Choose it under **Presets** in Settings, Shortcuts.
 
 ### On Wayland
 

@@ -5,6 +5,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -114,6 +115,50 @@ func TestList(t *testing.T) {
 				t.Errorf("List() = %q, want %q", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestListSearchesApps(t *testing.T) {
+	s, _, _ := testStore(t)
+	for _, e := range []Entry{{Final: "ship it", AppName: "Slack"}, {Final: "tell slack", AppName: "Gmail"}, {Final: "hello", AppName: "Notion"}} {
+		if _, err := s.Add(t.Context(), e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, want := texts(t, s, Query{Limit: 10, Search: "SLACK"}), "tell slack|ship it"; got != want {
+		t.Errorf("List() = %q, want %q", got, want)
+	}
+}
+
+func TestRestore(t *testing.T) {
+	s, _, _ := testStore(t)
+	one := add(t, s, "one")
+	add(t, s, "two")
+	three := add(t, s, "three")
+	for _, e := range []Entry{one, three} {
+		if err := s.Delete(t.Context(), e.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := s.Restore(t.Context(), one); err != nil {
+		t.Fatal(err)
+	}
+	if got := texts(t, s, Query{Limit: 10}); got != "two|one" {
+		t.Errorf("after Restore: %q, want it where it was", got)
+	}
+	if got, ok, err := s.Get(t.Context(), one.ID); err != nil || !ok || got.Words != one.Words || !got.CreatedAt.Equal(one.CreatedAt) {
+		t.Errorf("Get() = %+v, %v, %v, want %+v", got, ok, err, one)
+	}
+	add(t, s, "four") // takes the ID of three
+	if err := s.Restore(t.Context(), three); err != nil {
+		t.Fatal(err)
+	}
+	if got := texts(t, s, Query{Limit: 10}); got != "three|four|two|one" {
+		t.Errorf("after Restore with the ID taken: %q", got)
+	}
+	sum, err := usage.NewStore(s.db, s.clock).Summary(t.Context())
+	if err != nil || sum.AllTime.Dictations != 4 {
+		t.Errorf("usage = %+v, %v, want 4 dictations", sum.AllTime, err)
 	}
 }
 
@@ -234,5 +279,30 @@ func TestWordsByHour(t *testing.T) {
 				t.Errorf("WordsByHour(%v) = %v, want %v", tt.day, got, want)
 			}
 		})
+	}
+}
+
+func TestWordsByApp(t *testing.T) {
+	s, _, _ := testStore(t)
+	if got, err := s.WordsByApp(t.Context()); err != nil || len(got) != 0 {
+		t.Fatalf("WordsByApp() of an empty history = %v, %v", got, err)
+	}
+	for _, e := range []Entry{
+		{Final: "one two", AppName: "Slack"},
+		{Final: "one two three four", AppName: "Notion"},
+		{Final: "one two three", AppName: "Slack"},
+		{Final: "one"},
+	} {
+		if _, err := s.Add(t.Context(), e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := s.WordsByApp(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []AppWords{{"Slack", 2, 5}, {"Notion", 1, 4}, {"", 1, 1}}
+	if !slices.Equal(got, want) {
+		t.Errorf("WordsByApp() = %v, want %v", got, want)
 	}
 }

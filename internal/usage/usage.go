@@ -141,3 +141,65 @@ func (s *Store) Days(ctx context.Context, n int) ([]Day, error) {
 	}
 	return days, nil
 }
+
+// Streaks holds the runs of days in a row with at least one dictation.
+type Streaks struct {
+	// Current is the run that ends today, or yesterday while nothing was
+	// dictated yet today: a streak lasts until a whole day is missed.
+	Current int
+	// Longest is the longest run so far.
+	Longest int
+	// ActiveDays is how many days had a dictation.
+	ActiveDays int
+}
+
+// Streaks returns the runs of days with dictations, over all time.
+func (s *Store) Streaks(ctx context.Context) (Streaks, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT day FROM usage_days WHERE dictations > 0 ORDER BY day`)
+	if err != nil {
+		return Streaks{}, fmt.Errorf("read usage streaks: %w", err)
+	}
+	defer rows.Close()
+	var days []string
+	for rows.Next() {
+		var day string
+		if err := rows.Scan(&day); err != nil {
+			return Streaks{}, fmt.Errorf("read usage streak: %w", err)
+		}
+		days = append(days, day)
+	}
+	if err := rows.Err(); err != nil {
+		return Streaks{}, fmt.Errorf("read usage streaks: %w", err)
+	}
+	return streaksOf(days, s.clock.Now().Local().Format(dayFormat)), nil
+}
+
+// streaksOf counts the runs in days, which are sorted, distinct and formatted
+// like today. Days it can't read are skipped.
+func streaksOf(days []string, today string) Streaks {
+	var out Streaks
+	run := 0
+	var last time.Time
+	for _, day := range days {
+		at, err := time.Parse(dayFormat, day)
+		if err != nil {
+			continue
+		}
+		if run > 0 && at.Sub(last) == 24*time.Hour {
+			run++
+		} else {
+			run = 1
+		}
+		last = at
+		out.ActiveDays++
+		out.Longest = max(out.Longest, run)
+	}
+	now, err := time.Parse(dayFormat, today)
+	if err != nil || run == 0 {
+		return out
+	}
+	if gap := now.Sub(last); gap >= 0 && gap <= 24*time.Hour {
+		out.Current = run
+	}
+	return out
+}

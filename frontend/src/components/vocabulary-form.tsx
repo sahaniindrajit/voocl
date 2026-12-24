@@ -1,50 +1,53 @@
-import { cn } from "cn";
+import { CheckIcon } from "@phosphor-icons/react";
 import { type KeyboardEvent, type SyntheticEvent, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Entry } from "@/hooks/use-vocabulary";
 import { messageOf } from "@/lib/report-error";
-import { columnOf, type Field, type VocabularyLabels } from "@/lib/vocabulary";
+import { type Field, fieldsOf, type VocabularyLabels } from "@/lib/vocabulary";
 
-/** The ids of the column headings, which name the fields. */
-export type ColumnIds = Record<Field, string>;
-
-/**
- * The columns of the list: an edge, the first field, the second field, 72 px
- * kept for the actions on every line, and an edge, 20 px in from the card like
- * its other rows. Lines take them over as a subgrid, so the columns line up in
- * the headings, the form and every line.
- */
-export const columns = "grid grid-cols-[8px_minmax(0,1fr)_minmax(0,1.3fr)_4.5rem_8px] gap-x-3";
-
-/** A line of the list, in the list's columns. */
-export const line = "col-span-full grid grid-cols-subgrid";
+/** What's in the fields. */
+export type Draft = Pick<Entry, "said" | "written">;
 
 type VocabularyFormProps = {
   entry: Entry;
+  /** What was typed before the form was closed, to go on from. */
+  draft?: Draft;
+  /** What this form just added: said on its last line until something is typed. */
+  added?: string;
   labels: VocabularyLabels;
-  columnIds: ColumnIds;
   onSave: (entry: Entry) => Promise<void>;
+  /** Told what's typed as it changes, or nothing while it's as it was. */
+  onType: (draft?: Draft) => void;
   onCancel: () => void;
 };
 
-/** Adds or changes a line of the dictionary or the snippets, in the list's columns. */
+/**
+ * Adds or changes a word or a snippet: its two fields with their names over
+ * them, and Cancel and Save under them. Enter saves, Esc cancels.
+ */
 export function VocabularyForm({
   entry,
+  draft,
+  added,
   labels,
-  columnIds,
   onSave,
+  onType,
   onCancel,
 }: VocabularyFormProps) {
   const id = useId();
-  const [values, setValues] = useState({ said: entry.said, written: entry.written });
+  const [values, setValues] = useState<Draft>({
+    said: draft?.said ?? entry.said,
+    written: draft?.written ?? entry.written,
+  });
   const [error, setError] = useState<string>();
+  const untouched = values.said === entry.said && values.written === entry.written;
   const missing = labels.required.some((f) => values[f].trim() === "");
   const editing = entry.id !== 0;
-  // The field to start in: the first column's.
-  const start = labels.first;
-  const second: Field = start === "said" ? "written" : "said";
+  const fields = fieldsOf(labels);
+  // The first field that's still empty, such as the text of a suggested snippet.
+  const start = fields.find((f) => entry[f] === "") ?? fields[0];
 
   const save = () => {
     if (missing) return;
@@ -67,29 +70,38 @@ export function VocabularyForm({
   };
   const field = (name: Field) => {
     const props = {
+      id: `${id}-${name}`,
       value: values[name],
       placeholder: name === "said" ? labels.saidPlaceholder : labels.writtenPlaceholder,
-      "aria-labelledby": columnIds[name],
       "aria-invalid": error !== undefined,
-      "aria-describedby": `${id}-error`,
-      autoFocus: name === start,
-      className: cn(
-        columnOf(labels, name),
-        // The second field reaches the card's inner edge, as the buttons under it do.
-        name === second && "col-span-2",
-        // One line for what's said; the text field starts at two lines, so it's plainly one that
-        // takes several, and grows with its text up to six.
-        "h-8 text-md",
-        name === "written" && labels.multiline ? "h-auto max-h-[8.25rem] min-h-[3.25rem]" : "",
-      ),
+      "aria-describedby": `${id}-error ${id}-hint`,
+      "aria-required": labels.required.includes(name),
+      autoFocus: name === (editing ? fields[0] : start),
       onChange: (e: { target: { value: string } }) => {
-        setValues({ ...values, [name]: e.target.value });
+        const next = { ...values, [name]: e.target.value };
+        setValues(next);
+        onType(next.said === entry.said && next.written === entry.written ? undefined : next);
       },
     };
-    return name === "written" && labels.multiline ? (
-      <Textarea key={name} {...props} />
-    ) : (
-      <Input key={name} {...props} />
+    return (
+      <div key={name} className="min-w-0">
+        <label
+          htmlFor={props.id} // In the dictionary's table, the columns' headings say it already.
+          className={
+            editing && !labels.multiline
+              ? "sr-only"
+              : "mb-1.5 block text-sm font-medium text-pencil"
+          }
+        >
+          {labels[name]}
+        </label>
+        {name === "written" && labels.multiline ? (
+          // Starts at three lines, so it's plainly a field that takes several.
+          <Textarea {...props} className="min-h-19 py-1.5" />
+        ) : (
+          <Input {...props} className="h-9" />
+        )}
+      </div>
     );
   };
 
@@ -97,33 +109,46 @@ export function VocabularyForm({
     <form
       onSubmit={submit}
       onKeyDown={onKeyDown}
-      aria-label={editing ? `Change ${entry.written}` : labels.add}
-      className={`${line} items-start gap-y-3 bg-leaf/[0.035] py-3`}
+      aria-label={editing ? `Change ${entry[labels.first]}` : labels.add}
+      className="animate-reveal px-5 pt-4 pb-4"
     >
-      {field(start)}
-      {field(second)}
-      <p
-        id={`${id}-error`}
-        role="alert"
-        className="col-span-3 col-start-2 text-sm text-live empty:hidden"
+      <div
+        // The dictionary's are its table's columns, so the fields stand where the words do.
+        className={
+          labels.multiline && editing
+            ? // In the place of its card, so the others stay where they are.
+              "grid gap-3"
+            : labels.multiline
+              ? "grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-4"
+              : "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_4rem] items-start gap-x-4 *:last:col-span-2"
+        }
       >
+        {fields.map(field)}
+      </div>
+      <p id={`${id}-error`} role="alert" className="mt-2.5 text-sm text-live empty:hidden">
         {error}
       </p>
-      {/* The buttons end at the card's inner edge, under the actions column. */}
-      <div className="col-span-3 col-start-2 flex items-center justify-end gap-2">
-        <span id={`${id}-hint`} className="mr-auto text-sm text-pencil">
-          {missing
-            ? labels.requiredHint
-            : labels.multiline
-              ? `Enter ${editing ? "saves" : "adds"} · Shift+Enter for a new line`
-              : ""}
+      <div className="mt-4 flex items-center justify-end gap-2">
+        <span id={`${id}-hint`} role="status" className="mr-auto min-w-0 text-sm text-pencil">
+          {added !== undefined && untouched ? (
+            <span className="flex animate-pop items-center gap-1.5 font-medium text-ok">
+              <CheckIcon className="size-4 shrink-0" weight="bold" aria-hidden="true" />
+              <span className="truncate">Added “{added}”</span>
+            </span>
+          ) : missing ? (
+            labels.requiredHint
+          ) : labels.multiline ? (
+            `Enter ${editing ? "saves" : "adds"} · Shift+Enter for a new line`
+          ) : (
+            "Separate several with commas"
+          )}
         </span>
-        <Button variant="ghost" className="text-md" onClick={onCancel}>
-          Cancel
+        <Button variant="ghost" size="md" onClick={onCancel}>
+          {added !== undefined && untouched ? "Done" : "Cancel"}
         </Button>
         <Button
           type="submit"
-          size="sm"
+          size="md"
           aria-disabled={missing || undefined}
           aria-describedby={`${id}-hint`}
         >

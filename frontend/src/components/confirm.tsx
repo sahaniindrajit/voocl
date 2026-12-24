@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,10 +32,21 @@ export function Confirm({
   action,
   onConfirm,
 }: ConfirmProps) {
+  // What had the focus, for a dialog that something else opened.
+  const opener = useRef<Element>(null);
   return (
     <AlertDialog {...(open === undefined ? {} : { open })} onOpenChange={onOpenChange}>
       {children !== undefined && <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>}
-      <AlertDialogContent>
+      <AlertDialogContent
+        onOpenAutoFocus={() => {
+          opener.current = document.activeElement;
+        }}
+        onCloseAutoFocus={(e) => {
+          if (children !== undefined || !(opener.current instanceof HTMLElement)) return;
+          e.preventDefault();
+          opener.current.focus();
+        }}
+      >
         <AlertDialogTitle>{title}</AlertDialogTitle>
         <AlertDialogDescription>{description}</AlertDialogDescription>
         <div className="mt-6 flex justify-end gap-2">

@@ -1,12 +1,26 @@
+import {
+  CheckIcon,
+  CursorTextIcon,
+  type Icon,
+  KeyboardIcon,
+  MicrophoneIcon,
+  WaveformIcon,
+} from "@phosphor-icons/react";
 import { type ReactNode, useEffect, useId, useRef } from "react";
-import { Mark } from "@/components/mark";
+import { Mark, Wordmark } from "@/components/mark";
+import { SetupShell } from "@/components/setup/setup-shell";
 import { Button } from "@/components/ui/button";
 import { ModelState, useModel } from "@/hooks/use-model";
 import { useMoreBelow } from "@/hooks/use-more-below";
 import { Mode, useSettings } from "@/hooks/use-settings";
 import { megabytes } from "@/lib/format";
 
-const stepNames = ["Microphone", "Mode", "Shortcut", "Try it"];
+const steps: { name: string; icon: Icon }[] = [
+  { name: "Microphone", icon: MicrophoneIcon },
+  { name: "Mode", icon: WaveformIcon },
+  { name: "Shortcut", icon: KeyboardIcon },
+  { name: "Try it", icon: CursorTextIcon },
+];
 
 /** Where a step is in the setup, and how to move on from it. */
 export type StepNav = { at: number; onBack: () => void; onNext: () => void };
@@ -26,6 +40,8 @@ export type StepAction = {
 
 type StepFrameProps = {
   nav: StepNav;
+  /** There's no step after this one: without a key there's nothing to try. */
+  last?: boolean;
   title: string;
   intro: ReactNode;
   children: ReactNode;
@@ -37,61 +53,73 @@ type StepFrameProps = {
   note?: ReactNode;
 };
 
+/** The step and its bar share this column. */
+const column = "mx-auto w-full max-w-[46rem]";
+
 /**
- * A setup step, anchored to the top: the progress 72 px from the top in every
- * step and state, the step under it, and at the window's bottom the same bar
- * in every step and state: a note, Skip where it's allowed, Back and the main
- * button. Only the step scrolls, between the two: the header is an opaque
- * block on the canvas, so nothing ever shows behind the progress, and once
- * the step has scrolled it fades in over 12 px under it. While there's more
- * below, the step fades out over 32 px above the bar, and the bar casts a soft
- * shadow over it; 96 px at its end let the last of it scroll clear of the fade.
+ * A setup step: the steps on the frame, where the app has its navigation, the
+ * step on the sheet next to them, and at the sheet's bottom the same bar in
+ * every step and state: a note, Skip where it's allowed, Back and the main
+ * button. Only the step scrolls; while there's more of it, it fades out above
+ * the bar.
  */
-export function StepFrame({ nav, title, intro, children, primary, skip, note }: StepFrameProps) {
+export function StepFrame({
+  nav,
+  last = false,
+  title,
+  intro,
+  children,
+  primary,
+  skip,
+  note,
+}: StepFrameProps) {
   const titleId = useId();
   const noteId = useId();
   const primaryRef = useRef<HTMLButtonElement>(null);
-  // The step's own bottom padding, 96 px, is room to scroll clear of the fade, not more to see.
-  const [scrollRef, more, scrolled] = useMoreBelow(96);
+  // The step's own bottom padding, 40 px, isn't more to see.
+  const [scrollRef, more] = useMoreBelow(40);
   const focus = primary.focus === true && primary.disabled !== true;
   useEffect(() => {
     if (focus) primaryRef.current?.focus();
   }, [focus]);
+  // What had the focus went away with the step before: go on from this one's title.
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (document.activeElement === document.body) titleRef.current?.focus({ preventScroll: true });
+  }, []);
   return (
-    <main className="flex h-full flex-col bg-canvas">
-      {/* The top edge of the step: the step scrolls under it, never behind the progress. */}
-      <header className="relative z-10 shrink-0 bg-canvas px-8 pt-[72px] pb-4">
-        <div className="mx-auto w-full max-w-[32rem]">
-          <Progress at={nav.at} />
-        </div>
-        {/* Once the step has scrolled, it fades in from the header, as it fades out above the bar. */}
-        <div
-          aria-hidden="true"
-          data-testid="step-top-fade"
-          className={`pointer-events-none absolute inset-x-0 top-full h-3 bg-linear-to-b from-canvas to-transparent transition-opacity ${scrolled ? "opacity-100" : "opacity-0"}`}
-        />
-      </header>
+    <SetupShell
+      asideClass="grid-cols-[14.25rem_minmax(0,1fr)] max-sm:grid-cols-[3.75rem_minmax(0,1fr)]"
+      aside={<Steps at={nav.at} last={last} />}
+    >
       <div
         ref={scrollRef}
-        className={`min-h-0 flex-1 overflow-y-auto px-8 ${more ? "mask-b-from-[calc(100%-2rem)]" : ""}`}
+        className={`min-h-0 flex-1 overflow-y-auto px-5 sm:px-10 ${more ? "mask-b-from-[calc(100%-2rem)]" : ""}`}
       >
-        <section aria-labelledby={titleId} className="mx-auto w-full max-w-[32rem] pt-3 pb-24">
-          <h1 id={titleId} className="text-xl type-display">
+        <section
+          aria-labelledby={titleId}
+          className={`${column} @container pt-8 pb-10 sm:pt-14 shorter:pt-6`}
+        >
+          <h1
+            ref={titleRef}
+            id={titleId}
+            tabIndex={-1}
+            className="type-display text-2xl text-balance outline-none"
+          >
             {title}
           </h1>
-          <p className="mt-1.5 mb-4 max-w-[60ch] text-pretty text-pencil">{intro}</p>
+          <p className="mt-2 mb-7 max-w-[60ch] text-pretty text-pencil shorter:mb-4">{intro}</p>
           {children}
         </section>
       </div>
-      {/* While the step goes on under it, the bar casts a soft shadow upward. */}
-      <footer
-        className={`relative shrink-0 border-t border-rule bg-canvas px-8 transition-shadow ${more ? "shadow-[0_-8px_16px_-8px_rgb(0_0_0/0.12)] dark:shadow-[0_-8px_16px_-8px_rgb(0_0_0/0.5)]" : ""}`}
-      >
-        <div className="mx-auto flex min-h-16 max-w-[32rem] items-center gap-2 py-3.5">
+      <footer className="shrink-0 border-t border-rule px-5 sm:px-10">
+        <div
+          className={`${column} flex min-h-18 items-center justify-end gap-2 py-4 max-sm:min-h-0 max-sm:py-2.5`}
+        >
           <div
             id={noteId}
             aria-live="polite"
-            className="mr-auto min-w-0 truncate pr-4 text-sm leading-4 whitespace-nowrap text-pencil"
+            className="mr-auto min-w-0 truncate pr-4 text-sm whitespace-nowrap text-pencil max-sm:sr-only"
           >
             {note ?? <DownloadNote />}
           </div>
@@ -99,7 +127,7 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
             <Button
               variant="ghost"
               size="lg"
-              className={`px-2.5 ${skip.hidden === true ? "invisible" : ""}`}
+              className={`px-3 ${skip.hidden === true ? "invisible" : ""}`}
               aria-hidden={skip.hidden}
               inert={skip.hidden}
               onClick={skip.onClick}
@@ -108,7 +136,7 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
             </Button>
           )}
           {nav.at > 0 && (
-            <Button variant="ghost" size="lg" className="px-2.5" onClick={nav.onBack}>
+            <Button variant="ghost" size="lg" className="px-3" onClick={nav.onBack}>
               Back
             </Button>
           )}
@@ -124,25 +152,24 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
           </Button>
         </div>
       </footer>
-    </main>
+    </SetupShell>
   );
 }
 
 /**
- * Voocl's mark and the step's number over four equal parts: the steps done and this one are green, each filling over
- * 250 ms as its step opens; the rest `line`, in dark white at 16%. That the last step worked, its own header says.
+ * The steps on the frame, looking like the app's navigation: this one lit,
+ * the ones done with a check, the rest quiet. For screen readers, a progress
+ * bar.
  */
-function Progress({ at }: { at: number }) {
+function Steps({ at, last }: { at: number; last: boolean }) {
   const labelId = useId();
-  const n = stepNames.length;
+  const shown = last ? steps.slice(0, at + 1) : steps;
+  const n = shown.length;
   return (
-    <div>
-      {/* The sidebar's mark, 20 px, on the row of the step's number, which is on the right. */}
-      <div className="mb-2.5 flex h-5 items-center justify-between">
-        <Mark className="h-5 w-auto" />
-        <p id={labelId} className="text-sm text-pencil tabular-nums">
-          Step {at + 1} of {n}
-        </p>
+    <div className="flex h-full flex-col overflow-y-auto px-3 pt-5 pb-5 max-sm:px-2">
+      <div className="mb-7 flex h-7 items-center pl-3 max-sm:justify-center max-sm:pl-0">
+        <Wordmark className="max-sm:hidden" />
+        <Mark className="h-5 sm:hidden" />
       </div>
       <div
         role="progressbar"
@@ -150,18 +177,34 @@ function Progress({ at }: { at: number }) {
         aria-valuemin={1}
         aria-valuemax={n}
         aria-valuenow={at + 1}
-        aria-valuetext={`Step ${String(at + 1)} of ${String(n)}: ${stepNames[at] ?? ""}`}
-        className="grid grid-cols-4 gap-1.5"
+        aria-valuetext={`Step ${String(at + 1)} of ${String(n)}: ${steps[at]?.name ?? ""}`}
+        className="space-y-0.5"
       >
-        {stepNames.map((name, i) => (
+        {shown.map(({ name, icon: Icon }, i) => (
           <span
             key={name}
-            className={`h-1 rounded-full transition-colors duration-250 ${
-              i <= at ? "bg-brand-solid" : "bg-line dark:bg-white/16"
-            }`}
-          />
+            data-state={i < at ? "done" : i === at ? "now" : "next"}
+            className="group/step flex h-10 items-center gap-3 rounded-md px-3 text-md font-medium text-white/65 transition-colors data-[state=done]:text-white/85 data-[state=now]:bg-white/[0.12] data-[state=now]:text-white max-sm:justify-center max-sm:px-0"
+          >
+            {i < at ? (
+              <CheckIcon className="size-[18px] text-leaf" weight="bold" aria-hidden="true" />
+            ) : (
+              <Icon
+                className={`size-[18px] ${i === at ? "text-leaf" : ""}`}
+                weight={i === at ? "bold" : "regular"}
+                aria-hidden="true"
+              />
+            )}
+            <span className="max-sm:hidden">{name}</span>
+          </span>
         ))}
       </div>
+      <p
+        id={labelId}
+        className="mt-auto pt-3 pl-3 text-sm text-white/65 tabular-nums max-sm:sr-only"
+      >
+        Step {at + 1} of {n}
+      </p>
     </div>
   );
 }

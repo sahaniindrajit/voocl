@@ -1,4 +1,4 @@
-import { Check, Pause, Play } from "lucide-react";
+import { CheckCircleIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Confirm } from "@/components/confirm";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { ModelState, useModel } from "@/hooks/use-model";
 import { megabytes } from "@/lib/format";
 import { reportError } from "@/lib/report-error";
 
-/** Downloads or removes the local speech model, on one line inside the chosen mode's card. */
+/** Downloads or removes the local speech model, on one line under the modes. */
 export function ModelDownload() {
   const { status, error, download, pause, remove } = useModel();
   const [removing, setRemoving] = useState(false);
@@ -20,11 +20,12 @@ export function ModelDownload() {
   if (status.state === ModelState.StateReady) {
     return (
       <div className="flex min-h-8 items-center gap-2">
-        <p className="mr-auto flex items-center gap-2">
-          <Check className="size-4 text-ok" aria-hidden="true" />
-          Speech model downloaded <span className="text-pencil tabular-nums">{total} MB</span>
+        <p className="mr-auto flex items-center gap-2 text-md font-medium">
+          <CheckCircleIcon className="size-5 text-ok" weight="fill" aria-hidden="true" />
+          Speech model downloaded{" "}
+          <span className="text-sm font-normal text-pencil tabular-nums">{total} MB</span>
         </p>
-        <MoreMenu label="More for the speech model">
+        <MoreMenu label="More for the speech model" className="-mr-2">
           <DropdownMenuItem
             destructive
             onSelect={() => {
@@ -58,6 +59,7 @@ export function ModelDownload() {
           <p className="flex items-baseline justify-between gap-3 text-md">
             <span className="font-medium">Speech model</span>
             <span className="text-sm text-pencil tabular-nums">
+              {started && !downloading && "Paused · "}
               {started ? `${done} of ${total} MB · ${String(percent)}%` : `${total} MB, once`}
             </span>
           </p>
@@ -66,7 +68,7 @@ export function ModelDownload() {
               aria-label="Model download"
               value={status.done}
               max={status.total}
-              className="mt-1.5 block h-1 w-full appearance-none overflow-hidden rounded-full [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-brand-solid [&::-webkit-progress-value]:transition-[width]"
+              className="mt-1.5 block h-1 w-full appearance-none overflow-hidden rounded-full [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-leaf [&::-webkit-progress-value]:transition-[width]"
             />
           )}
         </div>
@@ -79,11 +81,11 @@ export function ModelDownload() {
               aria-label={downloading ? "Pause download" : "Resume download"}
               onClick={downloading ? pause : download}
             >
-              {downloading ? <Pause /> : <Play />}
+              {downloading ? <PauseIcon /> : <PlayIcon />}
             </Button>
           </Tooltip>
         ) : (
-          <Button size="sm" data-fix="model" onClick={download}>
+          <Button data-fix="model" onClick={download}>
             Download
           </Button>
         )}

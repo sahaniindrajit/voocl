@@ -36,20 +36,26 @@ export function duration(seconds: number): string {
   return count(Math.round(seconds / 360) / 10, "hour");
 }
 
-/** A short duration for figures, such as "45 s", "12 min", "1 h 30 min" or "12 h". */
+/** A short duration for figures, such as "45 s", "12 min", "1 h 30 min" or, from a day on, "36 h". */
 export function shortDuration(seconds: number): string {
   const minutes = Math.round(seconds / 60);
   if (minutes < 1) return `${Math.round(seconds).toString()} s`;
   if (minutes < 60) return `${minutes.toString()} min`;
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  if (hours >= 10 || rest === 0) return `${Math.round(minutes / 60).toLocaleString()} h`;
+  if (hours >= 24 || rest === 0) return `${Math.round(minutes / 60).toLocaleString()} h`;
   return `${hours.toString()} h ${rest.toString()} min`;
 }
 
 /** Time saved as a figure: under a minute it's "<1 min", seconds would seem too exact. */
 export function savedLabel(seconds: number): string {
   return seconds < 60 ? "<1 min" : shortDuration(seconds);
+}
+
+/** Time saved in a title: "32 minutes", or "1 h 5 min" from an hour on. */
+export function savedFigure(seconds: number): string {
+  const minutes = Math.round(seconds / 60);
+  return minutes < 60 ? count(minutes, "minute") : shortDuration(seconds);
 }
 
 /** A duration for tables, such as "0:45" or "1:02:09". */
@@ -109,3 +115,6 @@ export function lastDictation(at: number, now = Date.now()): string {
     return `Last dictation ${day.toLowerCase()} at ${timeLabel(at)}`;
   return `Last dictation on ${day}`;
 }
+
+/** In place of a figure there's nothing to count for yet. */
+export const noValue = "—";

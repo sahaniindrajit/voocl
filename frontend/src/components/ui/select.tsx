@@ -1,7 +1,8 @@
+import { CaretUpDownIcon, CheckIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
-import { Check } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
 import type * as React from "react";
+import { floating } from "@/components/ui/dropdown-menu";
 
 function Select(props: React.ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />;
@@ -21,7 +22,7 @@ function SelectTrigger({
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        "flex h-8 w-full items-center justify-between gap-3 rounded-md border border-field bg-paper px-3 text-left text-md font-medium shadow-lift transition-[border-color,box-shadow,opacity] enabled:hover:border-control data-[placeholder]:text-pencil focus-visible:border-leaf focus-visible:shadow-[0_0_0_1px_var(--leaf)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 [&>span]:truncate",
+        "flex h-8 w-full items-center justify-between gap-2 rounded-md border border-field bg-paper pr-2 pl-3 text-left text-md font-medium transition-[border-color,box-shadow,opacity,background-color] focus-visible:border-leaf focus-visible:shadow-[0_0_0_2px_var(--leaf)] focus-visible:outline-none enabled:hover:border-pencil disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-pencil [&>span]:truncate",
         className,
       )}
       {...props}
@@ -29,9 +30,7 @@ function SelectTrigger({
       {icon}
       <SelectPrimitive.Value placeholder={placeholder} />
       <SelectPrimitive.Icon asChild>
-        <svg viewBox="0 0 12 12" className="size-3 shrink-0 fill-none stroke-pencil stroke-[1.5]">
-          <path d="M2 4.25 6 8.25l4-4" />
-        </svg>
+        <CaretUpDownIcon className="size-3.5 shrink-0 text-pencil" weight="bold" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
@@ -49,7 +48,8 @@ function SelectContent({
         position="popper"
         sideOffset={4}
         className={cn(
-          "z-50 max-h-(--radix-select-content-available-height) w-(--radix-select-trigger-width) overflow-hidden rounded-lg border border-line bg-paper shadow-lg shadow-black/12",
+          floating,
+          "max-h-(--radix-select-content-available-height) w-(--radix-select-trigger-width)",
           className,
         )}
         {...props}
@@ -64,26 +64,30 @@ function SelectItem({
   className,
   children,
   hint,
+  before,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Item> & {
   /** After the name in the list only, not in the field, such as the device System default stands for. */
   hint?: React.ReactNode;
+  /** Before the name in the list only, such as an app's icon. */
+  before?: React.ReactNode;
 }) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "flex items-center justify-between gap-3 rounded-sm px-2.5 py-1.5 outline-none data-[highlighted]:bg-wash data-[state=checked]:font-semibold",
+        "flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-md outline-none data-[highlighted]:bg-fill-soft data-[state=checked]:font-semibold",
         className,
       )}
       {...props}
     >
-      <span className="min-w-0 truncate">
+      {before}
+      <span className="mr-auto min-w-0 truncate">
         <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
         {hint !== undefined && <span className="font-normal text-pencil">{hint}</span>}
       </span>
       <SelectPrimitive.ItemIndicator>
-        <Check className="size-4 text-leaf" aria-hidden="true" />
+        <CheckIcon className="size-4 text-leaf" weight="bold" aria-hidden="true" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   );

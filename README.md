@@ -126,6 +126,8 @@ Voocl is written in [Go](https://go.dev) with [Wails](https://v3.wails.io), and 
 
 Local transcription uses [Parakeet TDT 0.6B v2](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) by NVIDIA, licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). The [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) project (Apache-2.0) converted it to ONNX and runs it.
 
+App logos belong to their owners. [Where the files come from](frontend/src/assets/apps/README.md).
+
 ## License
 
 [GPL-3.0](LICENSE) © Indrajit Sahani

@@ -1,30 +1,74 @@
+import { LightningIcon, PlusIcon } from "@phosphor-icons/react";
+import { EmptyState } from "@/components/empty-state";
+import { InAndOut } from "@/components/in-and-out";
+import { SnippetCard } from "@/components/snippet-card";
 import { VocabularyPage } from "@/components/vocabulary-page";
 import { snippets, useVocabulary } from "@/hooks/use-vocabulary";
+
+/** What people often say as a snippet, to start with. */
+const ideas = ["my email", "my address", "calendar link", "sign off"];
 
 export function SnippetsPage() {
   return (
     <VocabularyPage
       title="Snippets"
-      intro="Say a few words, get a longer text. Good for addresses, links and replies you send often."
+      intro="Say a few words, get a longer text"
       labels={{
         first: "said",
+        one: "Snippet",
+        many: "snippets",
         said: "You say",
-        written: "Voocl inserts",
+        written: "Voocl writes",
         saidPlaceholder: "e.g. my address",
-        writtenPlaceholder: "The text to insert",
+        writtenPlaceholder: "The text to write",
         multiline: true,
         required: ["said", "written"],
         requiredHint: "Type what you say and the text",
         add: "Add snippet",
       }}
-      none="No snippets yet. Add an address, a link or a reply you send often."
-      note={(entries) => {
-        const said = entries[0]?.said;
-        return said === undefined
-          ? "Say a snippet’s words anywhere in a dictation, and Voocl inserts its text"
-          : `Say “${said}” anywhere in a dictation, and Voocl inserts its text`;
-      }}
+      none={NoSnippets}
+      note={() => "Say a snippet’s words anywhere in a dictation, and Voocl writes its text"}
+      shows={(entries) => (
+        <InAndOut
+          from="You say"
+          pairs={entries.slice(0, 1).map((e) => ({ from: e.said, to: e.written }))}
+        />
+      )}
       vocabulary={useVocabulary(snippets)}
+      view={SnippetCard}
     />
+  );
+}
+
+/** While the list is empty: what it's for, and how to start. */
+function NoSnippets({ onAdd }: { onAdd: (said?: string) => void }) {
+  return (
+    <EmptyState
+      icon={LightningIcon}
+      title="Say less, write more"
+      text="Save a text once, then say its short name in any dictation and Voocl writes it out."
+    >
+      <p className="mb-3 text-sm font-medium text-pencil">Start with one of these</p>
+      <ul className="grid gap-2">
+        {ideas.map((said) => (
+          <li key={said}>
+            <button
+              type="button"
+              className="group flex h-11 w-full items-center justify-between rounded-md border border-white/25 bg-white/[0.07] px-4 font-medium transition-colors hover:border-white/50 hover:bg-white/[0.12]"
+              onClick={() => {
+                onAdd(said);
+              }}
+            >
+              “{said}”
+              <PlusIcon
+                className="size-4 text-pencil transition-colors group-hover:text-leaf"
+                weight="bold"
+                aria-hidden="true"
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </EmptyState>
   );
 }

@@ -1,7 +1,9 @@
+import { CodeIcon, RocketLaunchIcon, ShieldCheckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Logo, Name } from "@/components/mark";
 import { Section } from "@/components/page";
 import { Setting } from "@/components/settings/setting";
+import { VoiceBars } from "@/components/voice-bars";
 import { Button } from "@/components/ui/button";
 import { useUpdate } from "@/hooks/use-update";
 import { useVersion } from "@/hooks/use-version";
@@ -14,27 +16,33 @@ const repository = "https://github.com/sahaniindrajit/voocl";
 export function About() {
   return (
     <>
-      {/*
-       * 24 px under the tabs, a 40 px tile, 12 px gap, then the name 24 px high and, 4 px
-       * under it, what Voocl does and its version: the two lines centered on the tile together.
-       */}
-      <div className="mt-6 mb-8 flex items-center gap-3">
-        <Logo className="size-10" />
-        <div>
-          <Name className="block h-6 w-auto" />
-          <p className="mt-1 text-md leading-5 text-pencil tabular-nums">
-            Write with your voice, in any app · <VersionName />
-          </p>
+      <h2 className="sr-only">About Voocl</h2>
+      <div className="mb-5 rounded-lg bg-stage">
+        <div
+          data-theme="dark"
+          data-stage=""
+          className="flex items-center gap-6 px-8 py-9 text-ink max-[30rem]:flex-wrap max-[30rem]:gap-4 max-[30rem]:px-5"
+        >
+          <Logo className="size-18" />
+          <div className="mr-auto">
+            <Name className="block h-8 w-auto" />
+            <p className="mt-2.5 text-pencil tabular-nums">
+              Write with your voice, in any app · <VersionName />
+            </p>
+          </div>
+          <VoiceBars className="h-16 gap-1.5 @max-2xl:hidden [&>span]:w-2" />
         </div>
       </div>
       <Section label="About Voocl">
         <UpdateSetting />
         <Setting
+          icon={ShieldCheckIcon}
           name="Privacy"
           hint="Audio and text go only to the provider you choose. History stays here."
         >
           <Button
-            variant="outline"
+            variant="secondary"
+            aria-label="Read more about privacy"
             onClick={() => {
               openLink(`${repository}/blob/main/docs/GUIDE.md#privacy`);
             }}
@@ -42,10 +50,10 @@ export function About() {
             Read more
           </Button>
         </Setting>
-        <Setting name="Source" hint="Free software under the GPL-3.0">
-          <div className="flex gap-2">
+        <Setting icon={CodeIcon} name="Source" hint="Free software under the GPL-3.0">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={() => {
                 openLink(repository);
               }}
@@ -53,7 +61,7 @@ export function About() {
               Source code
             </Button>
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={() => {
                 openLink(`${repository}/issues`);
               }}
@@ -81,7 +89,11 @@ function UpdateSetting() {
   const update = useUpdate();
   if (update.version === "") return null;
   return (
-    <Setting name="Update" hint={`Voocl ${update.version} is ready to install`}>
+    <Setting
+      icon={RocketLaunchIcon}
+      name="Update"
+      hint={`Voocl ${update.version} is ready to install`}
+    >
       <UpdateButton />
     </Setting>
   );

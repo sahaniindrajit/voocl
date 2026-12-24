@@ -7,7 +7,7 @@ export function Axis({ ticks }: { ticks: number[] }) {
   const top = ticks.at(-1) ?? 0;
   const label = "absolute right-3 -translate-y-1/2 text-sm text-pencil tabular-nums";
   return (
-    <div aria-hidden="true" className="relative h-43">
+    <div aria-hidden="true" className="relative h-34 tall:h-40">
       {ticks.map((tick) => (
         <span
           key={tick}
@@ -31,7 +31,7 @@ export function Lines({ ticks }: { ticks: number[] }) {
         ) : (
           <span
             key={tick}
-            className="absolute inset-x-0 h-px bg-[color-mix(in_oklab,var(--rule)_65%,var(--paper))]"
+            className="absolute inset-x-0 h-px bg-rule"
             style={{ top: `${String(100 - (tick / top) * 100)}%` }}
           />
         ),
@@ -82,7 +82,7 @@ export function TickLabels({ ticks }: { ticks: Tick[] }) {
       {ticks.map((tick) => (
         <span
           key={`${tick.label}-${String(tick.at)}`}
-          className={`absolute whitespace-nowrap ${tick.strong ? "text-xs leading-5 font-medium text-ink" : ""}`}
+          className={`absolute whitespace-nowrap ${tick.strong ? "font-semibold text-ink" : ""}`}
           style={place(tick.at)}
         >
           {tick.label}

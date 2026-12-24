@@ -90,6 +90,8 @@ type Engine struct {
 
 	current  atomic.Pointer[settings.Settings]
 	compiled atomic.Pointer[rules]
+	// deleted has the *history.Entry that RestoreEntry can bring back, by ID.
+	deleted sync.Map
 	// previous is the session's state before the current one. Only onUpdate
 	// uses it.
 	previous session.State
