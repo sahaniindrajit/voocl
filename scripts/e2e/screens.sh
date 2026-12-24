@@ -60,7 +60,6 @@ folders() {
 		log="$config/logs/voocl.log"
 		return
 	fi
-	local models=${XDG_DATA_HOME:-$HOME/.local/share}/Voocl/models
 	export XDG_CONFIG_HOME="$work/$1/config" XDG_DATA_HOME="$work/$1/data"
 	unset WAYLAND_DISPLAY
 	config=$XDG_CONFIG_HOME/Voocl
@@ -196,6 +195,8 @@ if [ "$system" = Darwin ]; then
 	pictures light
 	pictures dark
 else
+	export models=${XDG_DATA_HOME:-$HOME/.local/share}/Voocl/models # before HOME changes
+	[ -d "$models" ] || fail "the speech model isn't in $models"
 	export GNOME_KEYRING_CONTROL='' HOME="$work/home"
 	mkdir -p "$HOME"
 	with_screen light &
