@@ -22,7 +22,7 @@ import { reportError } from "@/lib/report-error";
 /** A sentence as it's said, and as each style writes it. */
 type Example = { said: string; clean: string; formal: string; does: string };
 
-/** With an AI mode, a correction, which takes understanding. */
+/** The fixed rules of Local mode can clean it too (internal/cleanup tests it). */
 const example: Example = {
   said: "Um, tell Sam I’ll be there at six, no, seven.",
   clean: "Tell Sam I’ll be there at seven.",
@@ -30,28 +30,21 @@ const example: Example = {
   does: "Ums and corrections removed",
 };
 
-/**
- * In Local mode, a sentence only fixed rules can clean, since they take out
- * filler words, repeats and false starts but change no other word, so they
- * can't follow a correction (docs/SPEC.md; internal/cleanup tests it).
- */
-const localExample: Example = {
-  said: "Um, tell Sam I’ll I’ll be there at uh seven.",
-  clean: "Tell Sam I’ll be there at seven.",
-  formal: "Please tell Sam that I will arrive at seven.",
-  does: "Ums and repeats removed",
-};
-
 type Choice = { style: Style; icon: Icon; does: string; writes: string };
 
-const choicesOf = (e: Example): Choice[] => [
-  { style: Style.StyleRaw, icon: QuotesIcon, does: "Exactly as you said it", writes: e.said },
-  { style: Style.StyleClean, icon: TextStrikethroughIcon, does: e.does, writes: e.clean },
+const choices: Choice[] = [
+  { style: Style.StyleRaw, icon: QuotesIcon, does: "Exactly as you said it", writes: example.said },
+  {
+    style: Style.StyleClean,
+    icon: TextStrikethroughIcon,
+    does: example.does,
+    writes: example.clean,
+  },
   {
     style: Style.StyleFormal,
     icon: BriefcaseIcon,
     does: "Complete sentences",
-    writes: e.formal,
+    writes: example.formal,
   },
 ];
 
@@ -97,23 +90,26 @@ export function StylePage() {
   const local = settings.mode === Mode.ModeLocal;
   const chosen = local && settings.style === Style.StyleFormal ? Style.StyleClean : settings.style;
   const reasonId = useId();
-  const shown = local ? localExample : example;
 
   return (
     <Page title="Style" intro="How Voocl tidies up what you say">
       <Said>
-        {chosen === Style.StyleRaw ? shown.said : <Struck raw={shown.said} text={shown.clean} />}
+        {chosen === Style.StyleRaw ? (
+          example.said
+        ) : (
+          <Struck raw={example.said} text={example.clean} />
+        )}
       </Said>
       <RadioGroup
         aria-label="Style"
         value={chosen}
         className={`${local ? "mb-4" : "mb-9"} grid gap-4 @2xl:grid-cols-3`}
         onValueChange={(value) => {
-          const picked = choicesOf(shown).find((c) => (c.style as string) === value);
+          const picked = choices.find((c) => (c.style as string) === value);
           if (picked) update({ style: picked.style }).catch(reportError);
         }}
       >
-        {choicesOf(shown).map(({ style, icon, does, writes }) => {
+        {choices.map(({ style, icon, does, writes }) => {
           const disabled = local && style === Style.StyleFormal;
           return (
             <ChoiceCard

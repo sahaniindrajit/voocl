@@ -685,10 +685,10 @@ describe("style", () => {
     expect(screen.getByRole("radio", { name: "Formal" }).getAttribute("aria-describedby")).toBe(
       reason.id,
     );
-    // Clean shows only what Local's rules take out: filler words and a repeat, no correction.
+    // Clean shows only what Local's rules take out: a filler word and a correction.
     const struck = [...document.querySelectorAll("s")].map((el) => el.firstChild?.textContent);
-    expect(struck).toEqual(["Um,", "I’ll", "uh"]);
-    expect(screen.getByText("Ums and repeats removed")).toBeTruthy();
+    expect(struck).toEqual(["Um,", "six, no,"]);
+    expect(screen.getByText("Ums and corrections removed")).toBeTruthy();
     const links = screen.getAllByRole("link", { name: "Change mode" });
     expect(links).toHaveLength(1);
     expect(links[0]?.getAttribute("href")).toContain("/settings/transcription");
