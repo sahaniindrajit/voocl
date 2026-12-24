@@ -45,14 +45,13 @@ type PreviewProps = { chosen: boolean; off: boolean; children: ReactNode; under?
 /**
  * A style's sample as a quote: no fill, a 2 px rule on its left (the
  * logo's green on the chosen card, as an accent, not a control), 15 px, and
- * for Clean what was said, struck, in 13 px pencil under it.
+ * for Clean what was said, struck, in 13 px pencil under it. A style that's
+ * off shows its sample in pencil.
  */
 function Preview({ chosen, off, children, under }: PreviewProps) {
   return (
-    <span
-      className={`block border-l-2 pl-3 ${chosen ? "border-brand-ink" : "border-line"} ${off ? "opacity-50" : ""}`}
-    >
-      <span className="block text-base text-ink">{children}</span>
+    <span className={`block border-l-2 pl-3 ${chosen ? "border-brand-ink" : "border-line"}`}>
+      <span className={`block text-base ${off ? "text-pencil" : "text-ink"}`}>{children}</span>
       {under !== undefined && <span className="mt-0.5 block text-sm text-pencil">{under}</span>}
     </span>
   );
@@ -125,8 +124,7 @@ export function StylePage() {
       <Section
         title="Apps"
         hint="Use another style in some apps, such as Raw in chats and Formal in email"
-        // With no app yet, the empty row holds the button instead.
-        tools={desktop === null && apps > 0 && <AddApp disabled={local} />}
+        tools={desktop === null && <AddApp disabled={local} />}
       >
         {desktop !== null ? (
           <Row>
@@ -137,9 +135,8 @@ export function StylePage() {
         ) : apps > 0 ? (
           <AppStyles disabled={local} />
         ) : (
-          <Row className="flex items-center justify-between gap-6">
-            <p className="text-md text-pencil">Pick a style for each app, like Raw for Slack</p>
-            <AddApp disabled={local} look="button" />
+          <Row>
+            <p className="text-md text-pencil">No apps yet</p>
           </Row>
         )}
       </Section>

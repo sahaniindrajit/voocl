@@ -42,7 +42,7 @@ function AlertDialogAction(props: React.ComponentProps<typeof AlertDialogPrimiti
 function AlertDialogCancel(props: React.ComponentProps<typeof AlertDialogPrimitive.Cancel>) {
   return (
     <AlertDialogPrimitive.Cancel
-      className={cn(buttonVariants({ variant: "outline" }), "h-9 text-base")}
+      className={buttonVariants({ variant: "outline" })}
       {...props}
     />
   );

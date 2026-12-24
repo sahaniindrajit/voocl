@@ -19,7 +19,7 @@ export function Translation({ disabled = false }: { disabled?: boolean }) {
       : `Translates your speech into ${target ?? "another language"}`;
   }
   return (
-    <Setting name="Write in" hint={hint} disabled={disabled}>
+    <Setting name="Write in" hint={hint}>
       <Select
         disabled={disabled}
         value={settings.translateTo === "" ? off : settings.translateTo}

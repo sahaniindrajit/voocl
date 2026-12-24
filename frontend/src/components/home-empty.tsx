@@ -87,21 +87,31 @@ export function HomeEmpty() {
           ))}
         </ul>
       </section>
-      <nav aria-label="Next steps" className="mt-4 grid grid-cols-2 gap-3">
-        <NextStep
-          href="/dictionary"
-          icon={BookA}
-          title="Add names to the dictionary"
-          reason="So Voocl spells them your way"
-        />
-        <NextStep
-          href="/snippets"
-          icon={Scissors}
-          title="Add a snippet"
-          reason="Say a few words, get a longer text"
-        />
-      </nav>
+      <NextSteps className="mt-4" />
     </>
+  );
+}
+
+/**
+ * Two compact cards that lead to the Dictionary and Snippets: under the card
+ * before the first dictation, and under the history for the first ten.
+ */
+export function NextSteps({ className = "" }: { className?: string }) {
+  return (
+    <nav aria-label="Next steps" className={`grid grid-cols-2 gap-3 ${className}`}>
+      <NextStep
+        href="/dictionary"
+        icon={BookA}
+        title="Add names to the dictionary"
+        reason="So Voocl spells them your way"
+      />
+      <NextStep
+        href="/snippets"
+        icon={Scissors}
+        title="Add a snippet"
+        reason="Say a few words, get a longer text"
+      />
+    </nav>
   );
 }
 

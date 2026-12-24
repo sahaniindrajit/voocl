@@ -9,7 +9,7 @@ export function LevelMeter({ level }: { level: number }) {
       {steps.map((step) => (
         <span
           key={step}
-          className={`w-1 rounded-full transition-colors duration-75 ${level >= step ? "bg-brand-ink" : "bg-line"}`}
+          className={`w-1 rounded-full transition-colors duration-75 ${level >= step ? "bg-voice" : "bg-line"}`}
         />
       ))}
     </span>
@@ -37,9 +37,9 @@ function barHeight(level: number): number {
 /**
  * The last moments of sound as a rolling wave, newest on the right: bars 3 px
  * wide and 3 px apart across the whole card, from the start. Quiet bars are a
- * 2 px line in the voice's green at 40%; sound grows them both ways from the
+ * 2 px line in the voice's green (forest in light, mint in dark) at 40%; sound grows them both ways from the
  * middle, with speech peaking near 70% of the box, and they ease back down. Older sound fades
- * toward the left, to 30%. The same in both themes.
+ * toward the left, to 30%.
  */
 export function LevelWave({ recent }: { recent: number[] }) {
   const padded = [...Array<number>(Math.max(kept - recent.length, 0)).fill(0), ...recent];
@@ -58,7 +58,7 @@ export function LevelWave({ recent }: { recent: number[] }) {
               opacity: loud ? 0.3 + (0.7 * i) / last : undefined,
             }}
             className={`w-[3px] shrink-0 rounded-full transition-[height] duration-[120ms] ease-out ${
-              loud ? "bg-brand-ink" : "bg-brand-ink/40"
+              loud ? "bg-voice" : "bg-voice/40"
             }`}
           />
         );

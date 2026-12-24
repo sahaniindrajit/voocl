@@ -118,6 +118,7 @@ function KeyInput({ account, value, onChange, onPaste, error, describedBy, busy 
       <div className="relative">
         <Input
           id={id}
+          data-fix="key"
           type="password"
           autoComplete="off"
           spellCheck={false}

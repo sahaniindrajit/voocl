@@ -28,12 +28,16 @@ function Shapes({
   );
 }
 
-/** The mark without a tile, in the colors for the page's background. */
+/**
+ * The mark without a tile, in the colors for the page's background, its view
+ * box tight around the shapes (78 by 72.56 units), so a 20 px mark is 20 px of
+ * shapes, as in the sidebar's lockup.
+ */
 export function Mark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 256 256" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 78 72.56" aria-hidden="true" className={className}>
       <Shapes
-        transform="translate(39.138 36.706) scale(1.8708)"
+        transform="translate(-8.5 -12.5)"
         quoteClass="fill-[#0E5A46] dark:fill-white"
         cursorClass="stroke-[#23A873] dark:stroke-[#86E3B4]"
       />

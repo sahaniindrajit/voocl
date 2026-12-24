@@ -8,6 +8,7 @@ import {
   lastDictation,
   megabytes,
   previewText,
+  savedLabel,
   shortDuration,
 } from "./format";
 
@@ -38,6 +39,10 @@ describe("numbers", () => {
     [shortDuration(90 * 60), "1 h 30 min"],
     [shortDuration(120 * 60), "2 h"],
     [shortDuration(12.3 * 3600), "12 h"],
+    [savedLabel(12), "<1 min"],
+    [savedLabel(59), "<1 min"],
+    [savedLabel(60), "1 min"],
+    [savedLabel(56 * 60), "56 min"],
     [clock(0), "0:00"],
     [clock(59.6), "1:00"],
     [clock(3729), "1:02:09"],

@@ -1,11 +1,11 @@
-import { Check } from "lucide-react";
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Keys } from "@/components/keys";
 import { TrayIcon } from "@/components/mark";
 import { type StepNav, StepFrame } from "@/components/setup/step-frame";
 import { TryPhrase } from "@/components/setup/try-phrase";
 import { Button } from "@/components/ui/button";
 import { useCountsInstalls } from "@/hooks/use-counts-installs";
+import { useEnter } from "@/hooks/use-enter";
 import { useHistory } from "@/hooks/use-history";
 import { ModelState, useModel } from "@/hooks/use-model";
 import { SessionState, useSessionState } from "@/hooks/use-session-state";
@@ -41,27 +41,15 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
     }
   };
 
-  // Waiting, the left of the bar says how to finish and holds the way past it, as a text button,
-  // so Back and the main button never move.
-  let note: ReactNode;
-  if (first === undefined)
-    note = (
-      <span className="flex items-center gap-1.5">
-        Dictate it to finish
-        <span aria-hidden="true">·</span>
-        <Button variant="text" onClick={onFinish}>
-          Skip for now
-        </Button>
-      </span>
-    );
-  else if (pushToTalk === "") note = "Add a shortcut in Settings to dictate in any app";
-  else if (done)
-    note = (
-      <span className="flex items-center gap-1.5 font-medium text-ok">
-        <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />
-        Done
-      </span>
-    );
+  // Off, the left of the bar says what turns the main button on; on, that Enter starts. Skip
+  // keeps its place once done, unseen, so Back and the main button never move.
+  let note = "Dictate it to finish";
+  if (first !== undefined)
+    note =
+      pushToTalk === ""
+        ? "Add a shortcut in Settings to dictate in any app"
+        : "Press Enter to start";
+  useEnter(first !== undefined, onFinish);
 
   return (
     <StepFrame
@@ -69,6 +57,7 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
       title="Your first dictation"
       intro="Read a sentence aloud, and watch it turn into clean text"
       note={note}
+      skip={{ label: "Skip for now", onClick: onFinish, hidden: first !== undefined }}
       primary={{
         label: "Start using Voocl",
         onClick: onFinish,
@@ -80,18 +69,19 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
         <div className="px-5 pt-3 pb-4">
           <TryPhrase idea={idea} result={first} onAnother={another} />
         </div>
-        <div className="relative border-t border-rule px-5 pt-4 pb-5">
+        <div className={`relative border-t border-rule px-5 pt-4 ${done ? "pb-4" : "pb-5"}`}>
           {done && (
             <p
               id={wroteId}
-              className="mb-1 animate-[reveal_250ms_ease-out_450ms_both] text-xs font-medium text-pencil"
+              className="mb-1 animate-[reveal_150ms_ease-out_450ms_both] text-sm text-pencil"
             >
               Voocl wrote
             </p>
           )}
+          {/* Done, the text is as tall as it is, with nothing under it but the padding. */}
           <textarea
             autoFocus
-            rows={done ? 2 : 3}
+            rows={done ? 1 : 3}
             aria-label={done ? undefined : "Dictate here"}
             aria-labelledby={done ? wroteId : undefined}
             aria-describedby={done ? undefined : hintId}
@@ -107,7 +97,7 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
             }}
             className={
               done
-                ? "block w-full animate-[reveal_250ms_ease-out_450ms_both] resize-none bg-transparent text-lg font-medium tracking-[-0.01em] text-ink outline-none select-text"
+                ? "block field-sizing-content w-full animate-[reveal_150ms_ease-out_450ms_both] resize-none bg-transparent text-lg font-semibold tracking-[-0.01em] text-ink outline-none select-text"
                 : `block w-full resize-none rounded-md border bg-paper px-3.5 py-2.5 text-base outline-none select-text focus:shadow-[0_0_0_1px_var(--leaf)] ${
                     listening
                       ? "border-live caret-transparent focus:border-live focus:shadow-[0_0_0_1px_var(--live)]"

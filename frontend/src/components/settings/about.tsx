@@ -15,14 +15,14 @@ export function About() {
   return (
     <>
       {/*
-       * A 48 px tile, 14 px gap, then the name 28 px high and, 6 px under it, what
-       * Voocl does and its version: the two lines centered on the tile together.
+       * 24 px under the tabs, a 40 px tile, 12 px gap, then the name 24 px high and, 4 px
+       * under it, what Voocl does and its version: the two lines centered on the tile together.
        */}
-      <div className="mb-8 flex items-center gap-3.5">
-        <Logo className="size-12" />
+      <div className="mt-6 mb-8 flex items-center gap-3">
+        <Logo className="size-10" />
         <div>
-          <Name className="block h-7 w-auto" />
-          <p className="mt-1.5 text-md leading-5 text-pencil tabular-nums">
+          <Name className="block h-6 w-auto" />
+          <p className="mt-1 text-md leading-5 text-pencil tabular-nums">
             Write with your voice, in any app · <VersionName />
           </p>
         </div>

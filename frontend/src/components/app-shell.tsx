@@ -29,8 +29,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-full bg-canvas">
       <nav aria-label="Pages" className="flex w-60 shrink-0 flex-col px-3 pt-4 pb-3">
-        {/* The mark's left edge is on the icons' column, and 24 px above the first page. */}
-        <div className="mt-2 mb-6 flex pl-2.5">
+        {/*
+         * The mark's left edge where the icons are drawn (24 px from the window's edge, past the
+         * icons' own 2 px inset), its top 24 px from the window's top and its foot 28 px above
+         * the first page.
+         */}
+        <div className="mt-[7.6px] mb-7 flex pl-3">
           <Wordmark />
         </div>
         <ul className="space-y-px">

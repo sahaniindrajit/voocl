@@ -177,6 +177,11 @@ function savedBy(days: UsageDay[]): number {
   return Math.max((words / typingSpeed) * 60 - audio, 0);
 }
 
+/** The typing time a day saved, in seconds; undefined without the day. */
+export function savedOn(day: UsageDay | undefined): number | undefined {
+  return day === undefined ? undefined : savedBy([day]);
+}
+
 /**
  * How much more time the last n days saved than the n before them, in
  * seconds, from days that are oldest first and end today. Undefined without

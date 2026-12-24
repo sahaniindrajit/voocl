@@ -46,13 +46,19 @@
   --brand-ink: #23a873;
   /* Green marks that must stand out on the canvas too: progress, today's bar. */
   --brand-solid: #0e5a46;
-  /* Bars of the usage chart other than today: lighter than today, 3:1 on paper. */
-  --bar: var(--brand-ink);
   /*
-   * Every bar but the one pointed at, today's too, so none turns muddy: the
-   * bar's green 70% over paper, 2:1 or more on it in both themes.
+   * Bars of the usage chart other than today, and the voice in the microphone
+   * step: from the logo's forest green, lighter than today, 4.2:1 on paper.
+   */
+  --bar: #2e8a68;
+  /* The voice: in light the bars' forest green, in dark the logo's mint. */
+  --voice: var(--bar);
+  /*
+   * Every bar but the one pointed at, so none turns muddy: the bar's green 70%
+   * over paper, 2:1 or more on it in both themes. Today's dims a step less.
    */
   --bar-dim: color-mix(in oklab, var(--bar) 70%, var(--paper));
+  --bar-dim-today: color-mix(in oklab, var(--brand-solid) 60%, var(--paper));
   --leaf: oklch(0.53 0.2 266);
   /* Fills with white text on them, such as the main button: at least 4.5:1. */
   --leaf-solid: oklch(0.53 0.2 266);
@@ -61,8 +67,14 @@
   --link: oklch(0.5 0.2 266);
   /* From the logo's greens: 4.5:1 on paper and canvas. */
   --ok: #17754f;
-  /* Something is missing, with an alert icon: 4.5:1 on paper and canvas. */
-  --warn: #a84e07;
+  /*
+   * Something is missing, with an alert icon: one amber hue for the text, the
+   * icon, the banner's tint and its outline. The text is 4.5:1 or more on
+   * paper, canvas and the tint.
+   */
+  --warn: oklch(0.52 0.12 65);
+  --warn-tint: oklch(0.97 0.03 80);
+  --warn-line: oklch(0.88 0.06 80);
   --live: oklch(0.57 0.21 25);
   --lift: 0 1px 2px rgb(0 0 0 / 0.04);
 }
@@ -91,12 +103,16 @@
     --brand-ink: #86e3b4;
     --brand-solid: #86e3b4;
     --bar: #27875f;
+    --voice: var(--brand-ink);
+    --bar-dim-today: color-mix(in oklab, var(--brand-solid) 45%, var(--paper));
     --leaf: oklch(0.62 0.19 266);
     --leaf-solid: oklch(0.57 0.19 266);
     --on-leaf: oklch(1 0 265);
     --link: oklch(0.78 0.11 266);
     --ok: #86e3b4;
     --warn: oklch(0.8 0.13 75);
+    --warn-tint: color-mix(in oklab, var(--warn) 7%, var(--paper));
+    --warn-line: color-mix(in oklab, var(--warn) 35%, var(--paper));
     --live: oklch(0.7 0.18 25);
     --lift: 0 0 0 transparent;
   }
@@ -123,6 +139,8 @@
   --color-row-hover: var(--row-hover);
   --color-bar: var(--bar);
   --color-bar-dim: var(--bar-dim);
+  --color-bar-dim-today: var(--bar-dim-today);
+  --color-voice: var(--voice);
   --color-badge: var(--badge);
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
@@ -132,6 +150,8 @@
   --color-link: var(--link);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
+  --color-warn-tint: var(--warn-tint);
+  --color-warn-line: var(--warn-line);
   --color-wash: var(--wash);
   --color-live: var(--live);
 

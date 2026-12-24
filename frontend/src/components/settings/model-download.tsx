@@ -83,7 +83,7 @@ export function ModelDownload() {
             </Button>
           </Tooltip>
         ) : (
-          <Button size="sm" onClick={download}>
+          <Button size="sm" data-fix="model" onClick={download}>
             Download
           </Button>
         )}

@@ -9,9 +9,9 @@ import { type Bar, type Chart, niceTicks, type Tick } from "@/lib/usage-chart";
  * rest weaker; nothing where there were no words; a dashed line marks this
  * hour. Pointing at a bar dims all the others to one tint and shows its words
  * above the plot; moving between them with the arrow keys rings the bar
- * instead. title names the period, over the plot, with what a bar counts.
+ * instead. Over the plot, what a bar counts; the period is on the tabs above.
  */
-export function UsageChart({ chart, title }: { chart: Chart; title: string }) {
+export function UsageChart({ chart }: { chart: Chart }) {
   const { bars, ticks: labels, caption, unit, now } = chart;
   const [active, setActive] = useState<number>();
   const [pointed, setPointed] = useState<number>();
@@ -40,10 +40,7 @@ export function UsageChart({ chart, title }: { chart: Chart; title: string }) {
 
   return (
     <figure>
-      <figcaption className="flex items-baseline justify-between gap-4">
-        <h2 className={groupLabel}>{title}</h2>
-        <span className="text-sm text-pencil">{unit}</span>
-      </figcaption>
+      <figcaption className={groupLabel}>{unit}</figcaption>
       {/* 48 px over the plot are kept for the words of the bar pointed at. */}
       <div
         className="grid grid-cols-[calc(var(--axis)+0.75rem)_minmax(0,1fr)] pt-12 text-sm"
@@ -93,12 +90,18 @@ export function UsageChart({ chart, title }: { chart: Chart; title: string }) {
                   bar={bar}
                   height={share(bar.words)}
                   dim={pointed !== undefined && pointed !== i}
+                  wide={bars.length > 12}
                 />
               </button>
             ))}
           </div>
           {active !== undefined && bars[active] !== undefined && (
-            <Tip bar={bars[active]} at={active} of={bars.length} />
+            <Tip
+              bar={bars[active]}
+              at={active}
+              of={bars.length}
+              height={share(bars[active].words)}
+            />
           )}
         </div>
         <span />
@@ -108,26 +111,31 @@ export function UsageChart({ chart, title }: { chart: Chart; title: string }) {
   );
 }
 
-type BarMarkProps = { bar: Bar; height: number; dim: boolean };
+type BarMarkProps = { bar: Bar; height: number; dim: boolean; wide: boolean };
 
 /** The ring of a bar reached with the keyboard, in the text's color in both themes. */
 const ring =
   "group-focus-visible/bar:ring-2 group-focus-visible/bar:ring-ink group-focus-visible/bar:ring-offset-1 group-focus-visible/bar:ring-offset-paper";
 
 /**
- * A bar, half as wide as its slot, with 3 px corners on top and square on the
- * baseline. While another bar is pointed at, it takes the one dimmed tint, as
- * every other bar does, today's too; reached with the keyboard, it gets a ring.
+ * A bar with 3 px corners on top and square on the baseline: half as wide as
+ * its slot for days, and for the 24 hours its whole slot but 2 px, so they
+ * read as one shape. While another bar is pointed at, it takes the dimmed
+ * tint, today's a step stronger, so it still stands out; reached with the
+ * keyboard, it gets a ring.
  */
-function BarMark({ bar, height, dim }: BarMarkProps) {
+function BarMark({ bar, height, dim, wide }: BarMarkProps) {
   if (bar.future) return null;
+  const width = wide ? "w-[calc(100%-2px)]" : "w-1/2";
   if (bar.words === 0) {
     // Nothing that day or hour: no mark, only the ring on the baseline while it's focused.
-    return <span className={`block h-1 w-1/2 rounded-[2px] ${ring}`} />;
+    return <span className={`block h-1 ${width} rounded-[2px] ${ring}`} />;
   }
+  let fill = bar.highlight ? "bg-brand-solid" : "bg-bar";
+  if (dim) fill = bar.highlight ? "bg-bar-dim-today" : "bg-bar-dim";
   return (
     <span
-      className={`block w-1/2 rounded-t-[3px] transition-colors duration-150 ${dim ? "bg-bar-dim" : bar.highlight ? "bg-brand-solid" : "bg-bar"} ${ring}`}
+      className={`block ${width} rounded-t-[3px] transition-colors duration-150 ${fill} ${ring}`}
       style={{ height: `max(2px, ${String(height * 100)}%)` }}
     />
   );
@@ -186,10 +194,10 @@ function NowLine({ at }: { at: number }) {
 }
 
 /**
- * The day and its words, 6 px above the top line of the plot, so it never
- * covers a taller bar next to it, and inside the chart's edges.
+ * The day and its words, 8 px above the bar pointed at, and inside the
+ * card: near its edges it lines up with the bar instead of centering on it.
  */
-function Tip({ bar, at, of }: { bar: Bar; at: number; of: number }) {
+function Tip({ bar, at, of, height }: { bar: Bar; at: number; of: number; height: number }) {
   const x = (at + 0.5) / of;
   const align =
     x < 0.15
@@ -201,7 +209,7 @@ function Tip({ bar, at, of }: { bar: Bar; at: number; of: number }) {
     <p
       aria-hidden="true"
       className={`pointer-events-none absolute z-10 rounded-sm bg-ink px-2 py-1 text-xs whitespace-nowrap text-paper shadow-md ${align}`}
-      style={{ left: `${String(x * 100)}%`, bottom: "calc(100% + 6px)" }}
+      style={{ left: `${String(x * 100)}%`, bottom: `calc(${String(height * 100)}% + 8px)` }}
     >
       <span className="block opacity-80">{bar.name}</span>
       <span className="block font-semibold tabular-nums">{count(bar.words, "word")}</span>
@@ -226,7 +234,7 @@ function TickLabels({ ticks }: { ticks: Tick[] }) {
       {ticks.map((tick) => (
         <span
           key={`${tick.label}-${String(tick.at)}`}
-          className={`absolute whitespace-nowrap ${tick.strong ? "font-semibold text-ink" : ""}`}
+          className={`absolute whitespace-nowrap ${tick.strong ? "text-xs leading-5 font-medium text-ink" : ""}`}
           style={place(tick.at)}
         >
           {tick.label}

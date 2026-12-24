@@ -24,7 +24,9 @@ export function ShortcutSettings() {
       {accessibility.missing && (
         <Section title="Permissions">
           <Row>
-            <AccessibilityAccess />
+            <div data-fix="permissions">
+              <AccessibilityAccess />
+            </div>
           </Row>
         </Section>
       )}
@@ -34,7 +36,9 @@ export function ShortcutSettings() {
         tools={<ShortcutPresets />}
       >
         <Setting name="Push-to-talk" hint="Hold to talk. Tap Space to keep listening.">
-          <ShortcutField action="pushToTalk" name="push-to-talk" several />
+          <div data-fix="shortcut">
+            <ShortcutField action="pushToTalk" name="push-to-talk" several />
+          </div>
         </Setting>
         <Setting name="Hands-free" hint={handsFreeHint}>
           <ShortcutField action="handsFree" name="hands-free" optional several />
@@ -72,7 +76,9 @@ function DesktopShortcuts() {
       {missing !== undefined && (
         <Section title="Permissions">
           <Row>
-            <DesktopAccess />
+            <div data-fix="permissions">
+              <DesktopAccess />
+            </div>
           </Row>
         </Section>
       )}

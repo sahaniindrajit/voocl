@@ -57,7 +57,7 @@ export function AppStyles({ disabled = false }: { disabled?: boolean }) {
               if (next) save(chosen.map((c) => (c.app === app ? { ...c, style: next } : c)));
             }}
           >
-            <SelectTrigger aria-label={`Style in ${name}`} className="w-60 disabled:opacity-50" />
+            <SelectTrigger aria-label={`Style in ${name}`} className="w-60" />
             <SelectContent>
               {styles.map((s) => (
                 <SelectItem key={s} value={s}>
@@ -72,23 +72,15 @@ export function AppStyles({ disabled = false }: { disabled?: boolean }) {
   );
 }
 
-const looks = {
-  /** On the right of the section's title. */
-  quiet:
-    "-mr-2.5 h-8 w-auto gap-1.5 border-transparent bg-transparent px-2.5 shadow-none text-md font-medium text-pencil enabled:hover:border-transparent enabled:hover:bg-wash enabled:hover:text-ink data-[placeholder]:text-pencil disabled:opacity-50 [&>svg:last-child]:hidden",
-  /** Inside the empty list's row: a small outlined button. */
-  button:
-    "h-8 w-auto shrink-0 gap-1.5 px-3 text-md font-medium data-[placeholder]:text-ink enabled:hover:bg-wash disabled:opacity-50 [&>svg:last-child]:hidden",
-};
+/**
+ * On the right of the section's title: an outlined 32 px button, like Add word.
+ * Off, the outline and the label step back to the line and pencil.
+ */
+const addLook =
+  "h-8 w-auto shrink-0 gap-1.5 px-3 text-md font-medium data-[placeholder]:text-ink enabled:hover:border-control enabled:hover:bg-wash disabled:border-line disabled:shadow-none disabled:data-[placeholder]:text-pencil [&>svg:last-child]:hidden";
 
-/** Adds an app from the ones that are open, as a quiet button or, in an empty list, a small one. */
-export function AddApp({
-  disabled = false,
-  look = "quiet",
-}: {
-  disabled?: boolean;
-  look?: keyof typeof looks;
-}) {
+/** Adds an app from the ones that are open: an outlined button on the right of the section's title. */
+export function AddApp({ disabled = false }: { disabled?: boolean }) {
   const { chosen, save, style } = useAppStyles();
   const { apps, reload } = useOpenApps();
   const others = apps.filter(({ app }) => !chosen.some((c) => c.app === app));
@@ -106,7 +98,7 @@ export function AddApp({
     >
       <SelectTrigger
         aria-label="Add an app style"
-        className={looks[look]}
+        className={addLook}
         placeholder="Add an app"
         icon={<Plus className="size-4" aria-hidden="true" />}
       />

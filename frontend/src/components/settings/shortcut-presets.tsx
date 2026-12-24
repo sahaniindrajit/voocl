@@ -25,6 +25,8 @@ type ShortcutPresetsProps = {
   children?: ReactNode;
   /** Where the menu lines up with the button: start under a column, end in a title's line. */
   align?: "start" | "end";
+  /** Off for now, such as while the setup asks which keys to use. */
+  disabled?: boolean;
 };
 
 /**
@@ -35,11 +37,15 @@ export function ShortcutPresets({
   label = "Use a preset",
   children,
   align = "end",
+  disabled = false,
 }: ShortcutPresetsProps) {
   const { applyShortcutPreset } = useSettings();
   return (
     <DropdownMenu modal={false}>
-      <DropdownMenuTrigger className={disclosureTrigger}>
+      <DropdownMenuTrigger
+        disabled={disabled}
+        className={`${disclosureTrigger} disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-pencil`}
+      >
         {label}
         <ChevronDown aria-hidden="true" />
       </DropdownMenuTrigger>

@@ -1,7 +1,7 @@
 import type { UsageDay } from "@bindings/services";
 import { describe, expect, it } from "vitest";
 import { afterEach } from "vitest";
-import { chartOf, dateKey, niceTicks, periodChange } from "./usage-chart";
+import { chartOf, dateKey, niceTicks, periodChange, savedOn } from "./usage-chart";
 
 const days = Array.from({ length: 30 }, (_, i) => ({
   date: `2026-12-${String(i + 1).padStart(2, "0")}`,
@@ -161,5 +161,23 @@ describe("periodChange", () => {
     const got = periodChange(days, n);
     if (want === undefined) expect(got).toBeUndefined();
     else expect(got).toBeCloseTo(want);
+  });
+});
+
+describe("savedOn", () => {
+  it.each([
+    ["no day", undefined, undefined],
+    [
+      "40 words in 30 s of speech",
+      { date: "2026-12-29", words: 40, dictations: 1, audioSeconds: 30 },
+      30,
+    ],
+    [
+      "more speech than typing",
+      { date: "2026-12-29", words: 4, dictations: 1, audioSeconds: 30 },
+      0,
+    ],
+  ])("%s", (_, day, want) => {
+    expect(savedOn(day)).toBe(want);
   });
 });

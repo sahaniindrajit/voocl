@@ -33,44 +33,49 @@ export function DictationEntry({ entry }: { entry: Dictation }) {
       aria-label={`Dictation at ${time}`}
       className={`${rowStyle} group px-5 py-3.5 transition-colors focus-within:bg-row-hover hover:bg-row-hover`}
     >
-      {/* Closed, at most two lines, with its own line breaks but no blank lines; open, all of it. */}
-      <p
-        ref={textRef}
-        className={`text-md select-text ${text.open ? "whitespace-pre-wrap" : "line-clamp-2 whitespace-pre-line"}`}
-      >
-        {text.open ? entry.text : previewText(entry.text)}
-      </p>
-      {/* The actions sit on this line's right end, where they never cover the text. */}
-      <div className="mt-1 flex h-5 items-center text-sm text-pencil">
-        <p>
-          <time dateTime={new Date(entry.createdAt).toISOString()} className="tabular-nums">
-            {time}
-          </time>
-          {entry.app !== "" && (
-            <>
-              {" · "}
-              <span className="font-medium text-pencil">{entry.app}</span>
-            </>
-          )}{" "}
-          · {count(entry.words, "word")}
+      {/*
+       * The text and its line, with room kept on the right for the actions, which are centered
+       * on both, so they never cover the text.
+       */}
+      <div className="relative">
+        {/* Closed, at most two lines, with its own line breaks but no blank lines; open, all of it. */}
+        <p
+          ref={textRef}
+          className={`pr-30 text-md select-text ${text.open ? "whitespace-pre-wrap" : "line-clamp-2 whitespace-pre-line"}`}
+        >
+          {text.open ? entry.text : previewText(entry.text)}
         </p>
-        {text.clamped && (
-          <button
-            type="button"
-            aria-expanded={text.open}
-            onClick={text.toggle}
-            className="-my-1 ml-3 flex h-7 items-center gap-0.5 rounded-sm px-1 font-medium text-ink/80 underline-offset-4 transition-colors hover:text-ink hover:underline"
-          >
-            {text.open ? "Show less" : "Show more"}
-            <ChevronDown
-              className={`size-3.5 transition-transform ${text.open ? "rotate-180" : ""}`}
-              aria-hidden="true"
-            />
-          </button>
-        )}
-        <ActionPill shown={open} className="-my-2 ml-auto">
+        <div className="mt-1 flex h-5 items-center pr-30 text-sm text-pencil">
+          <p>
+            <time dateTime={new Date(entry.createdAt).toISOString()} className="tabular-nums">
+              {time}
+            </time>
+            {entry.app !== "" && (
+              <>
+                {" · "}
+                <span className="font-medium text-pencil">{entry.app}</span>
+              </>
+            )}{" "}
+            · {count(entry.words, "word")}
+          </p>
+          {text.clamped && (
+            <button
+              type="button"
+              aria-expanded={text.open}
+              onClick={text.toggle}
+              className="-my-1 ml-3 flex h-7 items-center gap-0.5 rounded-sm px-1 font-medium text-ink/80 underline-offset-4 transition-colors hover:text-ink hover:underline"
+            >
+              {text.open ? "Show less" : "Show more"}
+              <ChevronDown
+                className={`size-3.5 transition-transform ${text.open ? "rotate-180" : ""}`}
+                aria-hidden="true"
+              />
+            </button>
+          )}
+        </div>
+        <ActionPill shown={open} className="absolute top-1/2 right-0 -translate-y-1/2">
           {copied.on ? (
-            <span className="flex h-7 items-center gap-1.5 px-2 text-sm font-medium text-ok">
+            <span className="flex h-8 items-center gap-1.5 px-2 text-sm font-medium text-ok">
               <Check className="size-4" aria-hidden="true" />
               Copied
             </span>

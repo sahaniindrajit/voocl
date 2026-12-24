@@ -19,8 +19,6 @@ type KeysProps = {
   tone?: KeysTone;
   /** For small keys in secondary text: their letters take its color. */
   muted?: boolean;
-  /** Filled chips without an outline, as inside a shortcut field. */
-  chip?: boolean;
   /** Large keys being held right now, by their names as shown: each turns green. */
   lit?: string[];
   className?: string;
@@ -50,7 +48,6 @@ export function Keys({
   size = "sm",
   tone = "plain",
   muted = false,
-  chip = false,
   lit = [],
   className,
 }: KeysProps) {
@@ -70,23 +67,17 @@ export function Keys({
           data-held={size === "lg" && lit.includes(key) ? "" : undefined}
           className={cn(
             "inline-grid place-items-center font-sans whitespace-nowrap",
-            chip
-              ? "h-5 min-w-5 rounded-[4px] bg-ink/[0.08] px-1.5 text-xs leading-none font-medium text-ink dark:bg-white/[0.08]"
-              : "border border-b-2 border-line bg-paper",
-            !chip &&
-              size === "sm" &&
+            "border border-b-2 border-line bg-paper",
+            size === "sm" &&
               cn(
                 "h-5 min-w-5 rounded-[5px] px-1.5 text-xs leading-none font-medium",
                 muted ? "text-pencil" : "text-ink",
               ),
-            !chip &&
-              size === "md" &&
+            size === "md" &&
               "h-6 min-w-6 rounded-sm px-1.5 text-sm leading-none font-semibold text-ink",
-            !chip &&
-              size === "em" &&
+            size === "em" &&
               "h-[26px] min-w-[26px] rounded-sm px-1.5 text-[0.8em] leading-none font-semibold text-ink",
-            !chip &&
-              size === "lg" &&
+            size === "lg" &&
               cn(
                 "h-13 min-w-14 rounded-lg border-[1.5px] border-b-2 px-4.5 text-lg leading-none font-semibold text-ink transition-[border-color,background-color,color,transform] duration-150",
                 tone === "waiting" && lit.includes(key) ? held : tones[tone],

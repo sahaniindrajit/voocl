@@ -19,10 +19,13 @@ export function Page({ title, intro, tools, sticky = false, children }: PageProp
   const [marker, scrolled] = useScrolled();
   if (sticky) {
     return (
-      <div className="mx-auto max-w-[50rem] px-10 pb-14">
-        <div ref={marker} aria-hidden="true" className="h-px" />
+      <div className="relative mx-auto max-w-[50rem] px-10 pb-14">
+        {/* Out of the flow, so the header's padding is the same scrolled or not. */}
+        <div ref={marker} aria-hidden="true" className="absolute inset-x-0 top-0 h-px" />
         <div
-          className={`sticky top-0 z-10 -mx-10 mb-1 border-b bg-paper px-10 pt-[19px] pb-3 transition-colors ${scrolled ? "border-rule" : "border-transparent"}`}
+          // The same top padding as every other page, so the title never moves between pages
+          // or as it scrolls; only the rule comes once something is under it.
+          className={`sticky top-0 z-10 -mx-10 mb-5 border-b bg-paper px-10 pt-9 pb-3 transition-colors ${scrolled ? "border-rule" : "border-transparent"}`}
         >
           <PageHeader title={title} intro={intro} tools={tools} className="mb-0" />
         </div>
@@ -61,7 +64,9 @@ function useScrolled() {
 
 /**
  * The title of a page, 28 px, with its controls centered on the title's line
- * and an optional sentence under both.
+ * and an optional sentence under both. The line is 36 px tall on every page,
+ * as tall as the tallest control (a segmented control), so every title sits
+ * at the same height whether or not it has controls.
  */
 export function PageHeader({
   title,
@@ -71,7 +76,7 @@ export function PageHeader({
 }: Omit<PageProps, "children" | "sticky"> & { className?: string }) {
   return (
     <header className={className}>
-      <div className="flex min-h-[2.125rem] items-center justify-between gap-6">
+      <div className="flex h-9 items-center justify-between gap-6">
         <h1 className="min-w-0 text-xl type-display">{title}</h1>
         {tools}
       </div>

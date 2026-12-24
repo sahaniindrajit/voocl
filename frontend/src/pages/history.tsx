@@ -1,7 +1,7 @@
 import { Search } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import { DictationEntry } from "@/components/dictation-entry";
-import { HomeEmpty } from "@/components/home-empty";
+import { HomeEmpty, NextSteps } from "@/components/home-empty";
 import { HomeStats } from "@/components/home-stats";
 import { KeyBanner } from "@/components/key-banner";
 import { LoadError } from "@/components/load-error";
@@ -9,6 +9,7 @@ import { groupLabel, Page, SectionHeader } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { type Dictation, useHistory } from "@/hooks/use-history";
+import { useMissingKey } from "@/hooks/use-missing-key";
 import { useNow } from "@/hooks/use-now";
 import { useUsage } from "@/hooks/use-usage";
 import { dayLabel, lastDictation } from "@/lib/format";
@@ -21,18 +22,30 @@ export function HistoryPage() {
   const searching = search.trim() !== "";
   const empty = history.entries?.length === 0 && !searching;
   const now = useNow();
+  const missingKey = useMissingKey();
   const firstRun = summary !== undefined && summary.allTime.dictations === 0;
   // The newest entry, unless a search filters the list.
   const last = searching ? undefined : history.entries?.[0]?.createdAt;
 
+  let title = greeting(new Date(now).getHours());
   let intro = "\u00a0"; // until the history is known, so nothing moves
   // Only those who skipped the setup's try-it see this: that dictation is in the history.
-  if (firstRun) intro = "Try your first dictation here, or in any app.";
-  else if (last !== undefined) intro = `${lastDictation(last, now)}.`;
+  if (firstRun) {
+    title = "You’re set up";
+    intro = "Try your first dictation here, or in any app.";
+  } else if (last !== undefined) intro = `${lastDictation(last, now)}.`;
   else if (empty) intro = "No dictations in your history.";
+  // Nothing dictated yet and no key: the one thing left is the key.
+  if (missingKey !== undefined && (firstRun || empty)) {
+    title = "One step left";
+    intro = `Add your ${missingKey} key to start dictating.`;
+  }
+  // The ways to Dictionary and Snippets stay under the history for the first ten dictations.
+  const nextSteps =
+    !empty && !searching && summary !== undefined && summary.allTime.dictations < 10;
 
   return (
-    <Page title={firstRun ? "You’re set up" : greeting(new Date(now).getHours())} intro={intro}>
+    <Page title={title} intro={intro}>
       <KeyBanner />
       {summary !== undefined && !firstRun && <HomeStats week={summary.week} />}
       {!empty && (
@@ -82,6 +95,7 @@ export function HistoryPage() {
           Show older
         </Button>
       )}
+      {nextSteps && <NextSteps className="mt-10" />}
     </Page>
   );
 }

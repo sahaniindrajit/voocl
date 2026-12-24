@@ -53,7 +53,7 @@ export function ModePicker({ keyDraft }: ModePickerProps) {
     <RadioGroup
       aria-label="Mode"
       value={settings.mode}
-      className="grid gap-2.5"
+      className="grid gap-2"
       onValueChange={(value) => {
         const picked = modes.find((m) => (m.mode as string) === value);
         if (picked) update({ mode: picked.mode }).catch(reportError);
