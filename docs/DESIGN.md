@@ -4,116 +4,111 @@ How Voocl's window looks, and why. The colors, sizes and radii are in `frontend/
 
 ## Idea
 
-**You talk, Voocl cuts the noise, clean text comes out.** The window shows that wherever it can, with three things taken from the logo:
+**You talk, Voocl cuts the noise, clean text comes out.** The window is a quiet sheet for the user's own words. It's neutral gray and near-black, and color is left to one thing: **the correction pencil**. Words that cleanup took out stay visible with a thin coral line through them, and the same coral is the live voice and the text cursor. It shows on the newest dictation on Home, in a dictation's details, on the Style page, in the welcome and in the first dictation, and nowhere as decoration.
 
-- **The voice:** round bars around a middle line. They're Voocl's sign in the sidebar, today's words by the hour on Home, the live microphone in the setup, and the floating bar.
-- **The strike:** words that cleanup took out stay visible, with a line in the voice's green through them. The newest dictation on Home, a dictation's details, the Style page, the welcome and the first dictation all use the same one.
-- **The slant:** the days of the usage calendar lean like the logo's cursor.
+The logo keeps its green, and nothing else in the window is green. It's the only place, so it stays recognizable.
 
-The window is one dark green frame, the logo's forest green, with the page as a light sheet on it (a near-black one in dark). The frame is dark in both themes and the title bar has its color, so Voocl is recognizable from a small screenshot. On the page, color is rare: white cards, dark text, and green only for what's chosen, what to press, and data. The exception is the **stage**: one card a page in the frame's green, for the thing the page is about. It's today on Home, the time saved on Usage, the spoken sentence on Style, Voocl on About, and in the setup the live microphone and the keys to hold, and before the first dictation the box to try one in.
+Order comes from type and space first, then a hairline, then a quiet gray panel. There are no colored cards, no gradients, no icon in front of every line, and no large number that isn't an answer.
 
 ## Pages
 
-- **Home** answers "what did I do today, and what did I say?" Its title is the answer: the time saved today. Today is on the stage, with the words as its only large number. Next to it is the streak, and in a wide window the last 7 days and the top three apps. The history follows, under a heading and a search that stay at the top. An entry starts with the app, the time, its words and how many were cut; the latest one with any shows the cut words in its text, larger, since it's what a picture of the window should say first. Before the first dictation, the page is a box to try one in.
-- **Dictionary** is a table, because words are short and compared. **Snippets** are cards, because texts are long. Both start with some of the user's own entries on the stage, what goes in and larger what Voocl writes, so the page shows what it does. Empty, the stage has an example or ways to start.
-- **Style** shows one spoken sentence, and what each style makes of it.
-- **Usage** leads with the time saved. The period on top controls the first row only: the time saved with its chart, and four figures. Your year and the apps have their own periods, written on them.
-- **Settings** has four tabs of setting rows: an icon, a name, what it does, and the control on the right. Where there's room, a group's name is on its left.
+- **Home** is what the user said. The newest dictation leads, larger, with its cut words struck through and **Copy** next to it. The ones before it follow by day, between hairlines. Today's words and time saved are one line under the title, which leads to Usage. Before the first dictation, the title says which keys to hold, and under it are a box to try them in and two sentences to say.
+- **Dictionary** and **Snippets** are the same table: what's said and what Voocl writes. Pointing at a row shows its actions. Empty, the table has examples in it.
+- **Style** shows what each style makes of one spoken sentence, then the apps with a style of their own, then language and code.
+- **Usage** leads with the time saved, says the rest in a sentence, and draws the words as a chart. The period on top is only for that part. The days since the first dictation and the apps follow with their own periods.
+- **Settings** has four tabs, in the title's line. Each has titled panels with a row for each setting: its name, what it does if the name doesn't say it, and the control on the right.
 - **Setup** uses the app's own window: the steps are where the navigation will be.
 
 ## Rules
 
-- **Green** is what's chosen, on, or the way on, and marks what worked, with a check. One filled button per view.
-- **Amber** means something is missing, always with an icon. **Red** means the microphone is live, an error, or what deletes. **Orange** is the streak's flame.
-- Today, or now, is the white bar of a chart. The rest are mint.
+- **Ink** (near-black, near-white in dark) is what's chosen, on, or the way on. One filled button per view.
+- **Coral** is the pencil and the voice. **Amber** means something is missing, always with an icon. **Red** means an error or what deletes.
+- Today, or now, is the ink bar of a chart. The rest are gray.
 - Every chart says a value when it's pointed at and with the arrow keys, in one form: the words, then the day or hour, in a band over the plot, never over another bar. Screen readers get the same numbers.
 - Numbers are only shown when they mean something: "—" stands in until then.
 - An action never covers text. Row actions have a place of their own and are quiet at rest. Copy, paste and delete say what happened.
 - Deleting a dictation, a word, a snippet or an app's style happens at once, with **Undo** for ten seconds, also with `Ctrl+Z`. Deleting the whole history asks first.
 - The keyboard keeps its place: after a delete, a save or a cancel, the focus goes to what comes next, never to the top of the window.
 - A control that's off says why next to it.
-- Cards have a 1 px outline and a faint shadow in light, and a lit top edge in dark. Larger shadows are only for what floats. No card is inside another card.
-- A chosen card has a 2 px green outline on a tint of green, and its radio is filled, so color is never the only sign.
+- Panels are a gray fill without an outline. Shadows are only for what floats. No panel is inside another.
+- The chosen row of a panel is a white sheet with its radio filled, so color is never the only sign.
+- What's typed in, picked from a list or pressed as a shortcut is a white box with an outline of 3:1. A button is a gray fill without one.
 - Shortcuts are drawn as keys by one component, in running text, fields and the setup.
-- Icons are [Phosphor](https://phosphoricons.com): regular in the navigation and on buttons, filled for the page that's open, duotone beside a figure, a setting, a choice or a title. Never an icon alone without a name for screen readers and a tooltip.
-- Apps are small tiles with their own icon, read from this computer. Without one, such as for dictations from before Voocl kept icons, they have the logo Voocl brings, or their first letter on a color: never a stand-in, and never another app's logo. An icon that's nearly all black or white gets a tile in the opposite tone. OpenAI and Claude have their logos on the mode cards. The files are in `frontend/src/assets/apps`, used as they are; black ones turn white in dark.
+- Icons are [Phosphor](https://phosphoricons.com): regular in the navigation and on buttons, filled for the page that's open. A setting or a title has none. Never an icon alone without a name for screen readers and a tooltip.
+- Apps are small tiles with their own icon, read from this computer. Without one, such as for dictations from before Voocl kept icons, they have the logo Voocl brings, or their first letter on a color: never a stand-in, and never another app's logo. An icon that's nearly all black or white gets a tile in the opposite tone. OpenAI and Claude have their logos in the list of modes. The files are in `frontend/src/assets/apps`, used as they are; black ones turn white in dark.
 - Text is plain and short, in sentence case. A line of one clause has no period. Errors say what to do next, where the problem is.
-- Every target is at least 24 by 24 px. The keyboard's focus is a 2 px green outline.
+- Every target is at least 24 by 24 px. The keyboard's focus is a 2 px outline in ink.
 - Motion is short (100 to 250 ms) and says something: a check that pops in, a strike being drawn, the voice while it listens. Reduced motion stops all of it.
 - High contrast themes keep every state: fills that carry meaning get the system's colors.
 
 ## Themes and sizes
 
-The theme follows the system, or is always light or dark (Settings, or the button at the bottom of the sidebar). Each theme is drawn on purpose: dark isn't light turned around. In dark, surfaces get lighter as they come closer, the accent is the logo's mint with dark text on it, and the calendar goes from dim to bright.
+The theme follows the system, or is always light or dark (Settings). Each theme is drawn on purpose: dark isn't light turned around. In dark, surfaces get lighter as they come closer, the accent is near-white with dark text on it, and the days go from dim to bright.
 
-The window opens at 1040 by 720 and can be as small as 840 by 540. The column is at most 1080 px wide, 1240 in a maximized window. Pages go by the width of their own column: side by side cards become rows, and the cards on the right of Home, which Usage has too, step aside. With the window zoomed in (on Windows, `Ctrl` and `+`), the sidebar shows only its icons.
+The window opens at 1040 by 720 and can be as small as 840 by 540. Pages go by the width of their own column: columns become lines where there's little room. With the window zoomed in (on Windows, `Ctrl` and `+`), the sidebar shows only its icons.
 
 ## Type
 
-[Funnel Display](https://fonts.google.com/specimen/Funnel+Display) for titles and large figures, [Hanken Grotesk](https://fonts.google.com/specimen/Hanken+Grotesk) for everything else, both bundled with the app under the SIL Open Font License.
+[Schibsted Grotesk](https://fonts.google.com/specimen/Schibsted+Grotesk) for everything, bundled with the app under the SIL Open Font License. One typeface in few sizes: the difference between a title and a label is size and weight, not another face. Texts with letters it lacks, such as Vietnamese, are in the system's font as a whole, so a word is never in two.
 
 | Size | For |
 |---|---|
-| 12 px | Keys, badges, tooltips, the calendar's labels |
-| 13 px | Labels over groups, times, words and notes, chart labels |
-| 14 px | Controls, descriptions, the navigation |
-| 15 px | Text and setting names |
-| 17 px | Section titles, words of the dictionary, the newest dictation |
-| 20 px | Figures in a list |
-| 26 px | Headlines inside cards, the figures on Usage |
-| 32 px | Page titles |
-| 40 px | The setup's titles |
-| 56 px | The welcome and the time saved |
+| 12 px | Small keys, chart labels |
+| 13 px | Hints, times, notes, column headings |
+| 14 px | Controls, setting names, the navigation |
+| 15 px | Text |
+| 17 px | Titles of groups |
+| 20 px | The setup's sentence to read |
+| 22 px | Page titles |
+| 26 px | The newest dictation |
+| 32 px | The setup's titles |
+| 40 px | The time saved |
+| 52 px | The welcome's sentence |
 
-Weights are 430 for text, 540 for labels and 640 for titles and buttons. Figures are tabular.
+Weights are 400 for text, 500 for labels, buttons and large sizes, and 600 for titles. Figures are proportional, and tabular only where they line up or count. A line of text is at most about 75 characters.
 
 ## Shape
 
 | Radius | For |
 |---|---|
-| 6 px | Keys and chips |
-| 9 px | Fields, buttons and the navigation |
-| 12 px | What floats, and larger controls |
-| 14 px | Cards |
-| 18 px | The page on the frame |
+| 4 and 5 px | Keys and chips |
+| 7 px | Fields, buttons and the navigation |
+| 9 px | What floats, and larger boxes |
+| 10 px | Panels |
 
-Cards have 20 px of padding and 16 px between them.
+A row has 12 px on its sides; groups are 36 px or more apart.
 
 ## Colors
 
 | Name | For | Light | Dark |
 |---|---|---|---|
-| `frame` | Behind everything: the navigation, the title bar, the welcome. Dark in both themes | `#0C3B2F` | `#0A271F` |
-| `stage` | The one card in full color on a page. On it, quiet text is white at 78%, bars are the logo's mint and the one that's now is white | `#0C3B2F` | `#12493A` |
-| `page` | The sheet a page is on | `#F6F8F5` | `#0D1110` |
-| `paper` | Cards, fields, lists | `#FFFFFF` | `#1F2725` |
-| `raised` | What floats: menus and lists | `#FFFFFF` | `#2E3733` |
-| `ink` | Text | `#111815` | `#EDF2EF` |
-| `pencil` | Secondary text: about 7:1 on the page and cards | `#475349` | `#A7B3AC` |
-| `rule` | Dividers inside a card | `#E8ECE8` | `#2E3834` |
-| `outline` | The outline of cards | `#E1E6E2` | `#38443F` |
-| `line` | Quiet lines, such as the edge of a key | `#CDD5D0` | `#3D4844` |
-| `field` | The outline of fields and lists that open: 3:1. Pointed at, it's `pencil` | `#7F8B85` | `#74817B` |
-| `control` | An empty radio, a switch that's off: 3:1 | `#86928C` | `#74817B` |
-| `wash` | Quiet fills: tracks, keys, chips. Secondary buttons and the search have a clear green of their own, `fill` | `#EEF2EE` | `#2B3431` |
-| `hover` | A row that's pointed at | `#F3F6F3` | `#252E2B` |
-| `leaf` | What's chosen, on, or the way on | `#0E5A46` | `#86E3B4` |
-| `on-leaf` | Text on `leaf` | `#FFFFFF` | `#06281F` |
-| `tint` | Behind what's chosen, and behind something to say or try | `#E6F3EC` | `#142A23` |
-| `tint-line` | The outline of `tint` | `#BFDFCE` | `#2A5443` |
-| `voice` | The voice, the cursor and marks beside text: 3:1 | `#21A36F` | `#86E3B4` |
-| `leaf-off` | A main button that's off, with `leaf-off-ink` on it: still green, so it doesn't look like a secondary one | `#D9E6E1` | `#2D4238` |
-| `strike` | The line through what cleanup took out | `#1FA36F` | `#45B483` |
-| `mark` | What was searched for, in a text | `#BFE8D2` | `#24654C` |
-| `ok` | It worked | `#13704F` | `#86E3B4` |
-| `track` | What the bar of a share lies on | `#DFE5E0` | `#35403C` |
-| `heat-1` | A day with a few words, up to `heat-4` in one hue. A day without any is a dot in `control`, so it differs in shape too | `#5FAE86` | `#377F65` |
-| `heat-4` | A day with the most words | `#0C4A39` | `#9AEAC2` |
+| `frame` | Behind the navigation, the title bar and the welcome | `#ECEBE9` | `#161615` |
+| `page` | What a page is on | `#FDFDFC` | `#1D1D1C` |
+| `paper` | Fields, keys, the chosen row | `#FFFFFF` | `#252524` |
+| `raised` | What floats: menus and lists | `#FFFFFF` | `#2D2D2B` |
+| `ink` | Text | `#1F1F1E` | `#EEEDEB` |
+| `pencil` | Secondary text | `#5E5D5A` | `#A9A8A4` |
+| `rule` | Dividers | `#E9E8E6` | `#2F2F2D` |
+| `outline` | The outline of cards | `#DCDBD8` | `#3A3A38` |
+| `line` | Quiet lines, such as the edge of a key | `#D2D1CE` | `#484845` |
+| `field` | The outline of fields, lists that open and shortcuts: 3:1 | `#8D8C88` | `#7D7C78` |
+| `control` | An empty radio, a switch that's off: 3:1 | `#8D8C88` | `#7D7C78` |
+| `wash` | A panel, and quiet fills | `#F4F4F2` | `#272726` |
+| `hover` | A row that's pointed at | `#F6F6F4` | `#242423` |
+| `accent` | What's chosen, on, or the way on | `#272725` | `#E9E8E5` |
+| `on-accent` | Text on `accent` | `#FFFFFF` | `#181817` |
+| `accent-off` | A main button that's off, with `accent-off-ink` on it | `#E1E0DD` | `#363634` |
+| `voice` | The live voice and the text cursor | `#D6431C` | `#FF7D57` |
+| `strike` | The line through what cleanup took out | `#D6431C` | `#FF7D57` |
+| `mark` | What was searched for, in a text | `#FFE9A3` | `#5F4D14` |
+| `track` | What the bar of a share lies on | `#E7E6E3` | `#373735` |
+| `bar` | Bars of a chart. The one that's now is `accent` | `#92908C` | `#6E6D69` |
+| `heat-1` | A day with a few words, up to `heat-4`. A day without any is a dot, so it differs in shape too | `#BBB9B5` | `#4C4C49` |
+| `heat-4` | A day with the most words | `#454440` | `#D4D3CF` |
 | `warn` | Something is missing, always with an icon | `#8F5200` | `#F2B45C` |
-| `live` | Recording, errors, what deletes | `#C62F2F` | `#FF8278` |
-| `flame` | The streak, and nothing else | `#D9620C` | `#FF9A4D` |
+| `live` | Recording, errors, what deletes | `#B92A2A` | `#FF8278` |
 
-Text is at least 4.5:1 on what it's on, and outlines and marks that carry meaning at least 3:1.
+The grays lean a little warm, so the page doesn't look blue next to the coral. Text is at least 4.5:1 on what it's on, and outlines and marks that carry meaning at least 3:1.
 
 ## Floating bar
 

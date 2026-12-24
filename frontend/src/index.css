@@ -1,6 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource-variable/funnel-display/index.css";
-@import "@fontsource-variable/hanken-grotesk/index.css";
+@import "@fontsource-variable/schibsted-grotesk/index.css";
 
 /*
  * Dark is the system's choice unless the settings say otherwise: then the
@@ -53,111 +52,91 @@
 }
 :root,
 [data-theme] {
-  /* Behind everything: the frame with the navigation. The logo's forest green, deeper in dark. */
-  --frame: light-dark(#0c3b2f, #0a271f);
-  /* The one card in full color, today's: as dark as the frame in both. */
-  --stage: light-dark(#0c3b2f, #12493a);
-  /* The page on the frame, and the setup. */
-  --page: light-dark(#f6f8f5, #0d1110);
-  /* Cards, fields and lists on the page. */
-  --paper: light-dark(#ffffff, #1f2725);
+  /* Behind the page: the navigation and the title bar. */
+  --frame: light-dark(#ecebe9, #161615);
+  /* What a page is on. */
+  --page: light-dark(#fdfdfc, #1d1d1c);
+  /* Fields, keys and cards. */
+  --paper: light-dark(#ffffff, #252524);
   /* What floats over the page: menus and lists. */
-  --raised: light-dark(#ffffff, #2e3733);
-  --ink: light-dark(#111815, #edf2ef);
-  /* Secondary text: 7:1 or about that on page, paper, wash and tint. */
-  --pencil: light-dark(#475349, #a7b3ac);
-  /* Dividers inside a card. */
-  --rule: light-dark(#e8ece8, #2e3834);
+  --raised: light-dark(#ffffff, #2d2d2b);
+  --ink: light-dark(#1f1f1e, #eeedeb);
+  /* Secondary text: 5.5:1 or more on page, paper, frame and wash. */
+  --pencil: light-dark(#5e5d5a, #a9a8a4);
+  /* Dividers. */
+  --rule: light-dark(#e9e8e6, #2f2f2d);
   /* The outline of cards. */
-  --outline: light-dark(#e1e6e2, #38443f);
-  /* The outline of fields and secondary buttons at rest. */
-  --line: light-dark(#cdd5d0, #3d4844);
-  /* The outline of what's typed or picked in: 3:1 on paper and tint. Pointed at, it's pencil. */
-  --field: light-dark(#7f8b85, #74817b);
+  --outline: light-dark(#dcdbd8, #3a3a38);
+  /* Quiet lines, such as the edge of a key. */
+  --line: light-dark(#d2d1ce, #484845);
+  /* The outline of what's typed or picked in: 3:1 on paper. Pointed at, it's pencil. */
+  --field: light-dark(#8d8c88, #7d7c78);
   /* An empty radio, a switch that's off, a card that's pointed at: 3:1 on paper. */
-  --control: light-dark(#86928c, #74817b);
-  /* Quiet fills: tracks, keycaps, chips. */
-  --wash: light-dark(#eef2ee, #2b3431);
+  --control: light-dark(#8d8c88, #7d7c78);
+  /* Quiet fills: keycaps, chips, a dictation being shown. */
+  --wash: light-dark(#f4f4f2, #272726);
   /* Secondary buttons, a step stronger when pointed at, and quieter: search, tabs, menus. */
-  --fill: light-dark(rgb(12 60 47 / 0.085), rgb(214 240 226 / 0.1));
-  --fill-hover: light-dark(rgb(12 60 47 / 0.14), rgb(214 240 226 / 0.16));
-  --fill-press: light-dark(rgb(12 60 47 / 0.2), rgb(214 240 226 / 0.22));
-  --fill-soft: light-dark(rgb(12 60 47 / 0.06), rgb(214 240 226 / 0.065));
+  --fill: light-dark(rgb(0 0 0 / 0.065), rgb(255 255 255 / 0.09));
+  --fill-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.14));
+  --fill-press: light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.19));
+  --fill-soft: light-dark(rgb(0 0 0 / 0.045), rgb(255 255 255 / 0.06));
   /* A row that's pointed at. */
-  --hover: light-dark(#f3f6f3, #252e2b);
+  --hover: light-dark(#f6f6f4, #242423);
 
-  /* The logo's forest green in light and its mint in dark: what's chosen, on, or the way on. */
-  --leaf: light-dark(#0e5a46, #86e3b4);
-  --leaf-hover: light-dark(#0a4636, #a2ecc7);
-  /* A main button that's off: still the green, so it never looks like a secondary one. */
-  --leaf-off: light-dark(#d9e6e1, #2d4238);
-  --leaf-off-ink: light-dark(#4a7567, #8fb5a3);
-  --on-leaf: light-dark(#ffffff, #06281f);
-  /* Behind what's chosen. */
-  --tint: light-dark(#e6f3ec, #142a23);
-  --tint-line: light-dark(#bfdfce, #2a5443);
-  --link: light-dark(#0e5a46, #86e3b4);
-  /* The logo's lighter green: the voice, the cursor, marks beside text. 3:1 on paper. */
-  --voice: light-dark(#21a36f, #86e3b4);
-  --ok: light-dark(#13704f, #86e3b4);
+  /* What's chosen, on, or the way on: ink. Color is for the voice. */
+  --accent: light-dark(#272725, #e9e8e5);
+  --accent-hover: light-dark(#40403d, #ffffff);
+  /* A main button that's off. */
+  --accent-off: light-dark(#e1e0dd, #363634);
+  --accent-off-ink: light-dark(#696864, #9d9c98);
+  --on-accent: light-dark(#ffffff, #181817);
+  /* Behind what's chosen or being changed. */
+  --tint: light-dark(#f4f4f2, #272726);
+  --link: light-dark(#1f1f1e, #eeedeb);
+  --ok: light-dark(#1f1f1e, #eeedeb);
+
+  /* The correction pencil: the line through what cleanup takes out, the voice while it's live, the text cursor. */
+  --voice: light-dark(#d6431c, #ff7d57);
+  --strike: light-dark(#d6431c, #ff7d57);
   /* What was searched for, in a text. */
-  --mark: light-dark(#bfe8d2, #24654c);
-  /* The line through what cleanup takes out: the voice's green, as in the logo. */
-  --strike: light-dark(#1fa36f, #45b483);
+  --mark: light-dark(#ffe9a3, #5f4d14);
 
   /* What a bar of a share lies on. */
-  --track: light-dark(#dfe5e0, #35403c);
-  /* Words per day, from few to the most: one hue, darker in light, lighter in dark. */
-  --heat-1: light-dark(#5fae86, #377f65);
-  --heat-2: light-dark(#328a61, #43a27d);
-  --heat-3: light-dark(#177452, #4db88a);
-  --heat-4: light-dark(#0c4a39, #9aeac2);
+  --track: light-dark(#e7e6e3, #373735);
+  /* Words per day, from few to the most: darker in light, lighter in dark. */
+  --heat-1: light-dark(#bbb9b5, #4c4c49);
+  --heat-2: light-dark(#989692, #72716d);
+  --heat-3: light-dark(#6f6d69, #9f9e9a);
+  --heat-4: light-dark(#454440, #d4d3cf);
   /* Bars of a chart, and the one that's now. */
-  --bar: light-dark(#4fa37a, #3b8565);
-  --bar-now: light-dark(#0e5a46, #86e3b4);
+  --bar: light-dark(#92908c, #6e6d69);
+  --bar-now: var(--accent);
 
   /* Something is missing: always with an icon. */
   --warn: light-dark(#8f5200, #f2b45c);
   --warn-tint: light-dark(#fdf3e2, #2a2115);
   --warn-line: light-dark(#f0d9b0, #4d3a1c);
   /* Recording, errors and what deletes. */
-  --live: light-dark(#c62f2f, #ff8278);
-  --live-hover: light-dark(#a92525, #ffa199);
+  --live: light-dark(#b92a2a, #ff8278);
+  --live-hover: light-dark(#9c2121, #ffa199);
   --on-live: light-dark(#ffffff, #2f0f0c);
   --live-tint: light-dark(#fdeeed, #2f1a18);
   --live-line: light-dark(#f3c9c6, #55302c);
-  /* The streak. */
-  --flame: light-dark(#d9620c, #ff9a4d);
-  --flame-tint: light-dark(#fdeee1, #2c1d12);
 
   /* On a toast, which is ink in light and paper in dark. */
-  --toast-ok: light-dark(#86e3b4, #0e5a46);
+  --toast-ok: light-dark(#ffffff, #181817);
   --toast-live: light-dark(#ff8278, #c62f2f);
 
-  --shade: light-dark(rgb(12 40 31 / 0.05), transparent);
-  /* The top edge of a card, lit in dark. */
-  --lit: light-dark(transparent, rgb(255 255 255 / 0.035));
-  --shade-deep: light-dark(rgb(12 40 31 / 0.16), rgb(0 0 0 / 0.55));
-}
-
-/*
- * What stands on a card in the stage's green, next to data-theme="dark" on
- * the same element: its quiet text, lines and bars are white and mint.
- */
-[data-stage] {
-  --pencil: rgb(255 255 255 / 0.78);
-  --rule: rgb(255 255 255 / 0.1);
-  --line: rgb(255 255 255 / 0.22);
-  --bar: #86e3b4;
-  --bar-now: #ffffff;
+  --shade: light-dark(rgb(0 0 0 / 0.05), transparent);
+  --shade-deep: light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.55));
 }
 
 @theme inline {
-  --font-sans: "Hanken Grotesk Variable", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Funnel Display Variable", "Hanken Grotesk Variable", system-ui, sans-serif;
+  --font-sans: "Schibsted Grotesk Variable", "Segoe UI", system-ui, sans-serif;
+  /* For texts the typeface lacks letters for, so a word is never in two. */
+  --font-system: "Segoe UI", system-ui, sans-serif;
 
   --color-frame: var(--frame);
-  --color-stage: var(--stage);
   --color-page: var(--page);
   --color-paper: var(--paper);
   --color-raised: var(--raised);
@@ -174,13 +153,12 @@
   --color-fill-press: var(--fill-press);
   --color-fill-soft: var(--fill-soft);
   --color-hover: var(--hover);
-  --color-leaf: var(--leaf);
-  --color-leaf-hover: var(--leaf-hover);
-  --color-leaf-off: var(--leaf-off);
-  --color-leaf-off-ink: var(--leaf-off-ink);
-  --color-on-leaf: var(--on-leaf);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-off: var(--accent-off);
+  --color-accent-off-ink: var(--accent-off-ink);
+  --color-on-accent: var(--on-accent);
   --color-tint: var(--tint);
-  --color-tint-line: var(--tint-line);
   --color-link: var(--link);
   --color-voice: var(--voice);
   --color-ok: var(--ok);
@@ -203,13 +181,11 @@
   --color-on-live: var(--on-live);
   --color-live-tint: var(--live-tint);
   --color-live-line: var(--live-line);
-  --color-flame: var(--flame);
-  --color-flame-tint: var(--flame-tint);
 
   /* Under this, such as at 200% zoom, the frame shows only icons. */
   --breakpoint-sm: 44rem;
 
-  /* The type scale: 12, 13, 14, 15, 17 and 20 px for text; 26, 32, 40 and 56 px for display. */
+  /* The type scale: 13 px for what's secondary, 14 for controls, 15 for text, 22 for titles, 26 for the newest dictation; 32, 40 and 52 for the setup and the time saved. 12 is for keys and charts only. */
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
   --text-sm: 0.8125rem;
@@ -217,33 +193,33 @@
   --text-md: 0.875rem;
   --text-md--line-height: 1.25rem;
   --text-base: 0.9375rem;
-  --text-base--line-height: 1.4375rem;
+  --text-base--line-height: 1.5rem;
   --text-heading: 1.0625rem;
   --text-heading--line-height: 1.5rem;
+  --text-lead: 1.625rem;
+  --text-lead--line-height: 2.25rem;
   --text-lg: 1.25rem;
   --text-lg--line-height: 1.75rem;
-  --text-figure: 1.625rem;
-  --text-figure--line-height: 1.875rem;
-  --text-xl: 2rem;
-  --text-xl--line-height: 2.375rem;
+  --text-figure: 2rem;
+  --text-figure--line-height: 2.375rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.75rem;
   --text-2xl: 2.5rem;
   --text-2xl--line-height: 2.75rem;
-  --text-hero: 3.5rem;
-  --text-hero--line-height: 3.5rem;
+  --text-hero: 3.25rem;
+  --text-hero--line-height: 3.375rem;
 
-  --font-weight-normal: 430;
-  --font-weight-medium: 540;
-  --font-weight-semibold: 640;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
 
-  /* Keys and chips; fields, buttons and the navigation; what floats and larger controls; cards; the page. */
+  /* Keys and chips; fields, buttons and the navigation; what floats and larger controls; cards. */
   --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 9px;
-  --radius-float: 12px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-float: 9px;
+  --radius-lg: 10px;
 
-  --shadow-card: 0 1px 2px var(--shade), inset 0 1px 0 var(--lit);
   --shadow-float: 0 1px 2px var(--shade), 0 12px 32px -8px var(--shade-deep);
 
   --animate-pop: pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -251,7 +227,6 @@
   --animate-ring: ring 600ms ease-out 1;
   /* What was just added. */
   --animate-fresh: fresh 1800ms ease-in 1;
-  --animate-speak: demo-level 900ms ease-in-out infinite;
 }
 
 @keyframes reveal {
@@ -273,7 +248,7 @@
 
 @keyframes ring {
   from {
-    box-shadow: 0 0 0 0 color-mix(in oklab, var(--leaf) 45%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 45%, transparent);
   }
   to {
     box-shadow: 0 0 0 8px transparent;
@@ -289,11 +264,16 @@
   }
 }
 
-/* Titles and figures: Funnel Display, a little tighter the larger it gets. */
-@utility type-display {
-  font-family: var(--font-display);
+/* Titles and figures in the app: the text's own font, a little tighter. */
+@utility type-title {
   font-weight: 600;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.015em;
+}
+
+/* The headlines of the setup and the time saved: large, so lighter and tighter. */
+@utility type-display {
+  font-weight: 500;
+  letter-spacing: -0.03em;
 }
 
 @layer base {
@@ -315,7 +295,7 @@
     font-size: var(--text-base);
     font-weight: 430;
     line-height: var(--text-base--line-height);
-    -webkit-font-smoothing: antialiased;
+    font-synthesis: none;
     -webkit-user-select: none;
     user-select: none;
   }
@@ -340,7 +320,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-leaf);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 
@@ -367,7 +347,8 @@
 [data-input="pointer"] :focus-visible {
   outline: none;
 }
-[data-input="pointer"] [data-slot="select-trigger"]:focus-visible:not([data-state="open"]) {
+[data-input="pointer"]
+  [data-slot="select-trigger"]:focus-visible:not([data-state="open"], [data-add-app]) {
   border-color: var(--field);
   box-shadow: none;
 }
@@ -395,8 +376,7 @@
     forced-color-adjust: none;
     background: CanvasText;
   }
-  [data-mark="on"],
-  [data-slot="line-tabs-trigger"][data-state="active"]::after {
+  [data-mark="on"] {
     forced-color-adjust: none;
     background: Highlight;
   }
@@ -429,22 +409,13 @@
   [data-slot="button"]:not([data-variant="icon"]) {
     border: 1px solid ButtonText;
   }
-  [data-stage] {
-    outline: 1px solid CanvasText;
-    border-radius: var(--radius-lg);
-  }
-  /* The mint of the frame and the stage has the system's background behind it now. */
-  [data-theme="dark"] {
-    --leaf: CanvasText;
-    --voice: CanvasText;
-  }
   /* From the text's color down, so more is always stronger, whichever theme is chosen. */
   :root,
   [data-theme] {
     --heat-1: color-mix(in srgb, CanvasText 45%, Canvas);
-    --heat-2: color-mix(in srgb, CanvasText 62%, Canvas);
-    --heat-3: color-mix(in srgb, CanvasText 80%, Canvas);
-    --heat-4: CanvasText;
+    --heat-2: light-dark(#989692, #72716d);
+    --heat-3: light-dark(#6f6d69, #9f9e9a);
+    --heat-4: light-dark(#454440, #d4d3cf);
     --control: ButtonText;
   }
   [data-logo] :is([class*="fill-"]) {
@@ -457,20 +428,17 @@
   [data-logo] path[class*="stroke-"] {
     stroke: Highlight;
   }
-  /* The window's own button on the frame, and the line under the open tab. */
+  /* The window's own button on the frame. */
   [data-slot="button"][data-variant="default"] {
     background: ButtonFace;
     color: ButtonText;
-  }
-  [data-slot="line-tabs-trigger"]::after {
-    height: 4px;
   }
   /* Fields show the focus with a shadow, which isn't drawn here. */
   [data-slot="select-trigger"]:focus-visible,
   [data-slot="input"]:focus-visible,
   [data-slot="textarea"]:focus-visible,
   main textarea:focus-visible,
-  [data-slot="shortcut-field"]:has(:focus-visible) {
+  [data-slot="shortcut-field"]:focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
@@ -551,15 +519,15 @@
 @keyframes demo-strike {
   0%,
   44% {
-    background-size: 100% 2px;
+    background-size: 100% var(--strike-width, 2px);
   }
   45%,
   88% {
-    background-size: 0% 2px;
+    background-size: 0% var(--strike-width, 2px);
   }
   96%,
   100% {
-    background-size: 100% 2px;
+    background-size: 100% var(--strike-width, 2px);
   }
 }
 
@@ -578,7 +546,7 @@
   }
 }
 
-/* The floating bar's voice: flat mint dots at 70% while idle, alive while the keys are held. */
+/* The floating bar's voice: still while idle, alive while the keys are held. */
 @keyframes demo-wave {
   0%,
   62% {
@@ -674,9 +642,9 @@
 /* A struck word as it's taken out: the line is drawn from left to right. */
 @keyframes strike-draw {
   from {
-    background-size: 0% 2px;
+    background-size: 0% var(--strike-width, 2px);
   }
   to {
-    background-size: 100% 2px;
+    background-size: 100% var(--strike-width, 2px);
   }
 }

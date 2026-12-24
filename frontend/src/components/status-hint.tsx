@@ -14,9 +14,9 @@ const signs: Record<Status["sign"], string> = {
 
 /**
  * Says whether Voocl is ready, what it's doing, or what it still needs: the
- * state on the first line next to the voice's bars, and on the second how to
+ * state on the first line, with the voice's bars while it's busy, and on the second how to
  * start, the model's download as a thin bar or, as a link with an arrow, what
- * fixes it. With a fix, the whole card is the button: it opens the page, or
+ * fixes it. With a fix, all of it is the button: it opens the page, or
  * on that page goes to the field, or does it in place. No line ever truncates.
  */
 export function StatusHint() {
@@ -24,35 +24,34 @@ export function StatusHint() {
   const { pushToTalk } = useShortcuts();
   const run = useFix();
   const fix = status.problem?.fix;
+  const busy = status.sign === "listening" || status.sign === "writing";
   const first = (
-    <span className="flex h-5 items-center gap-2.5 text-sm font-semibold">
-      <span aria-hidden="true" className="grid w-5 shrink-0 place-items-center">
-        {fix !== undefined ? (
-          <WarningCircleIcon className="size-4.5 text-warn" weight="fill" />
-        ) : (
-          <VoiceBars
-            live={status.sign === "listening" || status.sign === "writing"}
-            className={`h-3.5 ${signs[status.sign]}`}
-          />
-        )}
-      </span>
+    <span className="flex h-5 items-center gap-2 text-sm font-medium max-sm:justify-center">
+      {fix !== undefined ? (
+        <WarningCircleIcon className="size-4.5 text-warn" weight="fill" aria-hidden="true" />
+      ) : (
+        <VoiceBars
+          live={busy}
+          className={`h-3.5 ${busy ? "" : "text-pencil sm:hidden"} ${signs[status.sign]}`}
+        />
+      )}
       <span
-        className={`whitespace-nowrap tabular-nums max-sm:sr-only ${fix !== undefined ? "text-warn" : "text-ink"}`}
+        className={`whitespace-nowrap max-sm:sr-only ${fix !== undefined ? "text-warn" : "text-ink"}`}
       >
         {status.text}
         {status.detail !== undefined && ` · ${status.detail}`}
       </span>
     </span>
   );
-  const second = "mt-1.5 flex h-5 items-center pl-7.5 text-sm max-sm:hidden";
-  const box = "block w-full rounded-float bg-white/[0.06] py-3 pr-2.5 pl-2.5 text-left";
+  const second = "mt-0.5 flex h-6 items-center text-sm max-sm:hidden";
+  const box = "block w-full rounded-md px-2.5 py-1.5 text-left";
   return (
     // In a very low window, such as one zoomed in, it only shows when something is wrong.
     <div aria-live="polite" className={fix === undefined ? "[@media(height<27.5rem)]:hidden" : ""}>
       {fix !== undefined ? (
         <button
           type="button"
-          className={`${box} group/status transition-colors hover:bg-white/[0.1]`}
+          className={`${box} group/status transition-colors hover:bg-fill-soft`}
           onClick={() => {
             run(fix);
           }}
@@ -70,7 +69,7 @@ export function StatusHint() {
       ) : (
         <div className={box}>
           {first}
-          <p className={`${second} gap-1.5 text-white/80`}>
+          <p className={`${second} gap-1.5 text-pencil`}>
             {status.progress !== undefined ? (
               <span
                 role="progressbar"
@@ -78,10 +77,10 @@ export function StatusHint() {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={status.progress}
-                className="block h-1 w-full overflow-hidden rounded-full bg-white/15"
+                className="block h-1 w-full overflow-hidden rounded-full bg-track"
               >
                 <span
-                  className="block h-full rounded-full bg-leaf transition-[width] duration-300"
+                  className="block h-full rounded-full bg-accent transition-[width] duration-300"
                   style={{ width: `${String(status.progress)}%` }}
                 />
               </span>

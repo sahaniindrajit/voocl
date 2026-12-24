@@ -1,4 +1,4 @@
-import { MicrophoneIcon, StopIcon, WaveformIcon } from "@phosphor-icons/react";
+import { StopIcon, WaveformIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { LevelMeter } from "@/components/level-meter";
 import { Row } from "@/components/page";
@@ -52,8 +52,8 @@ export function MicrophoneSelect({ className }: { className?: string }) {
 
 /**
  * The microphone setting: its name on the left; a test and the picker on the
- * right. While testing, the level takes the description's place, on a line
- * as tall, and the button says Stop at the same width, so nothing moves.
+ * right. While testing, the level is under the name, and the button says Stop
+ * at the same width; the row stays as tall.
  */
 export function MicrophoneSetting() {
   const { settings } = useSettings();
@@ -62,16 +62,16 @@ export function MicrophoneSetting() {
   const { level, error: testError } = useMicrophoneLevel(settings.microphoneId, testing);
   const error = listError ?? testError;
 
-  let line = <p className="mt-0.5 text-md text-pencil">Used for every dictation</p>;
+  let line = null;
   if (error !== undefined)
     line = (
-      <p role="alert" className="text-md text-live">
+      <p role="alert" className="mt-0.5 text-sm text-live">
         {error}
       </p>
     );
   else if (testing)
     line = (
-      <p className="mt-0.5 flex h-5 items-center">
+      <p className="mt-1 flex h-3 items-center">
         <span aria-label="Sound level">
           <LevelMeter level={level} />
         </span>
@@ -81,15 +81,9 @@ export function MicrophoneSetting() {
   return (
     <Row>
       <div className={settingLine}>
-        <div className="flex min-w-0 flex-[1_1_14rem] items-center gap-3">
-          {/* As wide as the other settings' icons, so the names line up. */}
-          <span className="grid w-7 shrink-0 place-items-center">
-            <MicrophoneIcon className="size-5.5 text-leaf" weight="duotone" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <h3 className="leading-5 font-medium">Microphone</h3>
-            {line}
-          </div>
+        <div className="min-w-0 flex-[1_1_6rem]">
+          <h3 className="text-md font-medium">Microphone</h3>
+          {line}
         </div>
         <div className="ml-auto flex min-w-0 items-center gap-2">
           <Button
@@ -103,7 +97,7 @@ export function MicrophoneSetting() {
             {testing ? <StopIcon weight="fill" /> : <WaveformIcon />}
             {testing ? "Stop" : "Test"}
           </Button>
-          <MicrophoneSelect className="w-60 min-w-0 shrink" />
+          <MicrophoneSelect className="w-52 min-w-0 shrink" />
         </div>
       </div>
     </Row>

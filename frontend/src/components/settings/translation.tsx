@@ -1,4 +1,3 @@
-import { TranslateIcon } from "@phosphor-icons/react";
 import { useId } from "react";
 import { Setting } from "@/components/settings/setting";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
@@ -22,7 +21,7 @@ export function Translation({ disabled = false }: { disabled?: boolean }) {
       : `Translates your speech into ${target ?? "another language"}`;
   }
   return (
-    <Setting icon={TranslateIcon} name="Write in" hint={hint} hintId={hintId}>
+    <Setting name="Write in" hint={hint} hintId={hintId}>
       <Select
         disabled={disabled}
         value={settings.translateTo === "" ? off : settings.translateTo}
@@ -33,7 +32,7 @@ export function Translation({ disabled = false }: { disabled?: boolean }) {
         <SelectTrigger
           aria-label="Write in"
           aria-describedby={hintId}
-          className="w-60 max-w-full"
+          className="w-52 max-w-full"
         />
         <SelectContent>
           <SelectItem value={off}>Same as spoken</SelectItem>

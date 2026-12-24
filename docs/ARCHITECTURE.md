@@ -230,7 +230,7 @@ History stores text only, never audio. Entries older than the retention setting 
 | `settings:changed` | None (UI refetches) |
 | `model:download` | Download progress |
 
-- Frontend stack: React, TypeScript, Tailwind v4, shadcn/ui, `wouter` for routing, `sonner` for toasts, `@phosphor-icons/react` for icons, Funnel Display and Hanken Grotesk (from Fontsource, bundled) for type. No global state library; data lives in hooks backed by bindings and events.
+- Frontend stack: React, TypeScript, Tailwind v4, shadcn/ui, `wouter` for routing, `sonner` for toasts, `@phosphor-icons/react` for icons, Schibsted Grotesk (from Fontsource, bundled) for type. No global state library; data lives in hooks backed by bindings and events.
 
 ## Usage and cost
 

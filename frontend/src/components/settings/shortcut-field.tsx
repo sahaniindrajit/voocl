@@ -1,4 +1,3 @@
-import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Keys } from "@/components/keys";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
@@ -53,7 +52,10 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
   };
 
   const menu = (canAdd || removable.length > 0) && (
-    <MoreMenu label={`More for ${name}`} className="size-7 rounded-sm [&_svg]:size-4">
+    <MoreMenu
+      label={`More for ${name}`}
+      className="size-7 rounded-sm opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 data-[state=open]:opacity-100 [&_svg]:size-4 [@media(hover:none)]:opacity-100"
+    >
       {canAdd && (
         <DropdownMenuItem
           aria-label={`Add another shortcut for ${name}`}
@@ -86,23 +88,14 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
         {pills.map((shortcut, index) => {
           const busy = capturing && index === changing;
           const unset = shortcut === "" && !busy;
-          // The first field holds the "…" menu at its right edge, a 28 px target 1 px in, as
-          // tall as the field inside its outline, 4 px right of the pencil, also 28 px.
+          // The first one has the "…" menu on its left, so the keys stay on the edge.
           const withMenu = index === 0 && menu !== false && !busy;
           return (
-            <div
-              key={shortcut}
-              // The fields' outline at rest, stronger on hover; focus and recording turn it into
-              // the green ring.
-              data-slot="shortcut-field"
-              className={`group/field relative h-8 w-60 max-w-full rounded-md border transition-[border-color,background-color,box-shadow] ${
-                busy
-                  ? "border-leaf bg-paper shadow-[0_0_0_1px_var(--leaf)]"
-                  : "border-field bg-paper hover:border-pencil has-focus-visible:border-leaf has-focus-visible:shadow-[0_0_0_2px_var(--leaf)]"
-              }`}
-            >
+            <div key={shortcut} className="flex items-center justify-end gap-1">
+              {withMenu && menu}
               <button
                 type="button"
+                data-slot="shortcut-field"
                 aria-label={
                   busy
                     ? `Cancel changing the shortcut for ${name}`
@@ -113,37 +106,30 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
                   if (busy) cancel();
                   else change(index).catch(show);
                 }}
-                className={`flex h-full w-full items-center justify-between gap-2 rounded-[inherit] pl-2 focus-visible:outline-none ${withMenu ? "pr-[33px]" : "pr-px"}`}
+                className={`flex h-8 items-center rounded-md transition-[background-color,box-shadow] ${
+                  busy
+                    ? "w-60 max-w-full justify-between bg-paper px-2.5 shadow-[0_0_0_2px_var(--accent)] focus-visible:outline-none"
+                    : unset
+                      ? "bg-fill px-3 hover:bg-fill-hover"
+                      : "border border-field bg-paper px-[3px] hover:border-pencil"
+                }`}
               >
                 {busy ? (
-                  <span className="flex items-center gap-2 px-0.5 text-md font-medium text-link">
-                    <span className="size-1.5 animate-pulse rounded-full bg-leaf" />
-                    Press keys…
-                  </span>
+                  <>
+                    <span className="flex items-center gap-2 text-md font-medium">
+                      <span className="size-1.5 animate-pulse rounded-full bg-live" />
+                      Press keys…
+                    </span>
+                    <span className="text-sm text-pencil" aria-hidden="true">
+                      Esc to cancel
+                    </span>
+                  </>
                 ) : unset ? (
-                  <span className="px-0.5 text-md text-pencil">Not set</span>
+                  <span className="text-md font-medium whitespace-nowrap">Add shortcut</span>
                 ) : (
-                  <Keys shortcut={keys(shortcut)} />
-                )}
-                {busy && (
-                  <span className="pr-2 text-sm text-pencil" aria-hidden="true">
-                    Esc to cancel
-                  </span>
-                )}
-                {!busy && (
-                  <span
-                    className={`grid size-7 shrink-0 place-items-center text-pencil opacity-90 transition-opacity group-hover/field:opacity-100 group-has-[:focus-visible]/field:opacity-100 ${withMenu ? "max-[24rem]:hidden" : ""}`}
-                  >
-                    <PencilSimpleIcon className="size-4" aria-hidden="true" />
-                  </span>
+                  <Keys shortcut={keys(shortcut)} size="md" flat />
                 )}
               </button>
-              {withMenu && (
-                // Inside the field, quiet until the row is pointed at or reached with the keyboard.
-                <div className="absolute top-px right-px opacity-90 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 has-[[data-state=open]]:opacity-100">
-                  {menu}
-                </div>
-              )}
             </div>
           );
         })}

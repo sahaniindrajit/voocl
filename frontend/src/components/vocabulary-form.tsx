@@ -86,12 +86,8 @@ export function VocabularyForm({
     return (
       <div key={name} className="min-w-0">
         <label
-          htmlFor={props.id} // In the dictionary's table, the columns' headings say it already.
-          className={
-            editing && !labels.multiline
-              ? "sr-only"
-              : "mb-1.5 block text-sm font-medium text-pencil"
-          }
+          htmlFor={props.id} // In the table, the columns' headings say it already.
+          className={editing ? "sr-only" : "mb-1.5 block text-sm font-medium text-pencil"}
         >
           {labels[name]}
         </label>
@@ -110,18 +106,11 @@ export function VocabularyForm({
       onSubmit={submit}
       onKeyDown={onKeyDown}
       aria-label={editing ? `Change ${entry[labels.first]}` : labels.add}
-      className="animate-reveal px-5 pt-4 pb-4"
+      className="animate-reveal py-4"
     >
       <div
-        // The dictionary's are its table's columns, so the fields stand where the words do.
-        className={
-          labels.multiline && editing
-            ? // In the place of its card, so the others stay where they are.
-              "grid gap-3"
-            : labels.multiline
-              ? "grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-4"
-              : "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_4rem] items-start gap-x-4 *:last:col-span-2"
-        }
+        // The table's columns, so the fields stand where the texts do.
+        className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_4rem] items-start gap-x-4 *:last:col-span-2"
       >
         {fields.map(field)}
       </div>

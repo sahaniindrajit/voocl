@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { UsageDay } from "@bindings/services";
-import { bestDay, calendarOf, firstWeekday, monthTotals } from "./activity";
+import { bestDay, calendarOf, firstWeekday, monthTotals, weeksSince } from "./activity";
 
 /** n days ending on a date, each with the words given for its index. */
 function daysTo(end: string, n: number, words: (i: number) => number): UsageDay[] {
@@ -94,5 +94,12 @@ describe("bestDay", () => {
   it("finds the day with the most words", () => {
     expect(bestDay(daysTo("2026-12-24", 5, (i) => (i === 2 ? 90 : 10)))?.words).toBe(90);
     expect(bestDay(daysTo("2026-12-24", 5, () => 0))).toBeUndefined();
+  });
+});
+
+describe("weeksSince", () => {
+  it("counts the weeks from the first day with words", () => {
+    expect(weeksSince(daysTo("2026-12-24", 365, (i) => (i < 351 ? 0 : 10)))).toBe(3);
+    expect(weeksSince(daysTo("2026-12-24", 365, () => 0))).toBe(0);
   });
 });

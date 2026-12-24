@@ -23,7 +23,7 @@ export function VoiceBars({ live = false, className }: VoiceBarsProps) {
   return (
     <span
       aria-hidden="true"
-      className={cn("inline-flex h-4 shrink-0 items-center gap-[2px] text-voice", className)}
+      className={cn("inline-flex h-4 shrink-0 items-center gap-[2px]", className)}
     >
       {bars.map(({ rest, delay }) => (
         <span

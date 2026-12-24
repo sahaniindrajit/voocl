@@ -37,7 +37,7 @@ function barHeight(level: number): number {
 /**
  * The last moments of sound as a rolling wave, newest on the right: bars 3 px
  * wide and 3 px apart across the whole card, from the start, in the voice's
- * mint, on the stage. Quiet bars are low, 6 px, at half
+ * coral. Quiet bars are low, 6 px, at half
  * strength, so silence reads as one continuous row rather than dots; sound
  * grows them both ways from the middle, with speech peaking near 70% of the
  * box, and they ease back down. Every bar fades toward the left, older

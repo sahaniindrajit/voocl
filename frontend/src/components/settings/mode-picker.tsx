@@ -1,14 +1,8 @@
-import {
-  CoinsIcon,
-  DownloadSimpleIcon,
-  type Icon,
-  LaptopIcon,
-  MicrophoneIcon,
-  PenNibIcon,
-} from "@phosphor-icons/react";
+import { LaptopIcon } from "@phosphor-icons/react";
 import { useEffect, useRef } from "react";
-import { ChoiceCard, Pill } from "@/components/choice-card";
-import { card } from "@/components/page";
+import { BrandLogo } from "@/components/app-icon";
+import { ChoiceRow } from "@/components/choice-row";
+import { choices, panel } from "@/components/page";
 import { type KeyDraft, ModeNeeds } from "@/components/settings/mode-needs";
 import { ModelDownload } from "@/components/settings/model-download";
 import { RadioGroup } from "@/components/ui/radio-group";
@@ -16,40 +10,52 @@ import { Mode, useSettings } from "@/hooks/use-settings";
 import { modeNames } from "@/lib/names";
 import { reportError } from "@/lib/report-error";
 
-const modelDownload = "670 MB download";
+const modelDownload = "670 MB";
 
 const modes = [
   {
     mode: Mode.ModeOpenAI,
     logo: { logo: "openai", mono: true },
     does: "Fastest, best cleanup",
-    speech: "Speech goes to OpenAI",
-    cleanup: "OpenAI cleans up the text",
-    cost: "Usually under $1 a month",
-    download: "Nothing to download",
+    speech: "Sent to OpenAI",
+    cleanup: "Text sent to OpenAI",
+    cost: "Under $1 a month",
+    download: "None",
     model: false,
   },
   {
     mode: Mode.ModeClaude,
     logo: { logo: "claude" },
     does: "Private speech, AI cleanup",
-    speech: "Speech stays here",
-    cleanup: "Claude cleans up the text",
-    cost: "Usually under $1 a month",
+    speech: "Stays here",
+    cleanup: "Text sent to Claude",
+    cost: "Under $1 a month",
     download: modelDownload,
     model: true,
   },
   {
     mode: Mode.ModeLocal,
-    icon: LaptopIcon,
+    logo: undefined,
     does: "Nothing leaves this computer",
-    speech: "Speech stays here",
-    cleanup: "Cuts ums, repeats and slips",
-    cost: "Free, works offline",
+    speech: "Stays here",
+    cleanup: "Stays here, no AI",
+    cost: "Free",
     download: modelDownload,
     model: true,
   },
 ] as const;
+
+/** What the modes are compared by: the names of the cells. */
+const facts = [
+  ["speech", "Your speech"],
+  ["cleanup", "Cleanup"],
+  ["cost", "Usual cost"],
+  ["download", "Download"],
+] as const;
+
+/** The radio, the mode and a column for each fact; without room, the facts go under the mode. */
+const columns =
+  "grid grid-cols-[1.125rem_minmax(0,1fr)_minmax(0,1fr)] gap-x-3.5 gap-y-1 @2xl:grid-cols-[1.125rem_minmax(0,11.75rem)_minmax(0,0.85fr)_minmax(0,1.1fr)_minmax(0,1fr)_4.25rem]";
 
 type ModePickerProps = {
   /** In the setup: the key is typed here and saved by Continue. */
@@ -57,8 +63,8 @@ type ModePickerProps = {
 };
 
 /**
- * Chooses who turns speech into text. The modes stand side by side with the
- * same four facts each, to compare: where the speech goes, who cleans up the
+ * Chooses who turns speech into text. The modes are the lines of a table with
+ * the same four facts each, to compare: where the speech goes, who cleans up the
  * text, what it costs and what it downloads. Under them, what the chosen one needs: its key, and
  * the speech model for the modes that use it.
  */
@@ -79,58 +85,70 @@ export function ModePicker({ keyDraft }: ModePickerProps) {
       <RadioGroup
         aria-label="Mode"
         value={settings.mode}
-        className="grid gap-4 @2xl:grid-cols-3"
+        className={choices}
         onValueChange={(value) => {
           const picked = modes.find((m) => (m.mode as string) === value);
           if (picked) update({ mode: picked.mode }).catch(reportError);
         }}
       >
-        {modes.map(({ mode, does, speech, cleanup, cost, download, ...look }) => (
-          <ChoiceCard
+        <div
+          aria-hidden="true"
+          className={`${columns} h-9 items-center px-3 text-sm font-medium text-pencil @max-2xl:hidden`}
+        >
+          {facts.map(([key, name], i) => (
+            <span key={key} className={i === 0 ? "col-start-3" : ""}>
+              {name}
+            </span>
+          ))}
+        </div>
+        {modes.map(({ mode, logo, does, ...rest }) => (
+          <ChoiceRow
             key={mode}
             value={mode}
             chosen={settings.mode === mode}
-            {...look}
-            title={modeNames[mode]}
-            badge={mode === Mode.ModeOpenAI && <Pill>Recommended</Pill>}
+            columns={columns}
+            title={
+              <>
+                {logo === undefined ? (
+                  <LaptopIcon className="size-4.5" aria-hidden="true" />
+                ) : (
+                  <BrandLogo {...logo} className="size-4.5" />
+                )}
+                {modeNames[mode]}
+              </>
+            }
             does={does}
           >
-            <span className="grid gap-2 text-sm @max-2xl:grid-cols-2">
-              <Fact icon={MicrophoneIcon}>{speech}</Fact>
-              <Fact icon={PenNibIcon}>{cleanup}</Fact>
-              <Fact icon={CoinsIcon}>{cost}</Fact>
-              <Fact icon={DownloadSimpleIcon}>{download}</Fact>
+            {/* In columns with the headings over them; in a narrow window, two and two. */}
+            <span className="grid grid-cols-2 gap-x-4 gap-y-0.5 @max-2xl:col-span-2 @max-2xl:col-start-2 @max-2xl:mt-1 @max-md:grid-cols-1 @2xl:contents">
+              {facts.map(([key, name]) => (
+                <span key={key} className="text-md">
+                  <span className="text-pencil @2xl:sr-only">{name}: </span>
+                  {rest[key]}
+                </span>
+              ))}
             </span>
-          </ChoiceCard>
+          </ChoiceRow>
         ))}
       </RadioGroup>
       {chosen !== undefined && (
         <section
           ref={needs}
           aria-label={`What ${modeNames[chosen.mode]} needs`}
-          className={`${card} mt-4 scroll-my-6 divide-y divide-rule px-5`}
+          className={`${panel} mt-3 scroll-my-6 divide-y divide-outline/70`}
         >
           {hasKey && (
-            <div className="py-4">
+            <div className="py-3">
               <ModeNeeds mode={chosen.mode} keyDraft={keyDraft} />
             </div>
           )}
           {chosen.model && (
-            <div className="py-3.5">
+            <div className="py-3">
               <ModelDownload />
             </div>
           )}
         </section>
       )}
     </>
-  );
-}
-
-function Fact({ icon: Icon, children }: { icon: Icon; children: string }) {
-  return (
-    <span className="flex items-start gap-2 leading-5">
-      <Icon className="mt-0.5 size-4 shrink-0 text-pencil" aria-hidden="true" />
-      {children}
-    </span>
   );
 }

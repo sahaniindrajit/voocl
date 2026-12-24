@@ -43,12 +43,8 @@ export function MicrophoneStep({ nav }: { nav: StepNav }) {
         <span className="mb-1.5 block text-sm font-medium text-pencil">Microphone</span>
         <MicrophoneSelect className="h-10" />
       </label>
-      <div className="rounded-lg bg-stage">
-        <div
-          data-theme="dark"
-          data-stage=""
-          className="flex h-60 flex-col px-6 pb-5 text-ink short:h-46 tall:h-80"
-        >
+      <div className="rounded-lg bg-wash">
+        <div className="flex h-60 flex-col px-6 pb-5 text-ink short:h-46 tall:h-80">
           <div className="flex flex-1 items-center">
             <LevelWave recent={recent} />
           </div>
@@ -61,7 +57,7 @@ export function MicrophoneStep({ nav }: { nav: StepNav }) {
               <p role="status" className="flex items-center gap-2 font-medium">
                 {heard ? (
                   <span className="flex animate-pop items-center gap-2 text-ok">
-                    <span className="grid size-5 place-items-center rounded-full bg-ok text-on-leaf">
+                    <span className="grid size-5 place-items-center rounded-full bg-accent text-on-accent">
                       <CheckIcon className="size-3.5" weight="bold" aria-hidden="true" />
                     </span>
                     We hear you

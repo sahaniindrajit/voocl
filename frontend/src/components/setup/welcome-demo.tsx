@@ -1,6 +1,5 @@
 import { PauseIcon, PlayIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { AppIcon } from "@/components/app-icon";
 import { Strike } from "@/components/struck";
 import { Button } from "@/components/ui/button";
 import { useShortcuts } from "@/hooks/use-shortcuts";
@@ -18,7 +17,7 @@ const levels = [
 ];
 
 /** A bar of the voice at its tallest. */
-const level = "h-3.5 w-[3px] rounded-full bg-[#86E3B4] xl:h-6 xl:w-1";
+const level = "h-4 w-[3px] rounded-full bg-[#f4f4f2]";
 
 /** What's said in the demo, in runs; true marks what cleanup takes out. */
 const said: [string, boolean][] = [
@@ -42,12 +41,11 @@ const shownAt = (i: number) => 64 + 2 * i;
 const loopDelay = (at: number) => `${String((at - 100) / 10)}s`;
 
 /**
- * A small loop of what Voocl does, 10 s long, in a chat. It rests longest on
- * what was said with the filler words struck out, then shows the clean
- * sentence, and then the floating bar, which waits 20 px under the card,
- * comes alive with the held keys and the voice while the spoken words appear
- * again, word by word. Reduced motion shows the resting frame, and a
- * button on the card's corner stops it.
+ * A small loop of what Voocl does, 10 s long. It rests longest on what was
+ * said with the filler words struck out, then shows the clean sentence, and
+ * then the floating bar under it comes alive with the held keys and the voice
+ * while the spoken words appear again, word by word. Reduced motion shows the
+ * resting frame, and a button next to the bar stops it.
  */
 export function WelcomeDemo() {
   const { pushToTalk } = useShortcuts();
@@ -55,43 +53,30 @@ export function WelcomeDemo() {
   const held = (first === "" ? "Ctrl + Alt" : first).split(/\s*\+\s*/);
   const [paused, setPaused] = useState(false);
   return (
-    <div
-      className={`relative mx-auto w-full max-w-[32rem] xl:max-w-[36.25rem] ${paused ? "[&_*]:[animation-play-state:paused]!" : ""}`}
-    >
-      <Button
-        variant="icon"
-        aria-label={paused ? "Play the demo" : "Pause the demo"}
-        className="absolute top-3 right-3 motion-reduce:hidden [&_svg]:size-3.5"
-        onClick={() => {
-          setPaused(!paused);
-        }}
-      >
-        {paused ? <PlayIcon weight="fill" /> : <PauseIcon weight="fill" />}
-      </Button>
+    <div className={`group/demo ${paused ? "[&_*]:[animation-play-state:paused]!" : ""}`}>
       <div
         aria-hidden="true"
-        className="rounded-xl border border-outline bg-paper text-left shadow-float"
+        className="grid items-start text-hero type-display [--strike-width:3px] max-sm:text-figure max-sm:[--strike-width:2px] xl:text-[4rem] xl:leading-[4.25rem] shorter:text-2xl"
       >
-        <p className="flex items-center gap-2.5 border-b border-rule px-5 py-3.5 text-md font-semibold xl:text-base shorter:py-2.5">
-          <AppIcon name="Slack" />
-          Priya
+        <Spoken />
+        <p className={`animate-[demo-clean_10s_linear_infinite] opacity-0 [grid-area:1/1] ${loop}`}>
+          Let’s move the review to Thursday.
+          <Caret />
         </p>
-        <div className="px-5 py-5 shorter:py-4">
-          <p className="w-fit max-w-[80%] rounded-lg rounded-tl-sm bg-wash px-3.5 py-2 text-md xl:text-heading">
-            Are we still on for Monday?
-          </p>
-          <div className="mt-5 grid min-h-19 items-start rounded-float border border-line px-4 py-3 text-base xl:min-h-30 xl:px-5.5 xl:py-4.5 xl:text-lg shorter:mt-3">
-            <Spoken />
-            <p
-              className={`animate-[demo-clean_10s_linear_infinite] opacity-0 [grid-area:1/1] ${loop}`}
-            >
-              Let’s move the review to Thursday.
-              <Caret />
-            </p>
-          </div>
-        </div>
       </div>
-      <FloatingBar keys={held} />
+      <div className="mt-9 flex items-center gap-2 shorter:mt-6">
+        <FloatingBar keys={held} />
+        <Button
+          variant="icon"
+          aria-label={paused ? "Play the demo" : "Pause the demo"}
+          className="opacity-0 transition-opacity group-hover/demo:opacity-100 focus-visible:opacity-100 motion-reduce:hidden [&_svg]:size-3.5 [@media(hover:none)]:opacity-100"
+          onClick={() => {
+            setPaused(!paused);
+          }}
+        >
+          {paused ? <PlayIcon weight="fill" /> : <PauseIcon weight="fill" />}
+        </Button>
+      </div>
     </div>
   );
 }
@@ -146,19 +131,18 @@ function Spoken() {
 }
 
 /**
- * The floating bar, 20 px under the card, never over it: near-black in both
- * themes; in dark a step lighter than the paper with a white 12% outline, so
- * it stands out from the canvas.
+ * The floating bar under the sentence: near-black in both themes; in dark a
+ * step lighter than the frame with a white 12% outline, so it stands out.
  */
 function FloatingBar({ keys }: { keys: string[] }) {
   return (
-    <div aria-hidden="true" className="mt-5 flex justify-center shorter:mt-3">
-      <div className="flex h-10 items-center gap-3 rounded-full bg-[oklch(0.2_0.008_265)] pr-4.5 pl-2.5 shadow-[0_6px_16px_rgb(0_0_0/0.25)] xl:h-14 xl:gap-4 xl:pr-6 xl:pl-3.5 dark:bg-[oklch(0.27_0.007_265)] dark:shadow-[0_6px_16px_rgb(0_0_0/0.5),inset_0_0_0_1px_rgb(255_255_255/0.12)]">
+    <div aria-hidden="true" className="flex">
+      <div className="flex h-10 items-center gap-3 rounded-full bg-[#181817] pr-4.5 pl-2.5 shadow-[0_3px_10px_rgb(0_0_0/0.2)] dark:bg-[#2d2d2b] dark:shadow-[0_6px_16px_rgb(0_0_0/0.5),inset_0_0_0_1px_rgb(255_255_255/0.12)]">
         <span className="flex gap-1">
           {keys.map((key) => (
             <kbd
               key={key}
-              className={`grid h-5 min-w-5 animate-[demo-keys_10s_linear_infinite] place-items-center rounded-sm border border-b-2 border-white/20 bg-white/[0.06] px-1.5 font-sans text-xs leading-none font-medium text-white/80 xl:h-7 xl:min-w-7 xl:px-2 xl:text-sm ${loop}`}
+              className={`grid h-5 min-w-5 animate-[demo-keys_10s_linear_infinite] place-items-center rounded-sm border border-b-2 border-white/20 bg-white/[0.06] px-1.5 font-sans text-xs leading-none font-medium text-white/80 ${loop}`}
             >
               {key}
             </kbd>
@@ -197,6 +181,6 @@ function FloatingBar({ keys }: { keys: string[] }) {
 /** The text cursor at the end of the text, blinking. */
 function Caret() {
   return (
-    <span className="ml-px inline-block h-[1.2em] w-px translate-y-[0.2em] animate-[demo-caret_1s_steps(1)_infinite] bg-voice motion-reduce:animate-none" />
+    <span className="ml-[0.06em] inline-block h-[0.95em] w-[max(1px,0.045em)] translate-y-[0.12em] animate-[demo-caret_1s_steps(1)_infinite] bg-voice motion-reduce:animate-none" />
   );
 }

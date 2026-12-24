@@ -7,7 +7,7 @@ import { megabytes } from "@/lib/format";
 /**
  * Inside an empty box while the speech model isn't there, at its top like
  * the box's usual hint. Downloading: "Speech model downloading…" with the
- * percentage on the right, over a 3 px line in the logo's green across the
+ * percentage on the right, over a 3 px line in ink across the
  * box's inner width, then what to do once it's there. Paused: "Speech model
  * paused at 31%" with a button on the right that resumes it right here, over
  * the same line, stalled, its part at half strength. Never started: what it
@@ -49,7 +49,7 @@ export function ModelWaitHint({ wait, then }: { wait: ModelWait; then?: ReactNod
           className="mt-2 block h-[3px] w-full overflow-hidden rounded-full bg-line"
         >
           <span
-            className={`block h-full rounded-full bg-leaf transition-[width] duration-300 ${downloading ? "" : "opacity-50"}`}
+            className={`block h-full rounded-full bg-accent transition-[width] duration-300 ${downloading ? "" : "opacity-50"}`}
             style={{ width: `${String(wait.percent)}%` }}
           />
         </span>

@@ -116,22 +116,18 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
        * (a title, and a line under it when the card asks or is done), the keys, and 48 px under
        * them for what to do next, the choice, or, once done, the tip for longer texts.
        */}
-      <div className="rounded-lg bg-stage">
-        <div
-          data-theme="dark"
-          data-stage=""
-          className="px-6 py-10 text-center text-ink shorter:py-5 tall:py-14"
-        >
+      <div className="rounded-lg bg-wash">
+        <div className="px-6 pt-12 pb-3 text-center text-ink shorter:py-4 tall:pt-16 tall:pb-7">
           <div aria-live="polite" className="flex h-11 flex-col items-center justify-center">
-            <p className="text-lg font-semibold tracking-[-0.012em]">{heading}</p>
+            <p className="text-lg type-title">{heading}</p>
             {sub !== undefined && <p className="text-sm text-pencil">{sub}</p>}
           </div>
-          <div className="mt-7 flex h-16 items-center justify-center shorter:mt-3 tall:h-20">
+          <div className="mt-5 flex h-16 items-center justify-center shorter:mt-3 tall:h-20">
             {shown}
           </div>
           <div
             aria-live="polite"
-            className={`mt-7 flex h-12 justify-center shorter:mt-3 ${other === undefined ? "items-center" : "items-start"}`}
+            className={`mt-5 flex h-12 justify-center shorter:mt-3 ${other === undefined ? "items-center" : "items-start"}`}
           >
             {other !== undefined ? (
               <OtherKeys
@@ -192,7 +188,7 @@ function EmptyKeys() {
       {[0, 1].map((i) => (
         <span
           key={i}
-          className="h-16 w-17 rounded-lg border-[1.5px] border-dashed border-white/40 tall:h-20 tall:w-22"
+          className="h-16 w-17 rounded-lg border-[1.5px] border-dashed border-control tall:h-20 tall:w-22"
         />
       ))}
     </span>

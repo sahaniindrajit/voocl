@@ -54,7 +54,7 @@ type StepFrameProps = {
 };
 
 /** The step and its bar share this column. */
-const column = "mx-auto w-full max-w-[46rem]";
+const column = "mx-auto w-full max-w-[50rem]";
 
 /**
  * A setup step: the steps on the frame, where the app has its navigation, the
@@ -89,7 +89,7 @@ export function StepFrame({
   }, []);
   return (
     <SetupShell
-      asideClass="grid-cols-[14.25rem_minmax(0,1fr)] max-sm:grid-cols-[3.75rem_minmax(0,1fr)]"
+      asideClass="grid-cols-[13rem_minmax(0,1fr)] max-sm:grid-cols-[3.75rem_minmax(0,1fr)]"
       aside={<Steps at={nav.at} last={last} />}
     >
       <div
@@ -104,7 +104,7 @@ export function StepFrame({
             ref={titleRef}
             id={titleId}
             tabIndex={-1}
-            className="type-display text-2xl text-balance outline-none"
+            className="text-figure type-display text-balance outline-none"
           >
             {title}
           </h1>
@@ -166,8 +166,8 @@ function Steps({ at, last }: { at: number; last: boolean }) {
   const shown = last ? steps.slice(0, at + 1) : steps;
   const n = shown.length;
   return (
-    <div className="flex h-full flex-col overflow-y-auto px-3 pt-5 pb-5 max-sm:px-2">
-      <div className="mb-7 flex h-7 items-center pl-3 max-sm:justify-center max-sm:pl-0">
+    <div className="flex h-full flex-col overflow-y-auto px-2.5 pt-4 pb-4 max-sm:px-2">
+      <div className="mb-6 flex h-7 items-center pl-2.5 max-sm:justify-center max-sm:pl-0">
         <Wordmark className="max-sm:hidden" />
         <Mark className="h-5 sm:hidden" />
       </div>
@@ -184,14 +184,14 @@ function Steps({ at, last }: { at: number; last: boolean }) {
           <span
             key={name}
             data-state={i < at ? "done" : i === at ? "now" : "next"}
-            className="group/step flex h-10 items-center gap-3 rounded-md px-3 text-md font-medium text-white/65 transition-colors data-[state=done]:text-white/85 data-[state=now]:bg-white/[0.12] data-[state=now]:text-white max-sm:justify-center max-sm:px-0"
+            className="group/step flex h-8 items-center gap-2.5 rounded-md px-2.5 text-md font-medium text-pencil transition-colors data-[state=now]:bg-fill-hover data-[state=now]:text-ink max-sm:justify-center max-sm:px-0"
           >
             {i < at ? (
-              <CheckIcon className="size-[18px] text-leaf" weight="bold" aria-hidden="true" />
+              <CheckIcon className="size-[17px]" weight="bold" aria-hidden="true" />
             ) : (
               <Icon
-                className={`size-[18px] ${i === at ? "text-leaf" : ""}`}
-                weight={i === at ? "bold" : "regular"}
+                className="size-[17px]"
+                weight={i === at ? "fill" : "regular"}
                 aria-hidden="true"
               />
             )}
@@ -199,10 +199,7 @@ function Steps({ at, last }: { at: number; last: boolean }) {
           </span>
         ))}
       </div>
-      <p
-        id={labelId}
-        className="mt-auto pt-3 pl-3 text-sm text-white/65 tabular-nums max-sm:sr-only"
-      >
+      <p id={labelId} className="mt-auto pt-3 pl-2.5 text-sm text-pencil max-sm:sr-only">
         Step {at + 1} of {n}
       </p>
     </div>

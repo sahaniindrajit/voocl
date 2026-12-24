@@ -7,12 +7,12 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        /** The main action, one per view: the logo's forest green, in dark its mint. */
+        /** The main action, one per view: graphite, in dark near-white. */
         default:
-          "h-8 bg-leaf px-3.5 text-md font-semibold text-on-leaf enabled:not-aria-disabled:hover:bg-leaf-hover enabled:not-aria-disabled:active:brightness-90 disabled:bg-leaf-off disabled:text-leaf-off-ink aria-disabled:bg-leaf-off aria-disabled:text-leaf-off-ink",
+          "h-8 bg-accent px-3.5 text-md font-medium text-on-accent enabled:not-aria-disabled:hover:bg-accent-hover enabled:not-aria-disabled:active:brightness-90 disabled:bg-accent-off disabled:text-accent-off-ink aria-disabled:bg-accent-off aria-disabled:text-accent-off-ink",
         /** Deletes for good, in a dialog that asks first. */
         destructive:
-          "h-8 bg-live px-3.5 text-md font-semibold text-on-live enabled:hover:bg-live-hover enabled:active:brightness-90",
+          "h-8 bg-live px-3.5 text-md font-medium text-on-live enabled:hover:bg-live-hover enabled:active:brightness-90",
         /** A secondary action, such as on a settings row: a quiet fill, no outline. */
         secondary:
           "h-8 bg-fill px-3 text-md font-medium text-ink enabled:hover:bg-fill-hover enabled:active:bg-fill-press disabled:opacity-50",

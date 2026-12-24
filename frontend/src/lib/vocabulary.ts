@@ -38,14 +38,3 @@ export function heardAs(said: string): string[] {
     .map((part) => part.trim())
     .filter((part) => part !== "");
 }
-
-/** What a snippet's text is, for its icon. */
-export type SnippetKind = "email" | "link" | "phone" | "list" | "text";
-
-export function snippetKind(text: string): SnippetKind {
-  const bare = text.trim();
-  if (/^\S+@\S+\.\S+$/.test(bare)) return "email";
-  if (/^(https?:\/\/|www\.)\S+$/i.test(bare)) return "link";
-  if (/^\+?[\d\s()./-]{6,}$/.test(bare)) return "phone";
-  return bare.includes("\n") ? "list" : "text";
-}

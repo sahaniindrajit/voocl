@@ -1,21 +1,6 @@
-import {
-  BroomIcon,
-  ChartLineUpIcon,
-  ClockCounterClockwiseIcon,
-  type Icon,
-  InfoIcon,
-  KeyboardIcon,
-  KeyReturnIcon,
-  PaletteIcon,
-  PowerIcon,
-  SlidersHorizontalIcon,
-  SpeakerHighIcon,
-  SpeakerSlashIcon,
-  WaveformIcon,
-} from "@phosphor-icons/react";
 import { useId } from "react";
 import { useLocation, useParams } from "wouter";
-import { card, Page, Section } from "@/components/page";
+import { Page, panel, Section } from "@/components/page";
 import { About } from "@/components/settings/about";
 import { ClearHistory, RetentionSelect } from "@/components/settings/history-settings";
 import { MicrophoneSetting } from "@/components/settings/microphone-picker";
@@ -26,16 +11,16 @@ import { ShortcutSettings } from "@/components/settings/shortcut-settings";
 import { SwitchSetting } from "@/components/settings/switch-setting";
 import { ThemePicker } from "@/components/settings/theme-picker";
 import { Disclosure } from "@/components/ui/disclosure";
-import { LineTabsList, LineTabsTrigger, Tabs, TabsContent } from "@/components/ui/segmented";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/segmented";
 import { useCountsInstalls } from "@/hooks/use-counts-installs";
 import { Mode, type Settings, useSettings } from "@/hooks/use-settings";
 import { reportError } from "@/lib/report-error";
 
-const tabs: [string, string, Icon][] = [
-  ["general", "General", SlidersHorizontalIcon],
-  ["shortcuts", "Shortcuts", KeyboardIcon],
-  ["transcription", "Transcription", WaveformIcon],
-  ["about", "About", InfoIcon],
+const tabs: [string, string][] = [
+  ["general", "General"],
+  ["shortcuts", "Shortcuts"],
+  ["transcription", "Transcription"],
+  ["about", "About"],
 ];
 
 /** The settings, on tabs. The tab is in the address: #/settings/shortcuts. */
@@ -53,18 +38,15 @@ export function SettingsPage() {
     >
       <Page
         title="Settings"
-        tabs={
-          <LineTabsList
-            aria-label="Settings"
-            className="max-[30rem]:gap-4 max-[30rem]:[&_svg]:hidden"
-          >
-            {tabs.map(([key, name, Icon]) => (
-              <LineTabsTrigger key={key} value={key}>
-                <Icon aria-hidden="true" />
+        pinned
+        tools={
+          <TabsList aria-label="Settings">
+            {tabs.map(([key, name]) => (
+              <TabsTrigger key={key} value={key}>
                 {name}
-              </LineTabsTrigger>
+              </TabsTrigger>
             ))}
-          </LineTabsList>
+          </TabsList>
         }
       >
         <TabsContent value="general">
@@ -93,55 +75,45 @@ function General() {
   };
   return (
     <>
-      <Section title="Appearance" aside>
-        <Setting icon={PaletteIcon} name="Theme" hint="System follows your computer">
-          <ThemePicker />
-        </Setting>
-      </Section>
-      <Section title="Dictation" aside>
+      <Section title="Dictation">
         <MicrophoneSetting />
         <SwitchSetting
-          icon={KeyReturnIcon}
-          name="Voice command “press enter”"
-          does="Ends your dictation with Enter, to send"
-          on={settings.pressEnter}
-          onChange={(pressEnter) => {
-            set({ pressEnter });
-          }}
-        />
-        <SwitchSetting
-          icon={SpeakerHighIcon}
-          name="Sounds"
-          does="A soft tap when recording starts and stops"
+          name="Play a sound when recording starts and stops"
           on={settings.sounds}
           onChange={(sounds) => {
             set({ sounds });
           }}
         />
         <SwitchSetting
-          icon={SpeakerSlashIcon}
-          name="Mute other sounds while dictating"
-          does="Silences your speakers until you stop"
+          name="Mute other sounds while you dictate"
           on={settings.muteMedia}
           onChange={(muteMedia) => {
             set({ muteMedia });
           }}
         />
         <SwitchSetting
-          icon={WaveformIcon}
-          name="Floating bar"
-          does="Keep it on screen between dictations"
+          name="Say “press enter” to send"
+          does="End a dictation with “press enter” and Voocl presses the key"
+          on={settings.pressEnter}
+          onChange={(pressEnter) => {
+            set({ pressEnter });
+          }}
+        />
+        <SwitchSetting
+          name="Always show the floating bar"
+          does="The small bar at the bottom of the screen, also while you’re not dictating"
           on={settings.alwaysShowBar}
           onChange={(alwaysShowBar) => {
             set({ alwaysShowBar });
           }}
         />
       </Section>
-      <Section title="System" aside>
+      <Section title="App">
+        <Setting name="Theme">
+          <ThemePicker />
+        </Setting>
         <SwitchSetting
-          icon={PowerIcon}
-          name="Start at sign-in"
-          does="Starts Voocl with your computer"
+          name="Start Voocl when you sign in"
           on={settings.launchAtStartup}
           onChange={(launchAtStartup) => {
             set({ launchAtStartup });
@@ -149,9 +121,8 @@ function General() {
         />
         {countsInstalls && (
           <SwitchSetting
-            icon={ChartLineUpIcon}
-            name="Count this install"
-            does="Once a day: a random ID, the version and the OS, nothing else"
+            name="Share an anonymous install count"
+            does="A random ID, the version and the system, once a day"
             on={settings.telemetry}
             onChange={(telemetry) => {
               set({ telemetry });
@@ -159,20 +130,15 @@ function General() {
           />
         )}
       </Section>
-      <Section title="History" aside>
+      <Section title="History">
         <Setting
-          icon={ClockCounterClockwiseIcon}
           name="Keep dictations for"
-          hint="Only the text, on this computer. Older ones are deleted."
+          hint="Only the text, and only on this computer"
           hintId={keepId}
         >
           <RetentionSelect hintId={keepId} />
         </Setting>
-        <Setting
-          icon={BroomIcon}
-          name="Clear history"
-          hint="Deletes every dictation. Usage totals stay."
-        >
+        <Setting name="Clear history" hint="Deletes every dictation, but not the usage totals">
           <ClearHistory />
         </Setting>
       </Section>
@@ -186,14 +152,14 @@ function Transcription() {
     <>
       <Section
         title="Mode"
-        hint="Who turns your speech into text. You speak English in every mode."
+        hint="Where your speech becomes text, and who cleans it up. English only."
         bare
       >
         <ModePicker />
       </Section>
       {settings.mode !== Mode.ModeLocal && (
         <Disclosure label="Advanced" className="-mt-3">
-          <div className={card}>
+          <div className={panel}>
             <ModelNames />
           </div>
         </Disclosure>

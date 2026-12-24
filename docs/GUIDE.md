@@ -86,8 +86,8 @@ After setup the window closes and Voocl waits in the tray, next to the clock. Wi
 A small bar at the bottom of the screen shows that Voocl is listening. If you started with push-to-talk and want to keep going without holding the keys, press `Space`.
 
 - **Paste it again:** `Alt+Shift+Z` pastes your last dictation once more.
-- **Send a message right away:** switch on **Voice command “press enter”** in Settings. If you end with "press enter", Voocl presses it after the text.
-- **Music while you dictate:** switch on **Mute other sounds while dictating** in Settings.
+- **Send a message right away:** switch on **Say “press enter” to send** in Settings. If you end with "press enter", Voocl presses it after the text.
+- **Music while you dictate:** switch on **Mute other sounds while you dictate** in Settings.
 
 ## Edit text by voice
 
@@ -125,11 +125,11 @@ In Local mode, Clean and Formal both remove filler words like "um" and "uh", wor
 
 **Home** shows today's words, your streak and your history. Copy a dictation with the button on its right, or point at it to paste it again; the **…** menu has its details, with what cleanup took out, and **Delete**, which you can undo for a few seconds, also with `Ctrl+Z`. `Ctrl+F` searches the history by text or by app.
 
-**Usage** shows the time you saved, your words by day, a calendar of your year and the apps you dictate into. All of it is counted on your computer only.
+**Usage** shows the time you saved, your words by day, a calendar of your days and the apps you dictate into. All of it is counted on your computer only.
 
 ## Light, dark and larger text
 
-Voocl follows your system's theme. To keep it light or dark, choose it in **Settings › General**, or use the button at the bottom of the sidebar. On Windows, `Ctrl` with `+` and `-` makes everything in the window larger or smaller.
+Voocl follows your system's theme. To keep it light or dark, choose it in **Settings › General**. On Windows, `Ctrl` with `+` and `-` makes everything in the window larger or smaller.
 
 ## Shortcuts
 

@@ -1,4 +1,3 @@
-import { RocketLaunchIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useUpdate } from "@/hooks/use-update";
@@ -10,13 +9,12 @@ export function UpdateNotice() {
   const [restarting, setRestarting] = useState(false);
   if (version === "") return null;
   return (
-    <div className="flex items-start gap-2.5 rounded-float bg-leaf px-2.5 py-3 text-sm text-on-leaf max-sm:hidden">
-      <RocketLaunchIcon className="size-5 shrink-0" weight="fill" aria-hidden="true" />
+    <div className="flex items-start gap-2.5 rounded-float bg-accent px-2.5 py-3 text-sm text-on-accent max-sm:hidden">
       <div>
         <p className="leading-5 font-semibold">Voocl {version} is ready</p>
         <Button
           variant="text"
-          className="h-6 text-on-leaf underline enabled:hover:text-on-leaf"
+          className="h-6 text-on-accent underline focus-visible:outline-on-accent enabled:hover:text-on-accent"
           disabled={restarting}
           onClick={() => {
             setRestarting(true);

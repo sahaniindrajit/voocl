@@ -1,9 +1,4 @@
-import {
-  CheckCircleIcon,
-  CheckIcon,
-  CircleNotchIcon,
-  ClipboardTextIcon,
-} from "@phosphor-icons/react";
+import { CheckIcon, CircleNotchIcon, ClipboardTextIcon } from "@phosphor-icons/react";
 import { type SyntheticEvent, useId, useState } from "react";
 import { keyStore } from "@/lib/platform";
 import { Confirm } from "@/components/confirm";
@@ -48,7 +43,7 @@ export function KeyField({ account, draft }: KeyFieldProps) {
   return (
     <div className="flex min-h-9 items-center gap-2">
       <p className="mr-auto flex min-w-0 flex-wrap items-center gap-x-2">
-        <CheckCircleIcon className="size-5 shrink-0 text-ok" weight="fill" aria-hidden="true" />
+        <CheckIcon className="size-4 shrink-0 text-ok" weight="bold" aria-hidden="true" />
         {/* The same label and note as the field's, so the row reads the same saved or not. */}
         <span className="text-md font-medium">{name} key saved</span>
         <span className="text-sm text-pencil">Kept in {keyStore}</span>

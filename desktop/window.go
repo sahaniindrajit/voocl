@@ -13,9 +13,10 @@ import (
 // Colors of the title bar, the same as the page's frame, so they're one
 // surface (docs/DESIGN.md). The format is 0x00BBGGRR.
 const (
-	frameLight uint32 = 0x002F3B0C
-	frameDark  uint32 = 0x001F270A
-	frameInk   uint32 = 0x00F4F7F5
+	frameLight uint32 = 0x00E9EBEC
+	frameDark  uint32 = 0x00151616
+	inkLight   uint32 = 0x001E1F1F
+	inkDark    uint32 = 0x00EBEDEE
 )
 
 // settleTime is how long starting and closing the window take at most.
@@ -40,7 +41,7 @@ func (d *desktop) openWindow() {
 	titleBar := func(frame, ink uint32) *application.WindowTheme {
 		return &application.WindowTheme{TitleBarColour: &frame, TitleTextColour: &ink}
 	}
-	light, dark := titleBar(frameLight, frameInk), titleBar(frameDark, frameInk)
+	light, dark := titleBar(frameLight, inkLight), titleBar(frameDark, inkDark)
 	theme, isDark := application.SystemDefault, d.app.Env.IsDarkMode()
 	switch d.engine.Settings().Theme {
 	case settings.ThemeLight:
@@ -48,9 +49,9 @@ func (d *desktop) openWindow() {
 	case settings.ThemeDark:
 		theme, isDark = application.Dark, true
 	}
-	background := application.NewRGB(0x0C, 0x3B, 0x2F)
+	background := application.NewRGB(0xEC, 0xEB, 0xE9)
 	if isDark {
-		background = application.NewRGB(0x0A, 0x27, 0x1F)
+		background = application.NewRGB(0x16, 0x16, 0x15)
 	}
 	configureWebView()
 	d.window = d.app.Window.NewWithOptions(application.WebviewWindowOptions{

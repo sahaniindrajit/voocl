@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { LoadError } from "@/components/load-error";
-import { card, Page } from "@/components/page";
+import { card, list, Page, rowStyle } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { type Draft, VocabularyForm } from "@/components/vocabulary-form";
 import { useFocusLater } from "@/hooks/use-focus-later";
@@ -26,13 +26,11 @@ type VocabularyPageProps = {
   /** Drawn while the list is empty; onAdd opens the form, with what's said filled in if given. */
   none: (props: { onAdd: (said?: string) => void }) => ReactNode;
   /** One muted line under the list on how it works, given its lines. */
-  note: (entries: Entry[]) => string;
+  note?: (entries: Entry[]) => string;
   vocabulary: ReturnType<typeof useVocabulary>;
   view: EntryView;
-  /** The headings of the columns, over a list that's a table. Without them it's a grid of cards. */
-  headings?: ReactNode;
-  /** Over the list, one of its entries at work, if one shows it. */
-  shows?: (entries: Entry[]) => ReactNode;
+  /** The headings of the columns. */
+  headings: ReactNode;
 };
 
 /**
@@ -50,7 +48,6 @@ export function VocabularyPage({
   vocabulary,
   view: View,
   headings,
-  shows,
 }: VocabularyPageProps) {
   const kept = useKeptForms();
   const [before] = useState(() => kept.get(title));
@@ -77,7 +74,6 @@ export function VocabularyPage({
     [],
   );
   const entries = vocabulary.entries;
-  const table = headings !== undefined;
 
   const add = (said = "") => {
     close();
@@ -145,11 +141,7 @@ export function VocabularyPage({
   const items = entries?.map((entry) => (
     <li
       key={entry.id}
-      className={cn(
-        table ? "border-rule not-first:border-t" : "min-w-0",
-        editing === entry.id && (table ? "bg-tint" : [card, "border-leaf"]),
-        added.name === entry[labels.first] && (table ? "animate-fresh" : "*:animate-fresh"),
-      )}
+      className={cn(rowStyle, added.name === entry[labels.first] && "animate-fresh")}
     >
       {editing === entry.id ? (
         <VocabularyForm
@@ -207,9 +199,8 @@ export function VocabularyPage({
       {vocabulary.error !== undefined && (
         <LoadError message={vocabulary.error} onRetry={vocabulary.retry} />
       )}
-      {entries !== undefined && !open && shows?.(entries)}
       {adding !== undefined && (
-        <div className={cn(card, "mb-4 border-leaf")}>
+        <div className={`${card} mb-6 px-5`}>
           <VocabularyForm
             key={added.n}
             entry={adding}
@@ -236,25 +227,14 @@ export function VocabularyPage({
         {entries?.length === 0 && !open && <None onAdd={add} />}
         {items !== undefined && items.length > 0 && (
           <>
-            <p className="mb-3 text-sm font-medium text-pencil tabular-nums">
-              {items.length.toLocaleString()}{" "}
-              {items.length === 1 ? labels.one.toLowerCase() : labels.many}
-            </p>
-            {table ? (
-              <div className={`${card} overflow-hidden`}>
-                {headings}
-                <ul>{items}</ul>
-              </div>
-            ) : (
-              // The one that's being changed grows; the one next to it doesn't.
-              <ul className="grid grid-cols-1 items-start gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
-                {items}
-              </ul>
-            )}
+            {headings}
+            <ul className={list}>{items}</ul>
           </>
         )}
       </section>
-      {entries !== undefined && <p className="mt-4 text-sm text-pencil">{note(entries)}</p>}
+      {note !== undefined && entries !== undefined && (
+        <p className="mt-4 text-sm text-pencil">{note(entries)}</p>
+      )}
     </Page>
   );
 }

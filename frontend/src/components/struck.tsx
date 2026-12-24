@@ -14,14 +14,14 @@ type StrikeProps = {
 
 /**
  * Words cleanup takes out, drawn the same way everywhere: pencil text with a
- * 2 px line (3 where the text is large) in the voice's green through it, which can be drawn as you watch;
- * red is only for recording. Screen readers hear "removed" after them.
+ * thin coral line through it (--strike-width where the text is large), which
+ * can be drawn as you watch. Screen readers hear "removed" after them.
  */
 export function Strike({ children, draw = false, className, note = "removed" }: StrikeProps) {
   return (
     <s
       className={cn(
-        "bg-[linear-gradient(var(--strike),var(--strike))] bg-[length:100%_var(--strike-width,2px)] bg-[position:0_58%] bg-no-repeat text-pencil no-underline",
+        "bg-[linear-gradient(var(--strike),var(--strike))] bg-[length:100%_var(--strike-width,1.5px)] bg-[position:0_58%] bg-no-repeat text-pencil no-underline",
         draw && "animate-[strike-draw_400ms_ease-out_150ms_both] motion-reduce:animate-none",
         className,
       )}

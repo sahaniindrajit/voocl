@@ -34,7 +34,7 @@ export function anyOf(shortcuts: string[] | null, mac = isMac): string {
  */
 export function nextStep(shortcut: string, held: string[], heldLong = false): string {
   const missing = missingKeys(shortcut, held);
-  if (held.length === 0) return "Hold them together, then let go.";
+  if (held.length === 0) return "";
   if (missing.length === 0) return heldLong ? "Now let go." : "Keep holding…";
   return `Now add ${missing.join(" and ")}.`;
 }

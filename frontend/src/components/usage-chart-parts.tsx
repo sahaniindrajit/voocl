@@ -7,7 +7,7 @@ export function Axis({ ticks }: { ticks: number[] }) {
   const top = ticks.at(-1) ?? 0;
   const label = "absolute right-3 -translate-y-1/2 text-sm text-pencil tabular-nums";
   return (
-    <div aria-hidden="true" className="relative h-34 tall:h-40">
+    <div aria-hidden="true" className="relative h-30 tall:h-36">
       {ticks.map((tick) => (
         <span
           key={tick}

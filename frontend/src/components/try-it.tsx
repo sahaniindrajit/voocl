@@ -69,7 +69,7 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
       }}
     >
       <div className={`${card} overflow-hidden`}>
-        <div className="border-b border-tint-line bg-tint px-6 pt-4 pb-5">
+        <div className="border-b border-rule bg-wash px-6 pt-4 pb-5">
           <TryPhrase idea={idea} result={first} onAnother={another} />
         </div>
         <div className={`relative px-6 pt-5 ${done ? "pb-5" : "pb-6"}`}>
@@ -100,11 +100,11 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
             }}
             className={
               done
-                ? "block field-sizing-content w-full animate-[reveal_150ms_ease-out_450ms_both] resize-none bg-transparent text-lg font-semibold tracking-[-0.01em] text-ink outline-none select-text"
-                : `block w-full resize-none rounded-md border bg-paper px-3.5 py-2.5 text-base outline-none select-text focus:shadow-[0_0_0_2px_var(--leaf)] ${
+                ? "block field-sizing-content w-full animate-[reveal_150ms_ease-out_450ms_both] resize-none bg-transparent text-lg text-ink outline-none select-text"
+                : `block w-full resize-none rounded-md border bg-paper px-3.5 py-2.5 text-base outline-none select-text focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_14%,transparent)] ${
                     listening
-                      ? "border-live caret-transparent focus:border-live focus:shadow-[0_0_0_2px_var(--live)]"
-                      : `border-control/70 hover:border-control focus:border-leaf ${writing ? "caret-transparent" : ""}`
+                      ? "border-live caret-transparent focus:border-live focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--live)_16%,transparent)]"
+                      : `border-control/70 hover:border-control focus:border-accent ${writing ? "caret-transparent" : ""}`
                   }`
             }
           />
@@ -182,9 +182,9 @@ function TaskbarCorner() {
   );
 }
 
-/** A line of text on its way: a quiet green bar with a light passing over it; in dark 2:1 or more on the paper. */
+/** A line of text on its way: a quiet gray bar with a light passing over it; in dark 2:1 or more on the paper. */
 const skeleton =
-  "block h-2.5 rounded-full bg-[linear-gradient(90deg,color-mix(in_oklab,var(--voice)_var(--lo),transparent)_35%,color-mix(in_oklab,var(--voice)_var(--hi),transparent)_50%,color-mix(in_oklab,var(--voice)_var(--lo),transparent)_65%)] bg-[length:300%_100%] [--hi:25%] [--lo:15%] animate-[shimmer_1.2s_linear_infinite] motion-reduce:animate-none dark:[--hi:42%] dark:[--lo:30%]";
+  "block h-2.5 rounded-full bg-[linear-gradient(90deg,color-mix(in_oklab,var(--ink)_var(--lo),transparent)_35%,color-mix(in_oklab,var(--ink)_var(--hi),transparent)_50%,color-mix(in_oklab,var(--ink)_var(--lo),transparent)_65%)] bg-[length:300%_100%] [--hi:25%] [--lo:15%] animate-[shimmer_1.2s_linear_infinite] motion-reduce:animate-none dark:[--hi:42%] dark:[--lo:30%]";
 
 /** Inside the box after the shortcut is let go, while the text is cleaned up. */
 function Writing() {
