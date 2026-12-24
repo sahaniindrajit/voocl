@@ -227,13 +227,13 @@ History stores text only, never audio. Entries older than the retention setting 
 | `settings:changed` | None (UI refetches) |
 | `model:download` | Download progress |
 
-- Frontend stack: React, TypeScript, Tailwind v4, shadcn/ui, `wouter` for routing, `sonner` for toasts, `lucide-react` for icons (shadcn/ui's icon set). No global state library; data lives in hooks backed by bindings and events.
+- Frontend stack: React, TypeScript, Tailwind v4, shadcn/ui, `wouter` for routing, `sonner` for toasts, `@phosphor-icons/react` for icons, Funnel Display and Hanken Grotesk (from Fontsource, bundled) for type. No global state library; data lives in hooks backed by bindings and events.
 
 ## Usage and cost
 
 - `internal/usage` holds a price table per model (per audio minute for transcription, per million tokens for cleanup).
 - Each history entry stores audio seconds, tokens, model and estimated cost.
-- The Usage page shows totals and per-dictation cost. Local transcription costs $0.
+- The Usage page shows totals, a year of days, the streak and the apps dictated into; a dictation's details show its cost. Local transcription costs $0.
 - Prices are estimates and are labeled as such.
 
 ## Telemetry
