@@ -59,7 +59,11 @@ export function VocabularyForm({
   };
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === "Escape") onCancel();
-    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) save();
+    // Enter saves, in either field; Shift+Enter starts a new line in the text.
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      save();
+    }
   };
   const field = (name: Field) => {
     const props = {
@@ -73,9 +77,9 @@ export function VocabularyForm({
         columnOf(labels, name),
         // The second field reaches the card's inner edge, as the buttons under it do.
         name === second && "col-span-2",
-        // One line to start with; the text field grows with its text.
+        // One line to start with; the text field grows with its text, up to 4 lines.
         "h-8 text-md",
-        name === "written" && labels.multiline ? "h-auto" : "",
+        name === "written" && labels.multiline ? "h-auto max-h-[5.75rem]" : "",
       ),
       onChange: (e: { target: { value: string } }) => {
         setValues({ ...values, [name]: e.target.value });
@@ -107,7 +111,7 @@ export function VocabularyForm({
       {/* The buttons end at the card's inner edge, under the actions column. */}
       <div className="col-span-3 col-start-2 flex items-center justify-end gap-2">
         <span id={`${id}-hint`} className="mr-auto text-sm text-pencil">
-          {missing ? labels.requiredHint : ""}
+          {missing ? labels.requiredHint : labels.multiline ? "Shift+Enter for a new line" : ""}
         </span>
         <Button variant="ghost" className="text-md" onClick={onCancel}>
           Cancel

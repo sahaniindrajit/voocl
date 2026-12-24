@@ -1,24 +1,10 @@
 import { Check, RefreshCw } from "lucide-react";
+import { SayExample } from "@/components/say-example";
 import { Struck } from "@/components/struck";
 import { Button } from "@/components/ui/button";
 import type { Dictation } from "@/hooks/use-history";
 import { Style } from "@/hooks/use-settings";
-
-/** Things to say, each showing something Voocl does. */
-const ideas = [
-  {
-    say: "Um, can we move the call to Tuesday, no wait, Thursday?",
-    shows: "Filler words and slips disappear",
-  },
-  {
-    say: "Remind me to send the report on Friday and to book a table for four.",
-    shows: "Punctuation comes without saying it",
-  },
-  {
-    say: "Hey Sam, thanks for your help today. The new design looks great.",
-    shows: "A whole message, ready to send",
-  },
-];
+import { trySentences } from "@/lib/try-sentences";
 
 type TryPhraseProps = {
   idea: number;
@@ -33,7 +19,7 @@ type TryPhraseProps = {
  * The text itself lands in the box under it.
  */
 export function TryPhrase({ idea, onAnother, result }: TryPhraseProps) {
-  const shown = ideas[idea % ideas.length] ?? ideas[0];
+  const shown = trySentences[idea % trySentences.length] ?? trySentences[0];
   if (result !== undefined) return <Result entry={result} onAnother={onAnother} />;
   return (
     <div>
@@ -44,8 +30,9 @@ export function TryPhrase({ idea, onAnother, result }: TryPhraseProps) {
           Try another
         </Button>
       </p>
-      <blockquote className="text-lg font-semibold tracking-[-0.01em]">“{shown?.say}”</blockquote>
-      <p className="mt-1 text-sm text-pencil">{shown?.shows}</p>
+      <blockquote>
+        <SayExample say={shown.say} result={shown.result} large />
+      </blockquote>
     </div>
   );
 }
@@ -61,7 +48,7 @@ function Result({ entry, onAnother }: { entry: Dictation; onAnother: () => void 
         </span>
         <Button variant="ghost" className="-mr-2" onClick={onAnother}>
           <RefreshCw />
-          Try another
+          Try another sentence
         </Button>
       </p>
       {before && (

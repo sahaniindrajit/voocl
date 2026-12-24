@@ -12,6 +12,7 @@ import { Link, useLocation } from "wouter";
 import { Wordmark } from "@/components/mark";
 import { StatusHint } from "@/components/status-hint";
 import { UpdateNotice } from "@/components/update-notice";
+import { useMoreBelow } from "@/hooks/use-more-below";
 
 const pages: [string, string, LucideIcon][] = [
   ["/", "Home", House],
@@ -23,11 +24,13 @@ const pages: [string, string, LucideIcon][] = [
 
 /** The window: navigation on the left, the page on a panel. */
 export function AppShell({ children }: { children: ReactNode }) {
+  // A page's own bottom padding, 56 px, isn't more to see.
+  const [scrollRef, more] = useMoreBelow(56);
   return (
     <div className="flex h-full bg-canvas">
       <nav aria-label="Pages" className="flex w-60 shrink-0 flex-col px-3 pt-4 pb-3">
         {/* The mark's left edge is on the icons' column, and 24 px above the first page. */}
-        <div className="mt-1.5 mb-[21px] flex h-[27.5px] items-center pl-[8px]">
+        <div className="mt-2 mb-6 flex pl-2.5">
           <Wordmark />
         </div>
         <ul className="space-y-px">
@@ -46,8 +49,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </nav>
       <main className="my-2 mr-2 min-w-0 flex-1 overflow-hidden rounded-xl border border-frame bg-paper shadow-lift dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]">
-        {/* Text fades out at the bottom edge instead of being cut off. */}
-        <div className="h-full overflow-y-auto mask-b-from-[calc(100%-1.5rem)]">{children}</div>
+        {/* Text fades out at the bottom edge instead of being cut off, while there's more of it. */}
+        <div
+          ref={scrollRef}
+          className={`h-full overflow-y-auto ${more ? "mask-b-from-[calc(100%-1.5rem)]" : ""}`}
+        >
+          {children}
+        </div>
       </main>
     </div>
   );

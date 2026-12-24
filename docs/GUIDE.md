@@ -115,7 +115,7 @@ In Local mode, Clean and Formal both remove filler words like "um" and "uh", wor
 
 **Dictionary:** click **Add word** and type a name or word Voocl gets wrong. If a word is always heard as something else, add that next to it under **Also heard as**, for example "super base" for `Supabase`.
 
-**Snippets:** click **Add snippet**, then type a short phrase on the left and the longer text on the right, for example "my address". Snippets can have several lines and are inserted exactly as you wrote them, wherever you say the phrase in a dictation. Both lists apply in every mode, including Local.
+**Snippets:** click **Add snippet**, then type a short phrase on the left and the longer text on the right, for example "my address". Snippets can have several lines (`Shift+Enter` starts a new one; `Enter` saves) and are inserted exactly as you wrote them, wherever you say the phrase in a dictation. Both lists apply in every mode, including Local.
 
 Both lists read from left to right: what you say, then what Voocl writes. `Esc` closes the form.
 

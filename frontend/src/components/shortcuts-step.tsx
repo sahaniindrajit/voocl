@@ -13,7 +13,7 @@ export function ShortcutsStep() {
   return (
     <>
       {pushToTalk !== "" && (
-        <div className="mb-6 grid place-items-center rounded-lg border border-rule bg-paper px-6 py-8 shadow-card">
+        <div className="mb-6 grid place-items-center rounded-lg border border-outline bg-paper px-6 py-8 shadow-card">
           <Keys shortcut={pushToTalk} size="lg" />
           <p className="mt-5 text-pencil">
             Hold these keys while you speak, and let go when you’re done.

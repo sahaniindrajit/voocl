@@ -6,12 +6,14 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { MoreMenu } from "@/components/ui/menu-button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { ModelState, useModel } from "@/hooks/use-model";
+import { useSettings } from "@/hooks/use-settings";
 import { megabytes } from "@/lib/format";
 import { reportError } from "@/lib/report-error";
 
 /** Downloads or removes the local speech model, on one line inside the chosen mode's card. */
 export function ModelDownload() {
   const { status, error, download, pause, remove } = useModel();
+  const { settings } = useSettings();
   const [removing, setRemoving] = useState(false);
   if (status === undefined) return null;
   const total = megabytes(status.total);
@@ -88,7 +90,9 @@ export function ModelDownload() {
       </div>
       {downloading && (
         <p className="mt-1 text-sm text-pencil">
-          Downloads in the background. You can go on, or close this window.
+          {settings.onboardingDone
+            ? "Downloads in the background. You can close this window."
+            : "Downloads in the background. You can continue now."}
         </p>
       )}
       {error !== undefined && (

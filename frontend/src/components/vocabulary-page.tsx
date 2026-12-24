@@ -75,10 +75,10 @@ export function VocabularyPage({
       {vocabulary.error !== undefined && <LoadError message={vocabulary.error} />}
       <section
         aria-label={title}
-        className={`${columns} rounded-lg border border-rule bg-paper shadow-card`}
+        className={`${columns} rounded-lg border border-outline bg-paper shadow-card`}
       >
         <div
-          className={`${line} h-9 items-center rounded-t-[11px] border-b border-rule text-sm font-medium text-pencil`}
+          className={`${line} h-9 items-center rounded-t-[11px] border-b border-rule bg-ink/[0.02] text-xs font-medium text-pencil`}
         >
           {fieldsOf(labels).map((field) => (
             <span key={field} id={columnIds[field]} className={columnOf(labels, field)}>

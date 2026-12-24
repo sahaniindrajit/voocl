@@ -84,8 +84,8 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
   // The heading, the keys and the line under them keep their places in every state.
   let heading = "Press and hold";
   if (changing) heading = "Press the keys you want to use";
-  else if (other !== undefined) heading = "Use these keys instead?";
-  else if (done) heading = "Nice";
+  else if (other !== undefined) heading = `Not ${pushToTalk}. Use these instead?`;
+  else if (done) heading = "Your shortcut";
   let shown = <Keys shortcut={pushToTalk} size="lg" tone="waiting" lit={held} />;
   if (changing) shown = <Keys shortcut={held.join(" + ")} size="lg" tone="waiting" lit={held} />;
   else if (other !== undefined) shown = <Keys shortcut={keys(other)} size="lg" tone="other" />;
@@ -93,17 +93,15 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
 
   return (
     <div>
-      <div className="flex flex-col items-center rounded-lg border border-rule bg-paper px-6 pt-10 pb-8 shadow-card">
+      {/* As tall as its content in every state, so the keys never move. */}
+      <div className="flex flex-col items-center rounded-lg border border-outline bg-paper px-6 py-9 text-center shadow-card">
         <p aria-live="polite" className="h-6 text-heading font-semibold">
           {heading}
         </p>
         <div className="mt-5 flex h-13 items-center">{shown}</div>
-        <div aria-live="polite" className="mt-5 flex min-h-24 flex-col items-center text-center">
+        <div aria-live="polite" className="mt-5 flex h-9 items-center justify-center">
           {other === undefined ? (
-            <>
-              <Status result={result} pushToTalk={pushToTalk} changing={changing} held={held} />
-              {done && <HandsFreeHint className="mt-1.5" />}
-            </>
+            <Status result={result} pushToTalk={pushToTalk} changing={changing} held={held} />
           ) : (
             <OtherKeys
               other={other}
@@ -144,6 +142,7 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
           )
         )}
       </div>
+      {done && <HandsFreeHint className="mx-auto mt-5 text-center" />}
     </div>
   );
 }
@@ -155,26 +154,15 @@ type OtherKeysProps = {
   onKeep: () => void;
 };
 
-/** Under other keys than expected: which were pressed, which were expected, and the choice. */
+/** Under other keys than expected: take them, or keep the ones Voocl expected. */
 function OtherKeys({ other, expected, onUse, onKeep }: OtherKeysProps) {
   return (
-    <>
-      <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-md text-pencil">
-        <span className="flex items-center gap-1.5">
-          You pressed <Keys shortcut={keys(other)} muted />
-        </span>
-        <span aria-hidden="true">·</span>
-        <span className="flex items-center gap-1.5">
-          Expected <Keys shortcut={expected} muted />
-        </span>
-      </p>
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-        <Button onClick={onUse}>Use {keys(other)}</Button>
-        <Button variant="outline" className="h-9 text-base" onClick={onKeep}>
-          Keep {expected}
-        </Button>
-      </div>
-    </>
+    <div className="flex flex-wrap items-center justify-center gap-2">
+      <Button onClick={onUse}>Use {keys(other)}</Button>
+      <Button variant="outline" className="h-9 text-base" onClick={onKeep}>
+        Keep {expected}
+      </Button>
+    </div>
   );
 }
 
@@ -199,7 +187,7 @@ export function HandsFreeHint({ className = "" }: { className?: string }) {
   if (pushToTalk === "") return <span />;
   return (
     <p
-      className={`max-w-[52ch] animate-reveal text-md leading-6 text-balance text-pencil ${className}`}
+      className={`max-w-[52ch] animate-reveal text-sm leading-6 text-balance text-pencil ${className}`}
     >
       <span className="block">
         For longer texts, tap <Keys shortcut="Space" muted /> while holding{" "}

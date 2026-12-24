@@ -35,7 +35,7 @@ function DropdownMenuItem({ className, destructive = false, ...props }: ItemProp
     <MenuPrimitive.Item
       data-slot="dropdown-menu-item"
       className={cn(
-        "flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 outline-none data-[disabled]:opacity-45 data-[highlighted]:bg-wash [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-pencil",
+        "flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-wash [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-pencil",
         destructive &&
           "text-live data-[highlighted]:bg-live/10 [&_svg]:text-live",
         className,

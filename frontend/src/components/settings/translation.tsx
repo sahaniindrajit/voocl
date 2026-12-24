@@ -16,7 +16,7 @@ export function Translation({ disabled = false }: { disabled?: boolean }) {
   if (settings.translateTo !== "") {
     hint = raw
       ? "Raw is never translated. Choose Clean or Formal."
-      : `Translates your speech into ${target ?? "another language"}.`;
+      : `Translates your speech into ${target ?? "another language"}`;
   }
   return (
     <Setting name="Write in" hint={hint} disabled={disabled}>

@@ -1,11 +1,11 @@
 import { type ReactNode, useState } from "react";
-import { Figure, StatsCard } from "@/components/home-stats";
+import { Figure, Figures } from "@/components/home-stats";
 import { LoadError } from "@/components/load-error";
 import { Page } from "@/components/page";
 import { UsageChart } from "@/components/usage-chart";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/segmented";
 import { type UsageDay, useUsage } from "@/hooks/use-usage";
-import { cost, dateLabel, shortDuration } from "@/lib/format";
+import { cost, count, dateLabel, shortDuration } from "@/lib/format";
 import { chartOf, type Period, periodChange } from "@/lib/usage-chart";
 
 const periods: [Period, string][] = [
@@ -30,11 +30,12 @@ const compared: Partial<Record<Period, number>> = { week: 7, month: 30 };
  * Under the time saved: how it compares with the days before, when there's
  * enough history. The line is there in every period, so nothing moves.
  */
-function Change({ period, days }: { period: Period; days: UsageDay[] }) {
+function Change({ period, days, today }: { period: Period; days: UsageDay[]; today: number }) {
   const n = compared[period];
   const seconds = n === undefined ? undefined : periodChange(days, n);
   let text: ReactNode;
-  if (n === undefined) text = "";
+  if (period === "today") text = `So far today · ${count(today, "dictation")}`;
+  else if (n === undefined) text = "";
   else if (seconds === undefined) text = "Not enough history to compare";
   else if (Math.abs(seconds) < 60) text = `About the same as the ${String(n)} days before`;
   else {
@@ -64,7 +65,7 @@ export function UsagePage() {
     >
       <Page
         title="Usage"
-        intro="What you’ve dictated, counted on this computer only."
+        intro="What you’ve dictated, counted on this computer only"
         tools={
           <TabsList aria-label="Period">
             {periods.map(([key, name]) => (
@@ -80,20 +81,29 @@ export function UsagePage() {
           <TabsContent value={period}>
             <dl className="mb-9">
               <dt className="text-sm font-medium text-pencil">Time saved compared with typing</dt>
-              <dd className="text-2xl font-semibold tracking-[-0.02em] tabular-nums">
+              <dd className="text-2xl type-display tabular-nums">
                 {totals.savedSeconds < 1 ? "–" : shortDuration(totals.savedSeconds)}
               </dd>
-              <Change period={period} days={summary.days ?? []} />
+              <Change period={period} days={summary.days ?? []} today={summary.today.dictations} />
             </dl>
-            <UsageChart
-              key={period}
-              chart={chartOf(period, summary.days ?? [], summary.todayByHour ?? [])}
-            />
-            <StatsCard title={periodNames[period]} className="mt-9">
-              <Figure name="Dictations">{totals.dictations.toLocaleString()}</Figure>
-              <Figure name="Words">{totals.words.toLocaleString()}</Figure>
-              <Figure name="Estimated cost">{cost(totals.costUsd)}</Figure>
-            </StatsCard>
+            {/* The chart and the period's totals in one card. */}
+            <section
+              aria-label={periodNames[period]}
+              className="rounded-lg border border-outline bg-paper p-5 shadow-card"
+            >
+              <UsageChart
+                key={period}
+                title={periodNames[period]}
+                chart={chartOf(period, summary.days ?? [], summary.todayByHour ?? [])}
+              />
+              <div className="mt-5 border-t border-rule pt-5">
+                <Figures>
+                  <Figure name="Dictations">{totals.dictations.toLocaleString()}</Figure>
+                  <Figure name="Words">{totals.words.toLocaleString()}</Figure>
+                  <Figure name="Estimated cost">{cost(totals.costUsd)}</Figure>
+                </Figures>
+              </div>
+            </section>
             <p className="mt-6 text-xs text-pencil">
               Cost uses {dateLabel(summary.pricesUpdated)} prices. Time saved assumes typing at 40
               wpm.

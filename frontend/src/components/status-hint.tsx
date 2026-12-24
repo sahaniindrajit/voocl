@@ -34,10 +34,11 @@ export function StatusHint() {
     warning &&
     ((missingKey && location === "/") ||
       (status.fix !== undefined && location.startsWith(status.fix)));
-  // The dot or the alert icon sits in a 14 px slot, so line 2 starts at the same inset in every state.
+  // The dot or the alert icon sits in a 16 px slot on the navigation's icon column, and the
+  // text starts on its label column, 12 px after it; line 2 starts there too, in every state.
   const first = (
-    <span className="flex items-center gap-2 text-sm font-medium">
-      <span aria-hidden="true" className="grid w-3.5 shrink-0 place-items-center">
+    <span className="flex h-5 items-center gap-3 text-sm font-medium">
+      <span aria-hidden="true" className="grid w-4 shrink-0 place-items-center">
         {warning ? (
           <CircleAlert className="size-3.5 text-warn" strokeWidth={2.25} />
         ) : (
@@ -50,13 +51,16 @@ export function StatusHint() {
       </span>
     </span>
   );
-  const second = "mt-1 flex items-center pl-5.5 text-xs text-pencil";
-  // No fill, only the panel's outline, in both themes.
-  const box = "block rounded-lg border border-frame px-3.5 py-3";
+  const second = "mt-1 flex h-5 items-center pl-7 text-xs text-pencil";
+  // No fill, only the panel's outline, in both themes; two lines tall in every state.
+  const box = "block rounded-lg border border-frame py-3 pr-3.5 pl-[9px]";
   return (
     <div aria-live="polite">
       {fixShown ? (
-        <div className={box}>{first}</div>
+        <div className={box}>
+          {first}
+          <span className={second}>Fix it on this page</span>
+        </div>
       ) : warning ? (
         <Link
           href={status.fix ?? "/settings"}
@@ -71,11 +75,15 @@ export function StatusHint() {
       ) : (
         <div className={box}>
           {first}
-          {pushToTalk !== "" && (
-            <p className={`${second} gap-1.5`}>
-              Hold <Keys shortcut={pushToTalk} muted />
-            </p>
-          )}
+          <p className={`${second} gap-1.5`}>
+            {pushToTalk === "" ? (
+              ""
+            ) : (
+              <>
+                Hold <Keys shortcut={pushToTalk} muted />
+              </>
+            )}
+          </p>
         </div>
       )}
     </div>

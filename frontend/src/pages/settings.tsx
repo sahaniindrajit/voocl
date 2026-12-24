@@ -36,6 +36,7 @@ export function SettingsPage() {
     >
       <Page
         title="Settings"
+        sticky
         tools={
           <TabsList aria-label="Settings">
             {tabs.map(([key, name]) => (
@@ -140,12 +141,12 @@ function Transcription() {
   const { settings } = useSettings();
   return (
     <>
-      <Section title="Mode" hint="Who turns your speech into text. Change it any time" bare>
+      <Section title="Mode" hint="Who turns your speech into text. Change it any time." bare>
         <ModePicker />
       </Section>
       {settings.mode !== Mode.ModeLocal && (
         <Disclosure label="Advanced" className="-mt-4">
-          <div className="rounded-lg border border-rule bg-paper shadow-card">
+          <div className="rounded-lg border border-outline bg-paper shadow-card">
             <ModelNames />
           </div>
         </Disclosure>

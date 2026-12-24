@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { Pencil, Trash2 } from "lucide-react";
-import { rowActions } from "@/components/dictation-entry";
 import { LineBreak } from "@/components/line-break";
+import { ActionPill, pillButton } from "@/components/row-actions";
 import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { line } from "@/components/vocabulary-form";
@@ -35,7 +35,7 @@ export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyE
       )}
     >
       {said === "" ? (
-        <span role="img" aria-label="none">
+        <span role="img" aria-label="none" className="opacity-40">
           —
         </span>
       ) : (
@@ -70,16 +70,21 @@ export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyE
           {saidText}
         </>
       )}
-      <div className={`col-start-4 -my-1 flex justify-end gap-1 ${rowActions}`}>
+      <ActionPill className="col-start-4 -my-1 justify-self-end">
         <Tooltip label="Edit">
-          <Button variant="icon" aria-label={`Edit ${entry.written}`} onClick={onEdit}>
+          <Button
+            variant="icon"
+            className={pillButton}
+            aria-label={`Edit ${entry.written}`}
+            onClick={onEdit}
+          >
             <Pencil />
           </Button>
         </Tooltip>
         <Tooltip label="Delete">
           <Button
             variant="icon"
-            className="enabled:hover:bg-live/10 enabled:hover:text-live"
+            className={`${pillButton} enabled:hover:bg-live/10 enabled:hover:text-live`}
             aria-label={`Delete ${entry.written}`}
             onClick={() => {
               onDelete().catch(reportError);
@@ -88,7 +93,7 @@ export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyE
             <Trash2 />
           </Button>
         </Tooltip>
-      </div>
+      </ActionPill>
     </div>
   );
 }

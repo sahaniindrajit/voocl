@@ -2,7 +2,7 @@ import { Info } from "lucide-react";
 import { type ReactNode, useId } from "react";
 import { Link } from "wouter";
 import { Page, Row, Section } from "@/components/page";
-import { Pill, RadioCard } from "@/components/radio-card";
+import { RadioCard } from "@/components/radio-card";
 import { AddApp, AppStyles } from "@/components/settings/app-styles";
 import { SwitchSetting } from "@/components/settings/switch-setting";
 import { Translation } from "@/components/settings/translation";
@@ -12,8 +12,16 @@ import { Mode, Style, useSettings } from "@/hooks/use-settings";
 import { styleNames } from "@/lib/names";
 import { reportError } from "@/lib/report-error";
 
+/** A sentence as said, with what Clean takes out struck, under what Clean writes. */
+const spoken = (
+  <>
+    <Strike>Um,</Strike> so we should move the launch to <Strike>Tuesday, no wait,</Strike>{" "}
+    Thursday.
+  </>
+);
+
 /** What each style makes of the same spoken sentence. */
-const examples: { style: Style; does: string; preview: ReactNode }[] = [
+const examples: { style: Style; does: string; preview: ReactNode; under?: ReactNode }[] = [
   {
     style: Style.StyleRaw,
     does: "Exactly as you said it",
@@ -22,12 +30,8 @@ const examples: { style: Style; does: string; preview: ReactNode }[] = [
   {
     style: Style.StyleClean,
     does: "Without filler words, repeats and slips",
-    preview: (
-      <>
-        <Strike>Um,</Strike> so we should move the launch to <Strike>Tuesday, no wait,</Strike>{" "}
-        Thursday.
-      </>
-    ),
+    preview: "So we should move the launch to Thursday.",
+    under: spoken,
   },
   {
     style: Style.StyleFormal,
@@ -36,16 +40,35 @@ const examples: { style: Style; does: string; preview: ReactNode }[] = [
   },
 ];
 
+type PreviewProps = { chosen: boolean; off: boolean; children: ReactNode; under?: ReactNode };
+
 /**
- * Under a section's title in Local mode, after its own description: why it's
- * off, and where to change that.
+ * A style's sample as a quote: no fill, a 2 px rule on its left (the
+ * logo's green on the chosen card, as an accent, not a control), 15 px, and
+ * for Clean what was said, struck, in 13 px pencil under it.
  */
-function NeedsKey() {
+function Preview({ chosen, off, children, under }: PreviewProps) {
   return (
-    <span className="mt-0.5 flex items-center gap-1.5 text-md text-pencil">
-      <Info className="size-3.5 shrink-0" aria-hidden="true" />
+    <span
+      className={`block border-l-2 pl-3 ${chosen ? "border-brand-ink" : "border-line"} ${off ? "opacity-50" : ""}`}
+    >
+      <span className="block text-base text-ink">{children}</span>
+      {under !== undefined && <span className="mt-0.5 block text-sm text-pencil">{under}</span>}
+    </span>
+  );
+}
+
+/**
+ * In Local mode, once, under the styles: what needs a key, and where to
+ * change the mode. Every control it names is off the same way.
+ */
+function LocalNotice({ id }: { id: string }) {
+  return (
+    <p id={id} className="mb-10 flex items-center gap-2 text-md text-pencil">
+      <Info className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
       <span>
-        Needs an OpenAI or Claude key.{" "}
+        Formal, app styles, translation and programming need an OpenAI or Claude key
+        <span aria-hidden="true"> · </span>
         <Link
           href="/settings/transcription"
           className="font-medium text-link underline-offset-4 hover:underline"
@@ -53,18 +76,7 @@ function NeedsKey() {
           Change mode
         </Link>
       </span>
-    </span>
-  );
-}
-
-/** A section's description, with the Local mode note under it when that applies. */
-function Hint({ text, local }: { text?: string; local: boolean }) {
-  if (!local) return text;
-  return (
-    <>
-      {text !== undefined && <span className="block">{text}</span>}
-      <NeedsKey />
-    </>
+    </p>
   );
 }
 
@@ -83,13 +95,13 @@ export function StylePage() {
       <RadioGroup
         aria-label="Style"
         value={chosen}
-        className="mb-10 grid gap-2.5"
+        className={`${local ? "mb-4" : "mb-10"} grid gap-2.5`}
         onValueChange={(value) => {
           const picked = examples.find((e) => (e.style as string) === value);
           if (picked) update({ style: picked.style }).catch(reportError);
         }}
       >
-        {examples.map(({ style, does, preview }) => {
+        {examples.map(({ style, does, preview, under }) => {
           const disabled = local && style === Style.StyleFormal;
           return (
             <RadioCard
@@ -99,34 +111,22 @@ export function StylePage() {
               disabled={disabled}
               reasonId={disabled ? reasonId : undefined}
               title={styleNames[style]}
-              badge={
-                disabled && (
-                  <Pill tone="muted" id={reasonId}>
-                    Not in Local mode
-                  </Pill>
-                )
-              }
               does={does}
               detail={
-                <span
-                  className={`block rounded-md bg-ink/[0.045] px-3 py-1.5 text-md ${disabled ? "opacity-45" : ""}`}
-                >
+                <Preview chosen={style === chosen} off={disabled} under={under}>
                   {preview}
-                </span>
+                </Preview>
               }
             />
           );
         })}
       </RadioGroup>
+      {local && <LocalNotice id={reasonId} />}
       <Section
         title="Apps"
-        hint={
-          <Hint
-            local={local}
-            text="Use another style in some apps, such as Raw in chats and Formal in email"
-          />
-        }
-        tools={desktop === null && <AddApp disabled={local} />}
+        hint="Use another style in some apps, such as Raw in chats and Formal in email"
+        // With no app yet, the empty row holds the button instead.
+        tools={desktop === null && apps > 0 && <AddApp disabled={local} />}
       >
         {desktop !== null ? (
           <Row>
@@ -137,12 +137,13 @@ export function StylePage() {
         ) : apps > 0 ? (
           <AppStyles disabled={local} />
         ) : (
-          <Row>
-            <p className="text-md text-pencil">No app styles yet</p>
+          <Row className="flex items-center justify-between gap-6">
+            <p className="text-md text-pencil">Pick a style for each app, like Raw for Slack</p>
+            <AddApp disabled={local} look="button" />
           </Row>
         )}
       </Section>
-      <Section title="Language and code" hint={local ? <Hint local /> : undefined}>
+      <Section title="Language and code">
         <Translation disabled={local} />
         <SwitchSetting
           name="Programming"

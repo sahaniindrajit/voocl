@@ -91,10 +91,12 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
           return (
             <div
               key={shortcut}
-              className={`group/field relative h-8 w-60 rounded-sm border bg-paper shadow-lift transition-[border-color,background-color,box-shadow] ${
+              // At rest a quiet fill and no outline, so the keys read first; the outline comes
+              // on hover, focus and while recording.
+              className={`group/field relative h-8 w-60 rounded-md border transition-[border-color,background-color,box-shadow] ${
                 busy
-                  ? "border-leaf shadow-[0_0_0_1px_var(--leaf)]"
-                  : "border-field hover:border-control hover:bg-wash"
+                  ? "border-leaf bg-paper shadow-[0_0_0_1px_var(--leaf)]"
+                  : "border-transparent bg-ink/[0.045] hover:border-control has-focus-visible:border-leaf dark:bg-white/[0.04]"
               }`}
             >
               <button
@@ -118,7 +120,7 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
                 ) : unset ? (
                   <span className="px-0.5 text-md text-pencil">Not set</span>
                 ) : (
-                  <Keys shortcut={keys(shortcut)} />
+                  <Keys shortcut={keys(shortcut)} chip />
                 )}
                 {!busy && (
                   <span className="grid size-6 shrink-0 place-items-center text-pencil opacity-0 transition-opacity group-hover/field:opacity-100">

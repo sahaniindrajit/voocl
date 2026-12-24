@@ -1,6 +1,7 @@
 import type { UsageDay } from "@bindings/services";
 import { describe, expect, it } from "vitest";
-import { chartOf, niceTicks, periodChange } from "./usage-chart";
+import { afterEach } from "vitest";
+import { chartOf, dateKey, niceTicks, periodChange } from "./usage-chart";
 
 const days = Array.from({ length: 30 }, (_, i) => ({
   date: `2026-12-${String(i + 1).padStart(2, "0")}`,
@@ -9,6 +10,9 @@ const days = Array.from({ length: 30 }, (_, i) => ({
   audioSeconds: i,
 }));
 const hours = Array.from({ length: 24 }, (_, h) => h * 2);
+/** The last day of days, at 2 PM. */
+const at = (hour: number, day = 30) => new Date(2026, 11, day, hour);
+const dec30 = at(14);
 
 describe("chartOf", () => {
   it.each([
@@ -16,7 +20,7 @@ describe("chartOf", () => {
     ["month", 30, "Words per day, last 30 days"],
     ["allTime", 30, "Words per day, last 30 days"],
   ] as const)("%s shows %i days, today in full", (period, n, caption) => {
-    const chart = chartOf(period, days, hours);
+    const chart = chartOf(period, days, hours, dec30);
     expect(chart.caption).toBe(caption);
     expect(chart.bars).toHaveLength(n);
     expect(chart.bars.at(-1)).toMatchObject({
@@ -31,7 +35,7 @@ describe("chartOf", () => {
   });
 
   it("shows today by the hour, this hour in full and none to come", () => {
-    const chart = chartOf("today", days, hours, 14);
+    const chart = chartOf("today", days, hours, at(14));
     expect(chart.caption).toBe("Words by hour, today");
     expect(chart.bars).toHaveLength(24);
     expect(chart.ticks).toEqual([
@@ -47,7 +51,7 @@ describe("chartOf", () => {
     expect(chart.bars.filter((b) => b.future)).toHaveLength(9);
     // A dashed line marks this hour.
     expect(chart.now).toBe(14.5 / 24);
-    expect(chartOf("week", days, hours, 14).now).toBeUndefined();
+    expect(chartOf("week", days, hours, dec30).now).toBeUndefined();
   });
 
   it.each([
@@ -55,18 +59,60 @@ describe("chartOf", () => {
     [23, ["12 AM", "6 AM", "12 PM", "6 PM", "Now"]],
     [0, ["Now", "6 AM", "12 PM", "6 PM", "12 AM"]],
   ])("at %i, Now takes the place of an hour it would crowd", (hour, want) => {
-    expect(chartOf("today", days, hours, hour).ticks.map((t) => t.label)).toEqual(want);
+    expect(chartOf("today", days, hours, at(hour)).ticks.map((t) => t.label)).toEqual(want);
   });
 
   it("labels every day of a week and every 7th of a month", () => {
-    expect(chartOf("week", days, hours).ticks).toHaveLength(7);
-    const month = chartOf("month", days, hours).ticks;
+    expect(chartOf("week", days, hours, dec30).ticks).toHaveLength(7);
+    const month = chartOf("month", days, hours, dec30).ticks;
     expect(month.map((t) => t.label)).toEqual(["Dec 2", "Dec 9", "Dec 16", "Dec 23", "Today"]);
     expect(month[0]?.at).toBe(1.5 / 30);
   });
 
+  describe("at the day's boundary", () => {
+    const zone = process.env.TZ;
+    afterEach(() => {
+      process.env.TZ = zone;
+    });
+
+    // A bare YYYY-MM-DD parses as UTC: west of Greenwich, that's the day before.
+    it.each(["America/Los_Angeles", "Europe/Berlin", "Pacific/Kiritimati", "UTC"])(
+      "names each day as its own date in %s",
+      (tz) => {
+        process.env.TZ = tz;
+        const chart = chartOf("week", days, hours, new Date(2026, 11, 30, 23, 59));
+        expect(chart.bars.at(-1)?.name).toBe("Today, Wednesday, December 30");
+        expect(chart.bars.at(-2)?.name).toBe("Tuesday, December 29");
+        expect(chart.ticks.map((t) => t.label)).toEqual([
+          "Thu",
+          "Fri",
+          "Sat",
+          "Sun",
+          "Mon",
+          "Tue",
+          "Today",
+        ]);
+      },
+    );
+
+    it("calls no day Today once midnight has passed", () => {
+      const chart = chartOf("week", days, hours, new Date(2026, 11, 31, 0, 1));
+      expect(chart.bars.at(-1)).toMatchObject({ name: "Wednesday, December 30", highlight: false });
+      expect(chart.bars.filter((b) => b.highlight)).toHaveLength(0);
+      expect(chart.ticks.at(-1)).toMatchObject({ label: "Wed", strong: false });
+    });
+
+    it.each([
+      [new Date(2026, 11, 23, 0, 0), "2026-12-23"],
+      [new Date(2026, 11, 23, 23, 59, 59), "2026-12-23"],
+      [new Date(2027, 0, 1, 0, 0), "2027-01-01"],
+    ])("dateKey(%s) is the local day %s", (time, want) => {
+      expect(dateKey(time)).toBe(want);
+    });
+  });
+
   it("copes with fewer days", () => {
-    expect(chartOf("week", days.slice(0, 3), hours).bars).toHaveLength(3);
+    expect(chartOf("week", days.slice(0, 3), hours, dec30).bars).toHaveLength(3);
   });
 });
 
