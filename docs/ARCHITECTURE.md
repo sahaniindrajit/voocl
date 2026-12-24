@@ -136,7 +136,8 @@ voocl/
 │   └── lib/                # small utilities
 ├── docs/
 ├── scripts/                # install and uninstall scripts with their test, icon drawing,
-│                           # e2e/: a dictation from start to finish on macOS, in CI
+│                           # e2e/: in CI, a dictation from start to finish on macOS, and
+│                           # pictures of every page on Linux and macOS
 └── .github/workflows/
 ```
 

@@ -182,7 +182,7 @@ Applied after cleanup, by our code (not the LLM), in Raw style as well.
 1. Save the current clipboard contents (all formats where possible; text at minimum).
 2. Put the final text on the clipboard.
 3. Send `Ctrl+V` to the focused window with `SendInput`.
-4. Wait 400 ms, then restore the previous clipboard, unless something else was copied in the meantime. Some apps read the clipboard late and would otherwise paste the old contents.
+4. Wait 2 s, then restore the previous clipboard, unless something else was copied in the meantime. Apps on a slow or busy computer read the clipboard late and would otherwise paste the old contents.
 
 - Before `Ctrl+V`, wait up to 1 s for the user to release shortcut keys, then release them on their behalf. A held `Alt` would change the shortcut.
 - The temporary clipboard text is marked so clipboard history, cloud sync and clipboard managers ignore it.
@@ -293,6 +293,7 @@ Stored in `%APPDATA%\Voocl\settings.json` (Linux: `~/.config/Voocl/settings.json
 - A file from a newer version of Voocl is read as far as possible. Saving writes the current version.
 - Saves write a temporary file and rename it over `settings.json`, so a crash never leaves a half-written file.
 - API keys are **never** in this file. They live in Windows Credential Manager, in the Secret Service on Linux (GNOME Keyring, KWallet, KeePassXC), or in the login Keychain on macOS, under the service name `Voocl` with accounts `openai` and `anthropic`.
+- If the keyring can't be opened, the window works as if no key were saved, and the key field says what's wrong. The window doesn't try again by itself, because on Linux every try asks the user to unlock the keyring. Dictating, saving a key and removing one do.
 
 ## 11. Errors
 
@@ -304,6 +305,7 @@ User-facing messages are short and say what to do. They're shown in the floating
 | 401 / 403 | "Your OpenAI key was rejected. Check it in Settings." |
 | 429 / quota | "OpenAI rate limit or quota reached. Try again shortly." (Retry available) |
 | Network failure / timeout | "Couldn't reach OpenAI. Check your connection." (Retry available) |
+| The keyring is locked or missing | "Couldn't open your system's keyring. Unlock it and try again." |
 | No microphone / mic busy | "No microphone found." / "Microphone is in use by another app." |
 | Local model not downloaded | "Download the local model in Settings first." |
 | Paste blocked | "Copied. Press Ctrl+V to paste." ("Command+V" on macOS) |

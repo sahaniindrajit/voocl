@@ -80,13 +80,13 @@ func TestStoreReportsKeyringFailures(t *testing.T) {
 	keyring.MockInitWithError(broken)
 	t.Cleanup(keyring.MockInit)
 	s := New("x")
-	if _, err := s.Get(OpenAI); !errors.Is(err, broken) {
+	if _, err := s.Get(OpenAI); !errors.Is(err, broken) || !errors.Is(err, ErrUnavailable) {
 		t.Errorf("Get() = %v, want the keyring error", err)
 	}
-	if err := s.Set(OpenAI, "sk"); !errors.Is(err, broken) {
+	if err := s.Set(OpenAI, "sk"); !errors.Is(err, broken) || !errors.Is(err, ErrUnavailable) {
 		t.Errorf("Set() = %v, want the keyring error", err)
 	}
-	if err := s.Delete(OpenAI); !errors.Is(err, broken) {
+	if err := s.Delete(OpenAI); !errors.Is(err, broken) || !errors.Is(err, ErrUnavailable) {
 		t.Errorf("Delete() = %v, want the keyring error", err)
 	}
 }

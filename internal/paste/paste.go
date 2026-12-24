@@ -17,8 +17,9 @@ var ErrUnsupported = errors.New("pasting isn't supported on this system")
 const (
 	// restoreDelay is how long the text stays on the clipboard after Ctrl+V.
 	// Apps read the clipboard some time after the key press, and slow ones
-	// would paste the old contents if it were restored too soon.
-	restoreDelay = 400 * time.Millisecond
+	// would paste the old contents if it were restored too soon: on a busy
+	// computer, 400 ms wasn't enough.
+	restoreDelay = 2 * time.Second
 	// releaseTimeout is how long to wait for the user to let go of shortcut
 	// keys. A held Alt would turn Ctrl+V into Ctrl+Alt+V.
 	releaseTimeout = time.Second

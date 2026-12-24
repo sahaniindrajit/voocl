@@ -26,6 +26,10 @@ const maxKeyLength = 1024
 // ErrInvalidKey is returned when saving something that can't be an API key.
 var ErrInvalidKey = errors.New("not an API key")
 
+// ErrUnavailable is returned when the keyring can't be used: it's locked, or
+// on Linux there may be none.
+var ErrUnavailable = errors.New("the keyring can't be used")
+
 // Store reads and writes API keys.
 type Store struct {
 	service string
@@ -41,7 +45,7 @@ func (s *Store) Get(a Account) (string, error) {
 		return "", nil
 	}
 	if err != nil {
-		return "", fmt.Errorf("read %s key: %w", a, err)
+		return "", fmt.Errorf("read %s key: %w: %w", a, ErrUnavailable, err)
 	}
 	return key, nil
 }
@@ -53,7 +57,7 @@ func (s *Store) Set(a Account, key string) error {
 		return ErrInvalidKey
 	}
 	if err := keyring.Set(s.service, string(a), key); err != nil {
-		return fmt.Errorf("save %s key: %w", a, err)
+		return fmt.Errorf("save %s key: %w: %w", a, ErrUnavailable, err)
 	}
 	return nil
 }
@@ -61,7 +65,7 @@ func (s *Store) Set(a Account, key string) error {
 // Delete removes a key. Removing a key that isn't there is fine.
 func (s *Store) Delete(a Account) error {
 	if err := keyring.Delete(s.service, string(a)); err != nil && !errors.Is(err, keyring.ErrNotFound) {
-		return fmt.Errorf("delete %s key: %w", a, err)
+		return fmt.Errorf("delete %s key: %w: %w", a, ErrUnavailable, err)
 	}
 	return nil
 }

@@ -47,6 +47,7 @@ func Message(err error) string {
 		{audio.ErrNoMicrophone, "No microphone found."},
 		{audio.ErrBusy, "Microphone is in use by another app."},
 		{audio.ErrDenied, "Allow microphone access in your system settings."},
+		{keystore.ErrUnavailable, "Couldn't open your system's keyring. Unlock it and try again."},
 		{keystore.ErrInvalidKey, "That doesn't look like an API key."},
 		{localmodel.ErrDiskFull, "Not enough disk space. The model needs about 700 MB."},
 		{localmodel.ErrConnection, "The download was interrupted. Check your connection and try again."},

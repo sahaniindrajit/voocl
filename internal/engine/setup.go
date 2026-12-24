@@ -84,7 +84,7 @@ func (e *Engine) localReady() error {
 
 // key returns a saved key, or a provider error if there's none.
 func (e *Engine) key(a keystore.Account) (string, error) {
-	key, err := e.parts.keys.Get(a)
+	key, err := e.readKey(a)
 	if err != nil {
 		return "", err
 	}
@@ -111,10 +111,41 @@ func (e *Engine) anthropic(key string, m settings.Models) (*anthropic.Client, er
 	return anthropic.New(anthropic.Options{APIKey: key, Model: m.AnthropicCleanup, HTTP: e.http, BaseURL: e.opts.AnthropicURL})
 }
 
-// HasKey reports whether a key is saved.
-func (e *Engine) HasKey(a keystore.Account) (bool, error) {
+func (e *Engine) readKey(a keystore.Account) (string, error) {
 	key, err := e.parts.keys.Get(a)
-	return key != "", err
+	e.noteKeyring(err)
+	return key, err
+}
+
+// noteKeyring remembers whether the keyring could be opened, from the result
+// of using it, and tells the window when that changes.
+func (e *Engine) noteKeyring(err error) {
+	var failure *error
+	switch {
+	case errors.Is(err, keystore.ErrUnavailable):
+		failure = &err
+	case err != nil:
+		return // says nothing about the keyring
+	}
+	before := e.keyringErr.Swap(failure)
+	if (before == nil) == (failure == nil) {
+		return
+	}
+	if failure != nil {
+		e.log.Warn("can't open the keyring", "err", err)
+	}
+	e.emit(Event{Kind: EventSettings})
+}
+
+// HasKey reports whether a key is saved. If the keyring couldn't be opened the
+// last time, it returns that error instead of trying again: on Linux every try
+// asks the user to unlock it. Dictating, SaveKey and DeleteKey do try.
+func (e *Engine) HasKey(a keystore.Account) (bool, error) {
+	if err := e.keyringErr.Load(); err != nil {
+		return false, *err
+	}
+	key, err := e.readKey(a)
+	return err == nil && key != "", err
 }
 
 // SaveKey checks a key with its provider and saves it if it works.
@@ -138,7 +169,9 @@ func (e *Engine) SaveKey(ctx context.Context, a keystore.Account, key string) er
 		}
 		return fmt.Errorf("check key: %w", err)
 	}
-	if err := e.parts.keys.Set(a, key); err != nil {
+	err = e.parts.keys.Set(a, key)
+	e.noteKeyring(err)
+	if err != nil {
 		return err
 	}
 	e.log.Info("API key saved", "provider", a)
@@ -148,7 +181,9 @@ func (e *Engine) SaveKey(ctx context.Context, a keystore.Account, key string) er
 
 // DeleteKey removes a saved key.
 func (e *Engine) DeleteKey(a keystore.Account) error {
-	if err := e.parts.keys.Delete(a); err != nil {
+	err := e.parts.keys.Delete(a)
+	e.noteKeyring(err)
+	if err != nil {
 		return err
 	}
 	e.emit(Event{Kind: EventSettings})

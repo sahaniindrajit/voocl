@@ -58,7 +58,7 @@ func (d *desktop) openWindow() {
 		Title: appName,
 		Width: 1040, Height: 720,
 		MinWidth: 840, MinHeight: 540,
-		URL: "/",
+		URL: "/" + testPage(),
 		// Shown until the page is loaded.
 		BackgroundColour:           background,
 		DefaultContextMenuDisabled: true,

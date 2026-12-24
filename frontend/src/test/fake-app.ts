@@ -12,6 +12,7 @@ export function createFakeApp() {
   const state: SettingsState = {
     hasOpenaiKey: true,
     hasAnthropicKey: false,
+    keyringError: "",
     defaultModels: { openaiTranscribe: "t", openaiCleanup: "c", anthropicCleanup: "a" },
     desktop: null,
     accessibility: Permission.PermissionNone,

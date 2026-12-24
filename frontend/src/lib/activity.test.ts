@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { UsageDay } from "@bindings/services";
-import { bestDay, calendarOf, monthTotals } from "./activity";
+import { bestDay, calendarOf, firstWeekday, monthTotals } from "./activity";
 
 /** n days ending on a date, each with the words given for its index. */
 function daysTo(end: string, n: number, words: (i: number) => number): UsageDay[] {
@@ -12,6 +12,22 @@ function daysTo(end: string, n: number, words: (i: number) => number): UsageDay[
     return { date: key, words: words(i), dictations: 1, audioSeconds: 1 };
   });
 }
+
+describe("firstWeekday", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ["en-US", 0],
+    ["de-DE", 1],
+    // What WebKitGTK says when Linux has no language set (LANG=C.UTF-8).
+    ["C", 1],
+  ])("is right for %s", (language, day) => {
+    vi.spyOn(navigator, "language", "get").mockReturnValue(language);
+    expect(firstWeekday()).toBe(day);
+  });
+});
 
 describe("calendarOf", () => {
   // December 24, 2026 is a Thursday.

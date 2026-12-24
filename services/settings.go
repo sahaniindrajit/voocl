@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	"github.com/sahaniindrajit/voocl/internal/engine"
 	"github.com/sahaniindrajit/voocl/internal/hotkey"
 	"github.com/sahaniindrajit/voocl/internal/keystore"
 	"github.com/sahaniindrajit/voocl/internal/paste"
@@ -18,6 +19,8 @@ type SettingsState struct {
 	Settings        settings.Settings `json:"settings"`
 	HasOpenAIKey    bool              `json:"hasOpenaiKey"`
 	HasAnthropicKey bool              `json:"hasAnthropicKey"`
+	// KeyringError says why the keys can't be read, or is empty.
+	KeyringError string `json:"keyringError"`
 	// DefaultModels are the models used when a field of Settings.Models is
 	// left empty, shown as placeholders.
 	DefaultModels settings.Models `json:"defaultModels"`
@@ -39,18 +42,22 @@ type DesktopAccess struct {
 }
 
 // Get returns the current settings, and which keys are saved. Keys themselves
-// never leave the app's core.
-func (s *Settings) Get() (SettingsState, error) {
+// never leave the app's core. Everything else works without a keyring, so a
+// problem with it is part of the state and not an error.
+func (s *Settings) Get() SettingsState {
 	openAI, err := s.engine.HasKey(keystore.OpenAI)
 	anthropic, err2 := s.engine.HasKey(keystore.Anthropic)
 	state := SettingsState{
 		Settings: s.engine.Settings(), HasOpenAIKey: openAI, HasAnthropicKey: anthropic,
 		DefaultModels: settings.Default().Models, Accessibility: s.engine.Accessibility(),
 	}
+	if err := errors.Join(err, err2); err != nil {
+		state.KeyringError = engine.Message(err)
+	}
 	if d := s.engine.DesktopAccess(); d != nil {
 		state.Desktop = &DesktopAccess{d.Shortcuts.Status, d.Shortcuts.Shortcuts, d.Shortcuts.Configurable, d.Pasting}
 	}
-	return state, s.message(errors.Join(err, err2))
+	return state
 }
 
 // AskDesktop makes the desktop ask the user what Voocl may do, and returns when

@@ -3,6 +3,7 @@ package engine
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -105,6 +106,7 @@ func TestNotReady(t *testing.T) {
 	}{
 		{"no OpenAI key", settings.ModeOpenAI, func(h *harness) { delete(h.sys.saved, keystore.OpenAI) }, "Add your OpenAI key in Settings."},
 		{"no Anthropic key", settings.ModeClaude, func(h *harness) { delete(h.sys.saved, keystore.Anthropic) }, "Add your Anthropic key in Settings."},
+		{"locked keyring", settings.ModeOpenAI, func(h *harness) { h.sys.keyringErr = errKeyring }, "Couldn't open your system's keyring. Unlock it and try again."},
 		{"no model", settings.ModeLocal, func(h *harness) { h.sys.model.State = localmodel.StateMissing }, "Download the local model in Settings first."},
 		{"no model for Claude", settings.ModeClaude, func(h *harness) { h.sys.model.State = localmodel.StateMissing }, "Download the local model in Settings first."},
 		{"model is downloading", settings.ModeLocal, func(h *harness) { h.sys.model.State = localmodel.StateDownloading }, "The local model is still downloading."},
@@ -241,6 +243,28 @@ func TestSaveKey(t *testing.T) {
 				t.Error("the key is still there after deleting it")
 			}
 		})
+	}
+}
+
+var errKeyring = fmt.Errorf("read key: %w", keystore.ErrUnavailable)
+
+func TestLockedKeyring(t *testing.T) {
+	h := start(t, func(h *harness) { useMode(settings.ModeOpenAI)(h); h.sys.keyringErr = errKeyring })
+	for range 3 {
+		if has, err := h.HasKey(keystore.OpenAI); has || !errors.Is(err, keystore.ErrUnavailable) {
+			t.Fatalf("HasKey() = %v, %v, want the keyring error", has, err)
+		}
+	}
+	if h.sys.keyReads != 1 {
+		t.Errorf("asked to unlock the keyring %d times, want once", h.sys.keyReads)
+	}
+	if err := h.SaveKey(t.Context(), keystore.OpenAI, "good-key"); !errors.Is(err, keystore.ErrUnavailable) {
+		t.Errorf("SaveKey() = %v, want the keyring error", err)
+	}
+	h.sys.with(func() { h.sys.keyringErr = nil })
+	h.dictate()
+	if has, err := h.HasKey(keystore.OpenAI); !has || err != nil {
+		t.Errorf("HasKey() = %v, %v after a dictation unlocked the keyring", has, err)
 	}
 }
 

@@ -34,7 +34,7 @@ wails3 dev
 
 ## Checks
 
-Run these before opening a pull request. CI runs the same checks.
+Run these before opening a pull request. CI runs the same checks. It also opens the real app on Linux and macOS and keeps pictures of every page, as `screens-linux` and `screens-macos` under **Artifacts** on the run's page: look at them when a change affects the window.
 
 ```bash
 go vet ./...

@@ -40,6 +40,7 @@ type fakeSystem struct {
 	views    []overlay.View
 	always   bool
 	saved    map[keystore.Account]string
+	keyReads int
 	tones    []sound.Tone
 	sounds   []string // tones and muting, in order
 	late     sync.WaitGroup
@@ -55,6 +56,7 @@ type fakeSystem struct {
 	permission paste.Permission
 	asked      []string // what the user had to decide, in order
 	askErr     error
+	keyringErr error
 }
 
 func (f *fakeSystem) with(change func()) {
@@ -171,11 +173,16 @@ type fakeKeys struct{ *fakeSystem }
 func (f fakeKeys) Get(a keystore.Account) (string, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return f.saved[a], nil
+	f.keyReads++
+	return f.saved[a], f.keyringErr
 }
 func (f fakeKeys) Set(a keystore.Account, key string) error {
-	f.with(func() { f.saved[a] = key })
-	return nil
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.keyringErr == nil {
+		f.saved[a] = key
+	}
+	return f.keyringErr
 }
 func (f fakeKeys) Delete(a keystore.Account) error {
 	f.with(func() { delete(f.saved, a) })

@@ -103,8 +103,11 @@ type KeyInputProps = {
  * kept or how its check goes; where to get a key on the right of that line,
  * Paste inside the field, and an error under it.
  */
-function KeyInput({ account, value, onChange, onPaste, error, check }: KeyInputProps) {
+function KeyInput({ account, value, onChange, onPaste, error: ownError, check }: KeyInputProps) {
+  const { keyringError } = useSettings();
   const { name } = accounts[account];
+  // A key can't be read or saved while the keyring is locked, so that shows from the start.
+  const error = ownError ?? (keyringError === "" ? undefined : messageOf(new Error(keyringError)));
   const id = useId();
   const statusId = useId();
   const errorId = useId();

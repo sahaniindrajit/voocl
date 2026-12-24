@@ -29,10 +29,13 @@ const dayOf = (date: string) => new Date(`${date}T00:00:00`);
 /** The first day of the week where the user is, 0 for Sunday; Monday where the browser can't say. */
 export function firstWeekday(): number {
   type WeekInfo = { firstDay: number };
-  const locale = new Intl.Locale(navigator.language) as Intl.Locale & {
-    getWeekInfo?: () => WeekInfo;
-    weekInfo?: WeekInfo;
-  };
+  type Locale = Intl.Locale & { getWeekInfo?: () => WeekInfo; weekInfo?: WeekInfo };
+  let locale: Locale;
+  try {
+    locale = new Intl.Locale(navigator.language);
+  } catch {
+    return 1; // not a language, such as "C" on Linux without one
+  }
   return (locale.getWeekInfo?.() ?? locale.weekInfo ?? { firstDay: 1 }).firstDay % 7;
 }
 

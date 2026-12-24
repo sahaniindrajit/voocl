@@ -951,6 +951,19 @@ describe("settings", () => {
     expect((await screen.findByRole("alert")).textContent).toBe("Couldn’t reach OpenAI.");
   });
 
+  it("works without a keyring and says so where the key goes", async () => {
+    Object.assign(app.data.state, {
+      hasOpenaiKey: false,
+      keyringError: "Couldn't open your system's keyring. Unlock it and try again.",
+    });
+    await open("/settings/transcription");
+    expect(screen.getByRole("alert").textContent).toBe(
+      "Couldn’t open your system’s keyring. Unlock it and try again.",
+    );
+    const field = screen.getByLabelText("OpenAI API key", { selector: "input" });
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+  });
+
   it("saves a pressed shortcut and warns if another app uses it", async () => {
     const user = await open("/settings/shortcuts");
     app.services.Settings.CaptureShortcut.mockReturnValueOnce(
