@@ -76,7 +76,7 @@ xattr -dr com.apple.quarantine /Applications/Voocl.app
 
 <br>
 
-- **Windows:** needs no administrator rights, but Microsoft WebView2, which Windows 11 and up-to-date Windows 10 have. To remove Voocl, switch off starting with Windows in its settings, quit it and delete the file.
+- **Windows:** needs no administrator rights, but Microsoft WebView2, which Windows 11 and up-to-date Windows 10 have. To remove Voocl, switch off **Start Voocl when you sign in** in its settings, quit it and delete the file.
 - **Linux:** needs a 64-bit Intel or AMD processor, and Ubuntu 24.04, Debian 13, Fedora 40 or something as new. It works in X11 sessions, and in Wayland sessions on GNOME 48, KDE Plasma 6 or newer. The AppImage needs FUSE. To remove Voocl, uninstall the package `voocl` or delete the AppImage.
 - **macOS:** runs on Apple silicon and Intel. To remove Voocl, quit it and move `Voocl.app` to the Trash.
 
