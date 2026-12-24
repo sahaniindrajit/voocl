@@ -102,11 +102,11 @@ A row has 12 px on its sides; groups are 36 px or more apart.
 | `strike` | The line through what cleanup took out | `#D6431C` | `#FF7D57` |
 | `mark` | What was searched for, in a text | `#FFE9A3` | `#5F4D14` |
 | `track` | What the bar of a share lies on | `#E7E6E3` | `#373735` |
-| `bar` | Bars of a chart. The one that's now is `accent` | `#BBB9B5` | `#5C5B58` |
+| `bar` | Bars of a chart. The one that's now is `accent` | `#92908C` | `#6E6D69` |
 | `heat-1` | A day with a few words, up to `heat-4`. A day without any is a dot, so it differs in shape too | `#BBB9B5` | `#4C4C49` |
 | `heat-4` | A day with the most words | `#454440` | `#D4D3CF` |
 | `warn` | Something is missing, always with an icon | `#8F5200` | `#F2B45C` |
-| `live` | Recording, errors, what deletes | `#C62F2F` | `#FF8278` |
+| `live` | Recording, errors, what deletes | `#B92A2A` | `#FF8278` |
 
 The grays lean a little warm, so the page doesn't look blue next to the coral. Text is at least 4.5:1 on what it's on, and outlines and marks that carry meaning at least 3:1.
 

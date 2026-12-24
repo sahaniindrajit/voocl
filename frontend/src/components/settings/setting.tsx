@@ -14,7 +14,7 @@ type SettingLabelProps = {
 /** The left of a setting: its name and what it does. */
 export function SettingLabel({ name, hint, hintId, as: Name = "h3" }: SettingLabelProps) {
   return (
-    <span className="min-w-0 flex-[1_1_14rem]">
+    <span className={`min-w-0 ${hint === undefined ? "flex-[1_1_8rem]" : "flex-[1_1_14rem]"}`}>
       <Name className="block text-md font-medium">{name}</Name>
       {hint !== undefined && (
         <span id={hintId} className="mt-0.5 block max-w-[64ch] text-sm text-pencil">

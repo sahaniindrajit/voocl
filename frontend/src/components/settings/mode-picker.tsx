@@ -119,12 +119,15 @@ export function ModePicker({ keyDraft }: ModePickerProps) {
             }
             does={does}
           >
-            {facts.map(([key, name]) => (
-              <span key={key} className="text-md @max-2xl:col-span-2 @max-2xl:col-start-2">
-                <span className="text-pencil @2xl:sr-only">{name}: </span>
-                {rest[key]}
-              </span>
-            ))}
+            {/* In columns with the headings over them; in a narrow window, two and two. */}
+            <span className="grid grid-cols-2 gap-x-4 gap-y-0.5 @max-2xl:col-span-2 @max-2xl:col-start-2 @max-2xl:mt-1 @max-md:grid-cols-1 @2xl:contents">
+              {facts.map(([key, name]) => (
+                <span key={key} className="text-md">
+                  <span className="text-pencil @2xl:sr-only">{name}: </span>
+                  {rest[key]}
+                </span>
+              ))}
+            </span>
           </ChoiceRow>
         ))}
       </RadioGroup>

@@ -105,7 +105,15 @@ export function UsageChart({ chart }: { chart: Chart }) {
                     aria-hidden="true"
                     className={`mb-1 text-sm leading-5 ${bar.highlight ? "font-semibold text-ink" : "text-pencil"}`}
                   >
-                    {bar.words.toLocaleString()}
+                    {/* Twelve months in a narrow window have no room for every digit. */}
+                    {bars.length > 7 && bar.words >= 10_000 ? (
+                      <>
+                        <span className="@max-2xl:hidden">{bar.words.toLocaleString()}</span>
+                        <span className="@2xl:hidden">{`${(bar.words / 1000).toFixed(1)}k`}</span>
+                      </>
+                    ) : (
+                      bar.words.toLocaleString()
+                    )}
                   </span>
                 )}
                 <BarMark

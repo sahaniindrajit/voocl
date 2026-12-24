@@ -23,13 +23,9 @@ function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimi
   );
 }
 
-/** What a choice of a segmented control looks like, also where it isn't a tab. */
-export const segment =
+/** What a choice of a segmented control looks like. */
+const segment =
   "inline-flex h-[30px] shrink-0 flex-col items-center justify-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-pencil transition-[color,background-color,box-shadow] after:invisible after:h-0 after:overflow-hidden after:font-medium after:content-[attr(data-text)] hover:text-ink active:bg-fill focus-visible:outline-offset-[1px]";
-
-/** The chosen one: on the paper, in dark a step lighter than its track. */
-export const segmentOn =
-  "bg-paper text-ink shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.04)] dark:bg-white/[0.13] dark:shadow-none";
 
 /**
  * A choice in a segmented control. Each is as wide as its label in semibold,
@@ -46,7 +42,7 @@ function TabsTrigger({
       data-text={typeof children === "string" ? children : undefined}
       className={cn(
         segment,
-        "data-[state=active]:bg-paper data-[state=active]:data-[state=active]:text-ink data-[state=active]:shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.04)] dark:data-[state=active]:bg-white/[0.13] dark:data-[state=active]:shadow-none",
+        "data-[state=active]:bg-paper data-[state=active]:text-ink data-[state=active]:shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.04)] dark:data-[state=active]:bg-white/[0.13] dark:data-[state=active]:shadow-none",
         className,
       )}
       {...props}

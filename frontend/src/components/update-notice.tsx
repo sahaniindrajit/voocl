@@ -14,7 +14,7 @@ export function UpdateNotice() {
         <p className="leading-5 font-semibold">Voocl {version} is ready</p>
         <Button
           variant="text"
-          className="h-6 text-on-accent underline enabled:hover:text-on-accent"
+          className="h-6 text-on-accent underline focus-visible:outline-on-accent enabled:hover:text-on-accent"
           disabled={restarting}
           onClick={() => {
             setRestarting(true);

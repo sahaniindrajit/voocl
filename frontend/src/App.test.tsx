@@ -911,6 +911,18 @@ describe("settings", () => {
     });
   });
 
+  it("tells screen readers what each mode compares", async () => {
+    await open("/settings/transcription");
+    const radio = await screen.findByRole("radio", { name: "Claude" });
+    const described = (radio.getAttribute("aria-describedby") ?? "")
+      .split(" ")
+      .map((id) => document.getElementById(id)?.textContent)
+      .join(" ");
+    expect(described).toContain("Private speech, AI cleanup");
+    expect(described).toContain("Cleanup: Text sent to Claude");
+    expect(described).toContain("Usual cost: Under $1 a month");
+  });
+
   it("switches the mode and shows what it needs", async () => {
     const user = await open("/settings/transcription");
     await user.click(screen.getByRole("radio", { name: /^Claude/ }));

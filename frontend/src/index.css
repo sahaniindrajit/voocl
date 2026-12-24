@@ -92,7 +92,6 @@
   --on-accent: light-dark(#ffffff, #181817);
   /* Behind what's chosen or being changed. */
   --tint: light-dark(#f4f4f2, #272726);
-  --tint-line: light-dark(#d2d1ce, #484845);
   --link: light-dark(#1f1f1e, #eeedeb);
   --ok: light-dark(#1f1f1e, #eeedeb);
 
@@ -110,7 +109,7 @@
   --heat-3: light-dark(#6f6d69, #9f9e9a);
   --heat-4: light-dark(#454440, #d4d3cf);
   /* Bars of a chart, and the one that's now. */
-  --bar: light-dark(#bbb9b5, #5c5b58);
+  --bar: light-dark(#92908c, #6e6d69);
   --bar-now: var(--accent);
 
   /* Something is missing: always with an icon. */
@@ -118,8 +117,8 @@
   --warn-tint: light-dark(#fdf3e2, #2a2115);
   --warn-line: light-dark(#f0d9b0, #4d3a1c);
   /* Recording, errors and what deletes. */
-  --live: light-dark(#c62f2f, #ff8278);
-  --live-hover: light-dark(#a92525, #ffa199);
+  --live: light-dark(#b92a2a, #ff8278);
+  --live-hover: light-dark(#9c2121, #ffa199);
   --on-live: light-dark(#ffffff, #2f0f0c);
   --live-tint: light-dark(#fdeeed, #2f1a18);
   --live-line: light-dark(#f3c9c6, #55302c);
@@ -160,7 +159,6 @@
   --color-accent-off-ink: var(--accent-off-ink);
   --color-on-accent: var(--on-accent);
   --color-tint: var(--tint);
-  --color-tint-line: var(--tint-line);
   --color-link: var(--link);
   --color-voice: var(--voice);
   --color-ok: var(--ok);
@@ -229,7 +227,6 @@
   --animate-ring: ring 600ms ease-out 1;
   /* What was just added. */
   --animate-fresh: fresh 1800ms ease-in 1;
-  --animate-speak: demo-level 900ms ease-in-out infinite;
 }
 
 @keyframes reveal {
@@ -350,7 +347,8 @@
 [data-input="pointer"] :focus-visible {
   outline: none;
 }
-[data-input="pointer"] [data-slot="select-trigger"]:focus-visible:not([data-state="open"]) {
+[data-input="pointer"]
+  [data-slot="select-trigger"]:focus-visible:not([data-state="open"], [data-add-app]) {
   border-color: var(--field);
   box-shadow: none;
 }
@@ -378,8 +376,7 @@
     forced-color-adjust: none;
     background: CanvasText;
   }
-  [data-mark="on"],
-  [data-slot="line-tabs-trigger"][data-state="active"]::after {
+  [data-mark="on"] {
     forced-color-adjust: none;
     background: Highlight;
   }
@@ -431,20 +428,17 @@
   [data-logo] path[class*="stroke-"] {
     stroke: Highlight;
   }
-  /* The window's own button on the frame, and the line under the open tab. */
+  /* The window's own button on the frame. */
   [data-slot="button"][data-variant="default"] {
     background: ButtonFace;
     color: ButtonText;
-  }
-  [data-slot="line-tabs-trigger"]::after {
-    height: 4px;
   }
   /* Fields show the focus with a shadow, which isn't drawn here. */
   [data-slot="select-trigger"]:focus-visible,
   [data-slot="input"]:focus-visible,
   [data-slot="textarea"]:focus-visible,
   main textarea:focus-visible,
-  [data-slot="shortcut-field"]:has(:focus-visible) {
+  [data-slot="shortcut-field"]:focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }

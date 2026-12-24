@@ -110,11 +110,7 @@ export function VocabularyForm({
     >
       <div
         // The table's columns, so the fields stand where the texts do.
-        className={
-          labels.multiline
-            ? "grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_4rem] items-start gap-x-4 *:last:col-span-2"
-            : "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_4rem] items-start gap-x-4 *:last:col-span-2"
-        }
+        className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_4rem] items-start gap-x-4 *:last:col-span-2"
       >
         {fields.map(field)}
       </div>

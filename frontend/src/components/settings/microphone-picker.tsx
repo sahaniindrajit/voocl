@@ -81,7 +81,7 @@ export function MicrophoneSetting() {
   return (
     <Row>
       <div className={settingLine}>
-        <div className="min-w-0 flex-[1_1_14rem]">
+        <div className="min-w-0 flex-[1_1_6rem]">
           <h3 className="text-md font-medium">Microphone</h3>
           {line}
         </div>

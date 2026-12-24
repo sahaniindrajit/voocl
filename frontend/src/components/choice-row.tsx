@@ -34,6 +34,7 @@ export function ChoiceRow({
 }: ChoiceRowProps) {
   const titleId = useId();
   const doesId = useId();
+  const factsId = useId();
   return (
     <label
       className={`${columns} rounded-md px-3 py-3 transition-[background-color,box-shadow] has-focus-visible:outline-2 has-focus-visible:outline-accent ${
@@ -49,7 +50,7 @@ export function ChoiceRow({
         disabled={disabled}
         aria-labelledby={titleId}
         aria-disabled={disabled || undefined}
-        aria-describedby={reasonId ?? doesId}
+        aria-describedby={reasonId ?? `${doesId} ${factsId}`}
         className={`mt-0.5 focus-visible:outline-none ${disabled ? "bg-transparent hover:border-control" : ""}`}
       />
       <span className="min-w-0">
@@ -60,7 +61,9 @@ export function ChoiceRow({
           {does}
         </span>
       </span>
-      {children}
+      <span id={factsId} className="contents">
+        {children}
+      </span>
     </label>
   );
 }
