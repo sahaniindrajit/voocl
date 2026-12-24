@@ -105,6 +105,7 @@ voocl/
 │   │   ├── anthropic/      # completions
 │   │   └── parakeet/       # Transcriber via sherpa-onnx, in a helper process
 │   ├── activeapp/          # which app has the focus, which are open
+│   ├── appicon/            # reads the icons of installed programs, keeps small copies
 │   ├── cleanup/            # styles, prompts, checks on replies
 │   ├── database/           # opens the SQLite file, migrations
 │   ├── textrules/          # dictionary, snippets and replacements
@@ -210,9 +211,10 @@ Voocl has two folders. On Windows they are `%APPDATA%\Voocl` (config) and `%LOCA
 | History, dictionary, snippets, usage | config, `voocl.db` | SQLite (pure-Go driver) with migrations |
 | API keys | Windows Credential Manager, Secret Service on Linux, Keychain on macOS | via `go-keyring` |
 | Local model and its runtime | local data, `models` | ONNX files, libraries |
+| App icons | local data, `icons` | A small PNG or SVG file per app, named by a hash |
 | Logs | local data, `logs` | Rotating text files |
 
-History stores text only, never audio. Entries older than the retention setting (default 30 days) are deleted on startup and once a day.
+History stores text only, never audio. Entries older than the retention setting (default 30 days) are deleted on startup and once a day, and with them the icons of apps that are no longer in it.
 
 ## UI
 

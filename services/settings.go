@@ -85,22 +85,6 @@ func (s *Settings) Update(ctx context.Context, changed settings.Settings) error 
 // Languages lists the languages that text can be translated into.
 func (s *Settings) Languages() []settings.Language { return settings.Languages() }
 
-// OpenApp is a running app to choose a style for.
-type OpenApp struct {
-	// App is the program, such as "slack.exe".
-	App  string `json:"app"`
-	Name string `json:"name"`
-}
-
-// OpenApps lists the apps with a window, the one used last first.
-func (s *Settings) OpenApps() []OpenApp {
-	apps := []OpenApp{}
-	for _, a := range s.engine.OpenApps() {
-		apps = append(apps, OpenApp{a.ID, a.Name})
-	}
-	return apps
-}
-
 // UseShortcutPreset replaces all shortcuts. preset is "voocl" or "wispr".
 func (s *Settings) UseShortcutPreset(ctx context.Context, preset string) error {
 	shortcuts := settings.DefaultShortcuts()

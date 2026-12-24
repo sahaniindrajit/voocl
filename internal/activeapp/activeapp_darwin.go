@@ -3,6 +3,7 @@ package activeapp
 import (
 	"strings"
 
+	"github.com/sahaniindrajit/voocl/internal/appicon"
 	"github.com/sahaniindrajit/voocl/internal/macos"
 )
 
@@ -37,5 +38,14 @@ func appOf(a macos.App) (App, bool) {
 	if name == "" {
 		name = a.BundleID
 	}
-	return App{ID: strings.ToLower(a.BundleID), Name: name}, true
+	return App{ID: strings.ToLower(a.BundleID), Name: name, IconAt: a.Path}, true
+}
+
+// Icon returns an app's icon as a PNG or SVG file.
+func Icon(app App) ([]byte, error) {
+	data := macos.AppIcon(app.IconAt, appicon.Size)
+	if data == nil {
+		return nil, appicon.ErrNone
+	}
+	return appicon.FromPNG(data)
 }

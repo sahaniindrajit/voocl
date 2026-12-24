@@ -13,6 +13,7 @@ import (
 
 	"github.com/jezek/xgb/xproto"
 
+	"github.com/sahaniindrajit/voocl/internal/appicon"
 	"github.com/sahaniindrajit/voocl/internal/portal"
 	"github.com/sahaniindrajit/voocl/internal/x11"
 )
@@ -61,8 +62,12 @@ func appOf(conn *x11.Conn, w xproto.Window) (App, bool) {
 	if class == "" {
 		return App{}, false
 	}
-	return App{ID: strings.ToLower(class), Name: nameOf(class, dataDirs())}, true
+	name, icon := describe(class, dataDirs())
+	return App{ID: strings.ToLower(class), Name: name, IconAt: icon}, true
 }
+
+// Icon returns an app's icon as a PNG or SVG file.
+func Icon(app App) ([]byte, error) { return appicon.FromTheme(app.IconAt, dataDirs()) }
 
 // dataDirs returns the folders with installed programs, the user's own first.
 func dataDirs() []string {
@@ -73,25 +78,25 @@ func dataDirs() []string {
 	return append([]string{home}, filepath.SplitList(cmp.Or(os.Getenv("XDG_DATA_DIRS"), "/usr/local/share:/usr/share"))...)
 }
 
-// nameOf returns a program's name for the user: from its desktop entry if that
-// is named like its windows, as it should be.
-func nameOf(class string, dirs []string) string {
+// describe returns a program's name for the user and its icon's name: from its
+// desktop entry if that is named like its windows, as it should be.
+func describe(class string, dirs []string) (name, icon string) {
 	for _, dir := range dirs {
 		for _, file := range []string{class, strings.ToLower(class)} {
-			if name := entryName(filepath.Join(dir, "applications", filepath.Base(file)+".desktop")); name != "" {
-				return name
+			if name, icon := readEntry(filepath.Join(dir, "applications", filepath.Base(file)+".desktop")); name != "" {
+				return name, icon
 			}
 		}
 	}
 	first, size := utf8.DecodeRuneInString(class)
-	return string(unicode.ToUpper(first)) + class[size:]
+	return string(unicode.ToUpper(first)) + class[size:], strings.ToLower(class)
 }
 
-// entryName returns the name in a desktop entry, or "".
-func entryName(path string) string {
-	file, err := os.Open(path) //nolint:gosec // only the name of a program is read from it
+// readEntry returns the name and the icon in a desktop entry, or "".
+func readEntry(path string) (name, icon string) {
+	file, err := os.Open(path) //nolint:gosec // only the name and icon of a program are read from it
 	if err != nil {
-		return ""
+		return "", ""
 	}
 	defer func() { _ = file.Close() }() // nothing was written
 	lines := bufio.NewScanner(file)
@@ -101,9 +106,16 @@ func entryName(path string) string {
 		if strings.HasPrefix(line, "[") {
 			main = line == "[Desktop Entry]"
 		}
-		if key, value, ok := strings.Cut(line, "="); ok && main && strings.TrimSpace(key) == "Name" {
-			return strings.TrimSpace(value)
+		key, value, ok := strings.Cut(line, "=")
+		if !ok || !main {
+			continue
+		}
+		switch strings.TrimSpace(key) {
+		case "Name":
+			name = strings.TrimSpace(value)
+		case "Icon":
+			icon = strings.TrimSpace(value)
 		}
 	}
-	return ""
+	return name, icon
 }

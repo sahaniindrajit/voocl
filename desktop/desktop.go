@@ -173,7 +173,7 @@ func (d *desktop) run(dirs folders) error {
 	defer stop()
 	var err error
 	d.engine, err = engine.New(ctx, engine.Options{
-		ConfigDir: dirs.config, ModelDir: filepath.Join(dirs.local, "models"), OnEvent: d.onEvent, Logger: d.log,
+		ConfigDir: dirs.config, IconDir: filepath.Join(dirs.local, "icons"), ModelDir: filepath.Join(dirs.local, "models"), OnEvent: d.onEvent, Logger: d.log,
 		OpenAIURL: testURL("VOOCL_OPENAI_URL"), AnthropicURL: testURL("VOOCL_ANTHROPIC_URL"),
 	})
 	if err != nil {
@@ -211,6 +211,7 @@ func (d *desktop) registerServices() {
 	d.app.RegisterService(application.NewService(&services.History{Base: base}))
 	d.app.RegisterService(application.NewService(&services.Vocabulary{Base: base}))
 	d.app.RegisterService(application.NewService(&services.Usage{Base: base}))
+	d.app.RegisterService(application.NewService(&services.Apps{Base: base}))
 	d.app.RegisterService(application.NewService(services.NewAbout(base, d.opts.Version, d.countsInstalls(), d, d)))
 }
 

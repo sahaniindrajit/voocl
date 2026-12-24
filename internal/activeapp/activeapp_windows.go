@@ -11,6 +11,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
+	"github.com/sahaniindrajit/voocl/internal/appicon"
 	"github.com/sahaniindrajit/voocl/internal/win32"
 )
 
@@ -55,8 +56,11 @@ func appOf(hwnd windows.HWND) (App, bool) {
 	}
 	file := filepath.Base(path)
 	name := cmp.Or(description(path), strings.TrimSuffix(file, filepath.Ext(file)))
-	return App{ID: strings.ToLower(file), Name: name}, true
+	return App{ID: strings.ToLower(file), Name: name, IconAt: path}, true
 }
+
+// Icon returns an app's icon as a PNG or SVG file.
+func Icon(app App) ([]byte, error) { return appicon.FromProgram(app.IconAt) }
 
 // programOf returns the path of a process's program.
 func programOf(pid uint32) (string, error) {

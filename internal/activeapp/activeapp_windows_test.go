@@ -1,12 +1,15 @@
 package activeapp
 
 import (
+	"bytes"
+	"image/png"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/sahaniindrajit/voocl/internal/appicon"
 	"github.com/sahaniindrajit/voocl/internal/win32/wintest"
 )
 
@@ -19,11 +22,14 @@ func TestCurrentAndOpen(t *testing.T) {
 	}
 	file := filepath.Base(exe)
 	want := App{ID: strings.ToLower(file), Name: strings.TrimSuffix(file, ".exe")}
-	if got, ok := Current(); !ok || got != want {
+	is := func(a App) bool {
+		return a.ID == want.ID && a.Name == want.Name && strings.EqualFold(filepath.Base(a.IconAt), file)
+	}
+	if got, ok := Current(); !ok || !is(got) {
 		t.Errorf("Current() = %+v, %v, want %+v", got, ok, want)
 	}
 	open := Open()
-	if len(open) == 0 || open[0] != want {
+	if len(open) == 0 || !is(open[0]) {
 		t.Errorf("Open() = %+v, want %+v first", open, want)
 	}
 	for i, a := range open {
@@ -40,6 +46,20 @@ func TestDescription(t *testing.T) {
 	}
 	if got := description(filepath.Join(root, "missing.exe")); got != "" {
 		t.Errorf("description of a missing file = %q", got)
+	}
+}
+
+func TestIcon(t *testing.T) {
+	root := os.Getenv("SystemRoot")
+	for _, program := range []string{"explorer.exe", `System32\cmd.exe`} {
+		data, err := Icon(App{IconAt: filepath.Join(root, program)})
+		if err != nil {
+			t.Errorf("Icon(%s): %v", program, err)
+			continue
+		}
+		if c, err := png.DecodeConfig(bytes.NewReader(data)); err != nil || c.Width < 32 || c.Width > appicon.Size {
+			t.Errorf("Icon(%s) is %d pixels wide, %v", program, c.Width, err)
+		}
 	}
 }
 

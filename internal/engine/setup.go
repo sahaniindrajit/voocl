@@ -27,6 +27,7 @@ func (e *Engine) setup(context.Context) (session.Setup, error) {
 	st := e.Settings()
 	r := e.compiled.Load()
 	app := e.parts.currentApp()
+	e.app.Store(&app)
 	s := session.Setup{
 		App: app.Name, Mode: st.Mode, Style: st.StyleFor(app.ID), Programming: st.Programming, TranslateTo: settings.LanguageName(st.TranslateTo),
 		PressEnter: st.PressEnter, Dictionary: r.dictionary, Rewrite: r.rules.Apply,

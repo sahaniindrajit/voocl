@@ -51,6 +51,7 @@ type fakeSystem struct {
 	captured hotkey.Shortcut
 	pasteErr error
 	app      activeapp.App // has the focus
+	icon     []byte        // of app
 
 	desktop    *hotkey.Desktop // set where it decides about shortcuts
 	permission paste.Permission
@@ -291,7 +292,7 @@ func start(t *testing.T, prepare func(h *harness)) *harness {
 		sys: &fakeSystem{saved: map[keystore.Account]string{}, spoken: "um hello there", model: localmodel.Status{State: localmodel.StateReady}},
 	}
 	opts := Options{
-		ConfigDir: t.TempDir(), ModelDir: t.TempDir(),
+		ConfigDir: t.TempDir(), IconDir: t.TempDir(), ModelDir: t.TempDir(),
 		OpenAIURL: h.server.URL + "/v1", AnthropicURL: h.server.URL,
 		OnEvent: func(e Event) { h.events <- e },
 	}
@@ -302,6 +303,7 @@ func start(t *testing.T, prepare func(h *harness)) *harness {
 			speakers: fakeSpeakers{f}, keys: fakeKeys{f}, speech: fakeSpeech{f}, model: fakeModel{f},
 			currentApp: func() activeapp.App { return f.app },
 			openApps:   func() []activeapp.App { return []activeapp.App{f.app} },
+			iconOf:     func(activeapp.App) ([]byte, error) { return f.icon, nil },
 			play: func(tone sound.Tone) {
 				f.with(func() { f.tones, f.sounds = append(f.tones, tone), append(f.sounds, fmt.Sprint("tone ", int(tone))) })
 			},

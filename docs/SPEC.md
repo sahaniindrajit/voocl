@@ -358,6 +358,12 @@ Stored in SQLite. One row per completed dictation:
 | `latency_ms` | Release to paste |
 | `app_name` | The app the user dictated into, such as "Slack"; empty if unknown |
 
+**App icons.** After a dictation, and when the apps to choose a style for are listed, Voocl copies each app's own icon, at most 64 pixels wide, and shows it wherever the app is named. Nothing is downloaded.
+
+- Windows: from the program, or from the logos of a Microsoft Store app. Linux: the icon its desktop entry names. macOS: the one Finder shows.
+- A copy is renewed after 30 days. It's removed once the app is neither in the history nor has a style of its own: when the history is cleared, on startup and once a day.
+- Without an icon, the window shows the logo Voocl brings, or the app's first letter.
+
 - Never stores audio.
 - Rows older than `historyRetentionDays` are deleted on startup and once a day.
 - "Clear all" (Settings, General) first asks, saying how many dictations the history holds ("Delete all 214 dictations?", with **Cancel** focused and **Delete 214 dictations**), then deletes everything at once. Deleted text is overwritten in the file, not just hidden.

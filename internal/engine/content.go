@@ -104,7 +104,11 @@ func (e *Engine) RestoreEntry(ctx context.Context, id int64) error {
 // ClearHistory removes all dictations from history.
 func (e *Engine) ClearHistory(ctx context.Context) error {
 	e.deleted.Clear()
-	return e.afterDeleting(ctx, e.history.Clear(ctx))
+	if err := e.history.Clear(ctx); err != nil {
+		return err
+	}
+	e.removeOldIcons(ctx)
+	return e.afterDeleting(ctx, nil)
 }
 
 // afterDeleting makes sure Paste last doesn't bring back deleted text, and

@@ -14,12 +14,12 @@ func TestCurrent(t *testing.T) {
 		t.Errorf("Current() = %+v without any window", app)
 	}
 	x11test.OpenTextBox(t, "Voocl-test", false)
-	if app, ok := Current(); !ok || app != (App{ID: "voocl-test", Name: "Voocl-test"}) {
+	if app, ok := Current(); !ok || app != (App{ID: "voocl-test", Name: "Voocl-test", IconAt: "voocl-test"}) {
 		t.Errorf("Current() = %+v, %v", app, ok)
 	}
 }
 
-func TestNameOf(t *testing.T) {
+func TestDescribe(t *testing.T) {
 	user, system := t.TempDir(), t.TempDir()
 	write := func(dir, file, text string) {
 		t.Helper()
@@ -31,15 +31,16 @@ func TestNameOf(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write(system, "google-chrome.desktop", "#!/usr/bin/env xdg-open\n[Desktop Action new]\nName=New window\n[Desktop Entry]\nName[de]=Chrom\nName = Google Chrome\n")
+	write(system, "google-chrome.desktop", "#!/usr/bin/env xdg-open\n[Desktop Action new]\nName=New window\nIcon=new\n[Desktop Entry]\nName[de]=Chrom\nName = Google Chrome\nIcon=chrome-logo\n")
 	write(system, "code.desktop", "[Desktop Entry]\nName=Code\n")
 	write(user, "code.desktop", "[Desktop Entry]\nName=Visual Studio Code\n")
 	write(system, "broken.desktop", "[Desktop Entry]\nExec=broken\n")
-	for class, want := range map[string]string{
-		"Google-chrome": "Google Chrome", "Code": "Visual Studio Code", "firefox": "Firefox", "broken": "Broken", "../../x": "../../x", "élan": "Élan",
+	for class, want := range map[string][2]string{
+		"Google-chrome": {"Google Chrome", "chrome-logo"}, "Code": {"Visual Studio Code", ""}, "firefox": {"Firefox", "firefox"},
+		"broken": {"Broken", "broken"}, "../../x": {"../../x", "../../x"}, "élan": {"Élan", "élan"},
 	} {
-		if got := nameOf(class, []string{user, system}); got != want {
-			t.Errorf("nameOf(%q) = %q, want %q", class, got, want)
+		if name, icon := describe(class, []string{user, system}); name != want[0] || icon != want[1] {
+			t.Errorf("describe(%q) = %q, %q, want %q", class, name, icon, want)
 		}
 	}
 }

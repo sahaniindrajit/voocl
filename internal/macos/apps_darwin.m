@@ -12,6 +12,7 @@ static App appOf(NSRunningApplication *app) {
 	a.pid = app.processIdentifier;
 	a.bundleID = copyString(app.bundleIdentifier);
 	a.name = copyString(app.localizedName);
+	a.path = copyString(app.bundleURL.path);
 	return a;
 }
 
@@ -60,6 +61,29 @@ App *windowApps(int max, int *count) {
 	}
 }
 
+void *appIcon(const char *path, int size, int *length) {
+	@autoreleasepool {
+		*length = 0;
+		NSString *file = [NSString stringWithUTF8String:path];
+		if (!file || ![[NSFileManager defaultManager] fileExistsAtPath:file]) {
+			return NULL; // it would be the icon of any document
+		}
+		NSRect rect = NSMakeRect(0, 0, size, size);
+		CGImageRef image = [[[NSWorkspace sharedWorkspace] iconForFile:file] CGImageForProposedRect:&rect context:nil hints:nil];
+		if (!image) {
+			return NULL;
+		}
+		NSBitmapImageRep *bitmap = [[[NSBitmapImageRep alloc] initWithCGImage:image] autorelease];
+		NSData *png = [bitmap representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
+		void *out = png.length ? malloc(png.length) : NULL;
+		if (out) {
+			memcpy(out, png.bytes, png.length);
+			*length = (int)png.length;
+		}
+		return out;
+	}
+}
+
 bool activateApp(int pid) {
 	@autoreleasepool {
 		NSRunningApplication *app = [NSRunningApplication runningApplicationWithProcessIdentifier:pid];
@@ -71,6 +95,7 @@ void freeApps(App *a, int n) {
 	for (int i = 0; i < n; i++) {
 		free(a[i].bundleID);
 		free(a[i].name);
+		free(a[i].path);
 	}
 	free(a);
 }

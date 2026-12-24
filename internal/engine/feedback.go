@@ -135,5 +135,8 @@ func (e *Engine) onResult(r session.Result) {
 	}
 	e.log.Info("dictation done", "mode", r.Mode, "style", r.Style, "audio", r.Audio.Round(time.Millisecond), "latency", r.Latency.Round(time.Millisecond),
 		"transcribe", r.TranscribeTime.Round(time.Millisecond), "cleanup", r.CleanupTime.Round(time.Millisecond))
+	if app := e.app.Load(); app != nil && app.Name == r.App {
+		e.saveIcon(*app)
+	}
 	e.emit(Event{Kind: EventHistory})
 }

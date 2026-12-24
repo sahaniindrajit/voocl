@@ -36,7 +36,7 @@ The window is one dark green frame, the logo's forest green, with the page as a 
 - A chosen card has a 2 px green outline on a tint of green, and its radio is filled, so color is never the only sign.
 - Shortcuts are drawn as keys by one component, in running text, fields and the setup.
 - Icons are [Phosphor](https://phosphoricons.com): regular in the navigation and on buttons, filled for the page that's open, duotone beside a figure, a setting, a choice or a title. Never an icon alone without a name for screen readers and a tooltip.
-- Apps are small tiles with their own logo, or their first letter on a color when Voocl has no logo for them: never a stand-in, and never another app's logo. OpenAI and Claude have theirs on the mode cards. The files are in `frontend/src/assets/apps`, used as they are; black ones turn white in dark.
+- Apps are small tiles with their own icon, read from this computer. Without one, such as for dictations from before Voocl kept icons, they have the logo Voocl brings, or their first letter on a color: never a stand-in, and never another app's logo. An icon that's nearly all black or white gets a tile in the opposite tone. OpenAI and Claude have their logos on the mode cards. The files are in `frontend/src/assets/apps`, used as they are; black ones turn white in dark.
 - Text is plain and short, in sentence case. A line of one clause has no period. Errors say what to do next, where the problem is.
 - Every target is at least 24 by 24 px. The keyboard's focus is a 2 px green outline.
 - Motion is short (100 to 250 ms) and says something: a check that pops in, a strike being drawn, the voice while it listens. Reduced motion stops all of it.
