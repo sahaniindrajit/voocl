@@ -60,10 +60,10 @@ export function ShortcutSettings() {
 }
 
 const actions = [
-  { action: "pushToTalk", name: "Push-to-talk", hint: "Hold, speak, let go." },
+  { action: "pushToTalk", name: "Push-to-talk", hint: "Hold, speak, let go" },
   { action: "handsFree", name: "Hands-free", hint: handsFreeHint },
   { action: "editSelection", name: "Edit selection", hint: editHint },
-  { action: "cancel", name: "Cancel", hint: "Or click the ✕ on the floating bar." },
+  { action: "cancel", name: "Cancel", hint: "Or click the ✕ on the floating bar" },
   { action: "pasteLast", name: "Paste last", hint: undefined },
   { action: "copyLast", name: "Copy last", hint: undefined },
 ] as const;

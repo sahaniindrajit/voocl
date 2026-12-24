@@ -36,10 +36,12 @@ function barHeight(level: number): number {
 
 /**
  * The last moments of sound as a rolling wave, newest on the right: bars 3 px
- * wide and 3 px apart across the whole card, from the start. Quiet bars are a
- * 2 px line in the voice's green (forest in light, mint in dark) at 40%; sound grows them both ways from the
- * middle, with speech peaking near 70% of the box, and they ease back down. Older sound fades
- * toward the left, to 30%.
+ * wide and 3 px apart across the whole card, from the start, in the voice's
+ * green (forest in light, mint in dark). Quiet bars are low, 6 px, at half
+ * strength, so silence reads as one continuous row rather than dots; sound
+ * grows them both ways from the middle, with speech peaking near 70% of the
+ * box, and they ease back down. Every bar fades toward the left, older
+ * sound to 30% of its strength.
  */
 export function LevelWave({ recent }: { recent: number[] }) {
   const padded = [...Array<number>(Math.max(kept - recent.length, 0)).fill(0), ...recent];
@@ -48,18 +50,18 @@ export function LevelWave({ recent }: { recent: number[] }) {
     <span aria-hidden="true" className="flex h-20 w-full items-center justify-between">
       {padded.map((level, i) => {
         const height = barHeight(level) * tallest;
-        const loud = height >= 3;
+        // Above the 6 px of a quiet bar, out of 80.
+        const loud = height >= 7.5;
+        const ramp = 0.3 + (0.7 * i) / last;
         return (
           <span
             // The bars stay in place; only their heights change.
             key={i}
             style={{
-              height: loud ? `${height.toFixed(1)}%` : "2px",
-              opacity: loud ? 0.3 + (0.7 * i) / last : undefined,
+              height: loud ? `${height.toFixed(1)}%` : "6px",
+              opacity: loud ? ramp : ramp * 0.5,
             }}
-            className={`w-[3px] shrink-0 rounded-full transition-[height] duration-[120ms] ease-out ${
-              loud ? "bg-voice" : "bg-voice/40"
-            }`}
+            className="w-[3px] shrink-0 rounded-full bg-voice transition-[height,opacity] duration-[120ms] ease-out"
           />
         );
       })}

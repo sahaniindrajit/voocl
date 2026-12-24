@@ -15,7 +15,10 @@ type RadioCardProps = {
   does?: ReactNode;
   /** More under it, such as an example or a cost. */
   detail?: ReactNode;
-  /** Can't be chosen: its radio fades, its words stay readable, and the badge says why. */
+  /**
+   * Can't be chosen: its radio keeps its outline with no fill, its title is in
+   * pencil like its lines, and its line says why.
+   */
   disabled?: boolean;
   /** The id of the text that says why it can't be chosen. */
   reasonId?: string;
@@ -62,7 +65,7 @@ export function RadioCard({
       }`}
     >
       <label
-        className={`grid grid-cols-[1.125rem_minmax(0,1fr)] gap-x-3.5 px-5 ${compact ? "py-3" : "py-4"}`}
+        className={`grid grid-cols-[1.125rem_minmax(0,1fr)] gap-x-3.5 px-5 ${compact ? "py-3.5" : "py-4"}`}
       >
         <RadioGroupItem
           value={value}
@@ -70,7 +73,7 @@ export function RadioCard({
           aria-labelledby={titleId}
           aria-disabled={disabled || undefined}
           aria-describedby={reasonId}
-          className={`mt-[3px] ${disabled ? "border-line bg-wash hover:border-line" : ""}`}
+          className={`mt-[3px] ${disabled ? "bg-transparent hover:border-field" : ""}`}
         />
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -81,7 +84,7 @@ export function RadioCard({
                 aria-hidden="true"
               />
             )}
-            <span id={titleId} className="font-semibold">
+            <span id={titleId} className={`font-semibold ${disabled ? "text-pencil" : ""}`}>
               {title}
             </span>
             {badge}

@@ -21,8 +21,8 @@ export function SnippetsPage() {
       note={(entries) => {
         const said = entries[0]?.said;
         return said === undefined
-          ? "Say a snippet’s words anywhere in a dictation, and Voocl inserts its text."
-          : `Say “${said}” anywhere in a dictation, and Voocl inserts its text.`;
+          ? "Say a snippet’s words anywhere in a dictation, and Voocl inserts its text"
+          : `Say “${said}” anywhere in a dictation, and Voocl inserts its text`;
       }}
       vocabulary={useVocabulary(snippets)}
     />

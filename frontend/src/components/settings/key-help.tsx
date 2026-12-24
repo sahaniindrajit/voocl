@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { accounts, type KeyAccount } from "@/lib/accounts";
 import { openLink } from "@/lib/open-link";
 
-/** Above a key field, on the right of its name: where to get a key. */
+/** Above a key field, on the right of its line: where to get a key, from the provider its name says. */
 export function KeyHelp({ account }: { account: KeyAccount }) {
   const { name, page } = accounts[account];
   return (
@@ -15,7 +15,7 @@ export function KeyHelp({ account }: { account: KeyAccount }) {
           openLink(page);
         }}
       >
-        Get a key from {name}
+        Get a key<span className="sr-only"> from {name}</span>
         <ExternalLink aria-hidden="true" />
       </Button>
       <span className="sr-only">, takes 2 minutes</span>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { groupLabel } from "@/components/page";
+import { Tooltip } from "@/components/ui/tooltip";
 import type { Totals } from "@/hooks/use-usage";
 import { savedLabel } from "@/lib/format";
 
@@ -8,7 +9,8 @@ const enough = { dictations: 5, words: 100 };
 
 /**
  * The last 7 days' words, the speed and the typing time saved. Usage has the
- * chart. With little to go on, the speed waits, saying so.
+ * chart. With little to go on, the speed waits as a dash, and its name says
+ * why when pointed at, so the card is as tall in every state.
  */
 export function HomeStats({ week }: { week: Totals }) {
   const speed = week.dictations >= enough.dictations || week.words >= enough.words;
@@ -58,20 +60,36 @@ export function Figures({ children }: { children: ReactNode }) {
 type FigureProps = {
   name: string;
   children: ReactNode;
-  /** Under the name, such as why the number isn't there yet. */
+  /** On the name, when pointed at or focused, such as why the number isn't there yet. */
   note?: string;
 };
 
 /**
- * A figure: the number, 24 px display type, and what it counts under it, and
- * maybe a 12 px note under that. The three in a card look alike.
+ * A figure: the number, 24 px display type, and what it counts under it. A
+ * note shows as a tooltip on the name, dotted to say so, never as a line of
+ * its own, so the three in a card look alike and are as tall in every state.
  */
 export function Figure({ name, children, note }: FigureProps) {
   return (
     <div className="flex min-w-0 flex-col">
-      <dt className="order-2 mt-0.5 text-sm text-pencil">{name}</dt>
+      <dt className="order-2 mt-0.5 text-sm text-pencil">
+        {note === undefined ? (
+          name
+        ) : (
+          <>
+            <Tooltip label={note}>
+              <span
+                tabIndex={0}
+                className="rounded-xs underline decoration-pencil/50 decoration-dotted underline-offset-[3px]"
+              >
+                {name}
+              </span>
+            </Tooltip>
+            <span className="sr-only">: {note}</span>
+          </>
+        )}
+      </dt>
       <dd className="order-1 text-figure type-display tabular-nums">{children}</dd>
-      {note !== undefined && <dd className="order-3 text-xs text-pencil">{note}</dd>}
     </div>
   );
 }

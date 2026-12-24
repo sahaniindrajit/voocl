@@ -1,7 +1,7 @@
 import type { UsageDay } from "@bindings/services";
 import { describe, expect, it } from "vitest";
 import { afterEach } from "vitest";
-import { chartOf, dateKey, niceTicks, periodChange, savedOn } from "./usage-chart";
+import { chartOf, chartTicks, dateKey, niceTicks, periodChange, savedOn } from "./usage-chart";
 
 const days = Array.from({ length: 30 }, (_, i) => ({
   date: `2026-12-${String(i + 1).padStart(2, "0")}`,
@@ -42,7 +42,6 @@ describe("chartOf", () => {
       { at: 0, label: "12 AM", strong: false },
       { at: 0.25, label: "6 AM", strong: false },
       { at: 0.5, label: "12 PM", strong: false },
-      { at: 14.5 / 24, label: "Now", strong: true },
       { at: 0.75, label: "6 PM", strong: false },
       { at: 1, label: "12 AM", strong: false },
     ]);
@@ -54,12 +53,14 @@ describe("chartOf", () => {
     expect(chartOf("week", days, hours, dec30).now).toBeUndefined();
   });
 
-  it.each([
-    [13, ["12 AM", "6 AM", "Now", "6 PM", "12 AM"]],
-    [23, ["12 AM", "6 AM", "12 PM", "6 PM", "Now"]],
-    [0, ["Now", "6 AM", "12 PM", "6 PM", "12 AM"]],
-  ])("at %i, Now takes the place of an hour it would crowd", (hour, want) => {
-    expect(chartOf("today", days, hours, at(hour)).ticks.map((t) => t.label)).toEqual(want);
+  it.each([13, 23, 0])("at %i, keeps every 6th hour: Now is on the plot, not under it", (hour) => {
+    expect(chartOf("today", days, hours, at(hour)).ticks.map((t) => t.label)).toEqual([
+      "12 AM",
+      "6 AM",
+      "12 PM",
+      "6 PM",
+      "12 AM",
+    ]);
   });
 
   it("labels every day of a week and every 7th of a month", () => {
@@ -129,6 +130,19 @@ describe("niceTicks", () => {
     [2400, [0, 1000, 2000, 3000]],
   ])("%i → %j", (max, want) => {
     expect(niceTicks(max)).toEqual(want);
+  });
+});
+
+describe("chartTicks", () => {
+  it.each([
+    [0, [0]],
+    // A tenth more on top, so the tallest bar stays clear of the top line.
+    [412, [0, 250, 500]],
+    [480, [0, 200, 400, 600]],
+    [750, [0, 250, 500, 750, 1000]],
+    [107, [0, 50, 100, 150]],
+  ])("%i → %j", (max, want) => {
+    expect(chartTicks(max)).toEqual(want);
   });
 });
 

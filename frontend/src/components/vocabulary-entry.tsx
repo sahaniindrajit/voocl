@@ -24,12 +24,17 @@ type VocabularyEntryProps = {
  */
 export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyEntryProps) {
   const snippet = saysFirst(labels);
+  // The second column runs on over the actions' column: at rest the text has the whole width.
+  const columnFor = (field: "said" | "written") => {
+    const column = columnOf(labels, field);
+    return column === "col-start-3" ? "col-start-3 col-end-5" : column;
+  };
   const said = entry.said === "" || (!snippet && entry.said === entry.written) ? "" : entry.said;
   const saidText = (
     <p
       title={said === "" ? undefined : said}
       className={cn(
-        columnOf(labels, "said"),
+        columnFor("said"),
         "min-w-0 truncate text-md select-text",
         snippet ? "font-medium" : "text-pencil",
       )}
@@ -48,7 +53,7 @@ export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyE
     <p
       title={entry.written}
       className={cn(
-        columnOf(labels, "written"),
+        columnFor("written"),
         "min-w-0 select-text",
         snippet ? "line-clamp-2 text-md break-words text-pencil" : "truncate font-medium",
       )}
@@ -58,7 +63,7 @@ export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyE
   );
   return (
     <div
-      className={`${line} group min-h-12 items-center py-2.5 focus-within:bg-row-hover hover:bg-row-hover`}
+      className={`${line} group relative min-h-12 items-center py-2.5 focus-within:bg-row-hover hover:bg-row-hover has-[[data-state=open]]:bg-row-hover`}
     >
       {snippet ? (
         <>
@@ -71,7 +76,8 @@ export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyE
           {saidText}
         </>
       )}
-      <ActionPill className="col-start-4 -my-[5px] justify-self-end">
+      {/* Over the right edge of the line, ending where the actions' column does. */}
+      <ActionPill className="pr-5">
         <Tooltip label="Edit">
           <Button
             variant="icon"

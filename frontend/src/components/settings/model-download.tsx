@@ -74,8 +74,10 @@ export function ModelDownload() {
         </div>
         {started ? (
           <Tooltip label={downloading ? "Pause download" : "Resume download"}>
+            {/* A 32 px icon button whose icon ends on the card's inner edge, under "Get a key". */}
             <Button
               variant="icon"
+              className="-mr-2"
               aria-label={downloading ? "Pause the download" : "Resume the download"}
               onClick={downloading ? pause : download}
             >
@@ -88,12 +90,9 @@ export function ModelDownload() {
           </Button>
         )}
       </div>
-      {downloading && (
-        <p className="mt-1 text-sm text-pencil">
-          {settings.onboardingDone
-            ? "Downloads in the background. You can close this window."
-            : "Downloads in the background. You can continue now."}
-        </p>
+      {/* The setup's card is short on room, and its bar already says Continue works. */}
+      {downloading && settings.onboardingDone && (
+        <p className="mt-1 text-sm text-pencil">Downloads in the background. You can keep going.</p>
       )}
       {error !== undefined && (
         <p role="alert" className="mt-1 text-sm text-live">

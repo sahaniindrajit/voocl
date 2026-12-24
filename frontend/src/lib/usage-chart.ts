@@ -67,7 +67,7 @@ export function chartOf(
   if (period === "today") {
     return {
       bars: hourBars(hours, hour),
-      ticks: hourTicks(hour),
+      ticks: hourTicks(),
       caption: "Words by hour, today",
       unit: "Words by hour",
       now: (hour + 0.5) / 24,
@@ -95,15 +95,11 @@ function hourBars(hours: number[], now: number): Bar[] {
 
 /**
  * The hours of a day on its edges and every 6 hours between them, midnight
- * at both ends, and "Now" under the current hour, in place of an hour it
- * would crowd.
+ * at both ends. "Now" is on the plot, at the top of the current hour's line,
+ * so it never crowds them.
  */
-function hourTicks(now: number): Tick[] {
-  const at = (now + 0.5) / 24;
-  const hours = [0, 6, 12, 18, 24]
-    .filter((h) => Math.abs(h - (now + 0.5)) >= 2.5)
-    .map((h) => ({ at: h / 24, label: hourName(h % 24), strong: false }));
-  return [...hours, { at, label: "Now", strong: true }].sort((a, b) => a.at - b.at);
+function hourTicks(): Tick[] {
+  return [0, 6, 12, 18, 24].map((h) => ({ at: h / 24, label: hourName(h % 24), strong: false }));
 }
 
 /** Every day of a week; every 7th day back from the last of a month; today in full. */
@@ -165,6 +161,14 @@ export function niceTicks(max: number): number[] {
     }
   }
   return Array.from({ length: best.n + 1 }, (_, i) => i * best.step);
+}
+
+/**
+ * The lines of the chart's scale for its bars: a nice step over the largest
+ * bar with a tenth more on top, so the tallest bar never touches the top line.
+ */
+export function chartTicks(max: number): number[] {
+  return niceTicks(Math.ceil(max * 1.1));
 }
 
 /** Typing speed the time saved is measured against, in words per minute, as in Go. */

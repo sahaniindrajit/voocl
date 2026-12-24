@@ -51,8 +51,9 @@ export function StatusHint() {
     </span>
   );
   const second = "mt-1 flex h-5 items-center pl-7 text-sm";
-  // No fill, only the panel's outline, in both themes; two lines tall in every state.
-  const box = "block w-full rounded-lg border border-frame py-3 pr-3.5 pl-[9px] text-left";
+  // The panel's outline, two lines tall in every state; in dark a faint fill, so it reads as a card as in light.
+  const box =
+    "block w-full rounded-lg border border-frame py-3 pr-3.5 pl-[9px] text-left dark:bg-white/[0.03]";
   return (
     <div aria-live="polite">
       {fix !== undefined ? (

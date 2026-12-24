@@ -80,7 +80,7 @@ export function PageHeader({
         <h1 className="min-w-0 text-xl type-display">{title}</h1>
         {tools}
       </div>
-      {intro !== undefined && <p className="mt-1 max-w-[68ch] text-pencil">{intro}</p>}
+      {intro !== undefined && <p className="mt-1 max-w-[68ch] text-pretty text-pencil">{intro}</p>}
     </header>
   );
 }
@@ -106,7 +106,9 @@ export function SectionHeader({ title, hint, tools, className = "" }: SectionHea
         <h2 className="text-heading font-semibold tracking-[-0.01em]">{title}</h2>
         {tools}
       </div>
-      {hint !== undefined && <div className="max-w-[60ch] text-md text-pencil">{hint}</div>}
+      {hint !== undefined && (
+        <div className="max-w-[60ch] text-md text-pretty text-pencil">{hint}</div>
+      )}
     </div>
   );
 }
@@ -156,9 +158,9 @@ export function Section({
  */
 export const groupLabel = "text-sm font-medium text-pencil";
 
-/** A card that's chosen: a 1.5 px blue outline and a 5% tint of blue, 4% in dark. */
+/** A card that's chosen: a 1.5 px blue outline and a 5% tint of blue, in both themes. */
 export const chosenCard =
-  "border-leaf bg-[color-mix(in_oklab,var(--leaf)_5%,var(--paper))] shadow-[0_0_0_0.5px_var(--leaf)] dark:bg-[color-mix(in_oklab,var(--leaf)_4%,var(--paper))]";
+  "border-leaf bg-[color-mix(in_oklab,var(--leaf)_5%,var(--paper))] shadow-[0_0_0_0.5px_var(--leaf)]";
 
 /** Rows inside a Section: dividers between them, round hover fills at the ends. */
 export const rowStyle =
