@@ -4,37 +4,39 @@ How Voocl's window looks, and why. The colors, sizes and radii are in `frontend/
 
 ## Idea
 
-**You talk, Voocl cuts the noise, clean text comes out.** The window is a quiet sheet for the user's own words. It's neutral gray and near-black, and color is left to one thing: **the correction pencil**. Words that cleanup took out stay visible with a thin coral line through them, and the same coral is the live voice and the text cursor. It shows on the newest dictation on Home, in a dictation's details, on the Style page, in the welcome and in the first dictation, and nowhere as decoration.
+**You talk, Voocl cuts the noise, clean text comes out.** The window is a quiet sheet for the user's own words. It's neutral gray and near-black, and color is left to one thing: **the voice**. It has the green of the logo's text cursor, which is mint on dark. What was said is drawn in it, in the waveform of today, the bars and the calendar, and so are the live voice, the text cursor and the thin line through the words that cleanup took out.
 
-The logo keeps its green, and nothing else in the window is green. It's the only place, so it stays recognizable.
+It also marks what's on, chosen or done: a switch, a radio and its card's outline, a check. It's never a fill behind text: backgrounds, the sidebar and buttons are neutral. That keeps it fresh, and close to the logo.
 
-Order comes from type and space first, then a hairline, then a quiet gray panel. There are no colored cards, no gradients, no icon in front of every line, and no large number that isn't an answer.
+Pages are made of cards of one kind, with a hairline around them. Most pages open with one **stage**: a dark card in both themes with the thing worth looking at, such as today's waveform or the time saved. There's never more than one on a page, and never a gradient.
+
+Every page has to look finished with one day of use, not only with a year of it. A new user sees that first.
 
 ## Pages
 
-- **Home** is what the user said. The newest dictation leads, larger, with its cut words struck through and **Copy** next to it. The ones before it follow by day, between hairlines. Today's words and time saved are one line under the title, which leads to Usage. Before the first dictation, the title says which keys to hold, and under it are a box to try them in and two sentences to say.
-- **Dictionary** and **Snippets** are the same table: what's said and what Voocl writes. Pointing at a row shows its actions. Empty, the table has examples in it.
-- **Style** shows what each style makes of one spoken sentence, then the apps with a style of their own, then language and code.
-- **Usage** leads with the time saved, says the rest in a sentence, and draws the words as a chart. The period on top is only for that part. The days since the first dictation and the apps follow with their own periods.
-- **Settings** has four tabs, in the title's line. Each has titled panels with a row for each setting: its name, what it does if the name doesn't say it, and the control on the right.
-- **Setup** uses the app's own window: the steps are where the navigation will be.
+- **Home** is the user's day. The stage has today's words as a waveform, with a bar for each hour. On a day without words yet it has a resting waveform and says how to start. Next to it are the streak with its calendar, the last 7 days and the apps they dictate into. Under it is the history: the newest dictation leads, larger, with its cut words struck through and **Copy** next to it, and the ones before it follow by day. Before the first dictation, the title says which keys to hold, and under it are a stage with the voice at rest over a box to try them in, and two sentences to say.
+- **Dictionary** and **Snippets** are the same page: some of their own entries on the stage, as heard and as written, over a table of all of them. Pointing at a row shows its actions. Empty, one card says what the page is for, with examples on its stage and a way to start: the form in the Dictionary, four snippets to pick in Snippets.
+- **Style** has a spoken sentence on the stage and a card for each style with what it makes of it, then the apps with a style of their own, then language and code.
+- **Usage** has the time saved and the words as a chart on the stage, with the other figures in a card next to it. The period on top is only for that part. The calendar of days follows with the records, and then the apps. In the first four weeks the calendar is the last seven days in large strokes, next to the apps, here and on Home, and until the fourth month it's short, with the records next to it: never a field of empty days.
+- **Settings** has four tabs, in the title's line. Each has titled cards with a row for each setting: its name, what it does if the name doesn't say it, and the control on the right.
+- **Setup** uses the app's own window: the steps are where the navigation will be. The sound of the microphone and the keys to hold are on a stage.
 
 ## Rules
 
-- **Ink** (near-black, near-white in dark) is what's chosen, on, or the way on. One filled button per view.
-- **Coral** is the pencil and the voice. **Amber** means something is missing, always with an icon. **Red** means an error or what deletes.
-- Today, or now, is the ink bar of a chart. The rest are gray.
+- **Ink** (near-black, near-white in dark) is the way on. One filled button per view.
+- **Green** is the voice, and what's on, chosen or done. It's only ever a mark: a bar, a stroke, a line, a switch. **Amber** means something is missing, always with an icon, and a streak's flame is orange. **Red** means an error or what deletes.
+- Today, or now, is the ink bar of a chart. The rest are green.
 - Every chart says a value when it's pointed at and with the arrow keys, in one form: the words, then the day or hour, in a band over the plot, never over another bar. Screen readers get the same numbers.
 - Numbers are only shown when they mean something: "—" stands in until then.
 - An action never covers text. Row actions have a place of their own and are quiet at rest. Copy, paste and delete say what happened.
 - Deleting a dictation, a word, a snippet or an app's style happens at once, with **Undo** for ten seconds, also with `Ctrl+Z`. Deleting the whole history asks first.
 - The keyboard keeps its place: after a delete, a save or a cancel, the focus goes to what comes next, never to the top of the window.
 - A control that's off says why next to it.
-- Panels are a gray fill without an outline. Shadows are only for what floats. No panel is inside another.
-- The chosen row of a panel is a white sheet with its radio filled, so color is never the only sign.
+- Cards are `paper` with an outline, and all have the same corners and 20 px on their sides. Shadows are only for what floats. No card is inside another.
+- The chosen card of several has an outline of 2 px in green and its radio filled, so color is never the only sign.
 - What's typed in, picked from a list or pressed as a shortcut is a white box with an outline of 3:1. A button is a gray fill without one.
 - Shortcuts are drawn as keys by one component, in running text, fields and the setup.
-- Icons are [Phosphor](https://phosphoricons.com): regular in the navigation and on buttons, filled for the page that's open. A setting or a title has none. Never an icon alone without a name for screen readers and a tooltip.
+- Icons are [Phosphor](https://phosphoricons.com): regular in the navigation and on buttons, filled for the page that's open. Figures and the choice of a mode or a style have one too. A setting or a title has none. Never an icon alone without a name for screen readers and a tooltip.
 - Apps are small tiles with their own icon, read from this computer. Without one, such as for dictations from before Voocl kept icons, they have the logo Voocl brings, or their first letter on a color: never a stand-in, and never another app's logo. An icon that's nearly all black or white gets a tile in the opposite tone. OpenAI and Claude have their logos in the list of modes. The files are in `frontend/src/assets/apps`, used as they are; black ones turn white in dark.
 - Text is plain and short, in sentence case. A line of one clause has no period. Errors say what to do next, where the problem is.
 - Every target is at least 24 by 24 px. The keyboard's focus is a 2 px outline in ink.
@@ -59,13 +61,13 @@ The window opens at 1040 by 720 and can be as small as 840 by 540. Pages go by t
 | 15 px | Text |
 | 17 px | Titles of groups |
 | 20 px | The setup's sentence to read |
-| 22 px | Page titles |
-| 26 px | The newest dictation |
+| 24 px | Page titles, the newest dictation |
+| 26 px | Figures |
 | 32 px | The setup's titles |
 | 40 px | The time saved |
 | 52 px | The welcome's sentence |
 
-Weights are 400 for text, 500 for labels, buttons and large sizes, and 600 for titles. Figures are proportional, and tabular only where they line up or count. A line of text is at most about 75 characters.
+Weights are 400 for text, 500 for labels, buttons and large sizes, and 600 for titles. Figures are proportional: this typeface's tabular ones leave gaps around a 1. A line of text is at most about 75 characters.
 
 ## Shape
 
@@ -74,9 +76,9 @@ Weights are 400 for text, 500 for labels, buttons and large sizes, and 600 for t
 | 4 and 5 px | Keys and chips |
 | 7 px | Fields, buttons and the navigation |
 | 9 px | What floats, and larger boxes |
-| 10 px | Panels |
+| 10 px | Cards |
 
-A row has 12 px on its sides; groups are 36 px or more apart.
+A row has 20 px on its sides; groups are 36 px or more apart.
 
 ## Colors
 
@@ -84,7 +86,8 @@ A row has 12 px on its sides; groups are 36 px or more apart.
 |---|---|---|---|
 | `frame` | Behind the navigation, the title bar and the welcome | `#ECEBE9` | `#161615` |
 | `page` | What a page is on | `#FDFDFC` | `#1D1D1C` |
-| `paper` | Fields, keys, the chosen row | `#FFFFFF` | `#252524` |
+| `paper` | Cards, fields, keys | `#FFFFFF` | `#252524` |
+| `stage` | The dark card a page opens with | `#232322` | `#30302E` |
 | `raised` | What floats: menus and lists | `#FFFFFF` | `#2D2D2B` |
 | `ink` | Text | `#1F1F1E` | `#EEEDEB` |
 | `pencil` | Secondary text | `#5E5D5A` | `#A9A8A4` |
@@ -93,22 +96,23 @@ A row has 12 px on its sides; groups are 36 px or more apart.
 | `line` | Quiet lines, such as the edge of a key | `#D2D1CE` | `#484845` |
 | `field` | The outline of fields, lists that open and shortcuts: 3:1 | `#8D8C88` | `#7D7C78` |
 | `control` | An empty radio, a switch that's off: 3:1 | `#8D8C88` | `#7D7C78` |
-| `wash` | A panel, and quiet fills | `#F4F4F2` | `#272726` |
-| `hover` | A row that's pointed at | `#F6F6F4` | `#242423` |
-| `accent` | What's chosen, on, or the way on | `#272725` | `#E9E8E5` |
+| `wash` | Quiet fills | `#F4F4F2` | `#272726` |
+| `hover` | A row that's pointed at | `#F6F6F4` | `#2B2B29` |
+| `accent` | The way on, and the bar of a chart that's now | `#272725` | `#E9E8E5` |
 | `on-accent` | Text on `accent` | `#FFFFFF` | `#181817` |
 | `accent-off` | A main button that's off, with `accent-off-ink` on it | `#E1E0DD` | `#363634` |
-| `voice` | The live voice and the text cursor | `#D6431C` | `#FF7D57` |
-| `strike` | The line through what cleanup took out | `#D6431C` | `#FF7D57` |
+| `voice` | The live voice, the bars of a chart or a share, the text cursor, a switch that's on, the chosen radio and card | `#23A873` | `#86E3B4` |
+| `strike` | The line through what cleanup took out | `#23A873` | `#86E3B4` |
+| `ok` | The check of what's done | `#148A5B` | `#86E3B4` |
+| `flame` | A streak's flame | `#D9620C` | `#FF9A4D` |
 | `mark` | What was searched for, in a text | `#FFE9A3` | `#5F4D14` |
-| `track` | What the bar of a share lies on | `#E7E6E3` | `#373735` |
-| `bar` | Bars of a chart. The one that's now is `accent` | `#92908C` | `#6E6D69` |
-| `heat-1` | A day with a few words, up to `heat-4`. A day without any is a dot, so it differs in shape too | `#BBB9B5` | `#4C4C49` |
-| `heat-4` | A day with the most words | `#454440` | `#D4D3CF` |
+| `track` | What the bar of a share lies on | `#EBE9E6` | `#383735` |
+| `heat-1` | A day with a few words, up to `heat-4`. A day without any is a dot, so it differs in shape too | `#C4EAD9` | `#2B5241` |
+| `heat-4` | A day with the most words | `#148A5B` | `#86E3B4` |
 | `warn` | Something is missing, always with an icon | `#8F5200` | `#F2B45C` |
 | `live` | Recording, errors, what deletes | `#B92A2A` | `#FF8278` |
 
-The grays lean a little warm, so the page doesn't look blue next to the coral. Text is at least 4.5:1 on what it's on, and outlines and marks that carry meaning at least 3:1.
+The grays lean a little warm. The stage has the colors of dark in both themes. Text is at least 4.5:1 on what it's on, and outlines and marks that carry meaning at least 3:1.
 
 ## Floating bar
 

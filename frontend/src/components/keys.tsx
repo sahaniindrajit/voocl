@@ -53,10 +53,9 @@ export function Keys({
   return (
     <span
       className={cn(
+        // Middle: its letters are within half a pixel of the baseline of the text it's in.
         "inline-flex items-center align-middle",
         size === "lg" ? "gap-2.5" : "gap-1",
-        // Its letters on the baseline of the text it's in.
-        (size === "sm" || size === "em") && "relative top-px",
         className,
       )}
     >

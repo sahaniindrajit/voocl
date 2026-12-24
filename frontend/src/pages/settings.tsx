@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useLocation, useParams } from "wouter";
-import { Page, panel, Section } from "@/components/page";
+import { card, Page, Section } from "@/components/page";
 import { About } from "@/components/settings/about";
 import { ClearHistory, RetentionSelect } from "@/components/settings/history-settings";
 import { MicrophoneSetting } from "@/components/settings/microphone-picker";
@@ -159,7 +159,7 @@ function Transcription() {
       </Section>
       {settings.mode !== Mode.ModeLocal && (
         <Disclosure label="Advanced" className="-mt-3">
-          <div className={panel}>
+          <div className={card}>
             <ModelNames />
           </div>
         </Disclosure>

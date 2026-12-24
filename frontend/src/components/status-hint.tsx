@@ -6,15 +6,15 @@ import { useShortcuts } from "@/hooks/use-shortcuts";
 import { type Status, useStatus } from "@/hooks/use-status";
 
 const signs: Record<Status["sign"], string> = {
-  ready: "",
+  ready: "text-voice",
   listening: "text-live",
-  writing: "",
-  downloading: "opacity-50",
+  writing: "text-voice",
+  downloading: "text-pencil",
 };
 
 /**
  * Says whether Voocl is ready, what it's doing, or what it still needs: the
- * state on the first line, with the voice's bars while it's busy, and on the second how to
+ * state on the first line next to the voice's bars, and on the second how to
  * start, the model's download as a thin bar or, as a link with an arrow, what
  * fixes it. With a fix, all of it is the button: it opens the page, or
  * on that page goes to the field, or does it in place. No line ever truncates.
@@ -26,15 +26,15 @@ export function StatusHint() {
   const fix = status.problem?.fix;
   const busy = status.sign === "listening" || status.sign === "writing";
   const first = (
-    <span className="flex h-5 items-center gap-2 text-sm font-medium max-sm:justify-center">
-      {fix !== undefined ? (
-        <WarningCircleIcon className="size-4.5 text-warn" weight="fill" aria-hidden="true" />
-      ) : (
-        <VoiceBars
-          live={busy}
-          className={`h-3.5 ${busy ? "" : "text-pencil sm:hidden"} ${signs[status.sign]}`}
-        />
-      )}
+    <span className="flex h-5 items-center gap-2.5 text-sm font-medium max-sm:justify-center">
+      {/* In the column of the navigation's icons. */}
+      <span className="grid w-[17px] shrink-0 place-items-center">
+        {fix !== undefined ? (
+          <WarningCircleIcon className="size-4.5 text-warn" weight="fill" aria-hidden="true" />
+        ) : (
+          <VoiceBars live={busy} className={`h-3.5 ${signs[status.sign]}`} />
+        )}
+      </span>
       <span
         className={`whitespace-nowrap max-sm:sr-only ${fix !== undefined ? "text-warn" : "text-ink"}`}
       >
@@ -43,8 +43,8 @@ export function StatusHint() {
       </span>
     </span>
   );
-  const second = "mt-0.5 flex h-6 items-center text-sm max-sm:hidden";
-  const box = "block w-full rounded-md px-2.5 py-1.5 text-left";
+  const second = "mt-0.5 flex h-6 items-center pl-[27px] text-sm max-sm:hidden";
+  const box = "block w-full rounded-md py-1.5 pl-2.5 text-left max-sm:pl-0";
   return (
     // In a very low window, such as one zoomed in, it only shows when something is wrong.
     <div aria-live="polite" className={fix === undefined ? "[@media(height<27.5rem)]:hidden" : ""}>
@@ -80,7 +80,7 @@ export function StatusHint() {
                 className="block h-1 w-full overflow-hidden rounded-full bg-track"
               >
                 <span
-                  className="block h-full rounded-full bg-accent transition-[width] duration-300"
+                  className="block h-full rounded-full bg-voice transition-[width] duration-300"
                   style={{ width: `${String(status.progress)}%` }}
                 />
               </span>

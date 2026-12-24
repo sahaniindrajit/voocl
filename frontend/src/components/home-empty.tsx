@@ -3,7 +3,8 @@ import { type ReactNode, useId, useState } from "react";
 import { Link } from "wouter";
 import { Keys } from "@/components/keys";
 import { ModelWaitHint } from "@/components/model-wait";
-import { list, rowStyle } from "@/components/page";
+import { card, rowStyle, Stage } from "@/components/page";
+import { RestingVoice } from "@/components/resting-voice";
 import { Struck } from "@/components/struck";
 import { fieldStyle } from "@/components/ui/input";
 import { useMissingKey } from "@/hooks/use-missing-key";
@@ -80,45 +81,48 @@ export function HomeEmpty() {
             </p>
           </>
         )}
-        {/* The hint is drawn over the empty box, so it can show the keys as keys. */}
-        <div className="relative">
-          <textarea
-            rows={3}
-            aria-label="Try it here"
-            aria-describedby={hintId}
-            disabled={off}
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-            }}
-            onFocus={() => {
-              setFocused(true);
-            }}
-            onBlur={() => {
-              setFocused(false);
-            }}
-            className={`${fieldStyle} block resize-none rounded-float px-3.5 py-3 text-base disabled:cursor-not-allowed disabled:bg-wash`}
-          />
-          {text === "" && (
-            // At the box's top in every state; the model's line across the box's inner width.
-            <p
-              id={hintId}
-              className="pointer-events-none absolute inset-x-0 top-0 px-3.5 py-3 text-md text-pencil"
-            >
-              {hint}
-            </p>
-          )}
-        </div>
+        <Stage className="px-5 pt-6 pb-5">
+          <RestingVoice className="mx-auto mb-6 h-20 max-w-2xl" />
+          {/* The hint is drawn over the empty box, so it can show the keys as keys. */}
+          <div className="relative">
+            <textarea
+              rows={3}
+              aria-label="Try it here"
+              aria-describedby={hintId}
+              disabled={off}
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+              }}
+              onFocus={() => {
+                setFocused(true);
+              }}
+              onBlur={() => {
+                setFocused(false);
+              }}
+              className={`${fieldStyle} block resize-none rounded-float px-3.5 py-3 text-base disabled:cursor-not-allowed disabled:bg-wash`}
+            />
+            {text === "" && (
+              // At the box's top in every state; the model's line across the box's inner width.
+              <p
+                id={hintId}
+                className="pointer-events-none absolute inset-x-0 top-0 px-3.5 py-3 text-md text-pencil"
+              >
+                {hint}
+              </p>
+            )}
+          </div>
+        </Stage>
         <div className="mt-8">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
             <h2 className="text-heading font-semibold">Try saying</h2>
             <p className="text-sm text-pencil">Voocl cuts what’s crossed out</p>
           </div>
-          <ul className={`mt-2 ${list}`}>
+          <ul className={`mt-2.5 ${card}`}>
             {trySentences(settings.mode)
               .slice(0, 2)
               .map(({ say, result }) => (
-                <li key={say} className={`${rowStyle} py-2.5`}>
+                <li key={say} className={`${rowStyle} px-5 py-3`}>
                   “<Struck raw={say} text={result} />”
                 </li>
               ))}
@@ -136,8 +140,8 @@ export function HomeEmpty() {
 export function NextSteps({ className = "" }: { className?: string }) {
   return (
     <nav aria-label="Next steps" className={className}>
-      <h2 className="mb-1 text-heading font-semibold">Make it yours</h2>
-      <div className={list}>
+      <h2 className="mb-2.5 text-heading font-semibold">Make it yours</h2>
+      <div className={card}>
         <NextStep
           href="/dictionary"
           title="Add names to the dictionary"
@@ -159,7 +163,10 @@ type NextStepProps = { href: string; title: string; reason: string };
 /** A line that leads to another page, and why to go there. */
 function NextStep({ href, title, reason }: NextStepProps) {
   return (
-    <Link href={href} className={`${rowStyle} group flex min-h-11 items-center gap-3`}>
+    <Link
+      href={href}
+      className={`${rowStyle} group flex min-h-12 items-center gap-3 px-5 transition-colors hover:bg-hover`}
+    >
       <span className="font-medium">{title}</span>
       <span className="text-md text-pencil">{reason}</span>
       <CaretRightIcon

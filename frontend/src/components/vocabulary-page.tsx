@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { LoadError } from "@/components/load-error";
-import { card, list, Page, rowStyle } from "@/components/page";
+import { card, Page, rowStyle } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { type Draft, VocabularyForm } from "@/components/vocabulary-form";
 import { useFocusLater } from "@/hooks/use-focus-later";
@@ -31,7 +31,14 @@ type VocabularyPageProps = {
   view: EntryView;
   /** The headings of the columns. */
   headings: ReactNode;
+  /** Some of the entries at work, over the list. */
+  shows?: (entries: Entry[]) => ReactNode;
+  /** While the list is empty, the form is open under none. */
+  starts?: boolean;
 };
+
+/** What the form of an empty list starts from. */
+const blank: Entry = { id: 0, said: "", written: "" };
 
 /**
  * A list of what's said and what's written instead. The button next to the
@@ -48,6 +55,8 @@ export function VocabularyPage({
   vocabulary,
   view: View,
   headings,
+  shows,
+  starts = false,
 }: VocabularyPageProps) {
   const kept = useKeptForms();
   const [before] = useState(() => kept.get(title));
@@ -81,6 +90,8 @@ export function VocabularyPage({
     setAdded({ n: added.n + 1 });
   };
   const open = adding !== undefined;
+  // An empty list has the form under what it's for, unless it has entries to start from.
+  const starting = entries?.length === 0 && !open && starts;
   const focusLater = useFocusLater();
   const focusEdit = (id: number) => {
     focusLater(`[data-edit="${String(id)}"]`);
@@ -91,7 +102,7 @@ export function VocabularyPage({
     const at = entries?.indexOf(entry) ?? -1;
     const next = entries?.[at + 1] ?? entries?.[at - 1];
     await vocabulary.remove(entry.id);
-    if (next === undefined) focusLater("[data-add]");
+    if (next === undefined) focusLater(starts ? "main form input" : "[data-add]");
     else focusEdit(next.id);
     const name = entry[labels.first];
     undoToast(
@@ -141,7 +152,11 @@ export function VocabularyPage({
   const items = entries?.map((entry) => (
     <li
       key={entry.id}
-      className={cn(rowStyle, added.name === entry[labels.first] && "animate-fresh")}
+      className={cn(
+        rowStyle,
+        editing === entry.id ? "px-5" : "transition-colors hover:bg-hover",
+        added.name === entry[labels.first] && "animate-fresh",
+      )}
     >
       {editing === entry.id ? (
         <VocabularyForm
@@ -174,6 +189,34 @@ export function VocabularyPage({
     </li>
   ));
 
+  /** The form that adds. While the list is empty it's a part of the page, and nothing closes it. */
+  const form = (entry: Entry) => (
+    <VocabularyForm
+      key={added.n}
+      entry={entry}
+      draft={draft}
+      added={added.name}
+      labels={labels}
+      onSave={async (entry) => {
+        await vocabulary.save(entry);
+        saved();
+        add();
+        setAdded({ n: added.n + 1, name: entry[labels.first].trim() });
+      }}
+      onType={(typed) => {
+        type(entry, typed);
+      }}
+      onCancel={
+        starting
+          ? undefined
+          : () => {
+              close();
+              focusLater("[data-add]");
+            }
+      }
+    />
+  );
+
   return (
     <Page
       title={title}
@@ -184,9 +227,9 @@ export function VocabularyPage({
           data-add=""
           aria-expanded={open}
           size="md"
-          className={open ? "invisible" : ""}
-          aria-hidden={open || undefined}
-          inert={open}
+          className={open || starting ? "invisible" : ""}
+          aria-hidden={open || starting || undefined}
+          inert={open || starting}
           onClick={() => {
             add();
           }}
@@ -199,36 +242,18 @@ export function VocabularyPage({
       {vocabulary.error !== undefined && (
         <LoadError message={vocabulary.error} onRetry={vocabulary.retry} />
       )}
-      {adding !== undefined && (
-        <div className={`${card} mb-6 px-5`}>
-          <VocabularyForm
-            key={added.n}
-            entry={adding}
-            draft={draft}
-            added={added.name}
-            labels={labels}
-            onSave={async (entry) => {
-              await vocabulary.save(entry);
-              saved();
-              add();
-              setAdded({ n: added.n + 1, name: entry[labels.first].trim() });
-            }}
-            onType={(typed) => {
-              type(adding, typed);
-            }}
-            onCancel={() => {
-              close();
-              focusLater("[data-add]");
-            }}
-          />
-        </div>
-      )}
+      {open && <div className={`${card} mb-4 px-5`}>{form(adding)}</div>}
       <section aria-label={title}>
         {entries?.length === 0 && !open && <None onAdd={add} />}
+        {starting && <div className={`${card} mt-4 px-5`}>{form(blank)}</div>}
         {items !== undefined && items.length > 0 && (
           <>
-            {headings}
-            <ul className={list}>{items}</ul>
+            {/* A form has the place over the list while it's open. */}
+            {!open && shows?.(entries ?? [])}
+            <div className={card}>
+              {headings}
+              <ul>{items}</ul>
+            </div>
           </>
         )}
       </section>

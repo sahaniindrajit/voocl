@@ -20,7 +20,8 @@ type VocabularyFormProps = {
   onSave: (entry: Entry) => Promise<void>;
   /** Told what's typed as it changes, or nothing while it's as it was. */
   onType: (draft?: Draft) => void;
-  onCancel: () => void;
+  /** Without it, the form is a part of the page: it has no Cancel and doesn't take the focus. */
+  onCancel?: () => void;
 };
 
 /**
@@ -61,7 +62,7 @@ export function VocabularyForm({
     save();
   };
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === "Escape") onCancel();
+    if (e.key === "Escape") onCancel?.();
     // Enter saves, in either field; Shift+Enter starts a new line in the text.
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
@@ -76,7 +77,7 @@ export function VocabularyForm({
       "aria-invalid": error !== undefined,
       "aria-describedby": `${id}-error ${id}-hint`,
       "aria-required": labels.required.includes(name),
-      autoFocus: name === (editing ? fields[0] : start),
+      autoFocus: onCancel !== undefined && name === (editing ? fields[0] : start),
       onChange: (e: { target: { value: string } }) => {
         const next = { ...values, [name]: e.target.value };
         setValues(next);
@@ -132,9 +133,11 @@ export function VocabularyForm({
             "Separate several with commas"
           )}
         </span>
-        <Button variant="ghost" size="md" onClick={onCancel}>
-          {added !== undefined && untouched ? "Done" : "Cancel"}
-        </Button>
+        {onCancel !== undefined && (
+          <Button variant="ghost" size="md" onClick={onCancel}>
+            {added !== undefined && untouched ? "Done" : "Cancel"}
+          </Button>
+        )}
         <Button
           type="submit"
           size="md"

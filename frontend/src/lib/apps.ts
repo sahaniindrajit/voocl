@@ -106,8 +106,9 @@ export function appLook(name: string): AppLogo | { letter: string; color: string
 }
 
 /**
- * An app's name as people say it: without the maker's name in front, and
- * without what some apps put after a dash.
+ * An app's name as people say it: without the maker's name in front, what some
+ * apps put after a dash, and the ends of file names, such as "WhatsApp.Root"
+ * and "herdr-app". A name in small letters gets a capital.
  */
 export function appName(name: string): string {
   const short = name.split(/\s[-–—|]\s/)[0]?.trim() ?? "";
@@ -117,7 +118,10 @@ export function appName(name: string): string {
     // What Voocl called itself on Windows up to 0.1.3, still in the history.
     "Open-source BYOK voice dictation": "Voocl",
   };
-  return names[bare] ?? (bare === "" ? name : bare);
+  if (names[bare] !== undefined) return names[bare];
+  if (bare === "") return name;
+  const plain = bare.replace(/(?<=\S)(\.(exe|root)|[-_]app)$/i, "");
+  return plain === plain.toLowerCase() ? plain.charAt(0).toUpperCase() + plain.slice(1) : plain;
 }
 
 /** Words in an app, under the name people say. */
@@ -130,7 +134,7 @@ type AppWords = { name: string; words: number };
 export function topApps(
   apps: AppWords[],
   most: number,
-): { shown: AppWords[]; rest: { apps: number; words: number } } {
+): { shown: (AppWords & { percent: number })[]; rest: { apps: number; words: number } } {
   const byName = new Map<string, number>();
   for (const { name, words } of apps) {
     const short = appName(name);
@@ -139,9 +143,24 @@ export function topApps(
   const all = [...byName]
     .map(([name, words]) => ({ name, words }))
     .sort((a, b) => b.words - a.words);
+  const percents = percentsOf(all.map((a) => a.words));
   const others = all.slice(most);
   return {
-    shown: all.slice(0, most),
+    shown: all.slice(0, most).map((a, i) => ({ ...a, percent: percents[i] ?? 0 })),
     rest: { apps: others.length, words: others.reduce((sum, a) => sum + a.words, 0) },
   };
+}
+
+/** Each part of the whole in whole percent, rounded so together they're 100. */
+function percentsOf(parts: number[]): number[] {
+  const total = parts.reduce((sum, p) => sum + p, 0);
+  if (total === 0) return parts.map(() => 0);
+  const exact = parts.map((p) => (p / total) * 100);
+  const percents = exact.map(Math.floor);
+  const left = 100 - percents.reduce((sum, p) => sum + p, 0);
+  // What rounding down leaves over goes to those that lost the most.
+  const lost = (i: number) => (exact[i] ?? 0) % 1;
+  const most = exact.map((_, i) => i).sort((a, b) => lost(b) - lost(a));
+  for (const i of most.slice(0, left)) percents[i] = (percents[i] ?? 0) + 1;
+  return percents;
 }

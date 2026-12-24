@@ -58,6 +58,8 @@
   --page: light-dark(#fdfdfc, #1d1d1c);
   /* Fields, keys and cards. */
   --paper: light-dark(#ffffff, #252524);
+  /* The card that leads a page: dark in both themes. */
+  --stage: light-dark(#232322, #30302e);
   /* What floats over the page: menus and lists. */
   --raised: light-dark(#ffffff, #2d2d2b);
   --ink: light-dark(#1f1f1e, #eeedeb);
@@ -81,7 +83,7 @@
   --fill-press: light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.19));
   --fill-soft: light-dark(rgb(0 0 0 / 0.045), rgb(255 255 255 / 0.06));
   /* A row that's pointed at. */
-  --hover: light-dark(#f6f6f4, #242423);
+  --hover: light-dark(#f6f6f4, #2b2b29);
 
   /* What's chosen, on, or the way on: ink. Color is for the voice. */
   --accent: light-dark(#272725, #e9e8e5);
@@ -93,23 +95,25 @@
   /* Behind what's chosen or being changed. */
   --tint: light-dark(#f4f4f2, #272726);
   --link: light-dark(#1f1f1e, #eeedeb);
-  --ok: light-dark(#1f1f1e, #eeedeb);
+  --ok: light-dark(#148a5b, #86e3b4);
 
-  /* The correction pencil: the line through what cleanup takes out, the voice while it's live, the text cursor. */
-  --voice: light-dark(#d6431c, #ff7d57);
-  --strike: light-dark(#d6431c, #ff7d57);
+  /* The colors of the logo's cursor, for the voice: what you said in charts, the line through what cleanup takes out, the text cursor. Nothing else is green. */
+  --voice: light-dark(#23a873, #86e3b4);
+  --strike: light-dark(#23a873, #86e3b4);
+  /* A streak's flame. */
+  --flame: light-dark(#d9620c, #ff9a4d);
   /* What was searched for, in a text. */
   --mark: light-dark(#ffe9a3, #5f4d14);
 
   /* What a bar of a share lies on. */
-  --track: light-dark(#e7e6e3, #373735);
-  /* Words per day, from few to the most: darker in light, lighter in dark. */
-  --heat-1: light-dark(#bbb9b5, #4c4c49);
-  --heat-2: light-dark(#989692, #72716d);
-  --heat-3: light-dark(#6f6d69, #9f9e9a);
-  --heat-4: light-dark(#454440, #d4d3cf);
+  --track: light-dark(#ebe9e6, #383735);
+  /* What you said, in charts: words per day from few to the most, darker in light, lighter in dark. */
+  --heat-1: light-dark(#c4ead9, #2b5241);
+  --heat-2: light-dark(#8fd6b6, #3f7f62);
+  --heat-3: light-dark(#4dbd8e, #5fb48b);
+  --heat-4: light-dark(#148a5b, #86e3b4);
   /* Bars of a chart, and the one that's now. */
-  --bar: light-dark(#92908c, #6e6d69);
+  --bar: var(--voice);
   --bar-now: var(--accent);
 
   /* Something is missing: always with an icon. */
@@ -124,11 +128,18 @@
   --live-line: light-dark(#f3c9c6, #55302c);
 
   /* On a toast, which is ink in light and paper in dark. */
-  --toast-ok: light-dark(#ffffff, #181817);
+  --toast-ok: light-dark(#86e3b4, #148a5b);
   --toast-live: light-dark(#ff8278, #c62f2f);
 
   --shade: light-dark(rgb(0 0 0 / 0.05), transparent);
   --shade-deep: light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.55));
+}
+
+/* What stands on the stage, next to data-theme="dark" on the same element: quiet text and lines are see-through. */
+[data-stage] {
+  --pencil: rgb(255 255 255 / 0.7);
+  --rule: rgb(255 255 255 / 0.1);
+  --line: rgb(255 255 255 / 0.22);
 }
 
 @theme inline {
@@ -139,6 +150,7 @@
   --color-frame: var(--frame);
   --color-page: var(--page);
   --color-paper: var(--paper);
+  --color-stage: var(--stage);
   --color-raised: var(--raised);
   --color-ink: var(--ink);
   --color-pencil: var(--pencil);
@@ -161,6 +173,7 @@
   --color-tint: var(--tint);
   --color-link: var(--link);
   --color-voice: var(--voice);
+  --color-flame: var(--flame);
   --color-ok: var(--ok);
   --color-mark: var(--mark);
   --color-strike: var(--strike);
@@ -185,7 +198,7 @@
   /* Under this, such as at 200% zoom, the frame shows only icons. */
   --breakpoint-sm: 44rem;
 
-  /* The type scale: 13 px for what's secondary, 14 for controls, 15 for text, 22 for titles, 26 for the newest dictation; 32, 40 and 52 for the setup and the time saved. 12 is for keys and charts only. */
+  /* The type scale: 13 px for what's secondary, 14 for controls, 15 for text, 24 for titles, 26 for the newest dictation; 32, 40 and 52 for the setup and the time saved. 12 is for keys and charts only. */
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
   --text-sm: 0.8125rem;
@@ -202,8 +215,8 @@
   --text-lg--line-height: 1.75rem;
   --text-figure: 2rem;
   --text-figure--line-height: 2.375rem;
-  --text-xl: 1.375rem;
-  --text-xl--line-height: 1.75rem;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 2rem;
   --text-2xl: 2.5rem;
   --text-2xl--line-height: 2.75rem;
   --text-hero: 3.25rem;

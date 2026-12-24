@@ -1,13 +1,14 @@
 import { type CSSProperties, type KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
 import { chartTip, TipText } from "@/components/chart-tip";
+import { groupLabel } from "@/components/page";
 import { Axis, Lines, NowLine, TickLabels } from "@/components/usage-chart-parts";
 import { count } from "@/lib/format";
 import { type Bar, type Chart, chartTicks, tipPlace } from "@/lib/usage-chart";
 
 /**
  * Words per day, or per hour of today, as bars over lines at round steps,
- * labelled on the left. Today, or this hour, is ink; the
- * rest gray; nothing where there were no words; a dashed line marks this
+ * labelled on the left. Today, or this hour, is white; the
+ * rest in the voice's color; nothing where there were no words; a dashed line marks this
  * hour, with "Now" at its top. Pointing at a bar fades all the others and shows its words in a band over the plot, never over another bar
  * or the title, with a guide down to it; "Now" hides while they come within
  * 8 px of it; moving between them with the
@@ -48,7 +49,7 @@ export function UsageChart({ chart }: { chart: Chart }) {
   return (
     <figure>
       <figcaption className="flex items-baseline justify-between gap-4">
-        <span className="text-heading font-semibold">{unit}</span>
+        <span className={groupLabel}>{unit}</span>
         {average !== undefined && <span className="text-sm text-pencil">{average}</span>}
       </figcaption>
       {/*
@@ -147,13 +148,13 @@ type BarMarkProps = { bar: Bar; height: number; dim: boolean; wide: boolean; lab
 
 /** Bars while another is pointed at: solid, so the lines behind them don't show through. */
 const faded = {
-  now: "bg-[color-mix(in_srgb,var(--bar-now)_45%,var(--page))]",
-  rest: "bg-[color-mix(in_srgb,var(--bar)_45%,var(--page))]",
+  now: "bg-[color-mix(in_srgb,var(--bar-now)_45%,var(--stage))]",
+  rest: "bg-[color-mix(in_srgb,var(--bar)_45%,var(--stage))]",
 };
 
 /** The ring of a bar reached with the keyboard, in the text's color in both themes. */
 const ring =
-  "group-focus-visible/bar:ring-2 group-focus-visible/bar:ring-ink group-focus-visible/bar:ring-offset-1 group-focus-visible/bar:ring-offset-page";
+  "group-focus-visible/bar:ring-2 group-focus-visible/bar:ring-ink group-focus-visible/bar:ring-offset-1 group-focus-visible/bar:ring-offset-stage";
 
 /**
  * A bar, three fifths as wide as its slot, 44 px at most, or 70% of it for hours and the days of a month. While another bar is pointed at, it fades;
@@ -163,12 +164,16 @@ function BarMark({ bar, height, dim, wide, labelled }: BarMarkProps) {
   if (bar.future) return null;
   const width = wide ? "w-[70%]" : "w-3/5 max-w-11";
   if (bar.words === 0) {
-    // Nothing that day or hour: no mark, only the ring on the baseline while it's focused.
-    return <span className={`block h-1 ${width} rounded-xs ${ring}`} />;
+    // Nothing that day: a dot, as in the calendar. For an hour only the ring while it's focused.
+    return labelled ? (
+      <span className={`mb-2 block size-1.5 rounded-full bg-control ${ring}`} />
+    ) : (
+      <span className={`block h-1 ${width} rounded-xs ${ring}`} />
+    );
   }
   return (
     <span
-      className={`block shrink-0 ${width} ${wide ? "rounded-t-[2px]" : "rounded-t-xs"} transition-colors duration-150 ${dim ? faded[bar.highlight ? "now" : "rest"] : bar.highlight ? "bg-bar-now" : "bg-bar"} ${ring}`}
+      className={`block shrink-0 ${width} ${wide ? "rounded-t-xs" : "rounded-t-md"} transition-colors duration-150 ${dim ? faded[bar.highlight ? "now" : "rest"] : bar.highlight ? "bg-bar-now" : "bg-bar"} ${ring}`}
       data-mark={bar.highlight ? "on" : ""}
       // Under a number, 24 px of the plot are the number's.
       style={{

@@ -14,7 +14,7 @@ type StrikeProps = {
 
 /**
  * Words cleanup takes out, drawn the same way everywhere: pencil text with a
- * thin coral line through it (--strike-width where the text is large), which
+ * thin line in the logo’s green through it (--strike-width where the text is large), which
  * can be drawn as you watch. Screen readers hear "removed" after them.
  */
 export function Strike({ children, draw = false, className, note = "removed" }: StrikeProps) {

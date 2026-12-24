@@ -11,7 +11,7 @@ type WordRowProps = { entry: Entry; onEdit: () => void; onDelete: () => Promise<
 export function WordRow({ entry, onEdit, onDelete }: WordRowProps) {
   const heard = entry.said === entry.written ? [] : heardAs(entry.said);
   return (
-    <div className={`${wordColumns} group min-h-11 py-1.5`}>
+    <div className={`${wordColumns} group min-h-12 px-5 py-2`}>
       <p
         title={entry.written}
         className="line-clamp-2 text-base font-medium break-words select-text"

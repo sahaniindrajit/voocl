@@ -114,6 +114,20 @@ export function cellName(date: string): string {
   });
 }
 
+/** The same where there's little room, such as "Tue, Dec 17". */
+export function cellShortName(date: string): string {
+  return dayOf(date).toLocaleDateString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+}
+
+/** Only the weekday, such as "Tue". */
+export function weekday(date: string): string {
+  return dayOf(date).toLocaleDateString(undefined, { weekday: "short" });
+}
+
 /** The words of each month, oldest first, for screen readers. */
 export function monthTotals(days: UsageDay[]): { name: string; words: number }[] {
   const totals: { key: string; name: string; words: number }[] = [];
@@ -139,6 +153,12 @@ export function bestDay(days: UsageDay[]): UsageDay | undefined {
     undefined,
   );
   return best;
+}
+
+/** In the first four weeks after the first dictation: too early for a calendar of months. */
+export function isNew(days: UsageDay[]): boolean {
+  const first = days.findIndex((d) => d.words > 0);
+  return first === -1 || days.length - first <= 28;
 }
 
 /** How many weeks back the first day with words is, with that week and this one. */

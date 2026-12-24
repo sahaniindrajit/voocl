@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { UsageDay } from "@bindings/services";
-import { bestDay, calendarOf, firstWeekday, monthTotals, weeksSince } from "./activity";
+import { bestDay, calendarOf, firstWeekday, isNew, monthTotals, weeksSince } from "./activity";
 
 /** n days ending on a date, each with the words given for its index. */
 function daysTo(end: string, n: number, words: (i: number) => number): UsageDay[] {
@@ -101,5 +101,16 @@ describe("weeksSince", () => {
   it("counts the weeks from the first day with words", () => {
     expect(weeksSince(daysTo("2026-12-24", 365, (i) => (i < 351 ? 0 : 10)))).toBe(3);
     expect(weeksSince(daysTo("2026-12-24", 365, () => 0))).toBe(0);
+  });
+});
+
+describe("isNew", () => {
+  it.each([
+    ["nothing yet", () => 0, true],
+    ["the first day was yesterday", (i: number) => (i === 98 ? 5 : 0), true],
+    ["four weeks, with today", (i: number) => (i >= 72 ? 5 : 0), true],
+    ["a day more", (i: number) => (i >= 71 ? 5 : 0), false],
+  ])("%s", (_, words, want) => {
+    expect(isNew(daysTo("2026-12-24", 100, words))).toBe(want);
   });
 });

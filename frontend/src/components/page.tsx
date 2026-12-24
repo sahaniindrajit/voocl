@@ -13,11 +13,10 @@ type PageProps = {
 
 /**
  * Every page has the same column, so a title never moves between pages: as
- * wide as the window allows, up to 800 px, which is as far as an eye goes from
- * a name to its control. What's in it goes by the column's own width (it's a
+ * wide as the window allows, up to 1024 px. What's in it goes by the column's own width (it's a
  * container), not the window's.
  */
-const column = "mx-auto w-full max-w-[55rem] px-5 sm:px-10";
+const column = "mx-auto w-full max-w-[69rem] px-5 sm:px-10";
 
 /** A page: its title, then its content. */
 export function Page({ title, intro, tools, pinned = false, children }: PageProps) {
@@ -70,7 +69,7 @@ function useScrolled() {
   return [ref, scrolled] as const;
 }
 
-/** The title of a page, 22 px, with its controls on the title's line and a sentence under it. */
+/** The title of a page, 24 px, with its controls on the title's line and a sentence under it. */
 export function PageHeader({
   title,
   intro,
@@ -118,7 +117,7 @@ type SectionProps = {
   tools?: ReactNode;
   /** The name for screen readers, if the title isn't plain text. */
   label?: string;
-  /** Leaves out the lines, for content that brings its own. */
+  /** Leaves out the card, for content that brings its own. */
   bare?: boolean;
   children: ReactNode;
   className?: string;
@@ -138,41 +137,41 @@ export function Section({
   const titled = title !== undefined || tools !== undefined;
   return (
     <section aria-label={name} className={`mb-9 ${className}`}>
-      {titled && (
-        <SectionHeader
-          title={title}
-          hint={hint}
-          tools={tools}
-          className={hint === undefined ? "mb-2" : "mb-2.5"}
-        />
-      )}
-      {bare ? <div className="min-w-0">{children}</div> : <div className={panel}>{children}</div>}
+      {titled && <SectionHeader title={title} hint={hint} tools={tools} className="mb-3" />}
+      {bare ? <div className="min-w-0">{children}</div> : <div className={card}>{children}</div>}
     </section>
   );
 }
 
-/** Rows right on the page, with a line over the first and dividers between them. */
-export const list = "min-w-0 border-t border-rule";
-
-/** Controls that belong together, on a quiet fill; the lines between its rows stop short of its edges. */
-export const panel = "min-w-0 rounded-lg bg-wash px-4";
-
-/** Choices to compare, on the same fill: the chosen one is a row of paper on it. */
-export const choices = "min-w-0 rounded-lg bg-wash p-1";
-
-/** A box of its own, for a form or a choice next to others. */
+/** What holds a page's content, whatever it is: rows, a chart or a form. Nothing lies on the page without one. */
 export const card = "min-w-0 rounded-lg border border-outline bg-paper";
+
+/** The title of a small card next to others. */
+export const cardTitle = "text-base font-semibold";
 
 /** The small label over a group or a figure, such as a day of the history: 13 px medium pencil. */
 export const groupLabel = "text-sm font-medium text-pencil";
 
-/** A row of a list, with a divider over all but the first. */
-export const rowStyle = "border-rule not-first:border-t";
+/** A line of a card, with a divider over all but the first and round corners at the ends. */
+export const rowStyle =
+  "border-rule not-first:border-t first:rounded-t-[calc(var(--radius-lg)-1px)] last:rounded-b-[calc(var(--radius-lg)-1px)]";
 
-/** The same in a panel, whose fill needs a stronger line. */
-export const panelRow = "border-outline/70 not-first:border-t";
-
-/** A row of a Section, 52 px tall with one line. */
+/** A row of a Section. */
 export function Row({ children, className = "" }: { children?: ReactNode; className?: string }) {
-  return <div className={`${panelRow} py-2.5 ${className}`}>{children}</div>;
+  return <div className={`${rowStyle} px-5 py-3 ${className}`}>{children}</div>;
+}
+
+/**
+ * The card that leads a page and shows what it's about: today on Home, the time
+ * saved on Usage, one of your own words on Dictionary. It's dark in both themes,
+ * and there's one on a page at most.
+ */
+export function Stage({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <div className="@container min-w-0 rounded-lg border border-transparent bg-stage">
+      <div data-theme="dark" data-stage="" className={`h-full text-ink ${className}`}>
+        {children}
+      </div>
+    </div>
+  );
 }
