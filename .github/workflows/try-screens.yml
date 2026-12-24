@@ -1,0 +1,40 @@
+# Temporary, to see the Linux pictures from CI.
+name: Try screenshots
+
+on:
+  push:
+    branches: [claude/hopeful-cerf-kws5u2]
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev xvfb fuse3 gnome-keyring imagemagick xdotool >/dev/null
+          go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
+          wails3 build >/dev/null
+          go run ./scripts/e2e/model ~/.local/share/Voocl/models
+      - run: scripts/e2e/screens.sh screens || true
+      - run: |
+          dpkg -l | grep -E "mesa|gstreamer1|libgl1" | awk '{print "PKG", $2, $3}'
+          env | grep -E "^(LANG|LC_|TZ|XDG|DISPLAY)" || true
+          ls -l screens
+          md5sum screens/*.png | sort | uniq -w32 -D
+          for f in home-light home-bottom-light usage-light usage-bottom-light dictionary-light setup-mode-light; do
+            convert "screens/$f.png" -resize 50% -quality 45 "$f.jpg"
+            echo "IMG $f $(base64 -w0 "$f.jpg")"
+          done
