@@ -12,7 +12,9 @@ func TestCleanWithRules(t *testing.T) {
 	}{
 		{"maintainer's first example", "Uh hey I j I'm just trying to test my application to see how it's working.", "Hey I'm just trying to test my application to see how it's working."},
 		{"maintainer's second example", "Sorry, I'm just just doing the my new app.", "Sorry, I'm just doing the my new app."},
-		{"the Style page's sample for Local mode", "Um, so we we should move the launch to uh Thursday.", "So we should move the launch to Thursday."},
+		{"the Style page's sample for Local mode", "Um, tell Sam I’ll I’ll be there at uh seven.", "Tell Sam I’ll be there at seven."},
+		{"the first sentence to try in Local mode", "Um, can we we move the call to uh Thursday?", "Can we move the call to Thursday?"},
+		{"the second sentence to try in Local mode", "Remind me to send the the report on Friday, uh, before lunch.", "Remind me to send the report on Friday, before lunch."},
 		{"fillers with commas", "So, um, I think, uh, we should go.", "So, I think, we should go."},
 		{"filler at the start", "Um, hello there.", "Hello there."},
 		{"drawn out fillers", "Umm well aah ahh hmm mm erm er uhm ok", "Well ok"},
