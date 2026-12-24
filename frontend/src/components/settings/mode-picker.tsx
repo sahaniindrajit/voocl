@@ -1,12 +1,10 @@
 import {
-  CloudIcon,
   CoinsIcon,
   DownloadSimpleIcon,
   type Icon,
   LaptopIcon,
   MicrophoneIcon,
   PenNibIcon,
-  ShieldCheckIcon,
 } from "@phosphor-icons/react";
 import { useEffect, useRef } from "react";
 import { ChoiceCard, Pill } from "@/components/choice-card";
@@ -23,7 +21,7 @@ const modelDownload = "670 MB download";
 const modes = [
   {
     mode: Mode.ModeOpenAI,
-    icon: CloudIcon,
+    logo: { logo: "openai", mono: true },
     does: "Fastest, best cleanup",
     speech: "Speech goes to OpenAI",
     cleanup: "OpenAI cleans up the text",
@@ -33,8 +31,7 @@ const modes = [
   },
   {
     mode: Mode.ModeClaude,
-    // Speech stays here, protected; only the text goes out to be cleaned up.
-    icon: ShieldCheckIcon,
+    logo: { logo: "claude" },
     does: "Private speech, AI cleanup",
     speech: "Speech stays here",
     cleanup: "Claude cleans up the text",
@@ -88,12 +85,12 @@ export function ModePicker({ keyDraft }: ModePickerProps) {
           if (picked) update({ mode: picked.mode }).catch(reportError);
         }}
       >
-        {modes.map(({ mode, icon, does, speech, cleanup, cost, download }) => (
+        {modes.map(({ mode, does, speech, cleanup, cost, download, ...look }) => (
           <ChoiceCard
             key={mode}
             value={mode}
             chosen={settings.mode === mode}
-            icon={icon}
+            {...look}
             title={modeNames[mode]}
             badge={mode === Mode.ModeOpenAI && <Pill>Recommended</Pill>}
             does={does}

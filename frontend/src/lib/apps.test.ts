@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appLook, appName, topApps } from "./apps";
+import { appLook, appName, logoNames, topApps } from "./apps";
 
 describe("appName", () => {
   it.each([
@@ -19,15 +19,31 @@ describe("appName", () => {
 describe("appLook", () => {
   it("knows common apps by a part of their name", () => {
     expect(appLook("Slack")).toEqual(appLook("slack.exe"));
-    expect(appLook("Google Chrome")).toHaveProperty("icon");
-    // The word processor, not every name with "word" in it.
-    expect(appLook("1Password")).toHaveProperty("letter", "1");
+    expect(appLook("Google Chrome")).toHaveProperty("logo", "chrome");
+    expect(appLook("Microsoft Word")).toHaveProperty("logo", "word");
+    expect(appLook("Visual Studio Code")).toHaveProperty("logo", "vscode");
+    // Black logos turn white in dark.
+    expect(appLook("Cursor")).toEqual({ logo: "cursor", mono: true });
+  });
+
+  it.each(["WordPad", "Visual Studio", "Chromium", "Search", "Marco", "Mail", "Zoomit"])(
+    "doesn't give %s the logo of another app",
+    (name) => {
+      expect(appLook(name)).toHaveProperty("letter");
+    },
+  );
+
+  it("has a file for every logo, and a use for every file", () => {
+    const files = Object.keys(import.meta.glob("../assets/apps/*.svg")).map((path) =>
+      path.replace(/^.*\/|\.svg$/g, ""),
+    );
+    expect([...logoNames].sort()).toEqual(files.sort());
   });
 
   it("draws any other app as its first letter, always in the same color", () => {
-    const look = appLook("Basecamp");
+    const look = appLook("Bluebird");
     expect(look).toHaveProperty("letter", "B");
-    expect(appLook("Basecamp")).toEqual(look);
+    expect(appLook("Bluebird")).toEqual(look);
     expect(appLook("")).toHaveProperty("letter", "");
   });
 });

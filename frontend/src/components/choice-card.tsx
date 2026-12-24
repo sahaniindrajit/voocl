@@ -1,13 +1,17 @@
 import type { Icon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import { type ReactNode, useId } from "react";
+import { BrandLogo } from "@/components/app-icon";
 import { card, chosenCard } from "@/components/page";
 import { RadioGroupItem } from "@/components/ui/radio-group";
+import type { AppLogo } from "@/lib/apps";
 
 type ChoiceCardProps = {
   value: string;
   chosen: boolean;
-  icon: Icon;
+  icon?: Icon;
+  /** Without an icon, the logo of who does it. */
+  logo?: AppLogo;
   title: ReactNode;
   /** After the title, such as "Recommended". */
   badge?: ReactNode;
@@ -34,6 +38,7 @@ export function ChoiceCard({
   value,
   chosen,
   icon: Icon,
+  logo,
   title,
   badge,
   does,
@@ -53,11 +58,15 @@ export function ChoiceCard({
       )}
     >
       <span className="flex items-start justify-between @max-2xl:absolute @max-2xl:inset-x-5 @max-2xl:top-4.5 @2xl:mb-3">
-        <Icon
-          className={`size-7 ${disabled ? "text-control" : "text-leaf"}`}
-          weight="duotone"
-          aria-hidden="true"
-        />
+        {Icon === undefined ? (
+          logo !== undefined && <BrandLogo {...logo} className="size-7" />
+        ) : (
+          <Icon
+            className={`size-7 ${disabled ? "text-control" : "text-leaf"}`}
+            weight="duotone"
+            aria-hidden="true"
+          />
+        )}
         <RadioGroupItem
           value={value}
           disabled={disabled}

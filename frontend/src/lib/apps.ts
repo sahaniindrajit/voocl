@@ -1,97 +1,104 @@
-import {
-  ArticleIcon,
-  BrowserIcon,
-  ChatCircleTextIcon,
-  CodeIcon,
-  CursorIcon,
-  DiscordLogoIcon,
-  EnvelopeSimpleIcon,
-  FigmaLogoIcon,
-  GithubLogoIcon,
-  GitlabLogoIcon,
-  GoogleChromeLogoIcon,
-  type Icon,
-  InstagramLogoIcon,
-  KanbanIcon,
-  LinkedinLogoIcon,
-  MessengerLogoIcon,
-  MicrosoftExcelLogoIcon,
-  MicrosoftOutlookLogoIcon,
-  MicrosoftPowerpointLogoIcon,
-  MicrosoftTeamsLogoIcon,
-  MicrosoftWordLogoIcon,
-  NotebookIcon,
-  NotionLogoIcon,
-  OpenAiLogoIcon,
-  SlackLogoIcon,
-  SparkleIcon,
-  TelegramLogoIcon,
-  TerminalWindowIcon,
-  VideoCameraIcon,
-  WhatsappLogoIcon,
-} from "@phosphor-icons/react";
-
-/** How an app is drawn: a white glyph on a tile in the app's own color. */
-export type AppLook = {
-  icon: Icon;
-  color: string;
-  /** Drawn as lines, for a glyph that closes up when it's filled. */
-  lines?: boolean;
-};
+/** An app's own logo: a file in assets/apps, and whether it's all black, so it turns white in dark. */
+export type AppLogo = { logo: string; mono?: boolean };
 
 /**
- * The apps people dictate into most, by a part of their name, more specific
- * ones first. White on every color is 3:1 or more.
+ * The apps people dictate into most that have a logo here, by their name in
+ * lower case, more specific ones first. A name that only looks like one of
+ * them, such as "Codex" for VS Code, must not match: no logo is better than
+ * another app's.
  */
-const looks: [RegExp, AppLook][] = [
-  [/slack/, { icon: SlackLogoIcon, color: "#5b2a5e", lines: true }],
-  [/discord/, { icon: DiscordLogoIcon, color: "#5865f2" }],
-  [/whatsapp/, { icon: WhatsappLogoIcon, color: "#128c5a" }],
-  [/telegram/, { icon: TelegramLogoIcon, color: "#1f87c0" }],
-  [/messenger/, { icon: MessengerLogoIcon, color: "#7a3ff2" }],
-  [/instagram/, { icon: InstagramLogoIcon, color: "#c13584" }],
-  [/linkedin/, { icon: LinkedinLogoIcon, color: "#0a66c2" }],
-  [/\bteams\b/, { icon: MicrosoftTeamsLogoIcon, color: "#5b5fc7" }],
-  [/outlook/, { icon: MicrosoftOutlookLogoIcon, color: "#0f6cbd" }],
-  [/gmail|thunderbird|\bspark\b|mail/, { icon: EnvelopeSimpleIcon, color: "#c5392f" }],
-  [/excel|sheets/, { icon: MicrosoftExcelLogoIcon, color: "#1b7a43" }],
-  [/powerpoint|slides/, { icon: MicrosoftPowerpointLogoIcon, color: "#c24a26" }],
-  [/\bword\b/, { icon: MicrosoftWordLogoIcon, color: "#2158b5" }],
-  [/notion/, { icon: NotionLogoIcon, color: "#2f3437" }],
-  [/obsidian|onenote|evernote|\bbear\b|notes/, { icon: NotebookIcon, color: "#7a4fd0" }],
-  [/docs|notepad|textedit|gedit|writer/, { icon: ArticleIcon, color: "#3b6fd4" }],
-  [/jira|asana|trello|clickup/, { icon: KanbanIcon, color: "#2f6bd8" }],
-  [/github/, { icon: GithubLogoIcon, color: "#30363d" }],
-  [/gitlab/, { icon: GitlabLogoIcon, color: "#c8431b" }],
-  [/figma/, { icon: FigmaLogoIcon, color: "#8a45e6" }],
-  [/chatgpt|openai|codex/, { icon: OpenAiLogoIcon, color: "#2b2f2e" }],
-  [/claude|gemini|perplexity|copilot/, { icon: SparkleIcon, color: "#b5583a" }],
-  [/cursor|windsurf/, { icon: CursorIcon, color: "#26292b" }],
-  [
-    /terminal|powershell|warp|iterm|console|konsole|\bcmd\b/,
-    { icon: TerminalWindowIcon, color: "#3a4441" },
-  ],
-  [
-    /code|\bzed\b|intellij|pycharm|webstorm|goland|xcode|vim|studio|sublime/,
-    { icon: CodeIcon, color: "#1f74bf" },
-  ],
-  [/\bzoom|\bmeet\b/, { icon: VideoCameraIcon, color: "#2d6be0" }],
-  [/chrome|chromium/, { icon: GoogleChromeLogoIcon, color: "#2f6fdd" }],
-  [
-    /firefox|edge|safari|brave|\barc\b|\bopera\b|vivaldi|browser/,
-    { icon: BrowserIcon, color: "#1a7f8e" },
-  ],
-  [/signal|messages|chat/, { icon: ChatCircleTextIcon, color: "#3a63d8" }],
+const logos: [RegExp, string][] = [
+  [/\bslack\b/, "slack"],
+  [/\bdiscord\b/, "discord"],
+  [/\bwhatsapp\b/, "whatsapp"],
+  [/\btelegram\b/, "telegram"],
+  [/\bmessenger\b/, "messenger"],
+  [/^signal\b/, "signal"],
+  [/\binstagram\b/, "instagram"],
+  [/\blinkedin\b/, "linkedin"],
+  [/\breddit\b/, "reddit"],
+  [/^x$|\btwitter\b/, "x"],
+  [/\bteams\b/, "teams"],
+  [/^zoom\b/, "zoom"],
+  [/^(google )?meet$/, "meet"],
+  [/\bgmail\b/, "gmail"],
+  [/\boutlook\b/, "outlook"],
+  [/\bthunderbird\b/, "thunderbird"],
+  [/^(microsoft )?word$|^winword\b/, "word"],
+  [/^(microsoft )?excel\b/, "excel"],
+  [/\bpowerpoint\b/, "powerpoint"],
+  [/\bonenote\b/, "onenote"],
+  [/^notion\b/, "notion"],
+  [/\bobsidian\b/, "obsidian"],
+  [/\b1password\b/, "onepassword"],
+  [/^linear\b/, "linear"],
+  [/\bjira\b/, "jira"],
+  [/\basana\b/, "asana"],
+  [/\btrello\b/, "trello"],
+  [/\bclickup\b/, "clickup"],
+  [/\btodoist\b/, "todoist"],
+  [/\bbasecamp\b/, "basecamp"],
+  [/\bairtable\b/, "airtable"],
+  [/^miro\b/, "miro"],
+  [/\bfigma\b/, "figma"],
+  [/\bgithub copilot\b/, "githubcopilot"],
+  [/\bgithub\b/, "github"],
+  [/\bgitlab\b/, "gitlab"],
+  [/\bvisual studio code\b|\bvs ?code\b|^code\b/, "vscode"],
+  [/^cursor\b/, "cursor"],
+  [/\bwindsurf\b/, "windsurf"],
+  [/^zed\b/, "zed"],
+  [/\bxcode\b/, "xcode"],
+  [/^g?vim\b/, "vim"],
+  [/\bsublime text\b/, "sublime"],
+  [/\bintellij\b/, "intellij"],
+  [/\bpycharm\b/, "pycharm"],
+  [/\bwebstorm\b/, "webstorm"],
+  [/\bgoland\b/, "goland"],
+  [/\bphpstorm\b/, "phpstorm"],
+  [/^(jetbrains )?rider\b/, "rider"],
+  [/\bpowershell\b/, "powershell"],
+  [/^warp\b/, "warp"],
+  [/\bchatgpt\b|\bopenai\b|^codex\b/, "openai"],
+  [/^claude\b/, "claude"],
+  [/\bgemini\b/, "gemini"],
+  [/\bperplexity\b/, "perplexity"],
+  [/\bcopilot\b/, "copilot"],
+  [/^(google )?chrome\b/, "chrome"],
+  [/\bfirefox\b/, "firefox"],
+  [/^(microsoft )?edge\b|^msedge\b/, "edge"],
+  [/^safari\b/, "safari"],
+  [/^brave\b/, "brave"],
+  [/^arc\b/, "arc"],
+  [/^opera\b/, "opera"],
+  [/\bvivaldi\b/, "vivaldi"],
 ];
 
-/** Colors for apps without a look of their own. */
+/** Every logo's file, without its ending. */
+export const logoNames = logos.map(([, name]) => name);
+
+/** Logos in black alone, which their makers also use in white. */
+const mono = new Set([
+  "basecamp",
+  "cursor",
+  "github",
+  "githubcopilot",
+  "instagram",
+  "linear",
+  "onepassword",
+  "openai",
+  "windsurf",
+  "x",
+  "zed",
+]);
+
+/** Colors for apps without a logo here. */
 const others = ["#0e7a5c", "#8a5a12", "#7b4a9e", "#28708f", "#a3453f", "#57652a"];
 
-/** How to draw an app: a known one's look, or its first letter on a color that's always the same. */
-export function appLook(name: string): AppLook | { letter: string; color: string } {
-  if (/\blinear\b/i.test(name)) return { letter: "L", color: "#5e6ad2" };
-  const known = looks.find(([part]) => part.test(name.toLowerCase()));
-  if (known !== undefined) return known[1];
+/** How to draw an app: its logo, or its first letter on a color that's always the same. */
+export function appLook(name: string): AppLogo | { letter: string; color: string } {
+  const known = logos.find(([part]) => part.test(name.toLowerCase()))?.[1];
+  if (known !== undefined) return { logo: known, mono: mono.has(known) };
   const letter = /[\p{L}\p{N}]/u.exec(name)?.[0].toUpperCase() ?? "";
   let sum = 0;
   for (const char of name) sum += char.codePointAt(0) ?? 0;
