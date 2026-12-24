@@ -289,6 +289,49 @@ describe("history", () => {
     expect(screen.queryByText("Fix in Settings")).toBeNull();
   });
 
+  it("waits for the speech model in the first-run card", async () => {
+    app.data.state.settings.mode = Mode.ModeLocal;
+    app.services.Model.Status.mockResolvedValue({
+      state: State.StateDownloading,
+      done: 308e6,
+      total: 670e6,
+    });
+    app.services.Usage.Summary.mockResolvedValue({
+      today: nothing,
+      week: nothing,
+      month: nothing,
+      allTime: nothing,
+      days: [],
+      todayByHour: [],
+      pricesUpdated: "2026-12-20",
+    });
+    try {
+      await open("/");
+      const card = within(await screen.findByRole("region", { name: "Start dictating" }));
+      // Dictating would fail until the model is there, so the box is off and says how far it got.
+      expect(await card.findByText("Speech model downloading… 45%")).toBeTruthy();
+      const box = card.getByRole("textbox", { name: "Try it here" });
+      expect(box).toHaveProperty("disabled", true);
+      expect(card.getByRole("progressbar", { name: "Speech model" })).toBeTruthy();
+      // Paused, it says so, and where to go on.
+      act(() => {
+        app.emit("model:download", { state: State.StateMissing, done: 308e6, total: 670e6 });
+      });
+      expect(card.getByText("Speech model paused at 45%")).toBeTruthy();
+      expect(card.getByText("Resume it in Settings to try it here")).toBeTruthy();
+      // Once it's there, the box is on.
+      act(() => {
+        app.emit("model:download", { state: State.StateReady, done: 670e6, total: 670e6 });
+      });
+      expect(box).toHaveProperty("disabled", false);
+      expect(card.getByText("Click here to try it")).toBeTruthy();
+    } finally {
+      app.services.Model.Status.mockImplementation(() =>
+        Promise.resolve({ state: State.StateMissing, done: 0, total: 670e6 }),
+      );
+    }
+  });
+
   it("shows a text's own lines, at most two, until it's opened", async () => {
     app.data.history = [dictation(1, "Notes:\n\n- Freeze the copy\n- Ask support")];
     // jsdom doesn't lay out text: here every paragraph is taller than two lines.
@@ -358,12 +401,13 @@ describe("usage", () => {
     expect(
       within(week).getByRole("button", { name: "Tuesday, December 29: 10 words" }),
     ).toBeTruthy();
-    // Pointing at a bar shows its words on one line over the plot, where the caption steps aside.
+    // Pointing at a bar shows its words on one line in a band of its own over the plot; what
+    // a bar counts stays.
     await user.hover(within(week).getByRole("button", { name: /^Tuesday, December 29/ }));
     expect(screen.getByText("Tuesday, December 29").parentElement?.textContent).toBe(
       "Tuesday, December 2910 words",
     );
-    expect(screen.getByText("Words per day").className).toContain("opacity-0");
+    expect(screen.getByText("Words per day").className).not.toContain("opacity-0");
     await user.unhover(within(week).getByRole("button", { name: /^Tuesday, December 29/ }));
     // 11 min saved in the last 7 days against 1 min in the 7 before.
     expect(screen.getByText(/10 min more than the 7 days before/)).toBeTruthy();
@@ -394,12 +438,23 @@ describe("usage", () => {
 describe("style", () => {
   it("chooses a style for one app and goes back", async () => {
     const user = await open("/style");
-    // With no app yet, one plain line says so, with no group around it; adding is always on
-    // the section's title.
+    // With no app yet, one row of the group says so, with adding on its right; adding is that
+    // row's, in every state, and nowhere else.
     const none = await screen.findByText("No apps yet");
-    expect(none.closest(".border-outline")).toBeNull();
-    await user.click(await screen.findByRole("combobox", { name: "Add an app style" }));
+    const add = await screen.findByRole("combobox", { name: "Add an app style" });
+    expect(none.closest(".border-outline")).not.toBeNull();
+    expect(none.parentElement).toBe(add.parentElement);
+    expect(screen.getAllByRole("combobox", { name: "Add an app style" })).toHaveLength(1);
+    await user.click(add);
     await user.click(await screen.findByRole("option", { name: "Slack" }));
+    // Once there's an app, "No apps yet" goes and adding is the last row, after it.
+    expect(screen.queryByText("No apps yet")).toBeNull();
+    const rows = screen
+      .getByRole("combobox", { name: "Style in Slack" })
+      .closest(".border-outline");
+    expect(
+      rows?.lastElementChild?.contains(screen.getByRole("combobox", { name: "Add an app style" })),
+    ).toBe(true);
     await user.click(await screen.findByRole("combobox", { name: "Style in Slack" }));
     await user.click(await screen.findByRole("option", { name: "Raw" }));
     await waitFor(() => {
@@ -419,13 +474,18 @@ describe("style", () => {
     const controls = [...screen.getAllByRole("combobox"), ...screen.getAllByRole("switch")];
     expect(controls.length).toBeGreaterThan(0);
     for (const control of controls) expect(control).toHaveProperty("disabled", true);
-    // One notice, under the styles, names everything that's off and says why; Formal says why
-    // in its own line too, and points to it.
-    expect(screen.getByText(/^Formal, app styles, translation and programming need/)).toBeTruthy();
+    // Formal says why in its own line, and points to it; one notice, under the styles, names
+    // everything else that's off, once.
+    expect(screen.getByText(/^App styles, translation and programming need/)).toBeTruthy();
+    expect(screen.queryByText(/^Formal, app styles/)).toBeNull();
     const reason = screen.getByText("needs an OpenAI or Claude key");
     expect(screen.getByRole("radio", { name: "Formal" }).getAttribute("aria-describedby")).toBe(
       reason.id,
     );
+    // Clean shows only what Local's rules take out: filler words and a repeat, no correction.
+    const struck = [...document.querySelectorAll("s")].map((el) => el.firstChild?.textContent);
+    expect(struck).toEqual(["Um,", "we", "uh"]);
+    expect(screen.getByText("Without filler words, repeats and false starts")).toBeTruthy();
     const links = screen.getAllByRole("link", { name: "Change mode" });
     expect(links).toHaveLength(1);
     expect(links[0]?.getAttribute("href")).toContain("/settings/transcription");
@@ -475,6 +535,8 @@ describe("settings", () => {
     const dialog = within(await screen.findByRole("alertdialog"));
     expect(await dialog.findByRole("heading", { name: "Delete all 2 dictations?" })).toBeTruthy();
     expect(app.services.History.Clear).not.toHaveBeenCalled();
+    // What stays is its own sentence, kept whole on its line.
+    expect(dialog.getByText("Usage totals stay.").className).toContain("whitespace-nowrap");
     // Cancel has the focus; the blue button says what it deletes.
     expect(document.activeElement).toBe(dialog.getByRole("button", { name: "Cancel" }));
     await user.click(dialog.getByRole("button", { name: "Delete 2 dictations" }));
@@ -533,6 +595,8 @@ describe("settings", () => {
     const user = await open("/settings/transcription");
     const field = await screen.findByLabelText("OpenAI API key", { selector: "input" });
     expect(screen.queryByRole("button", { name: "Save key" })).toBeNull();
+    // The paste button inside the field is named for what it pastes, as a 28 px target.
+    expect(screen.getByRole("button", { name: "Paste key" }).className).toContain("size-7");
     await user.type(field, "sk");
     expect(screen.getByRole("button", { name: "Save key" })).toBeTruthy();
     await user.clear(field);
@@ -544,6 +608,9 @@ describe("settings", () => {
     await user.paste("sk-pasted ");
     expect(app.services.Settings.SaveKey).toHaveBeenCalledWith("openai", "sk-pasted");
     expect(await screen.findByText("OpenAI key saved")).toBeTruthy();
+    // Saved, the row reads like the field's: the same label size and the same note.
+    expect(screen.getByText("OpenAI key saved").className).toContain("text-md");
+    expect(screen.getByText("Kept in your password store")).toBeTruthy();
   });
 
   it("shows why a key wasn't saved", async () => {
@@ -854,7 +921,21 @@ describe("first-run setup", () => {
     expect(screen.getByRole("textbox", { name: "Dictate here" })).toBeTruthy();
     expect(screen.queryByText(/out loud/)).toBeNull();
     status.resolve(downloading);
-    expect(await screen.findByText(/still downloading: 100 of 670 MB/)).toBeTruthy();
+    // Dictating would fail at once, so the box waits: how far the model got, on a line, with
+    // the keys dimmed under it, and the bar says what it waits for. Skip stays.
+    expect(await screen.findByText("Speech model downloading… 14%")).toBeTruthy();
+    expect(
+      screen.getByRole("progressbar", { name: "Speech model" }).getAttribute("aria-valuenow"),
+    ).toBe("14");
+    expect(screen.getByText("Waiting for the model")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Skip for now" })).toHaveProperty("disabled", false);
+    // Once it's there, the box asks to speak by itself.
+    act(() => {
+      app.emit("model:download", { state: State.StateReady, done: 670e6, total: 670e6 });
+    });
+    expect(screen.queryByText(/Speech model downloading/)).toBeNull();
+    expect(screen.getByText("Dictate it to finish")).toBeTruthy();
+    expect(screen.getByText(/and read the sentence above/)).toBeTruthy();
     app.services.Model.Status.mockImplementation(() =>
       Promise.resolve({ state: State.StateMissing, done: 0, total: 670e6 }),
     );

@@ -3,7 +3,7 @@ import { type ReactNode, useId } from "react";
 import { Link } from "wouter";
 import { Page, Row, Section } from "@/components/page";
 import { RadioCard } from "@/components/radio-card";
-import { AddApp, AppStyles } from "@/components/settings/app-styles";
+import { AppStyles } from "@/components/settings/app-styles";
 import { SwitchSetting } from "@/components/settings/switch-setting";
 import { Translation } from "@/components/settings/translation";
 import { Strike } from "@/components/struck";
@@ -12,16 +12,10 @@ import { Mode, Style, useSettings } from "@/hooks/use-settings";
 import { styleNames } from "@/lib/names";
 import { reportError } from "@/lib/report-error";
 
-/** A sentence as said, with what Clean takes out struck, under what Clean writes. */
-const spoken = (
-  <>
-    <Strike>Um,</Strike> so we should move the launch to <Strike>Tuesday, no wait,</Strike>{" "}
-    Thursday.
-  </>
-);
+type Example = { style: Style; does: string; preview: ReactNode; under?: ReactNode };
 
-/** What each style makes of the same spoken sentence. */
-const examples: { style: Style; does: string; preview: ReactNode; under?: ReactNode }[] = [
+/** What each style makes of the same spoken sentence, with an AI mode. */
+const examples: Example[] = [
   {
     style: Style.StyleRaw,
     does: "Exactly as you said it",
@@ -31,7 +25,42 @@ const examples: { style: Style; does: string; preview: ReactNode; under?: ReactN
     style: Style.StyleClean,
     does: "Without filler words, repeats and slips",
     preview: "So we should move the launch to Thursday.",
-    under: spoken,
+    // As said, with what Clean takes out struck, under what it writes.
+    under: (
+      <>
+        <Strike>Um,</Strike> so we should move the launch to <Strike>Tuesday, no wait,</Strike>{" "}
+        Thursday.
+      </>
+    ),
+  },
+  {
+    style: Style.StyleFormal,
+    does: "Complete, professional sentences",
+    preview: "We propose moving the launch to Thursday.",
+  },
+];
+
+/**
+ * In Local mode, a sentence only fixed rules can clean, since they take out
+ * filler words, repeats and false starts but change no other word, so they
+ * can't follow a correction (docs/SPEC.md; internal/cleanup tests it).
+ */
+const localExamples: Example[] = [
+  {
+    style: Style.StyleRaw,
+    does: "Exactly as you said it",
+    preview: "Um, so we we should move the launch to uh Thursday.",
+  },
+  {
+    style: Style.StyleClean,
+    does: "Without filler words, repeats and false starts",
+    preview: "So we should move the launch to Thursday.",
+    under: (
+      <>
+        <Strike>Um,</Strike> so <Strike>we</Strike> we should move the launch to <Strike>uh</Strike>{" "}
+        Thursday.
+      </>
+    ),
   },
   {
     style: Style.StyleFormal,
@@ -52,7 +81,12 @@ function Preview({ chosen, off, children, under }: PreviewProps) {
   return (
     <span className={`block border-l-2 pl-3 ${chosen ? "border-brand-ink" : "border-line"}`}>
       <span className={`block text-base ${off ? "text-pencil" : "text-ink"}`}>{children}</span>
-      {under !== undefined && <span className="mt-0.5 block text-sm text-pencil">{under}</span>}
+      {/* What was said, 13 px pencil, its struck words' line at 70% so the result leads. */}
+      {under !== undefined && (
+        <span className="mt-0.5 block text-sm text-pencil [--strike:color-mix(in_oklab,var(--pencil)_70%,transparent)]">
+          {under}
+        </span>
+      )}
     </span>
   );
 }
@@ -67,7 +101,7 @@ function LocalNotice() {
     <p className="mb-10 flex items-center gap-2 text-md text-pencil">
       <Info className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
       <span>
-        Formal, app styles, translation and programming need an OpenAI or Claude key
+        App styles, translation and programming need an OpenAI or Claude key
         <span aria-hidden="true"> · </span>
         <Link
           href="/settings/transcription"
@@ -85,7 +119,7 @@ export function StylePage() {
   const local = settings.mode === Mode.ModeLocal;
   const chosen = local && settings.style === Style.StyleFormal ? Style.StyleClean : settings.style;
   const reasonId = useId();
-  const apps = (settings.appStyles ?? []).length;
+  const shown = local ? localExamples : examples;
 
   return (
     <Page
@@ -97,11 +131,11 @@ export function StylePage() {
         value={chosen}
         className={`${local ? "mb-4" : "mb-10"} grid gap-2.5`}
         onValueChange={(value) => {
-          const picked = examples.find((e) => (e.style as string) === value);
+          const picked = shown.find((e) => (e.style as string) === value);
           if (picked) update({ style: picked.style }).catch(reportError);
         }}
       >
-        {examples.map(({ style, does, preview, under }) => {
+        {shown.map(({ style, does, preview, under }) => {
           const disabled = local && style === Style.StyleFormal;
           return (
             <RadioCard
@@ -133,9 +167,6 @@ export function StylePage() {
       <Section
         title="Apps"
         hint="Use another style in some apps, such as Raw in chats and Formal in email"
-        tools={desktop === null && <AddApp disabled={local} />}
-        // With no app yet, one plain muted line under the description, no group around it.
-        bare={desktop === null && apps === 0}
       >
         {desktop !== null ? (
           <Row>
@@ -143,10 +174,8 @@ export function StylePage() {
               Wayland doesn’t tell apps which app you’re in, so one style applies everywhere
             </p>
           </Row>
-        ) : apps > 0 ? (
-          <AppStyles disabled={local} />
         ) : (
-          <p className="text-md text-pencil">No apps yet</p>
+          <AppStyles disabled={local} />
         )}
       </Section>
       <Section title="Language and code">

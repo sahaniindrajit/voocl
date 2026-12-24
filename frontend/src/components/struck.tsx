@@ -13,13 +13,14 @@ type StrikeProps = {
 /**
  * Words cleanup takes out, drawn the same way everywhere: pencil text with a
  * 1.5 px pencil line through it, which can be drawn as you watch; red is only
- * for recording. Screen readers hear "removed" after them.
+ * for recording. A quieter place can set the line's color in --strike. Screen
+ * readers hear "removed" after them.
  */
 export function Strike({ children, draw = false, className }: StrikeProps) {
   return (
     <s
       className={cn(
-        "bg-[linear-gradient(var(--pencil),var(--pencil))] bg-[length:100%_1.5px] bg-[position:0_58%] bg-no-repeat text-pencil no-underline",
+        "bg-[linear-gradient(var(--strike,var(--pencil)),var(--strike,var(--pencil)))] bg-[length:100%_1.5px] bg-[position:0_58%] bg-no-repeat text-pencil no-underline",
         draw && "animate-[strike-draw_400ms_ease-out_150ms_both] motion-reduce:animate-none",
         className,
       )}

@@ -56,7 +56,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* Text fades out at the bottom edge instead of being cut off, while there's more of it. */}
         <div
           ref={scrollRef}
-          className={`h-full overflow-y-auto ${more ? "mask-b-from-[calc(100%-1.5rem)]" : ""}`}
+          // Under a sticky header (85 px) and its 16 px fade, what's scrolled into view or
+          // focused stops 104 px down, so no heading sits half under it.
+          className={`h-full overflow-y-auto has-[[data-sticky-header]]:scroll-pt-26 ${more ? "mask-b-from-[calc(100%-1.5rem)]" : ""}`}
         >
           {children}
         </div>

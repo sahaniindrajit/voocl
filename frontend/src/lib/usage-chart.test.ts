@@ -1,7 +1,15 @@
 import type { UsageDay } from "@bindings/services";
 import { describe, expect, it } from "vitest";
 import { afterEach } from "vitest";
-import { chartOf, chartTicks, dateKey, niceTicks, periodChange, savedOn } from "./usage-chart";
+import {
+  chartOf,
+  chartTicks,
+  dateKey,
+  niceTicks,
+  periodChange,
+  savedOn,
+  tipLeft,
+} from "./usage-chart";
 
 const days = Array.from({ length: 30 }, (_, i) => ({
   date: `2026-12-${String(i + 1).padStart(2, "0")}`,
@@ -193,5 +201,29 @@ describe("savedOn", () => {
     ],
   ])("%s", (_, day, want) => {
     expect(savedOn(day)).toBe(want);
+  });
+});
+
+describe("tipLeft", () => {
+  const now = { from: 300, to: 328 };
+  it.each([
+    ["centers it on its place", { center: 100, width: 140, room: 600 }, 30],
+    ["keeps it inside on the left", { center: 20, width: 140, room: 600 }, 0],
+    ["keeps it inside on the right", { center: 590, width: 140, room: 600 }, 460],
+    ["leaves it where Now is far", { center: 100, width: 140, room: 600, now }, 30],
+    ["puts it before Now for a bar before it", { center: 290, width: 140, room: 600, now }, 154],
+    ["puts it after Now for a bar after it", { center: 318, width: 140, room: 600, now }, 334],
+    [
+      "puts it on the other side without room",
+      { center: 20, width: 140, room: 600, now: { from: 10, to: 38 } },
+      44,
+    ],
+    [
+      "keeps it centered without room on either side",
+      { center: 100, width: 140, room: 200, now: { from: 90, to: 118 } },
+      30,
+    ],
+  ])("%s", (_, place, want) => {
+    expect(tipLeft({ gap: 6, ...place })).toBe(want);
   });
 });

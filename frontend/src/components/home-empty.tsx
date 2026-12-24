@@ -2,10 +2,12 @@ import { BookA, ChevronRight, type LucideIcon, Scissors } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { Link } from "wouter";
 import { Keys } from "@/components/keys";
+import { ModelWaitHint } from "@/components/model-wait";
 import { groupLabel } from "@/components/page";
 import { SayExample } from "@/components/say-example";
 import { fieldStyle } from "@/components/ui/input";
 import { useMissingKey } from "@/hooks/use-missing-key";
+import { useModelWait } from "@/hooks/use-model-wait";
 import { useSettings } from "@/hooks/use-settings";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { count } from "@/lib/format";
@@ -15,15 +17,27 @@ import { trySentences } from "@/lib/try-sentences";
 export function HomeEmpty() {
   const { settings } = useSettings();
   const { pushToTalk } = useShortcuts();
-  // Without a key, nothing can be dictated, so the box waits too.
+  // Without a key or the speech model, nothing can be dictated, so the box waits too.
   const missing = useMissingKey();
-  const off = missing !== undefined || pushToTalk === "";
+  const wait = useModelWait();
+  const off = missing !== undefined || pushToTalk === "" || wait !== undefined;
   const [focused, setFocused] = useState(false);
   const [text, setText] = useState("");
   const hintId = useId();
   let hint: ReactNode = "Click here to try it";
   if (missing !== undefined) hint = `Add your ${missing} key to try it here`;
   else if (pushToTalk === "") hint = "Try it here once you have a shortcut";
+  else if (wait !== undefined)
+    hint = (
+      <ModelWaitHint
+        wait={wait}
+        then={
+          wait.state === "downloading"
+            ? undefined
+            : `${wait.state === "paused" ? "Resume" : "Get"} it in Settings to try it here`
+        }
+      />
+    );
   else if (focused)
     hint = (
       <>

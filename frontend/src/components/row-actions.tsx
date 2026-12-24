@@ -23,7 +23,8 @@ const pill = "flex items-center gap-0.5 rounded-md border border-line bg-raised 
  * pointed at or reached with the keyboard. The same in every list: at rest
  * the row's text has all of its width; shown, the pill lies over the right
  * edge of the row, centered on it, on the row's hover fill, which the text
- * fades into over 48 px. Place it in a positioned box as tall as the row's
+ * fades into over 48 px and which is solid for the 16 px before the pill, so
+ * no letter touches it. Place it in a positioned box as tall as the row's
  * text; className sets its right edge.
  */
 export function ActionPill({ children, shown = false, className }: ActionPillProps) {
@@ -31,7 +32,7 @@ export function ActionPill({ children, shown = false, className }: ActionPillPro
     <div
       className={cn(
         rowActions,
-        "pointer-events-none absolute inset-y-0 right-0 items-center bg-[linear-gradient(to_right,transparent,var(--row-hover)_3rem)] pl-12",
+        "pointer-events-none absolute inset-y-0 right-0 items-center bg-[linear-gradient(to_right,transparent,var(--row-hover)_3rem)] pl-16",
         shown && "opacity-100",
         className,
       )}

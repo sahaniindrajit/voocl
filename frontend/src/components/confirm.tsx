@@ -15,7 +15,8 @@ type ConfirmProps = {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   title: string;
-  description: string;
+  /** One or two short sentences; a second can be kept whole on its own line. */
+  description: ReactNode;
   /** What the confirming button says. The same words as the opening one. */
   action: string;
   onConfirm: () => void;
