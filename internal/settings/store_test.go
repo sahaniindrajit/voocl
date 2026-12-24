@@ -160,7 +160,7 @@ func TestSaveWritesSpecFormat(t *testing.T) {
 	}
 	keys := []string{
 		"version", "mode", "style", "appStyles", "programming", "translateTo", "pressEnter", "models", "shortcuts", "microphoneId", "sounds", "muteMedia",
-		"launchAtStartup", "alwaysShowBar", "historyRetentionDays", "telemetry", "onboardingDone",
+		"launchAtStartup", "alwaysShowBar", "historyRetentionDays", "telemetry", "onboardingDone", "theme",
 	}
 	for _, k := range keys {
 		if _, ok := raw[k]; !ok {

@@ -37,6 +37,7 @@ func TestDefaultMatchesSpec(t *testing.T) {
 		{"history retention", d.HistoryRetentionDays, 30},
 		{"telemetry", d.Telemetry, true},
 		{"onboarding done", d.OnboardingDone, false},
+		{"theme", d.Theme, ThemeSystem},
 	}
 	for _, c := range checks {
 		t.Run(c.name, func(t *testing.T) {
@@ -69,6 +70,10 @@ func TestValidate(t *testing.T) {
 		{"unknown language", func(s *Settings) { s.TranslateTo = "xx" }, true},
 		{"zero retention", func(s *Settings) { s.HistoryRetentionDays = 0 }, true},
 		{"negative retention", func(s *Settings) { s.HistoryRetentionDays = -5 }, true},
+		{"light theme", func(s *Settings) { s.Theme = ThemeLight }, false},
+		{"dark theme", func(s *Settings) { s.Theme = ThemeDark }, false},
+		{"unknown theme", func(s *Settings) { s.Theme = "sepia" }, true},
+		{"empty theme", func(s *Settings) { s.Theme = "" }, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -102,6 +107,8 @@ func TestNormalize(t *testing.T) {
 		{"known language is kept", func(s *Settings) { s.TranslateTo = "hi" }, func(s *Settings) { s.TranslateTo = "hi" }},
 		{"bad retention becomes 30", func(s *Settings) { s.HistoryRetentionDays = 0 }, func(*Settings) {}},
 		{"version becomes current", func(s *Settings) { s.Version = 7 }, func(*Settings) {}},
+		{"unknown theme follows the system", func(s *Settings) { s.Theme = "sepia" }, func(*Settings) {}},
+		{"known theme is kept", func(s *Settings) { s.Theme = ThemeDark }, func(s *Settings) { s.Theme = ThemeDark }},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -33,6 +33,21 @@ const (
 	StyleEdit Style = "edit"
 )
 
+// Theme selects the colors of the window.
+type Theme string
+
+// Themes.
+const (
+	// ThemeSystem follows the system's light or dark setting.
+	ThemeSystem Theme = "system"
+	ThemeLight  Theme = "light"
+	ThemeDark   Theme = "dark"
+)
+
+func (t Theme) valid() bool {
+	return t == ThemeSystem || t == ThemeLight || t == ThemeDark
+}
+
 // Models holds the model IDs used by each provider.
 type Models struct {
 	OpenAITranscribe string `json:"openaiTranscribe"`
@@ -59,6 +74,7 @@ type Settings struct {
 	HistoryRetentionDays int        `json:"historyRetentionDays"`
 	Telemetry            bool       `json:"telemetry"`
 	OnboardingDone       bool       `json:"onboardingDone"`
+	Theme                Theme      `json:"theme"`
 }
 
 // ErrInvalid is returned when settings contain a value outside the allowed set.
@@ -83,6 +99,7 @@ func Default() Settings {
 		HistoryRetentionDays: 30,
 		Telemetry:            true,
 		OnboardingDone:       false,
+		Theme:                ThemeSystem,
 	}
 }
 
@@ -117,6 +134,9 @@ func (s Settings) Validate() error {
 	if s.HistoryRetentionDays < 1 {
 		return fmt.Errorf("%w: history retention must be at least 1 day, got %d", ErrInvalid, s.HistoryRetentionDays)
 	}
+	if !s.Theme.valid() {
+		return fmt.Errorf("%w: unknown theme %q", ErrInvalid, s.Theme)
+	}
 	return nil
 }
 
@@ -139,6 +159,9 @@ func (s Settings) normalize() Settings {
 	}
 	if s.HistoryRetentionDays < 1 {
 		s.HistoryRetentionDays = d.HistoryRetentionDays
+	}
+	if !s.Theme.valid() {
+		s.Theme = d.Theme
 	}
 	s.Models = s.Models.WithDefaults()
 	s.Version = CurrentVersion

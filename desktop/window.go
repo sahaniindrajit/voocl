@@ -6,15 +6,16 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
+
+	"github.com/sahaniindrajit/voocl/internal/settings"
 )
 
-// Colors of the window frame, matching the page (docs/DESIGN.md). The format
-// is 0x00BBGGRR.
+// Colors of the title bar, the same as the page's frame, so they're one
+// surface (docs/DESIGN.md). The format is 0x00BBGGRR.
 const (
-	paperLight uint32 = 0x00EEEBEA
-	inkLight   uint32 = 0x001A1614
-	paperDark  uint32 = 0x00121010
-	inkDark    uint32 = 0x00F4F2F1
+	frameLight uint32 = 0x002F3B0C
+	frameDark  uint32 = 0x000C0D0A
+	frameInk   uint32 = 0x00F4F7F5
 )
 
 // settleTime is how long starting and closing the window take at most.
@@ -36,13 +37,20 @@ func (d *desktop) openWindow() {
 		d.window.Show().Focus()
 		return
 	}
-	frame := func(paper, ink uint32) *application.WindowTheme {
-		return &application.WindowTheme{TitleBarColour: &paper, TitleTextColour: &ink}
+	titleBar := func(frame, ink uint32) *application.WindowTheme {
+		return &application.WindowTheme{TitleBarColour: &frame, TitleTextColour: &ink}
 	}
-	light, dark := frame(paperLight, inkLight), frame(paperDark, inkDark)
-	background := application.NewRGB(0xEF, 0xF0, 0xF2)
-	if d.app.Env.IsDarkMode() {
-		background = application.NewRGB(0x12, 0x13, 0x14)
+	light, dark := titleBar(frameLight, frameInk), titleBar(frameDark, frameInk)
+	theme, isDark := application.SystemDefault, d.app.Env.IsDarkMode()
+	switch d.engine.Settings().Theme {
+	case settings.ThemeLight:
+		theme, isDark = application.Light, false
+	case settings.ThemeDark:
+		theme, isDark = application.Dark, true
+	}
+	background := application.NewRGB(0x0C, 0x3B, 0x2F)
+	if isDark {
+		background = application.NewRGB(0x0A, 0x0D, 0x0C)
 	}
 	configureWebView()
 	d.window = d.app.Window.NewWithOptions(application.WebviewWindowOptions{
@@ -58,7 +66,7 @@ func (d *desktop) openWindow() {
 		// takes a third of the memory and avoids trouble with some drivers.
 		Linux: application.LinuxWindow{WebviewGpuPolicy: application.WebviewGpuPolicyNever},
 		Windows: application.WindowsWindow{
-			Theme: application.SystemDefault,
+			Theme: theme,
 			CustomTheme: application.ThemeSettings{
 				LightModeActive: light, LightModeInactive: light, DarkModeActive: dark, DarkModeInactive: dark,
 			},
