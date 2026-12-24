@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 type PageProps = {
   title: ReactNode;
@@ -6,11 +6,30 @@ type PageProps = {
   intro?: ReactNode;
   /** Controls next to the title, such as a search field. */
   tools?: ReactNode;
+  /**
+   * The title and its controls stay at the top while the page scrolls, on the
+   * paper, with a 1 px rule under them once anything is under them.
+   */
+  sticky?: boolean;
   children: ReactNode;
 };
 
 /** A page: its title, then its content in one column. */
-export function Page({ title, intro, tools, children }: PageProps) {
+export function Page({ title, intro, tools, sticky = false, children }: PageProps) {
+  const [marker, scrolled] = useScrolled();
+  if (sticky) {
+    return (
+      <div className="mx-auto max-w-[50rem] px-10 pb-14">
+        <div ref={marker} aria-hidden="true" className="h-px" />
+        <div
+          className={`sticky top-0 z-10 -mx-10 mb-1 border-b bg-paper px-10 pt-[19px] pb-3 transition-colors ${scrolled ? "border-rule" : "border-transparent"}`}
+        >
+          <PageHeader title={title} intro={intro} tools={tools} className="mb-0" />
+        </div>
+        {children}
+      </div>
+    );
+  }
   return (
     <div className="mx-auto max-w-[50rem] px-10 pt-9 pb-14">
       <PageHeader title={title} intro={intro} tools={tools} />
@@ -20,12 +39,38 @@ export function Page({ title, intro, tools, children }: PageProps) {
 }
 
 /**
+ * A marker for the top of a scrolling page, and whether it has scrolled out
+ * of view: then something is under a sticky header.
+ */
+function useScrolled() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (el === null || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry !== undefined) setScrolled(!entry.isIntersecting);
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+  return [ref, scrolled] as const;
+}
+
+/**
  * The title of a page, 28 px, with its controls centered on the title's line
  * and an optional sentence under both.
  */
-export function PageHeader({ title, intro, tools }: Omit<PageProps, "children">) {
+export function PageHeader({
+  title,
+  intro,
+  tools,
+  className = "mb-8",
+}: Omit<PageProps, "children" | "sticky"> & { className?: string }) {
   return (
-    <header className="mb-8">
+    <header className={className}>
       <div className="flex min-h-[2.125rem] items-center justify-between gap-6">
         <h1 className="min-w-0 text-xl type-display">{title}</h1>
         {tools}
@@ -48,8 +93,11 @@ type SectionHeaderProps = {
  */
 export function SectionHeader({ title, hint, tools, className = "" }: SectionHeaderProps) {
   return (
-    <div className={`mb-3 ${className}`}>
-      <div className="flex min-h-8 items-center justify-between gap-4">
+    <div className={`mb-2 ${className}`}>
+      {/* As tall as the title, or as its controls when it has some. */}
+      <div
+        className={`flex items-center justify-between gap-4 ${tools === undefined || tools === false ? "min-h-6" : "min-h-8"}`}
+      >
         <h2 className="text-heading font-semibold tracking-[-0.01em]">{title}</h2>
         {tools}
       </div>
@@ -91,7 +139,7 @@ export function Section({
       {bare ? (
         children
       ) : (
-        <div className="rounded-lg border border-rule bg-paper shadow-card">{children}</div>
+        <div className="rounded-lg border border-outline bg-paper shadow-card">{children}</div>
       )}
     </section>
   );
@@ -103,9 +151,9 @@ export function Section({
  */
 export const groupLabel = "text-sm font-medium text-pencil";
 
-/** A card that's chosen: a 1.5 px blue outline and a 6% tint of blue, 8% in dark. */
+/** A card that's chosen: a 1.5 px blue outline and a 5% tint of blue, 4% in dark. */
 export const chosenCard =
-  "border-leaf bg-[color-mix(in_oklab,var(--leaf)_6%,var(--paper))] shadow-[0_0_0_0.5px_var(--leaf)] dark:bg-[color-mix(in_oklab,var(--leaf)_8%,var(--paper))]";
+  "border-leaf bg-[color-mix(in_oklab,var(--leaf)_5%,var(--paper))] shadow-[0_0_0_0.5px_var(--leaf)] dark:bg-[color-mix(in_oklab,var(--leaf)_4%,var(--paper))]";
 
 /** Rows inside a Section: dividers between them, round hover fills at the ends. */
 export const rowStyle =
@@ -121,11 +169,11 @@ type RowProps = {
 /** A row of a Section: a name on the left and its content next to it. */
 export function Row({ margin, children, className = "" }: RowProps) {
   if (margin === undefined) {
-    return <div className={`${rowStyle} px-5 py-3.5 ${className}`}>{children}</div>;
+    return <div className={`${rowStyle} px-5 py-3 ${className}`}>{children}</div>;
   }
   return (
     <div
-      className={`${rowStyle} grid grid-cols-[12rem_minmax(0,1fr)] gap-x-6 px-5 py-3.5 ${className}`}
+      className={`${rowStyle} grid grid-cols-[12rem_minmax(0,1fr)] gap-x-6 px-5 py-3 ${className}`}
     >
       <div className="min-w-0">{margin}</div>
       <div className="min-w-0">{children}</div>

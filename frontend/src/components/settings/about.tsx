@@ -14,12 +14,15 @@ const repository = "https://github.com/sahaniindrajit/voocl";
 export function About() {
   return (
     <>
-      {/* The name, and what Voocl does with its version under it, centered on the tile together. */}
+      {/*
+       * A 48 px tile, 14 px gap, then the name 28 px high and, 6 px under it, what
+       * Voocl does and its version: the two lines centered on the tile together.
+       */}
       <div className="mb-8 flex items-center gap-3.5">
-        <Logo className="size-14" />
+        <Logo className="size-12" />
         <div>
-          <Name className="block h-6 w-auto" />
-          <p className="mt-1.5 text-md text-pencil tabular-nums">
+          <Name className="block h-7 w-auto" />
+          <p className="mt-1.5 text-md leading-5 text-pencil tabular-nums">
             Write with your voice, in any app · <VersionName />
           </p>
         </div>
@@ -28,7 +31,7 @@ export function About() {
         <UpdateSetting />
         <Setting
           name="Privacy"
-          hint="Audio and text go only to the provider you choose. History stays here"
+          hint="Audio and text go only to the provider you choose. History stays here."
         >
           <Button
             variant="outline"

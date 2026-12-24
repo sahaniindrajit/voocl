@@ -24,7 +24,7 @@ export function ShortcutStep({ nav }: { nav: StepNav }) {
   const frame = {
     nav,
     title: "Learn your shortcut",
-    intro: "Hold it to dictate in any app, and let go when you’re done.",
+    intro: "Hold it to dictate in any app, and let go when you’re done",
   };
   const skip = { label: "Skip", onClick: nav.onNext };
 

@@ -1,7 +1,8 @@
-import { Check, ChevronDown, Copy, CornerDownLeft, Info, Trash2 } from "lucide-react";
+import { Check, ChevronDown, ClipboardPaste, Copy, Info, Trash2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DictationDetails } from "@/components/dictation-details";
 import { rowStyle } from "@/components/page";
+import { ActionPill, pillButton } from "@/components/row-actions";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { MoreMenu } from "@/components/ui/menu-button";
@@ -9,10 +10,6 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { type Dictation, historyActions } from "@/hooks/use-history";
 import { count, previewText, timeLabel } from "@/lib/format";
 import { reportError } from "@/lib/report-error";
-
-/** Actions on a row: hidden until it's pointed at or reached with the keyboard. */
-export const rowActions =
-  "flex shrink-0 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 has-[[data-state=open]]:opacity-100";
 
 /** How long the check stays after copying. */
 const copiedFor = 1200;
@@ -71,27 +68,25 @@ export function DictationEntry({ entry }: { entry: Dictation }) {
             />
           </button>
         )}
-        <div
-          className={`-my-1.5 ml-auto flex items-center gap-1 pl-4 ${rowActions} ${open ? "opacity-100" : ""}`}
-        >
+        <ActionPill shown={open} className="-my-2 ml-auto">
           {copied.on ? (
-            <span className="flex h-8 items-center gap-1.5 px-2 text-sm font-medium text-ok">
+            <span className="flex h-7 items-center gap-1.5 px-2 text-sm font-medium text-ok">
               <Check className="size-4" aria-hidden="true" />
               Copied
             </span>
           ) : (
             <Tooltip label="Copy">
-              <Button variant="icon" aria-label="Copy" onClick={copy}>
+              <Button variant="icon" className={pillButton} aria-label="Copy" onClick={copy}>
                 <Copy />
               </Button>
             </Tooltip>
           )}
           <Tooltip label="Paste again">
-            <Button variant="icon" aria-label="Paste again" onClick={paste}>
-              <CornerDownLeft />
+            <Button variant="icon" className={pillButton} aria-label="Paste again" onClick={paste}>
+              <ClipboardPaste />
             </Button>
           </Tooltip>
-          <MoreMenu label={`More for the dictation at ${time}`}>
+          <MoreMenu label={`More for the dictation at ${time}`} className={pillButton}>
             <DropdownMenuItem
               onSelect={() => {
                 setOpen(!open);
@@ -111,7 +106,7 @@ export function DictationEntry({ entry }: { entry: Dictation }) {
               Delete
             </DropdownMenuItem>
           </MoreMenu>
-        </div>
+        </ActionPill>
       </div>
       {open && <DictationDetails entry={entry} />}
       <span role="status" className="sr-only">

@@ -41,7 +41,7 @@ export function WelcomeDemo() {
   const held = (first === "" ? "Ctrl + Alt" : first).split(/\s*\+\s*/);
   return (
     <div aria-hidden="true" className="mx-auto w-full max-w-[30rem]">
-      <div className="rounded-lg border border-rule bg-paper text-left shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.18)] dark:border-white/10 dark:shadow-[0_12px_32px_-8px_rgb(0_0_0/0.6)]">
+      <div className="rounded-lg border border-outline bg-paper text-left shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.18)] dark:border-white/10 dark:shadow-[0_12px_32px_-8px_rgb(0_0_0/0.6)]">
         <p className="border-b border-rule px-4 py-2.5 text-sm font-medium">Priya</p>
         <div className="px-4 pt-3 pb-4">
           <p className="w-fit max-w-[80%] rounded-lg rounded-tl-sm bg-wash px-3 py-1.5 text-sm">
@@ -112,11 +112,15 @@ function Spoken() {
   );
 }
 
-/** The floating bar, 12 px under the card: the same near-black in both themes. */
+/**
+ * The floating bar, 12 px under the card, never over it: near-black in both
+ * themes; in dark a step lighter than the paper with a white 12% outline, so
+ * it stands out from the canvas.
+ */
 function FloatingBar({ keys }: { keys: string[] }) {
   return (
     <div className="mt-3 flex justify-center">
-      <div className="flex h-8 items-center gap-2.5 rounded-full bg-[oklch(0.2_0.008_265)] pr-3.5 pl-1.5 shadow-[0_6px_16px_rgb(0_0_0/0.25)] dark:shadow-[0_6px_16px_rgb(0_0_0/0.5)] dark:ring-1 dark:ring-white/8">
+      <div className="flex h-8 items-center gap-2.5 rounded-full bg-[oklch(0.2_0.008_265)] pr-3.5 pl-1.5 shadow-[0_6px_16px_rgb(0_0_0/0.25)] dark:bg-[oklch(0.27_0.007_265)] dark:shadow-[0_6px_16px_rgb(0_0_0/0.5),inset_0_0_0_1px_rgb(255_255_255/0.12)]">
         <span className="flex gap-1">
           {keys.map((key) => (
             <kbd

@@ -25,9 +25,26 @@ export type Tick = { at: number; label: string; strong: boolean };
  * what they are. now is where a dashed line marks the current hour, from 0
  * to 1, on today's chart.
  */
-export type Chart = { bars: Bar[]; ticks: Tick[]; caption: string; now?: number };
+export type Chart = {
+  bars: Bar[];
+  ticks: Tick[];
+  caption: string;
+  /** What a bar counts, shown over the plot, such as "Words per day". */
+  unit: string;
+  now?: number;
+};
 
+/**
+ * A day as Go sends it, YYYY-MM-DD in local time, at local midnight. Parsing
+ * the bare date would read it as UTC, a day early west of Greenwich.
+ */
 const dayOf = (date: string) => new Date(`${date}T00:00:00`);
+
+/** The local day of a time, as YYYY-MM-DD, as Go names days. */
+export function dateKey(at: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${String(at.getFullYear())}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`;
+}
 
 /** "12 AM", "6 PM", or "18" where the clock has 24 hours. */
 const hourName = (hour: number) =>
@@ -35,29 +52,34 @@ const hourName = (hour: number) =>
 
 /**
  * The chart of a period: today by the hour, 7 days for the last week and 30
- * days otherwise. days are the last ones, oldest first and ending today;
- * hours are today's 24, from midnight; hour is the current one.
+ * days otherwise. days are the last ones, oldest first, normally ending
+ * today; hours are today's 24, from midnight. Today is the day of now on this
+ * computer's clock, so a list from before midnight never calls yesterday
+ * "Today".
  */
 export function chartOf(
   period: Period,
   days: UsageDay[],
   hours: number[],
-  hour = new Date().getHours(),
+  now: Date = new Date(),
 ): Chart {
+  const hour = now.getHours();
   if (period === "today") {
     return {
       bars: hourBars(hours, hour),
       ticks: hourTicks(hour),
       caption: "Words by hour, today",
+      unit: "Words by hour",
       now: (hour + 0.5) / 24,
     };
   }
   const n = period === "week" ? 7 : 30;
   const shown = days.slice(-n);
   return {
-    bars: dayBars(shown),
-    ticks: dayTicks(shown, n),
+    bars: dayBars(shown, dateKey(now)),
+    ticks: dayTicks(shown, n, dateKey(now)),
     caption: `Words per day, last ${String(n)} days`,
+    unit: "Words per day",
   };
 }
 
@@ -84,8 +106,8 @@ function hourTicks(now: number): Tick[] {
   return [...hours, { at, label: "Now", strong: true }].sort((a, b) => a.at - b.at);
 }
 
-/** Every day of a week; every 7th day back from today of a month; today in full. */
-function dayTicks(shown: UsageDay[], n: number): Tick[] {
+/** Every day of a week; every 7th day back from the last of a month; today in full. */
+function dayTicks(shown: UsageDay[], n: number, today: string): Tick[] {
   const ticks: Tick[] = [];
   shown.forEach((day, i) => {
     const back = shown.length - 1 - i;
@@ -95,16 +117,17 @@ function dayTicks(shown: UsageDay[], n: number): Tick[] {
       undefined,
       n === 7 ? { weekday: "short" } : { month: "short", day: "numeric" },
     );
-    if (back === 0) label = "Today";
-    ticks.push({ at: (i + 0.5) / shown.length, label, strong: back === 0 });
+    const isToday = day.date === today;
+    if (isToday) label = "Today";
+    ticks.push({ at: (i + 0.5) / shown.length, label, strong: isToday });
   });
   return ticks;
 }
 
-function dayBars(shown: UsageDay[]): Bar[] {
-  return shown.map((day, i) => {
+function dayBars(shown: UsageDay[], today: string): Bar[] {
+  return shown.map((day) => {
     const date = dayOf(day.date);
-    const last = i === shown.length - 1;
+    const last = day.date === today;
     const long = date.toLocaleDateString(undefined, {
       weekday: "long",
       month: "long",

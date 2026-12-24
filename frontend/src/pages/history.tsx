@@ -26,7 +26,8 @@ export function HistoryPage() {
   const last = searching ? undefined : history.entries?.[0]?.createdAt;
 
   let intro = "\u00a0"; // until the history is known, so nothing moves
-  if (firstRun) intro = "Your dictations will show up here.";
+  // Only those who skipped the setup's try-it see this: that dictation is in the history.
+  if (firstRun) intro = "Try your first dictation here, or in any app.";
   else if (last !== undefined) intro = `${lastDictation(last, now)}.`;
   else if (empty) intro = "No dictations in your history.";
 
@@ -68,7 +69,7 @@ export function HistoryPage() {
         {byDay(history.entries ?? []).map(({ day, entries }) => (
           <section key={day} aria-label={day} className="not-first:mt-6">
             <h3 className={`mb-2 ${groupLabel}`}>{day}</h3>
-            <div className="rounded-lg border border-rule bg-paper shadow-card">
+            <div className="rounded-lg border border-outline bg-paper shadow-card">
               {entries.map((entry) => (
                 <DictationEntry key={entry.id} entry={entry} />
               ))}

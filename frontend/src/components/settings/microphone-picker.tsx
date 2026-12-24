@@ -51,7 +51,7 @@ export function MicrophoneSelect({ className }: { className?: string }) {
 
 /**
  * The microphone setting: its name on the left; a test and the picker on the
- * right. While testing, the level shows under the name.
+ * right. While testing, the level shows under its description.
  */
 export function MicrophoneSetting() {
   const { settings } = useSettings();
@@ -77,19 +77,21 @@ export function MicrophoneSetting() {
     <Row>
       <div className="flex min-h-9 items-center justify-between gap-6">
         <div className="min-w-0">
-          <h3>Microphone</h3>
+          <h3 className="leading-5">Microphone</h3>
           {error !== undefined ? (
             <p role="alert" className="text-md text-live">
               {error}
             </p>
-          ) : testing ? (
-            <p className="flex h-5 items-center">
+          ) : (
+            <p className="text-md text-pencil">Used for every dictation</p>
+          )}
+          {/* While testing, the level shows under the description. */}
+          {testing && error === undefined && (
+            <p className="mt-1.5 flex h-4 items-center">
               <span aria-label="Sound level">
                 <LevelMeter level={level} />
               </span>
             </p>
-          ) : (
-            <p className="text-md text-pencil">Used for every dictation</p>
           )}
         </div>
         <div className="flex shrink-0 items-center gap-2">

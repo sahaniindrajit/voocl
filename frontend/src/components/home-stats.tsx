@@ -3,10 +3,10 @@ import { groupLabel } from "@/components/page";
 import type { Totals } from "@/hooks/use-usage";
 import { shortDuration } from "@/lib/format";
 
-/** This week's words, the speed and the typing time saved. Usage has the chart. */
+/** The last 7 days' words, the speed and the typing time saved. Usage has the chart. */
 export function HomeStats({ week }: { week: Totals }) {
   return (
-    <StatsCard title="This week" className="mb-10">
+    <StatsCard title="Last 7 days" className="mb-10">
       <Figure name="Words">{week.words.toLocaleString()}</Figure>
       <Figure name="Words per minute">{week.wordsPerMinute.toString()}</Figure>
       <Figure name="Time saved">
@@ -17,7 +17,7 @@ export function HomeStats({ week }: { week: Totals }) {
 }
 
 type StatsCardProps = {
-  /** What the figures cover, such as "This week", in a row of its own over them. */
+  /** What the figures cover, such as "Last 7 days", in a row of its own over them. */
   title: string;
   /** Three Figures. */
   children: ReactNode;
@@ -29,24 +29,29 @@ export function StatsCard({ title, children, className = "" }: StatsCardProps) {
   return (
     <section
       aria-label={title}
-      className={`rounded-lg border border-rule bg-paper p-5 shadow-card ${className}`}
+      className={`rounded-lg border border-outline bg-paper p-5 shadow-card ${className}`}
     >
       <h2 className={`mb-4 ${groupLabel}`}>{title}</h2>
-      <dl className="grid grid-cols-3 divide-x divide-rule [&>*]:px-5 [&>*:first-child]:pl-0 [&>*:last-child]:pr-0">
-        {children}
-      </dl>
+      <Figures>{children}</Figures>
     </section>
   );
 }
 
-/** A figure: the number, 24 px, and what it counts under it. The three in a card look alike. */
+/** Three figures side by side, 1 px rules between them. */
+export function Figures({ children }: { children: ReactNode }) {
+  return (
+    <dl className="grid grid-cols-3 divide-x divide-rule [&>*]:px-5 [&>*:first-child]:pl-0 [&>*:last-child]:pr-0">
+      {children}
+    </dl>
+  );
+}
+
+/** A figure: the number, 24 px display type, and what it counts under it. The three in a card look alike. */
 export function Figure({ name, children }: { name: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col">
       <dt className="order-2 mt-0.5 text-sm text-pencil">{name}</dt>
-      <dd className="order-1 text-figure font-semibold tracking-[-0.02em] tabular-nums">
-        {children}
-      </dd>
+      <dd className="order-1 text-figure type-display tabular-nums">{children}</dd>
     </div>
   );
 }

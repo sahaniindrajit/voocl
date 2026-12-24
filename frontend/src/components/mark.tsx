@@ -88,25 +88,36 @@ function Letters({ transform }: { transform?: string }) {
   );
 }
 
+/*
+ * The lockup has one rule. The mark (72.56 units tall, from y 12.5 of its
+ * drawing) is centered on the name's x-height (57 units, centered on y 48 of
+ * its drawing), the x-height is 1 / 1.574 of the mark's height, and the gap
+ * between them is 0.35 of the mark's height. In the view box below, the mark
+ * spans 0 to 72.56; the name is scaled by 0.8088 and starts at 78 + 25.4.
+ */
+const lockup = { box: "0 -1.33 315.43 73.89", markShare: 72.56 / 73.89 };
+
 /**
- * The mark and the name, as they appear in the sidebar and the welcome. In
- * the sidebar the mark is 22 px tall: the drawing is 27.5 px, the mark 80%
- * of it, starting 7% of its height in from the left.
+ * The mark and the name, as they appear in the sidebar (the mark 20 px tall,
+ * its left edge on the column of the navigation's icons) and the welcome
+ * (the mark 36 px tall).
  */
 export function Wordmark({ size = "sm" }: { size?: "sm" | "lg" }) {
+  const mark = size === "lg" ? 36 : 20;
   return (
     <svg
-      viewBox="0 0 418.66 120"
+      viewBox={lockup.box}
       role="img"
       aria-label="Voocl"
-      className={`inline-block w-auto shrink-0 ${size === "lg" ? "h-11" : "h-[27.5px]"}`}
+      className="inline-block w-auto shrink-0"
+      style={{ height: `${String(mark / lockup.markShare)}px` }}
     >
       <Shapes
-        transform="translate(-2.846 -4.566) scale(1.3231)"
+        transform="translate(-8.5 -12.5)"
         quoteClass="fill-[#0E5A46] dark:fill-white"
         cursorClass="stroke-[#23A873] dark:stroke-[#86E3B4]"
       />
-      <Letters transform="translate(136 18) scale(1.0701)" />
+      <Letters transform="translate(103.4 -2.54) scale(0.8088)" />
     </svg>
   );
 }

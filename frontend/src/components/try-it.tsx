@@ -1,4 +1,5 @@
-import { useEffect, useId, useState } from "react";
+import { Check } from "lucide-react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 import { Keys } from "@/components/keys";
 import { TrayIcon } from "@/components/mark";
 import { type StepNav, StepFrame } from "@/components/setup/step-frame";
@@ -40,18 +41,34 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
     }
   };
 
-  let note: string | undefined;
-  if (first === undefined) note = "Dictate it to finish";
+  // Waiting, the left of the bar says how to finish and holds the way past it, as a text button,
+  // so Back and the main button never move.
+  let note: ReactNode;
+  if (first === undefined)
+    note = (
+      <span className="flex items-center gap-1.5">
+        Dictate it to finish
+        <span aria-hidden="true">·</span>
+        <Button variant="text" onClick={onFinish}>
+          Skip for now
+        </Button>
+      </span>
+    );
   else if (pushToTalk === "") note = "Add a shortcut in Settings to dictate in any app";
+  else if (done)
+    note = (
+      <span className="flex items-center gap-1.5 font-medium text-ok">
+        <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />
+        Done
+      </span>
+    );
 
   return (
     <StepFrame
       nav={nav}
       title="Your first dictation"
-      intro="Read a sentence aloud, and watch it turn into clean text."
+      intro="Read a sentence aloud, and watch it turn into clean text"
       note={note}
-      finished={done}
-      skip={first === undefined ? { label: "Skip for now", onClick: onFinish } : undefined}
       primary={{
         label: "Start using Voocl",
         onClick: onFinish,
@@ -59,7 +76,7 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
         focus: done,
       }}
     >
-      <div className="rounded-lg border border-rule bg-paper shadow-card">
+      <div className="rounded-lg border border-outline bg-paper shadow-card">
         <div className="px-5 pt-3 pb-4">
           <TryPhrase idea={idea} result={first} onAnother={another} />
         </div>
@@ -120,7 +137,7 @@ function KeepsRunning() {
   const { pushToTalk } = useShortcuts();
   if (pushToTalk === "") return null;
   return (
-    <p className="mt-4 flex animate-reveal items-center gap-3 rounded-lg border border-rule bg-paper px-4 py-3 text-md shadow-card">
+    <p className="mt-4 flex animate-reveal items-center gap-3 rounded-lg border border-outline bg-paper px-4 py-3 text-md shadow-card">
       <TrayIcon className="-my-1 size-7 shrink-0 text-ink" />
       <span>
         Voocl lives in your {isMac ? "menu bar" : "tray"}. Open any app, hold{" "}

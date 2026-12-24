@@ -18,6 +18,9 @@ type SettingsState struct {
 	Settings        settings.Settings `json:"settings"`
 	HasOpenAIKey    bool              `json:"hasOpenaiKey"`
 	HasAnthropicKey bool              `json:"hasAnthropicKey"`
+	// DefaultModels are the models used when a field of Settings.Models is
+	// left empty, shown as placeholders.
+	DefaultModels settings.Models `json:"defaultModels"`
 	// Desktop is null where Voocl doesn't have to ask the user's desktop.
 	Desktop *DesktopAccess `json:"desktop"`
 	// Accessibility is empty except on macOS, where it lets Voocl watch the
@@ -42,7 +45,7 @@ func (s *Settings) Get() (SettingsState, error) {
 	anthropic, err2 := s.engine.HasKey(keystore.Anthropic)
 	state := SettingsState{
 		Settings: s.engine.Settings(), HasOpenAIKey: openAI, HasAnthropicKey: anthropic,
-		Accessibility: s.engine.Accessibility(),
+		DefaultModels: settings.Default().Models, Accessibility: s.engine.Accessibility(),
 	}
 	if d := s.engine.DesktopAccess(); d != nil {
 		state.Desktop = &DesktopAccess{d.Shortcuts.Status, d.Shortcuts.Shortcuts, d.Shortcuts.Configurable, d.Pasting}

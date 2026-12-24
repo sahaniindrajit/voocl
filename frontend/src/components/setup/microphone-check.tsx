@@ -16,8 +16,8 @@ const askNote = isMac
     : undefined;
 
 /**
- * The microphone step: the live sound as the main thing, and the device to
- * use. Once Voocl heard the user, Enter goes on.
+ * The microphone step: the device to use, the live sound as the main thing,
+ * and help last. Once Voocl heard the user, the bar says Enter goes on.
  */
 export function MicrophoneStep({ nav }: { nav: StepNav }) {
   const { settings } = useSettings();
@@ -31,10 +31,15 @@ export function MicrophoneStep({ nav }: { nav: StepNav }) {
       nav={nav}
       title="Say something"
       intro="Check that Voocl hears you. Any sentence will do."
-      note={heard ? undefined : askNote}
+      note={heard ? "Press Enter to continue" : askNote}
       primary={{ label: "Continue", onClick: nav.onNext, pulse: heard }}
     >
-      <div className="flex h-[140px] flex-col justify-center rounded-lg border border-rule bg-paper px-5 shadow-card">
+      <label className="mb-4 block">
+        <span className="mb-1.5 block text-sm font-medium text-pencil">Microphone</span>
+        {/* On the canvas, the field needs the darker outline for 3:1. */}
+        <MicrophoneSelect className="border-control" />
+      </label>
+      <div className="flex h-[140px] flex-col justify-center rounded-lg border border-outline bg-paper px-5 shadow-card">
         <LevelWave recent={recent} />
         <div className="mt-1 flex h-6 items-center text-base">
           {error !== undefined ? (
@@ -57,20 +62,15 @@ export function MicrophoneStep({ nav }: { nav: StepNav }) {
           )}
         </div>
       </div>
-      {/* Help sits right under the sound it's about. */}
+      {/* Help comes last, right under the sound it's about. */}
       <Disclosure
         label="Can’t hear anything?"
         className="mt-3"
         contentClassName="mt-1 max-w-[60ch] text-sm text-pencil"
       >
-        Pick another microphone below, and check that it isn’t muted. On Windows, open Settings,
+        Pick another microphone above, and check that it isn’t muted. On Windows, open Settings,
         Privacy &amp; security, Microphone, and allow desktop apps to use it.
       </Disclosure>
-      <label className="mt-6 block">
-        <span className="mb-1.5 block text-sm font-medium text-pencil">Microphone</span>
-        {/* On the canvas, the field needs the darker outline for 3:1. */}
-        <MicrophoneSelect className="border-control" />
-      </label>
     </StepFrame>
   );
 }

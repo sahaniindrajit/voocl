@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useEffect, useId, useRef } from "react";
 import { chosenCard } from "@/components/page";
 import { RadioGroupItem } from "@/components/ui/radio-group";
 
@@ -49,14 +49,16 @@ export function RadioCard({
   const sections = [children, footer].filter(
     (section) => chosen && section !== undefined && section !== false && section !== null,
   );
+  const ref = useRevealWhenOpened(chosen && sections.length > 0);
   return (
     <div
-      className={`rounded-lg border transition-[border-color,background-color,box-shadow] ${
+      ref={ref}
+      className={`scroll-my-6 rounded-lg border transition-[border-color,background-color,box-shadow] ${
         chosen
           ? chosenCard
           : disabled
-            ? "border-rule bg-paper"
-            : "border-rule bg-paper shadow-card hover:border-control"
+            ? "border-outline bg-paper"
+            : "border-outline bg-paper shadow-card hover:border-control"
       }`}
     >
       <label
@@ -68,7 +70,7 @@ export function RadioCard({
           aria-labelledby={titleId}
           aria-disabled={disabled || undefined}
           aria-describedby={reasonId}
-          className={`mt-[3px] ${disabled ? "opacity-45 hover:border-field" : ""}`}
+          className={`mt-[3px] ${disabled ? "opacity-50 hover:border-field" : ""}`}
         />
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -102,6 +104,23 @@ export function RadioCard({
       ))}
     </div>
   );
+}
+
+/**
+ * Once a card opens to show more, after the first render, scrolls it fully
+ * into view, with 24 px to spare, if it's cut off.
+ */
+function useRevealWhenOpened(open: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (open) ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [open]);
+  return ref;
 }
 
 type PillProps = {

@@ -4,15 +4,17 @@
 /* The colors and the idea behind them are described in docs/DESIGN.md. */
 :root {
   color-scheme: light;
-  /* The window behind everything, and the sidebar: a true grey, so the panel reads white. */
-  --canvas: oklch(0.945 0 0);
+  /* The window behind everything, the sidebar and the setup: a light grey, a hint warm. */
+  --canvas: #f4f4f2;
   /* The panel the pages sit on. */
   /* Neutrals keep the accent's hue, even at no chroma, so mixes with it stay blue. */
   --paper: oklch(1 0 265);
   --ink: oklch(0.2 0.008 265);
   --pencil: oklch(0.49 0.012 265);
-  /* Dividers and group outlines. */
-  --rule: oklch(0.905 0.006 270);
+  /* Dividers, and in light the outlines of cards and groups. */
+  --rule: #e6e6e3;
+  /* The outline of cards and groups: the rule in light, a step stronger in dark. */
+  --outline: var(--rule);
   /* Outlines of buttons that aren't the main one. */
   --line: oklch(0.87 0.006 265);
   /* Outlines of fields on hover, and the ring of a switch's knob: 3:1 on canvas, paper, wash and track. */
@@ -26,12 +28,14 @@
   /* The track of a switch that's off, inside a field outline. */
   --track: oklch(0.76 0.008 265);
   --knob: oklch(1 0 265);
+  /* What floats on a row, such as its actions: the paper in light, a step lighter in dark. */
+  --raised: var(--paper);
   /* A row that's pointed at: black at 3% on paper. */
   --row-hover: color-mix(in oklab, black 3%, var(--paper));
   /* Under cards and groups on paper, light only. */
-  --card: 0 1px 2px rgb(16 24 40 / 0.04);
+  --card: 0 1px 2px rgb(0 0 0 / 0.04);
   /* The chosen page in the navigation, with a blue icon and a medium ink label. */
-  --nav-active: #e2e2e4;
+  --nav-active: #e6e6e3;
   /* The outline of the panel and of the sidebar's status: black at 10%. */
   --frame: rgb(0 0 0 / 0.1);
   /* Badges such as "Recommended": a quiet ink tint. */
@@ -44,6 +48,11 @@
   --brand-solid: #0e5a46;
   /* Bars of the usage chart other than today: lighter than today, 3:1 on paper. */
   --bar: var(--brand-ink);
+  /*
+   * Every bar but the one pointed at, today's too, so none turns muddy: the
+   * bar's green 70% over paper, 2:1 or more on it in both themes.
+   */
+  --bar-dim: color-mix(in oklab, var(--bar) 70%, var(--paper));
   --leaf: oklch(0.53 0.2 266);
   /* Fills with white text on them, such as the main button: at least 4.5:1. */
   --leaf-solid: oklch(0.53 0.2 266);
@@ -67,14 +76,16 @@
     --ink: oklch(0.96 0.003 265);
     --pencil: oklch(0.72 0.01 265);
     --rule: oklch(0.295 0.006 265);
-    --line: oklch(0.35 0.007 265);
+    --line: oklch(0.38 0.007 265);
+    --outline: var(--line);
+    --raised: oklch(0.275 0.007 268);
     --control: oklch(0.62 0.01 265);
     --field: oklch(0.52 0.008 265);
     --wash: oklch(0.268 0.006 265);
     --track: rgb(255 255 255 / 0.14);
     --knob: rgb(255 255 255 / 0.9);
     --card: 0 0 0 transparent;
-    --row-hover: color-mix(in oklab, white 6%, var(--paper));
+    --row-hover: color-mix(in oklab, white 8%, var(--paper));
     --nav-active: rgb(255 255 255 / 0.1);
     --frame: rgb(255 255 255 / 0.08);
     --brand-ink: #86e3b4;
@@ -100,6 +111,8 @@
   --color-ink: var(--ink);
   --color-pencil: var(--pencil);
   --color-rule: var(--rule);
+  --color-outline: var(--outline);
+  --color-raised: var(--raised);
   --color-line: var(--line);
   --color-control: var(--control);
   --color-field: var(--field);
@@ -109,6 +122,7 @@
   --color-track: var(--track);
   --color-row-hover: var(--row-hover);
   --color-bar: var(--bar);
+  --color-bar-dim: var(--bar-dim);
   --color-badge: var(--badge);
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
@@ -189,13 +203,14 @@
 }
 
 /*
- * Display type, for titles of 24 px and more: page titles, the welcome and
- * the setup's steps. Inter's display cut (its optical size axis at 32), 600,
- * tracked a little tighter.
+ * Display type, for titles and figures of 24 px and more: page titles, the
+ * welcome, the setup's steps, the time saved and the figures in a card.
+ * Inter's display cut (its optical size axis at 32), 620, tracked a little
+ * tighter.
  */
 @utility type-display {
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  font-weight: 620;
+  letter-spacing: -0.018em;
   font-variation-settings: "opsz" 32;
 }
 

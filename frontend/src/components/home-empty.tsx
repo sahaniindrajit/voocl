@@ -1,23 +1,15 @@
 import { BookA, ChevronRight, type LucideIcon, Scissors } from "lucide-react";
+import { type ReactNode, useId, useState } from "react";
 import { Link } from "wouter";
 import { Keys } from "@/components/keys";
 import { groupLabel } from "@/components/page";
-import { Struck } from "@/components/struck";
+import { SayExample } from "@/components/say-example";
 import { fieldStyle } from "@/components/ui/input";
 import { useMissingKey } from "@/hooks/use-missing-key";
 import { useSettings } from "@/hooks/use-settings";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { count } from "@/lib/format";
-
-/** The first sentence to try, as said and as Voocl writes it. */
-const said = "Um, can we meet on Tuesday, no, Thursday instead?";
-const written = "Can we meet on Thursday instead?";
-
-/** More sentences to try, each showing something Voocl does. */
-const prompts = [
-  "Remind me to call Sam tomorrow and to book the train.",
-  "Thanks for the update. Let’s ship it on Monday.",
-];
+import { trySentences } from "@/lib/try-sentences";
 
 /** Before the first dictation: how to start, a box to try it in, and what to say. */
 export function HomeEmpty() {
@@ -25,14 +17,24 @@ export function HomeEmpty() {
   const { pushToTalk } = useShortcuts();
   // Without a key, nothing can be dictated, so the box waits too.
   const missing = useMissingKey();
-  let placeholder = `Click here, then hold ${pushToTalk.split(" or ")[0] ?? ""} and speak`;
-  if (missing !== undefined) placeholder = `Add your ${missing} key to try it here`;
-  else if (pushToTalk === "") placeholder = "Try it here once you have a shortcut";
+  const off = missing !== undefined || pushToTalk === "";
+  const [focused, setFocused] = useState(false);
+  const [text, setText] = useState("");
+  const hintId = useId();
+  let hint: ReactNode = "Click here to try it";
+  if (missing !== undefined) hint = `Add your ${missing} key to try it here`;
+  else if (pushToTalk === "") hint = "Try it here once you have a shortcut";
+  else if (focused)
+    hint = (
+      <>
+        Hold <Keys shortcut={pushToTalk} muted className="mx-0.5" /> and speak
+      </>
+    );
   return (
     <>
       <section
         aria-label="Start dictating"
-        className="rounded-lg border border-rule bg-paper px-7 pt-6 pb-6 shadow-card"
+        className="rounded-lg border border-outline bg-paper px-7 pt-6 pb-6 shadow-card"
       >
         <h2 className="text-lg font-semibold">
           {pushToTalk === "" ? (
@@ -48,24 +50,40 @@ export function HomeEmpty() {
           Let go, and the text appears where your cursor is. Dictations are kept here for{" "}
           {count(settings.historyRetentionDays, "day")}, on this computer only.
         </p>
-        <textarea
-          rows={3}
-          aria-label="Try it here"
-          disabled={missing !== undefined || pushToTalk === ""}
-          placeholder={placeholder}
-          className={`${fieldStyle} mt-5 block resize-none py-2.5 disabled:cursor-not-allowed disabled:border-line disabled:bg-wash disabled:opacity-100`}
-        />
+        {/* The hint is drawn over the empty box, so it can show the keys as keys. */}
+        <div className="relative mt-5">
+          <textarea
+            rows={3}
+            aria-label="Try it here"
+            aria-describedby={hintId}
+            disabled={off}
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+            }}
+            onFocus={() => {
+              setFocused(true);
+            }}
+            onBlur={() => {
+              setFocused(false);
+            }}
+            className={`${fieldStyle} block resize-none py-2.5 disabled:cursor-not-allowed disabled:border-line disabled:bg-wash disabled:opacity-100`}
+          />
+          {text === "" && (
+            <p
+              id={hintId}
+              className="pointer-events-none absolute inset-x-0 top-0 px-3 py-2.5 text-md text-pencil"
+            >
+              {hint}
+            </p>
+          )}
+        </div>
         <h3 className={`mt-5 ${groupLabel}`}>Try saying</h3>
-        <ul className="mt-1.5 space-y-1.5 text-md">
-          {/* The first as you'd say it, with what cleanup takes out struck, then as Voocl writes it. */}
-          <li>
-            <span className="block">
-              “<Struck raw={said} text={written} />”
-            </span>
-            <span className="block text-sm text-pencil">Voocl writes “{written}”</span>
-          </li>
-          {prompts.map((prompt) => (
-            <li key={prompt}>“{prompt}”</li>
+        <ul className="mt-2 space-y-3">
+          {trySentences.slice(0, 2).map(({ say, result }) => (
+            <li key={say}>
+              <SayExample say={say} result={result} />
+            </li>
           ))}
         </ul>
       </section>
@@ -94,7 +112,7 @@ function NextStep({ href, icon: Icon, title, reason }: NextStepProps) {
   return (
     <Link
       href={href}
-      className="group flex h-14 items-center gap-3 rounded-lg border border-rule bg-paper px-4 shadow-card transition-colors hover:border-control"
+      className="group flex h-14 items-center gap-3 rounded-lg border border-outline bg-paper px-4 shadow-card transition-colors hover:border-control"
     >
       <Icon className="size-4 shrink-0 text-pencil" strokeWidth={1.75} aria-hidden="true" />
       <span className="min-w-0 flex-1">

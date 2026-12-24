@@ -6,7 +6,7 @@ type SettingProps = {
   /** Says what the setting does, under its name. */
   hint?: ReactNode;
   children: ReactNode;
-  /** Off for now: its control fades to 45%, and its hint or section says why. */
+  /** Off for now: its control fades to 50%, and its hint or section says why. */
   disabled?: boolean;
 };
 
@@ -18,7 +18,7 @@ type SettingProps = {
 export function Setting({ name, hint, children, disabled = false }: SettingProps) {
   const label = (
     <div className="min-w-0">
-      <h3>{name}</h3>
+      <h3 className="leading-5">{name}</h3>
       {hint !== undefined && <p className="max-w-[60ch] text-md text-pencil">{hint}</p>}
     </div>
   );
@@ -26,7 +26,7 @@ export function Setting({ name, hint, children, disabled = false }: SettingProps
     <Row className="group/row">
       <div className="flex min-h-9 items-center justify-between gap-6">
         {label}
-        <div className={`flex shrink-0 items-center gap-1 ${disabled ? "opacity-45" : ""}`}>
+        <div className={`flex shrink-0 items-center gap-1 ${disabled ? "opacity-50" : ""}`}>
           {children}
         </div>
       </div>

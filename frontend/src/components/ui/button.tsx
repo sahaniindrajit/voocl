@@ -16,13 +16,13 @@ const buttonVariants = cva(
           "h-9 bg-leaf-solid px-4 font-semibold text-on-leaf shadow-lift duration-150 enabled:not-aria-disabled:hover:bg-[color-mix(in_oklab,var(--leaf-solid),black_12%)] disabled:opacity-55 disabled:shadow-none aria-disabled:cursor-not-allowed aria-disabled:opacity-55 aria-disabled:shadow-none",
         /** A secondary action, such as on a settings row: 32 px, 14 px medium, the fields' outline. */
         outline:
-          "h-8 border border-field bg-paper px-3 text-md font-medium shadow-lift enabled:hover:border-control enabled:hover:bg-wash disabled:opacity-45",
+          "h-8 border border-field bg-paper px-3 text-md font-medium shadow-lift enabled:hover:border-control enabled:hover:bg-wash disabled:opacity-50",
         ghost:
-          "h-8 px-2.5 text-sm font-medium text-pencil enabled:hover:bg-wash enabled:hover:text-ink disabled:opacity-45",
+          "h-8 px-2.5 text-sm font-medium text-pencil enabled:hover:bg-wash enabled:hover:text-ink disabled:opacity-50",
         /** A quiet action in running text or under a column: its label sits on the edge. */
-        text: "h-7 rounded-sm px-0 text-sm font-medium text-pencil underline-offset-4 enabled:hover:text-ink enabled:hover:underline disabled:opacity-45",
+        text: "h-7 rounded-sm px-0 text-sm font-medium text-pencil underline-offset-4 enabled:hover:text-ink enabled:hover:underline disabled:opacity-50",
         /** A 32 px square with a 16 px icon; a fill on hover. */
-        icon: "size-8 rounded-sm text-pencil enabled:hover:bg-ink/[0.07] enabled:hover:text-ink disabled:opacity-45",
+        icon: "size-8 rounded-sm text-pencil enabled:hover:bg-ink/[0.07] enabled:hover:text-ink disabled:opacity-50",
         /** Opens a page somewhere else, such as a website. */
         link: "-mx-1 h-7 rounded-sm px-1 text-sm font-medium text-link underline-offset-4 hover:underline",
       },

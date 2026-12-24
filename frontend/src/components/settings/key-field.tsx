@@ -1,4 +1,4 @@
-import { Check, ClipboardPaste } from "lucide-react";
+import { Check, ClipboardPaste, LoaderCircle } from "lucide-react";
 import { type SyntheticEvent, useId, useState } from "react";
 import { Confirm } from "@/components/confirm";
 import { KeyHelp } from "@/components/settings/key-help";
@@ -186,7 +186,16 @@ function KeyMessage({ error, check, id }: KeyMessageProps) {
       </p>
     );
   } else if (check === "checking") {
-    message = <p className="text-sm text-pencil">Checking your key…</p>;
+    message = (
+      <p className="flex items-center gap-1.5 text-sm text-pencil">
+        <LoaderCircle
+          className="size-3 animate-spin motion-reduce:animate-none"
+          strokeWidth={2.5}
+          aria-hidden="true"
+        />
+        Checking your key…
+      </p>
+    );
   } else if (check === "saved") {
     message = (
       <p className="flex animate-pop items-center gap-1.5 text-sm font-medium text-ok">
