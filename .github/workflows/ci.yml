@@ -100,7 +100,8 @@ jobs:
       - name: Install libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev xvfb fuse3
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev xvfb fuse3 \
+            gnome-keyring imagemagick xdotool
 
       - name: Install Wails CLI
         run: go install github.com/wailsapp/wails/v3/cmd/wails3@${{ env.WAILS_VERSION }}
@@ -124,6 +125,25 @@ jobs:
 
       - name: Install, update and uninstall
         run: scripts/install_test.sh bin deb appimage
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.local/share/Voocl/models
+          key: speech-model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('internal/localmodel/files.go') }}
+
+      # Pictures of every page, to look at: the run's artifact "screens-linux".
+      - name: Take screenshots
+        run: |
+          go run ./scripts/e2e/model ~/.local/share/Voocl/models
+          scripts/e2e/screens.sh screens
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: screens-linux
+          path: screens/
+          if-no-files-found: ignore
+          retention-days: 14
 
   macos:
     name: macOS
@@ -172,3 +192,15 @@ jobs:
           name: e2e
           path: e2e/
           retention-days: 7
+
+      # After the dictation, whose speech model and permissions it uses.
+      - name: Take screenshots
+        run: scripts/e2e/screens.sh screens
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: screens-macos
+          path: screens/
+          if-no-files-found: ignore
+          retention-days: 14
