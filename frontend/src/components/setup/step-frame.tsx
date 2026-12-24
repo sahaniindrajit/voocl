@@ -91,7 +91,7 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
           <div
             id={noteId}
             aria-live="polite"
-            className="mr-auto min-w-0 pr-4 text-sm leading-4 text-balance text-pencil"
+            className="mr-auto min-w-0 truncate pr-4 text-sm leading-4 whitespace-nowrap text-pencil"
           >
             {note ?? <DownloadNote />}
           </div>
@@ -130,7 +130,7 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
 
 /**
  * Voocl's mark and the step's number over four equal parts: the steps done and this one are green, each filling over
- * 250 ms as its step opens. That the last step worked, its own header says.
+ * 250 ms as its step opens; the rest `line`, in dark white at 16%. That the last step worked, its own header says.
  */
 function Progress({ at }: { at: number }) {
   const labelId = useId();
@@ -157,7 +157,7 @@ function Progress({ at }: { at: number }) {
           <span
             key={name}
             className={`h-1 rounded-full transition-colors duration-250 ${
-              i <= at ? "bg-brand-solid" : "bg-line"
+              i <= at ? "bg-brand-solid" : "bg-line dark:bg-white/16"
             }`}
           />
         ))}

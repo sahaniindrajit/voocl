@@ -116,13 +116,13 @@
     /*
      * Today's bar: one step lighter than the others (+0.1 L), not the mint, so
      * it leads without being the brightest thing in the window: 5.65:1 on
-     * paper, the others 3.78:1. Pointing at a bar dims the others further than
-     * in light, so the one pointed at stands 2:1 or more off every dimmed bar:
-     * the bars’ green at 42% (2.30:1 under it), today’s at 38% (2.08:1).
+     * paper, the others 3.78:1. Pointing at a bar dims the others to the bars’
+     * green at 56% (2.01:1 on paper, 1.88:1 under the bar pointed at) and
+     * today’s to its green at 45%, a step above (2.06:1 on paper, 1.83:1).
      */
     --bar-today: #4ba67c;
-    --bar-dim: color-mix(in oklab, var(--bar) 42%, var(--paper));
-    --bar-dim-today: color-mix(in oklab, var(--bar-today) 38%, var(--paper));
+    --bar-dim: color-mix(in oklab, var(--bar) 56%, var(--paper));
+    --bar-dim-today: color-mix(in oklab, var(--bar-today) 45%, var(--paper));
     --voice: var(--brand-ink);
     --leaf: oklch(0.62 0.19 266);
     --leaf-solid: oklch(0.57 0.19 266);

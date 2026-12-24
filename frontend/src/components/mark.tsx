@@ -45,19 +45,6 @@ export function Mark({ className }: { className?: string }) {
   );
 }
 
-/** The tray icon: the shapes alone in the text's color, as the taskbar shows them. */
-export function TrayIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 256 256" aria-hidden="true" className={className}>
-      <Shapes
-        transform="translate(39.138 36.706) scale(1.8708)"
-        quoteClass="fill-current"
-        cursorClass="stroke-current"
-      />
-    </svg>
-  );
-}
-
 /** The app icon: a white quote and a light green cursor on a green tile. */
 export function Logo({ className }: { className?: string }) {
   return (

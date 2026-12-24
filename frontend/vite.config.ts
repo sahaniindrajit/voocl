@@ -12,6 +12,8 @@ export default defineConfig({
     host: "127.0.0.1",
     port: Number(process.env.WAILS_VITE_PORT) || 9245,
     strictPort: true,
+    // The setup shows the tray's own icons, from desktop/icons.
+    fs: { allow: [path("."), path("../desktop/icons")] },
   },
   resolve: {
     alias: {

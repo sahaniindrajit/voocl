@@ -80,7 +80,7 @@ type PreviewProps = { chosen: boolean; off: boolean; children: ReactNode; under?
 function Preview({ chosen, off, children, under }: PreviewProps) {
   return (
     <span className={`block border-l-2 pl-3 ${chosen ? "border-brand-ink" : "border-line"}`}>
-      <span className={`block text-base ${off ? "text-pencil" : "text-ink"}`}>{children}</span>
+      <span className={`block text-base ${off ? "text-pencil/70" : "text-ink"}`}>{children}</span>
       {/* What was said, 13 px pencil, its struck words' line at 70% so the result leads. */}
       {under !== undefined && (
         <span className="mt-0.5 block text-sm text-pencil [--strike:color-mix(in_oklab,var(--pencil)_70%,transparent)]">
@@ -148,7 +148,10 @@ export function StylePage() {
               does={
                 disabled ? (
                   <>
-                    {does}; <span id={reasonId}>needs an OpenAI or Claude key</span>
+                    {does};{" "}
+                    <span id={reasonId} className="text-pencil">
+                      needs an OpenAI or Claude key
+                    </span>
                   </>
                 ) : (
                   does

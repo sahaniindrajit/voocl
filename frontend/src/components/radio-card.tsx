@@ -16,8 +16,9 @@ type RadioCardProps = {
   /** More under it, such as an example or a cost. */
   detail?: ReactNode;
   /**
-   * Can't be chosen: its radio keeps its outline with no fill, its title is in
-   * pencil like its lines, and its line says why.
+   * Can't be chosen: its radio keeps its outline with no fill, its title and
+   * line are in pencil at 70%, and the part of its line that says why, in
+   * full pencil, stays readable.
    */
   disabled?: boolean;
   /** The id of the text that says why it can't be chosen. */
@@ -84,7 +85,7 @@ export function RadioCard({
                 aria-hidden="true"
               />
             )}
-            <span id={titleId} className={`font-semibold ${disabled ? "text-pencil" : ""}`}>
+            <span id={titleId} className={`font-semibold ${disabled ? "text-pencil/70" : ""}`}>
               {title}
             </span>
             {badge}
@@ -92,7 +93,9 @@ export function RadioCard({
           {/* With an icon, the lines under the title start where the title does. */}
           <span className={`block ${Icon === undefined ? "" : "pl-7.5"}`}>
             {does !== undefined && (
-              <span className={`block text-sm text-pencil ${compact ? "truncate" : ""}`}>
+              <span
+                className={`block text-sm ${disabled ? "text-pencil/70" : "text-pencil"} ${compact ? "truncate" : ""}`}
+              >
                 {does}
               </span>
             )}

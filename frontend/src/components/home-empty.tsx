@@ -20,7 +20,8 @@ export function HomeEmpty() {
   // Without a key or the speech model, nothing can be dictated, so the box waits too.
   const missing = useMissingKey();
   const wait = useModelWait();
-  const off = missing !== undefined || pushToTalk === "" || wait !== undefined;
+  const blocked = missing !== undefined || wait !== undefined;
+  const off = blocked || pushToTalk === "";
   const [focused, setFocused] = useState(false);
   const [text, setText] = useState("");
   const hintId = useId();
@@ -41,9 +42,14 @@ export function HomeEmpty() {
         aria-label="Start dictating"
         className="rounded-lg border border-outline bg-paper px-7 pt-6 pb-6 shadow-card"
       >
-        <h2 className="text-lg font-semibold">
+        {/* While something's missing, the fix leads: the heading says what comes after, in pencil. */}
+        <h2 className={`text-lg font-semibold ${blocked ? "text-pencil" : ""}`}>
           {pushToTalk === "" ? (
             "Add a shortcut in Settings to start"
+          ) : blocked ? (
+            <>
+              Then hold <Keys shortcut={pushToTalk} size="em" muted className="mx-0.5" /> in any app
+            </>
           ) : (
             <>
               Hold <Keys shortcut={pushToTalk} size="em" className="mx-0.5" /> in any app and start
@@ -75,14 +81,10 @@ export function HomeEmpty() {
             className={`${fieldStyle} block resize-none py-2.5 disabled:cursor-not-allowed disabled:border-line disabled:bg-wash disabled:opacity-100`}
           />
           {text === "" && (
-            // The model's wait is centered in the box, its line across the box's inner width.
+            // At the box's top in every state; the model's line across the box's inner width.
             <p
               id={hintId}
-              className={`pointer-events-none absolute text-md text-pencil ${
-                missing === undefined && wait !== undefined
-                  ? "inset-0 flex items-center px-3"
-                  : "inset-x-0 top-0 px-3 py-2.5"
-              }`}
+              className="pointer-events-none absolute inset-x-0 top-0 px-3 py-2.5 text-md text-pencil"
             >
               {hint}
             </p>

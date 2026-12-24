@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Keys } from "@/components/keys";
 import { ShortcutPresets } from "@/components/settings/shortcut-presets";
 import { Button } from "@/components/ui/button";
@@ -82,10 +82,21 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
   const held = useHeldKeys(round);
 
   // The heading, the keys and the line under them keep their places in every state.
-  let heading = "Press and hold";
+  let heading: ReactNode = "Press and hold";
+  let sub: string | undefined;
   if (changing) heading = "Press the keys you want to use";
-  else if (other !== undefined) heading = `Not ${pushToTalk}. Use these instead?`;
-  else if (done) heading = "Your shortcut";
+  else if (other !== undefined) {
+    heading = `You pressed ${keys(other)}`;
+    sub = "Use these keys instead?";
+  } else if (done) {
+    heading = (
+      <span className="inline-flex animate-pop items-center gap-2 text-ok">
+        <Check className="size-4.5" strokeWidth={2.5} aria-hidden="true" />
+        That’s it
+      </span>
+    );
+    sub = "Hold these keys whenever you want to dictate";
+  }
   let shown = <Keys shortcut={pushToTalk} size="lg" tone="waiting" lit={held} />;
   if (changing) shown = <Keys shortcut={held.join(" + ")} size="lg" tone="waiting" lit={held} />;
   else if (other !== undefined) shown = <Keys shortcut={keys(other)} size="lg" tone="other" />;
@@ -94,42 +105,36 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
   return (
     <div>
       {/*
-       * The heading, the keys and the line under them are as tall in every state, so the keys
-       * never move; once done, the tip for longer texts joins the card under a rule.
+       * One card as tall in every state, its rows too, so the keys never move: a 44 px heading
+       * (a title, and a line under it when the card asks or is done), the keys, and 48 px under
+       * them for what to do next, the choice, or, once done, the tip for longer texts.
        */}
-      <div className="rounded-lg border border-outline bg-paper text-center shadow-card">
-        <div className="flex flex-col items-center px-6 py-9">
-          <p aria-live="polite" className="h-6 text-heading font-semibold">
-            {heading}
-          </p>
-          <div className="mt-5 flex h-13 items-center">{shown}</div>
-          <div aria-live="polite" className="mt-5 flex h-9 items-center justify-center">
-            {other === undefined ? (
-              <Status result={result} pushToTalk={pushToTalk} changing={changing} held={held} />
-            ) : (
-              <OtherKeys
-                other={other}
-                expected={pushToTalk}
-                onUse={() => {
-                  use(other).catch(fail);
-                }}
-                onKeep={() => {
-                  setResult({ kind: "done" });
-                }}
-              />
-            )}
-          </div>
+      <div className="rounded-lg border border-outline bg-paper px-6 py-8 text-center shadow-card">
+        <div aria-live="polite" className="flex h-11 flex-col items-center justify-center">
+          <p className="text-heading font-semibold">{heading}</p>
+          {sub !== undefined && <p className="text-sm text-pencil">{sub}</p>}
         </div>
-        {/*
-         * The tip's place is kept in the card from the start, unseen with its rule, so the card
-         * is as tall in every state and nothing under it moves once the tip shows: a 1 px rule,
-         * 16 px, two 24 px lines and 16 px.
-         */}
+        <div className="mt-5 flex h-13 items-center justify-center">{shown}</div>
         <div
-          aria-hidden={!done}
-          className={`border-t border-rule px-6 py-4 ${done ? "" : "invisible"}`}
+          aria-live="polite"
+          className={`mt-5 flex h-12 justify-center ${other === undefined ? "items-center" : "items-start"}`}
         >
-          {done ? <HandsFreeHint className="mx-auto" /> : <span className="block h-12" />}
+          {other !== undefined ? (
+            <OtherKeys
+              other={other}
+              expected={pushToTalk}
+              onUse={() => {
+                use(other).catch(fail);
+              }}
+              onKeep={() => {
+                setResult({ kind: "done" });
+              }}
+            />
+          ) : done ? (
+            <HandsFreeHint />
+          ) : (
+            <Status result={result} pushToTalk={pushToTalk} changing={changing} held={held} />
+          )}
         </div>
       </div>
       {/* The way to other keys, in every state; unseen but in its place while the card asks. */}
@@ -174,8 +179,10 @@ type OtherKeysProps = {
 function OtherKeys({ other, expected, onUse, onKeep }: OtherKeysProps) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-2">
-      <Button onClick={onUse}>Use {keys(other)}</Button>
-      <Button variant="outline" onClick={onKeep}>
+      <Button size="lg" onClick={onUse}>
+        Use {keys(other)}
+      </Button>
+      <Button size="lg" variant="outline" onClick={onKeep}>
         Keep {expected}
       </Button>
     </div>
@@ -232,13 +239,6 @@ function Status({ result, pushToTalk, changing, held }: StatusProps) {
     holdFor,
   );
   switch (result.kind) {
-    case "done":
-      return (
-        <span className="inline-flex animate-pop items-center gap-2 font-medium text-ok">
-          <Check className="size-4.5" strokeWidth={2.5} aria-hidden="true" />
-          That’s it. Hold these keys whenever you want to dictate.
-        </span>
-      );
     case "error":
       return <span className="text-live">{result.message}</span>;
     default:
