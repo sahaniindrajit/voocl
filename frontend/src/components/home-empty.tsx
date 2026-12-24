@@ -10,7 +10,7 @@ import { Link } from "wouter";
 import { Keys } from "@/components/keys";
 import { ModelWaitHint } from "@/components/model-wait";
 import { card, groupLabel } from "@/components/page";
-import { SayExample } from "@/components/say-example";
+import { Struck } from "@/components/struck";
 import { VoiceBars } from "@/components/voice-bars";
 import { fieldStyle } from "@/components/ui/input";
 import { useMissingKey } from "@/hooks/use-missing-key";
@@ -18,6 +18,7 @@ import { useModelWait } from "@/hooks/use-model-wait";
 import { useSettings } from "@/hooks/use-settings";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { count } from "@/lib/format";
+import { isMac } from "@/lib/platform";
 import { trySentences } from "@/lib/try-sentences";
 
 /** Before the first dictation: how to start, a box to try it in, and what to say. */
@@ -34,7 +35,7 @@ export function HomeEmpty() {
   const hintId = useId();
   let hint: ReactNode = "Click here to try it";
   // The banner over the card says what's missing and has the button, so the box only says so.
-  if (missing !== undefined) hint = "Dictation is paused";
+  if (missing !== undefined) hint = "Try it here once you have a key";
   else if (pushToTalk === "") hint = "Try it here once you have a shortcut";
   else if (wait !== undefined) hint = <ModelWaitHint wait={wait} />;
   else if (focused)
@@ -46,66 +47,79 @@ export function HomeEmpty() {
   return (
     <>
       <section aria-label="Start dictating" className={`${card} overflow-hidden`}>
-        <div className="border-b border-tint-line bg-tint px-7 pt-7 pb-6">
-          <VoiceBars className="mb-4 h-8 gap-1 [&>span]:w-[5px]" />
-          {/* While something's missing, the fix leads: the heading says what comes after, in pencil. */}
-          <h2 className={`type-display text-figure leading-9 ${blocked ? "text-pencil" : ""}`}>
-            {pushToTalk === "" ? (
-              "Add a shortcut in Settings to start"
-            ) : blocked ? (
-              <>
-                Then hold <Keys shortcut={pushToTalk} size="em" muted className="mx-1" /> in any app
-              </>
-            ) : (
-              <>
-                Hold <Keys shortcut={pushToTalk} size="em" className="mx-1" /> in any app and start
-                talking
-              </>
-            )}
-          </h2>
-          <p className="mt-1.5 max-w-[56ch] text-pencil">
-            Let go, and the text appears where your cursor is. Dictations are kept here for{" "}
-            {count(settings.historyRetentionDays, "day")}, on this computer only.
-          </p>
-          {/* The hint is drawn over the empty box, so it can show the keys as keys. */}
-          <div className="relative mt-5">
-            <textarea
-              rows={3}
-              aria-label="Try it here"
-              aria-describedby={hintId}
-              disabled={off}
-              value={text}
-              onChange={(e) => {
-                setText(e.target.value);
-              }}
-              onFocus={() => {
-                setFocused(true);
-              }}
-              onBlur={() => {
-                setFocused(false);
-              }}
-              className={`${fieldStyle} block resize-none rounded-[11px] px-3.5 py-3 text-base disabled:cursor-not-allowed disabled:bg-paper/60`}
-            />
-            {text === "" && (
-              // At the box's top in every state; the model's line across the box's inner width.
-              <p
-                id={hintId}
-                className="pointer-events-none absolute inset-x-0 top-0 px-3.5 py-3 text-md text-pencil"
-              >
-                {hint}
-              </p>
-            )}
+        <div className="bg-stage">
+          <div data-theme="dark" data-stage="" className="rounded-none px-7 pt-7 pb-6 text-ink">
+            <VoiceBars className="mb-4 h-8 gap-1 [&>span]:w-[5px]" />
+            {/* While something's missing, the fix leads: the heading says what comes after, in pencil. */}
+            <h2
+              className={`type-display text-figure leading-9 text-balance ${blocked ? "text-pencil" : ""}`}
+            >
+              {pushToTalk === "" ? (
+                "Add a shortcut in Settings to start"
+              ) : blocked ? (
+                <>
+                  Then hold <Keys shortcut={pushToTalk} size="em" muted className="mx-1" /> in any
+                  app
+                </>
+              ) : (
+                <>
+                  Hold <Keys shortcut={pushToTalk} size="em" className="mx-1" /> in any app and
+                  start talking
+                </>
+              )}
+            </h2>
+            <p className="mt-1.5 max-w-[56ch] text-pencil">
+              Let go, and the text appears where your cursor is. Dictations are kept here for{" "}
+              {count(settings.historyRetentionDays, "day")}, on this computer only.
+            </p>
+            {/* The hint is drawn over the empty box, so it can show the keys as keys. */}
+            <div className="relative mt-5">
+              <textarea
+                rows={3}
+                aria-label="Try it here"
+                aria-describedby={hintId}
+                disabled={off}
+                value={text}
+                onChange={(e) => {
+                  setText(e.target.value);
+                }}
+                onFocus={() => {
+                  setFocused(true);
+                }}
+                onBlur={() => {
+                  setFocused(false);
+                }}
+                className={`${fieldStyle} block resize-none rounded-float border-white/35 bg-white/[0.07] px-3.5 py-3 text-base disabled:cursor-not-allowed disabled:bg-white/[0.04]`}
+              />
+              {text === "" && (
+                // At the box's top in every state; the model's line across the box's inner width.
+                <p
+                  id={hintId}
+                  className="pointer-events-none absolute inset-x-0 top-0 px-3.5 py-3 text-md text-pencil"
+                >
+                  {hint}
+                </p>
+              )}
+            </div>
           </div>
         </div>
         <div className="px-7 pt-5 pb-6">
-          <h3 className={groupLabel}>Try saying</h3>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+            <h3 className={groupLabel}>Try saying</h3>
+            <p className="text-sm text-pencil">Voocl cuts what’s crossed out</p>
+          </div>
           <ul className="mt-3 grid gap-x-8 gap-y-4 @2xl:grid-cols-2">
-            {trySentences.slice(0, 2).map(({ say, result }) => (
-              <li key={say}>
-                <SayExample say={say} result={result} />
-              </li>
-            ))}
+            {trySentences(settings.mode)
+              .slice(0, 2)
+              .map(({ say, result }) => (
+                <li key={say}>
+                  “<Struck raw={say} text={result} />”
+                </li>
+              ))}
           </ul>
+          <p className="mt-5 border-t border-rule pt-4 text-sm text-pencil">
+            You can close this window. Voocl keeps running in your {isMac ? "menu bar" : "tray"}.
+          </p>
         </div>
       </section>
       <NextSteps className="mt-5" />

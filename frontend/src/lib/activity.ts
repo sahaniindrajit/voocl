@@ -7,6 +7,8 @@ export type Cell = {
   dictations: number;
   /** From 0, nothing, to 4, about as much as on the busiest days. */
   level: 0 | 1 | 2 | 3 | 4;
+  /** Before the first dictation ever: there was nothing to count yet. */
+  before: boolean;
   /** The column, a week, and the row, a weekday, from 0. */
   week: number;
   row: number;
@@ -37,6 +39,9 @@ export function firstWeekday(): number {
 /** How close two month names may start, in weeks, before the first is left out. */
 const monthGap = 3;
 
+/** With fewer days than this, the busiest one says little. */
+const fewDays = 5;
+
 /**
  * Lays days out as a calendar with a column per week and a row per weekday.
  * days are oldest first and end today; only as many weeks as fit are kept,
@@ -48,21 +53,28 @@ export function calendarOf(days: UsageDay[], weeks: number, first = 0): Calendar
   if (last === undefined) return { cells: [], weeks, months: [], weekdays: [] };
   const rowOf = (date: Date) => (date.getDay() - first + 7) % 7;
   const shown = days.slice(-((weeks - 1) * 7 + rowOf(dayOf(last.date)) + 1));
-  const active = shown
+  // By all days, not only those shown, so a day looks the same wherever it's shown.
+  const active = days
     .map((d) => d.words)
     .filter((w) => w > 0)
     .sort((a, b) => a - b);
   const busy = active[Math.floor((active.length - 1) * 0.9)] ?? 0;
+  // In the first days there's nothing to compare with yet, so none is as strong as a busy one.
+  const most = active.length < fewDays ? 2 : 4;
   const levelOf = (words: number) =>
-    (words <= 0 ? 0 : Math.min(Math.max(Math.ceil((words / busy) * 4), 1), 4)) as Cell["level"];
+    (words <= 0
+      ? 0
+      : Math.min(Math.max(Math.ceil((words / busy) * most), 1), most)) as Cell["level"];
 
   // The last column ends today; the first may start in the middle of its week.
   const end = shown.length - 1 - rowOf(dayOf(last.date));
+  const start = days.find((d) => d.words > 0)?.date ?? last.date;
   const cells = shown.map((day, i) => ({
     date: day.date,
     words: day.words,
     dictations: day.dictations,
     level: levelOf(day.words),
+    before: day.date < start,
     week: weeks - 1 + Math.floor((i - end) / 7),
     row: rowOf(dayOf(day.date)),
   }));
@@ -95,6 +107,15 @@ export function cellName(date: string): string {
   return dayOf(date).toLocaleDateString(undefined, {
     weekday: "long",
     month: "long",
+    day: "numeric",
+  });
+}
+
+/** The same where there's little room, such as "Tue, Dec 17". */
+export function cellShortName(date: string): string {
+  return dayOf(date).toLocaleDateString(undefined, {
+    weekday: "short",
+    month: "short",
     day: "numeric",
   });
 }

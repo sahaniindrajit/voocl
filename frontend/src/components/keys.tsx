@@ -12,7 +12,7 @@ type KeysProps = {
   shortcut: string;
   /**
    * Three sizes: sm (20 px, 12 px) in running text and the sidebar, md (24 px,
-   * 13 px) in instructions, lg (64 px, 20 px) in the setup's practice. In a
+   * 13 px) in instructions, lg (64 px, 20 px; 80 px and 24 px in a tall window) in the setup's practice. In a
    * heading, em: 26 px, 0.8 em of the heading, centered on its x-height.
    */
   size?: "sm" | "md" | "em" | "lg";
@@ -69,7 +69,7 @@ export function Keys({
             "border border-b-2 border-line bg-paper dark:border-white/15 dark:bg-white/[0.07]",
             size === "sm" &&
               cn(
-                "h-5 min-w-5 rounded-[5px] px-1.5 text-xs leading-none font-medium",
+                "h-5 min-w-5 rounded-sm px-1.5 text-xs leading-none font-medium",
                 muted ? "text-pencil" : "text-ink",
               ),
             size === "md" &&
@@ -81,7 +81,7 @@ export function Keys({
               ),
             size === "lg" &&
               cn(
-                "h-16 min-w-17 rounded-lg border-[1.5px] border-b-[3px] px-5 text-lg leading-none font-semibold text-ink transition-[border-color,background-color,color,transform] duration-150",
+                "h-16 min-w-17 rounded-lg border-[1.5px] border-b-[3px] px-5 text-lg leading-none font-semibold text-ink transition-[border-color,background-color,color,transform] duration-150 tall:h-20 tall:min-w-22 tall:px-6 tall:text-[1.5rem]",
                 tone === "waiting" && lit.includes(key) ? held : tones[tone],
               ),
           )}

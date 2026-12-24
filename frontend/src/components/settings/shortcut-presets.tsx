@@ -12,6 +12,7 @@ import {
 import { useSettings } from "@/hooks/use-settings";
 import { reportError } from "@/lib/report-error";
 import { keys } from "@/lib/shortcuts";
+import { undoToast } from "@/lib/undo-toast";
 
 const presets = [
   { preset: "voocl", name: "Voocl default", pushToTalk: "Ctrl+Alt" },
@@ -34,29 +35,46 @@ type ShortcutPresetsProps = {
  * disclosure's: a label with a chevron, on the column's edge.
  */
 export function ShortcutPresets({
-  label = "Use a preset",
+  label = "Presets",
   children,
   align = "end",
   disabled = false,
 }: ShortcutPresetsProps) {
-  const { applyShortcutPreset } = useSettings();
+  const { settings, applyShortcutPreset, update } = useSettings();
+  const { shortcuts } = settings;
+  const apply = (preset: (typeof presets)[number]["preset"]) => {
+    applyShortcutPreset(preset).then(() => {
+      undoToast(
+        "All shortcuts changed",
+        () => update({ shortcuts }),
+        () => document.querySelector<HTMLElement>("[data-presets]"),
+      );
+    }, reportError);
+  };
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger
+        data-presets=""
         disabled={disabled}
-        className={`${disclosureTrigger} disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-pencil`}
+        aria-label={label === "Presets" ? "Shortcut presets" : undefined}
+        className={`${disclosureTrigger} shrink-0 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-pencil`}
       >
         {label}
-        <CaretDownIcon aria-hidden="true" />
+        <CaretDownIcon weight="bold" aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="min-w-64" align={align}>
+      <DropdownMenuContent
+        className="min-w-64"
+        align={align}
+        // Never past the page's column on the right.
+        collisionPadding={{ right: 48 }}
+      >
         {children}
         <DropdownMenuLabel>Set all shortcuts</DropdownMenuLabel>
         {presets.map(({ preset, name, pushToTalk }) => (
           <DropdownMenuItem
             key={preset}
             onSelect={() => {
-              applyShortcutPreset(preset).catch(reportError);
+              apply(preset);
             }}
           >
             <span className="mr-auto">{name}</span>

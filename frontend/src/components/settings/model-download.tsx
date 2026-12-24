@@ -25,7 +25,7 @@ export function ModelDownload() {
           Speech model downloaded{" "}
           <span className="text-sm font-normal text-pencil tabular-nums">{total} MB</span>
         </p>
-        <MoreMenu label="More for the speech model">
+        <MoreMenu label="More for the speech model" className="-mr-2">
           <DropdownMenuItem
             destructive
             onSelect={() => {
@@ -59,6 +59,7 @@ export function ModelDownload() {
           <p className="flex items-baseline justify-between gap-3 text-md">
             <span className="font-medium">Speech model</span>
             <span className="text-sm text-pencil tabular-nums">
+              {started && !downloading && "Paused · "}
               {started ? `${done} of ${total} MB · ${String(percent)}%` : `${total} MB, once`}
             </span>
           </p>
@@ -84,7 +85,7 @@ export function ModelDownload() {
             </Button>
           </Tooltip>
         ) : (
-          <Button size="sm" data-fix="model" onClick={download}>
+          <Button data-fix="model" onClick={download}>
             Download
           </Button>
         )}

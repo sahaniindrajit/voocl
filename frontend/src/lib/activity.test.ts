@@ -38,12 +38,16 @@ describe("calendarOf", () => {
     const { cells } = calendarOf(days, 53, 1);
     expect(cells.filter((c) => c.words === 0).every((c) => c.level === 0)).toBe(true);
     expect(cells.at(-2)?.level).toBe(4);
-    expect(
+  });
+
+  it("shows no first day as a busy one", () => {
+    const first = (n: number) =>
       calendarOf(
-        daysTo("2026-12-24", 20, (i) => (i === 19 ? 3 : 0)),
+        daysTo("2026-12-24", 20, (i) => (i >= 20 - n ? 3 : 0)),
         3,
-      ).cells.at(-1)?.level,
-    ).toBe(4);
+      ).cells.at(-1)?.level;
+    expect(first(1)).toBe(2);
+    expect(first(5)).toBe(4);
   });
 
   it("names months where they start, never two on top of each other", () => {

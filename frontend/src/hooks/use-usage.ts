@@ -17,5 +17,5 @@ const load = () => Usage.Summary();
 export function useUsage() {
   const { data, error, reload } = useLoaded(load);
   useGoEvent("history:changed", () => void reload());
-  return { summary: data, error };
+  return { summary: data, error, retry: () => void reload() };
 }

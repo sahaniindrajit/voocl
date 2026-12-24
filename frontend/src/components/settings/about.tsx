@@ -16,18 +16,22 @@ const repository = "https://github.com/sahaniindrajit/voocl";
 export function About() {
   return (
     <>
-      <div
-        data-theme="dark"
-        className="relative mb-5 flex items-center gap-6 overflow-hidden rounded-lg bg-[#0c3b2f] px-8 py-9 text-ink"
-      >
-        <Logo className="relative size-18" />
-        <div className="relative">
-          <Name className="block h-8 w-auto" />
-          <p className="mt-2.5 text-white/80 tabular-nums">
-            Write with your voice, in any app · <VersionName />
-          </p>
+      <h2 className="sr-only">About Voocl</h2>
+      <div className="mb-5 rounded-lg bg-stage">
+        <div
+          data-theme="dark"
+          data-stage=""
+          className="flex items-center gap-6 px-8 py-9 text-ink max-[30rem]:flex-wrap max-[30rem]:gap-4 max-[30rem]:px-5"
+        >
+          <Logo className="size-18" />
+          <div className="mr-auto">
+            <Name className="block h-8 w-auto" />
+            <p className="mt-2.5 text-pencil tabular-nums">
+              Write with your voice, in any app · <VersionName />
+            </p>
+          </div>
+          <VoiceBars className="h-16 gap-1.5 @max-2xl:hidden [&>span]:w-2" />
         </div>
-        <VoiceBars className="absolute -right-3 h-40 gap-4 text-white/[0.07] [&>span]:w-5" />
       </div>
       <Section label="About Voocl">
         <UpdateSetting />
@@ -37,7 +41,8 @@ export function About() {
           hint="Audio and text go only to the provider you choose. History stays here."
         >
           <Button
-            variant="outline"
+            variant="secondary"
+            aria-label="Read more about privacy"
             onClick={() => {
               openLink(`${repository}/blob/main/docs/GUIDE.md#privacy`);
             }}
@@ -46,9 +51,9 @@ export function About() {
           </Button>
         </Setting>
         <Setting icon={CodeIcon} name="Source" hint="Free software under the GPL-3.0">
-          <div className="flex gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={() => {
                 openLink(repository);
               }}
@@ -56,7 +61,7 @@ export function About() {
               Source code
             </Button>
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={() => {
                 openLink(`${repository}/issues`);
               }}

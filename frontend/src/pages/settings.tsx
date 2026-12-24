@@ -13,6 +13,7 @@ import {
   SpeakerSlashIcon,
   WaveformIcon,
 } from "@phosphor-icons/react";
+import { useId } from "react";
 import { useLocation, useParams } from "wouter";
 import { card, Page, Section } from "@/components/page";
 import { About } from "@/components/settings/about";
@@ -53,7 +54,10 @@ export function SettingsPage() {
       <Page
         title="Settings"
         tabs={
-          <LineTabsList aria-label="Settings">
+          <LineTabsList
+            aria-label="Settings"
+            className="max-[30rem]:gap-4 max-[30rem]:[&_svg]:hidden"
+          >
             {tabs.map(([key, name, Icon]) => (
               <LineTabsTrigger key={key} value={key}>
                 <Icon aria-hidden="true" />
@@ -83,6 +87,7 @@ export function SettingsPage() {
 function General() {
   const { settings, update } = useSettings();
   const countsInstalls = useCountsInstalls();
+  const keepId = useId();
   const set = (changes: Partial<Settings>) => {
     update(changes).catch(reportError);
   };
@@ -135,8 +140,8 @@ function General() {
       <Section title="System" aside>
         <SwitchSetting
           icon={PowerIcon}
-          name="Startup"
-          does="Start Voocl when you sign in"
+          name="Start at sign-in"
+          does="Starts Voocl with your computer"
           on={settings.launchAtStartup}
           onChange={(launchAtStartup) => {
             set({ launchAtStartup });
@@ -145,7 +150,7 @@ function General() {
         {countsInstalls && (
           <SwitchSetting
             icon={ChartLineUpIcon}
-            name="Install count"
+            name="Count this install"
             does="Once a day: a random ID, the version and the OS, nothing else"
             on={settings.telemetry}
             onChange={(telemetry) => {
@@ -158,9 +163,10 @@ function General() {
         <Setting
           icon={ClockCounterClockwiseIcon}
           name="Keep dictations for"
-          hint="Only the text, on this computer"
+          hint="Only the text, on this computer. Older ones are deleted."
+          hintId={keepId}
         >
-          <RetentionSelect />
+          <RetentionSelect hintId={keepId} />
         </Setting>
         <Setting
           icon={BroomIcon}
@@ -178,7 +184,11 @@ function Transcription() {
   const { settings } = useSettings();
   return (
     <>
-      <Section title="Mode" hint="Who turns your speech into text. Change it any time." bare>
+      <Section
+        title="Mode"
+        hint="Who turns your speech into text. You speak English in every mode."
+        bare
+      >
         <ModePicker />
       </Section>
       {settings.mode !== Mode.ModeLocal && (

@@ -16,7 +16,7 @@ export function ThemePicker() {
     <RadioGroupPrimitive.Root
       aria-label="Theme"
       value={settings.theme}
-      className="flex gap-3"
+      className="flex max-w-full flex-wrap gap-4 max-[30rem]:gap-2"
       onValueChange={(value) => {
         const picked = themes.find((t) => (t.theme as string) === value);
         if (picked) update({ theme: picked.theme }).catch(reportError);
@@ -26,9 +26,9 @@ export function ThemePicker() {
         <RadioGroupPrimitive.Item
           key={theme}
           value={theme}
-          className="group/theme w-26 rounded-md text-sm font-medium text-pencil transition-colors hover:text-ink data-[state=checked]:text-ink"
+          className="group/theme w-26 rounded-[14px] text-sm font-medium text-pencil transition-colors hover:text-ink focus-visible:outline-offset-[6px]! data-[state=checked]:text-ink max-[30rem]:w-20"
         >
-          <span className="relative block h-16 overflow-hidden rounded-[10px] border border-line transition-[border-color,box-shadow] group-hover/theme:border-control group-data-[state=checked]/theme:border-leaf group-data-[state=checked]/theme:shadow-[0_0_0_1px_var(--leaf)]">
+          <span className="relative block h-16 overflow-hidden rounded-md border border-line transition-[border-color,box-shadow] group-hover/theme:border-control group-data-[state=checked]/theme:border-line group-data-[state=checked]/theme:shadow-[0_0_0_2px_var(--paper),0_0_0_4px_var(--leaf)]">
             {theme === Theme.ThemeSystem ? (
               <>
                 <MiniWindow theme="light" />
@@ -41,7 +41,7 @@ export function ThemePicker() {
               <MiniWindow theme={theme === Theme.ThemeDark ? "dark" : "light"} />
             )}
           </span>
-          <span className="mt-1.5 block">{name}</span>
+          <span className="mt-2 block">{name}</span>
         </RadioGroupPrimitive.Item>
       ))}
     </RadioGroupPrimitive.Root>
@@ -53,6 +53,7 @@ function MiniWindow({ theme, className }: { theme: "light" | "dark"; className?:
   return (
     <span
       aria-hidden="true"
+      data-picture=""
       data-theme={theme}
       className={cn("absolute inset-0 flex bg-frame p-1", className)}
     >
@@ -61,14 +62,14 @@ function MiniWindow({ theme, className }: { theme: "light" | "dark"; className?:
         <span className="h-1 w-4 rounded-full bg-white/25" />
         <span className="h-1 w-3.5 rounded-full bg-white/25" />
       </span>
-      <span className="flex flex-1 flex-col gap-1.5 rounded-[6px] bg-page p-1.5">
+      <span className="flex flex-1 flex-col gap-1.5 rounded-sm bg-page p-1.5">
         <span className="h-1 w-6 rounded-full bg-ink" />
-        <span className="flex flex-1 items-center justify-center gap-[3px] rounded-[4px] bg-tint">
+        <span className="flex flex-1 items-center justify-center gap-[3px] rounded-xs bg-stage">
           {[0.35, 0.7, 1, 0.5, 0.3].map((height) => (
             <span
               key={height}
               style={{ height: `${String(height * 16)}px` }}
-              className="w-[3px] rounded-full bg-voice"
+              className="w-[3px] rounded-full bg-[#86e3b4]"
             />
           ))}
         </span>

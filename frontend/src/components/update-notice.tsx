@@ -10,7 +10,7 @@ export function UpdateNotice() {
   const [restarting, setRestarting] = useState(false);
   if (version === "") return null;
   return (
-    <div className="flex items-start gap-2.5 rounded-[13px] bg-leaf px-2.5 py-3 text-sm text-on-leaf">
+    <div className="flex items-start gap-2.5 rounded-float bg-leaf px-2.5 py-3 text-sm text-on-leaf max-sm:hidden">
       <RocketLaunchIcon className="size-5 shrink-0" weight="fill" aria-hidden="true" />
       <div>
         <p className="leading-5 font-semibold">Voocl {version} is ready</p>

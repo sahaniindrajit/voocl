@@ -35,7 +35,7 @@ function Shapes({
  */
 export function Mark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 78 72.56" aria-hidden="true" className={className}>
+    <svg data-logo="" viewBox="0 0 78 72.56" aria-hidden="true" className={className}>
       <Shapes
         transform="translate(-8.5 -12.5)"
         quoteClass="fill-[#0E5A46] dark:fill-white"
@@ -93,14 +93,21 @@ const lockup = { box: "0 -1.33 315.43 73.89", markShare: 72.56 / 73.89 };
  * its left edge on the column of the navigation's icons) and the welcome
  * (the mark 36 px tall).
  */
-export function Wordmark({ size = "sm" }: { size?: "sm" | "lg" }) {
+export function Wordmark({
+  size = "sm",
+  className = "",
+}: {
+  size?: "sm" | "lg";
+  className?: string;
+}) {
   const mark = size === "lg" ? 36 : 20;
   return (
     <svg
+      data-logo=""
       viewBox={lockup.box}
       role="img"
       aria-label="Voocl"
-      className="inline-block w-auto shrink-0"
+      className={`inline-block w-auto shrink-0 ${className}`}
       style={{ height: `${String(mark / lockup.markShare)}px` }}
     >
       <Shapes
@@ -116,7 +123,13 @@ export function Wordmark({ size = "sm" }: { size?: "sm" | "lg" }) {
 /** The name on its own, drawn the same as in the wordmark. */
 export function Name({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 1.5 262.156 75" role="img" aria-label="Voocl" className={className}>
+    <svg
+      data-logo=""
+      viewBox="0 1.5 262.156 75"
+      role="img"
+      aria-label="Voocl"
+      className={className}
+    >
       <Letters />
     </svg>
   );

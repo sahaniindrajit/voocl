@@ -2,6 +2,7 @@ import { MicrophoneIcon, StopIcon, WaveformIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { LevelMeter } from "@/components/level-meter";
 import { Row } from "@/components/page";
+import { settingLine } from "@/components/settings/setting";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { useMicrophoneLevel, useMicrophones } from "@/hooks/use-microphones";
@@ -61,7 +62,7 @@ export function MicrophoneSetting() {
   const { level, error: testError } = useMicrophoneLevel(settings.microphoneId, testing);
   const error = listError ?? testError;
 
-  let line = <p className="mt-0.5 h-5 text-md text-pencil">Used for every dictation</p>;
+  let line = <p className="mt-0.5 text-md text-pencil">Used for every dictation</p>;
   if (error !== undefined)
     line = (
       <p role="alert" className="text-md text-live">
@@ -79,21 +80,20 @@ export function MicrophoneSetting() {
 
   return (
     <Row>
-      <div className="flex min-h-9 items-center justify-between gap-6">
-        <div className="flex min-w-0 items-center gap-3.5">
-          <MicrophoneIcon
-            className="size-5.5 shrink-0 text-leaf"
-            weight="duotone"
-            aria-hidden="true"
-          />
+      <div className={settingLine}>
+        <div className="flex min-w-0 flex-[1_1_14rem] items-center gap-3">
+          {/* As wide as the other settings' icons, so the names line up. */}
+          <span className="grid w-7 shrink-0 place-items-center">
+            <MicrophoneIcon className="size-5.5 text-leaf" weight="duotone" aria-hidden="true" />
+          </span>
           <div className="min-w-0">
             <h3 className="leading-5 font-medium">Microphone</h3>
             {line}
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="ml-auto flex min-w-0 items-center gap-2">
           <Button
-            variant="outline"
+            variant="secondary"
             className="min-w-[5.5rem]"
             aria-pressed={testing}
             onClick={() => {
@@ -103,7 +103,7 @@ export function MicrophoneSetting() {
             {testing ? <StopIcon weight="fill" /> : <WaveformIcon />}
             {testing ? "Stop" : "Test"}
           </Button>
-          <MicrophoneSelect className="w-60" />
+          <MicrophoneSelect className="w-60 min-w-0 shrink" />
         </div>
       </div>
     </Row>

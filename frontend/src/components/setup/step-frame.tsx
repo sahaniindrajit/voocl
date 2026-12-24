@@ -4,10 +4,10 @@ import {
   type Icon,
   KeyboardIcon,
   MicrophoneIcon,
-  SparkleIcon,
+  WaveformIcon,
 } from "@phosphor-icons/react";
 import { type ReactNode, useEffect, useId, useRef } from "react";
-import { Wordmark } from "@/components/mark";
+import { Mark, Wordmark } from "@/components/mark";
 import { SetupShell } from "@/components/setup/setup-shell";
 import { Button } from "@/components/ui/button";
 import { ModelState, useModel } from "@/hooks/use-model";
@@ -17,7 +17,7 @@ import { megabytes } from "@/lib/format";
 
 const steps: { name: string; icon: Icon }[] = [
   { name: "Microphone", icon: MicrophoneIcon },
-  { name: "Mode", icon: SparkleIcon },
+  { name: "Mode", icon: WaveformIcon },
   { name: "Shortcut", icon: KeyboardIcon },
   { name: "Try it", icon: CursorTextIcon },
 ];
@@ -40,6 +40,8 @@ export type StepAction = {
 
 type StepFrameProps = {
   nav: StepNav;
+  /** There's no step after this one: without a key there's nothing to try. */
+  last?: boolean;
   title: string;
   intro: ReactNode;
   children: ReactNode;
@@ -61,7 +63,16 @@ const column = "mx-auto w-full max-w-[46rem]";
  * button. Only the step scrolls; while there's more of it, it fades out above
  * the bar.
  */
-export function StepFrame({ nav, title, intro, children, primary, skip, note }: StepFrameProps) {
+export function StepFrame({
+  nav,
+  last = false,
+  title,
+  intro,
+  children,
+  primary,
+  skip,
+  note,
+}: StepFrameProps) {
   const titleId = useId();
   const noteId = useId();
   const primaryRef = useRef<HTMLButtonElement>(null);
@@ -71,26 +82,44 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
   useEffect(() => {
     if (focus) primaryRef.current?.focus();
   }, [focus]);
+  // What had the focus went away with the step before: go on from this one's title.
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (document.activeElement === document.body) titleRef.current?.focus({ preventScroll: true });
+  }, []);
   return (
-    <SetupShell asideClass="grid-cols-[14.25rem_minmax(0,1fr)]" aside={<Steps at={nav.at} />}>
+    <SetupShell
+      asideClass="grid-cols-[14.25rem_minmax(0,1fr)] max-sm:grid-cols-[3.75rem_minmax(0,1fr)]"
+      aside={<Steps at={nav.at} last={last} />}
+    >
       <div
         ref={scrollRef}
-        className={`min-h-0 flex-1 overflow-y-auto px-10 ${more ? "mask-b-from-[calc(100%-2rem)]" : ""}`}
+        className={`min-h-0 flex-1 overflow-y-auto px-5 sm:px-10 ${more ? "mask-b-from-[calc(100%-2rem)]" : ""}`}
       >
-        <section aria-labelledby={titleId} className={`${column} @container pt-14 pb-10`}>
-          <h1 id={titleId} className="type-display text-2xl text-balance">
+        <section
+          aria-labelledby={titleId}
+          className={`${column} @container pt-8 pb-10 sm:pt-14 shorter:pt-6`}
+        >
+          <h1
+            ref={titleRef}
+            id={titleId}
+            tabIndex={-1}
+            className="type-display text-2xl text-balance outline-none"
+          >
             {title}
           </h1>
-          <p className="mt-2 mb-7 max-w-[60ch] text-pretty text-pencil">{intro}</p>
+          <p className="mt-2 mb-7 max-w-[60ch] text-pretty text-pencil shorter:mb-4">{intro}</p>
           {children}
         </section>
       </div>
-      <footer className="shrink-0 border-t border-rule px-10">
-        <div className={`${column} flex min-h-18 items-center gap-2 py-4`}>
+      <footer className="shrink-0 border-t border-rule px-5 sm:px-10">
+        <div
+          className={`${column} flex min-h-18 items-center justify-end gap-2 py-4 max-sm:min-h-0 max-sm:py-2.5`}
+        >
           <div
             id={noteId}
             aria-live="polite"
-            className="mr-auto min-w-0 truncate pr-4 text-sm whitespace-nowrap text-pencil"
+            className="mr-auto min-w-0 truncate pr-4 text-sm whitespace-nowrap text-pencil max-sm:sr-only"
           >
             {note ?? <DownloadNote />}
           </div>
@@ -132,13 +161,15 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
  * the ones done with a check, the rest quiet. For screen readers, a progress
  * bar.
  */
-function Steps({ at }: { at: number }) {
+function Steps({ at, last }: { at: number; last: boolean }) {
   const labelId = useId();
-  const n = steps.length;
+  const shown = last ? steps.slice(0, at + 1) : steps;
+  const n = shown.length;
   return (
-    <div className="flex h-full flex-col px-3 pt-5 pb-5">
-      <div className="mb-7 flex h-7 items-center pl-3">
-        <Wordmark />
+    <div className="flex h-full flex-col overflow-y-auto px-3 pt-5 pb-5 max-sm:px-2">
+      <div className="mb-7 flex h-7 items-center pl-3 max-sm:justify-center max-sm:pl-0">
+        <Wordmark className="max-sm:hidden" />
+        <Mark className="h-5 sm:hidden" />
       </div>
       <div
         role="progressbar"
@@ -149,26 +180,29 @@ function Steps({ at }: { at: number }) {
         aria-valuetext={`Step ${String(at + 1)} of ${String(n)}: ${steps[at]?.name ?? ""}`}
         className="space-y-0.5"
       >
-        {steps.map(({ name, icon: Icon }, i) => (
+        {shown.map(({ name, icon: Icon }, i) => (
           <span
             key={name}
             data-state={i < at ? "done" : i === at ? "now" : "next"}
-            className="group/step flex h-10 items-center gap-3 rounded-[10px] px-3 text-md font-medium text-white/65 transition-colors data-[state=done]:text-white/85 data-[state=now]:bg-white/[0.12] data-[state=now]:text-white"
+            className="group/step flex h-10 items-center gap-3 rounded-md px-3 text-md font-medium text-white/65 transition-colors data-[state=done]:text-white/85 data-[state=now]:bg-white/[0.12] data-[state=now]:text-white max-sm:justify-center max-sm:px-0"
           >
             {i < at ? (
               <CheckIcon className="size-[18px] text-leaf" weight="bold" aria-hidden="true" />
             ) : (
               <Icon
                 className={`size-[18px] ${i === at ? "text-leaf" : ""}`}
-                weight={i === at ? "fill" : "regular"}
+                weight={i === at ? "bold" : "regular"}
                 aria-hidden="true"
               />
             )}
-            {name}
+            <span className="max-sm:hidden">{name}</span>
           </span>
         ))}
       </div>
-      <p id={labelId} className="mt-auto pl-3 text-sm text-white/65 tabular-nums">
+      <p
+        id={labelId}
+        className="mt-auto pt-3 pl-3 text-sm text-white/65 tabular-nums max-sm:sr-only"
+      >
         Step {at + 1} of {n}
       </p>
     </div>

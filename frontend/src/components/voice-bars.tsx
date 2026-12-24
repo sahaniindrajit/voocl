@@ -28,12 +28,13 @@ export function VoiceBars({ live = false, className }: VoiceBarsProps) {
       {bars.map(({ rest, delay }) => (
         <span
           key={delay}
+          data-mark=""
           style={{
             height: `${String(rest * 100)}%`,
             animationDelay: `-${String(delay)}ms`,
           }}
           className={cn(
-            "w-[2.5px] rounded-full bg-current",
+            "w-[2px] rounded-full bg-current",
             live &&
               "h-full! animate-[demo-level_520ms_ease-in-out_infinite] motion-reduce:h-1/2! motion-reduce:animate-none",
           )}

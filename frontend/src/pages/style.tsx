@@ -4,7 +4,7 @@ import {
   type Icon,
   InfoIcon,
   QuotesIcon,
-  SparkleIcon,
+  TextStrikethroughIcon,
 } from "@phosphor-icons/react";
 import { type ReactNode, useId } from "react";
 import { Link } from "wouter";
@@ -15,7 +15,6 @@ import { SwitchSetting } from "@/components/settings/switch-setting";
 import { Translation } from "@/components/settings/translation";
 import { Struck } from "@/components/struck";
 import { RadioGroup } from "@/components/ui/radio-group";
-import { VoiceBars } from "@/components/voice-bars";
 import { Mode, Style, useSettings } from "@/hooks/use-settings";
 import { styleNames } from "@/lib/names";
 import { reportError } from "@/lib/report-error";
@@ -25,10 +24,10 @@ type Example = { said: string; clean: string; formal: string; does: string };
 
 /** With an AI mode, a correction, which takes understanding. */
 const example: Example = {
-  said: "Um, so we should move the launch to Tuesday, no wait, Thursday.",
-  clean: "So we should move the launch to Thursday.",
-  formal: "We propose moving the launch to Thursday.",
-  does: "Without filler words, repeats and slips",
+  said: "Um, tell Sam I’ll be there at six, no, seven.",
+  clean: "Tell Sam I’ll be there at seven.",
+  formal: "Please tell Sam that I will arrive at seven.",
+  does: "Ums and corrections removed",
 };
 
 /**
@@ -37,21 +36,21 @@ const example: Example = {
  * can't follow a correction (docs/SPEC.md; internal/cleanup tests it).
  */
 const localExample: Example = {
-  said: "Um, so we we should move the launch to uh Thursday.",
-  clean: "So we should move the launch to Thursday.",
-  formal: "We propose moving the launch to Thursday.",
-  does: "Without filler words, repeats and false starts",
+  said: "Um, tell Sam I’ll I’ll be there at uh seven.",
+  clean: "Tell Sam I’ll be there at seven.",
+  formal: "Please tell Sam that I will arrive at seven.",
+  does: "Ums and repeats removed",
 };
 
 type Choice = { style: Style; icon: Icon; does: string; writes: string };
 
 const choicesOf = (e: Example): Choice[] => [
   { style: Style.StyleRaw, icon: QuotesIcon, does: "Exactly as you said it", writes: e.said },
-  { style: Style.StyleClean, icon: SparkleIcon, does: e.does, writes: e.clean },
+  { style: Style.StyleClean, icon: TextStrikethroughIcon, does: e.does, writes: e.clean },
   {
     style: Style.StyleFormal,
     icon: BriefcaseIcon,
-    does: "Complete, professional sentences",
+    does: "Complete sentences",
     writes: e.formal,
   },
 ];
@@ -59,18 +58,19 @@ const choicesOf = (e: Example): Choice[] => [
 /** The sentence the styles are compared on, with what the chosen one takes out struck. */
 function Said({ children }: { children: ReactNode }) {
   return (
-    <div className="mb-3 flex items-center gap-5 rounded-lg border border-tint-line bg-tint px-6 py-5">
-      <VoiceBars className="h-9 gap-[3px] [&>span]:w-1" />
-      <div>
+    <div className="@container mb-4 rounded-lg border border-transparent bg-stage">
+      <div data-theme="dark" data-stage="" className="px-5 py-5 text-ink">
         <p className="text-sm font-medium text-pencil">You say</p>
-        <p className="mt-0.5 text-lg font-medium text-balance">“{children}”</p>
+        <p className="mt-1 text-lg font-medium text-balance @min-[50rem]:text-figure @min-[50rem]:leading-9 @min-[50rem]:tracking-[-0.012em] @min-[50rem]:[--strike-width:3px]">
+          “{children}”
+        </p>
       </div>
     </div>
   );
 }
 
 /**
- * In Local mode, once, under the styles: what needs a key, and where to
+ * In Local mode, once, under the styles: what needs another mode, and where to
  * change the mode. Every control it names is off the same way; Formal also
  * says why in its own line.
  */
@@ -79,7 +79,7 @@ function LocalNotice() {
     <p className="mb-9 flex items-center gap-2 text-md text-pencil">
       <InfoIcon className="size-4.5 shrink-0" aria-hidden="true" />
       <span>
-        App styles, translation and programming need an OpenAI or Claude key
+        App styles, translation and programming need OpenAI or Claude mode
         <span aria-hidden="true"> · </span>
         <Link
           href="/settings/transcription"
@@ -107,7 +107,7 @@ export function StylePage() {
       <RadioGroup
         aria-label="Style"
         value={chosen}
-        className={`${local ? "mb-4" : "mb-9"} grid gap-3 @2xl:grid-cols-3`}
+        className={`${local ? "mb-4" : "mb-9"} grid gap-4 @2xl:grid-cols-3`}
         onValueChange={(value) => {
           const picked = choicesOf(shown).find((c) => (c.style as string) === value);
           if (picked) update({ style: picked.style }).catch(reportError);
@@ -121,13 +121,14 @@ export function StylePage() {
               value={style}
               chosen={style === chosen}
               icon={icon}
+              brief={writes}
               disabled={disabled}
               reasonId={disabled ? reasonId : undefined}
               title={styleNames[style]}
               does={
                 disabled ? (
                   <>
-                    {does}; <span id={reasonId}>needs an OpenAI or Claude key</span>
+                    {does}; <span id={reasonId}>not in Local</span>
                   </>
                 ) : (
                   does
@@ -143,7 +144,7 @@ export function StylePage() {
       <Section
         aside
         title="Apps"
-        hint="Use another style in some apps, such as Raw in chats and Formal in email"
+        hint="Use another style in some apps, such as Raw in code and Formal in email"
       >
         {desktop !== null ? (
           <Row>

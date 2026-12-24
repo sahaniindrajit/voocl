@@ -47,7 +47,7 @@ export function ModelNames() {
             defaultValue={value === fallback ? "" : value}
             placeholder={fallback}
             spellCheck={false}
-            className="h-8 w-60 text-md"
+            className="h-8 w-60 max-w-full text-md"
             onBlur={(e) => {
               const typed = e.target.value.trim();
               if ((typed === "" ? fallback : typed) === value) return;

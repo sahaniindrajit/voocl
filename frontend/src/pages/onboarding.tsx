@@ -5,6 +5,7 @@ import { ShortcutStep } from "@/components/setup/shortcut-step";
 import type { StepNav } from "@/components/setup/step-frame";
 import { Welcome } from "@/components/setup/welcome";
 import { TryIt } from "@/components/try-it";
+import { useMissingKey } from "@/hooks/use-missing-key";
 import { useSettings } from "@/hooks/use-settings";
 import { closeWindow } from "@/lib/close-window";
 import { reportError } from "@/lib/report-error";
@@ -13,6 +14,7 @@ import { reportError } from "@/lib/report-error";
 export function OnboardingPage() {
   const { update } = useSettings();
   const [step, setStep] = useState(-1);
+  const missingKey = useMissingKey();
   if (step < 0) {
     return (
       <Welcome
@@ -31,8 +33,12 @@ export function OnboardingPage() {
       setStep(step + 1);
     },
   };
+  const done = update.bind(null, { onboardingDone: true });
   const finish = () => {
-    update({ onboardingDone: true }).then(closeWindow).catch(reportError);
+    done().then(closeWindow).catch(reportError);
+  };
+  const finishWithoutKey = () => {
+    done().catch(reportError);
   };
 
   switch (step) {
@@ -41,7 +47,13 @@ export function OnboardingPage() {
     case 1:
       return <ModeStep nav={nav} />;
     case 2:
-      return <ShortcutStep nav={nav} />;
+      // Without a key there's nothing to try yet: Home asks for it.
+      return (
+        <ShortcutStep
+          nav={missingKey === undefined ? nav : { ...nav, onNext: finishWithoutKey }}
+          last={missingKey !== undefined}
+        />
+      );
     default:
       return <TryIt nav={nav} onFinish={finish} />;
   }

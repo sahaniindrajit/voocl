@@ -1,3 +1,4 @@
+import { InfoIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Confirm } from "@/components/confirm";
@@ -7,11 +8,14 @@ import { historyActions } from "@/hooks/use-history";
 import { useSettings } from "@/hooks/use-settings";
 import { count } from "@/lib/format";
 import { reportError } from "@/lib/report-error";
+import { undoToast } from "@/lib/undo-toast";
 
 const choices = [1, 7, 30, 90, 365];
 
-/** How long dictations are kept. */
-export function RetentionSelect() {
+const lengthOf = (days: number) => (days === 365 ? "1 year" : count(days, "day"));
+
+/** How long dictations are kept. The element with hintId says more about it. */
+export function RetentionSelect({ hintId }: { hintId: string }) {
   const { settings, update } = useSettings();
   const days = settings.historyRetentionDays;
   const options = choices.includes(days) ? choices : [...choices, days].sort((a, b) => a - b);
@@ -20,14 +24,28 @@ export function RetentionSelect() {
     <Select
       value={days.toString()}
       onValueChange={(value) => {
-        update({ historyRetentionDays: Number(value) }).catch(reportError);
+        const chosen = Number(value);
+        update({ historyRetentionDays: chosen }).then(() => {
+          // Older ones go away for good at the next check, so there's a way back until then.
+          if (chosen < days)
+            undoToast(
+              `Dictations older than ${lengthOf(chosen)} will be deleted`,
+              () => update({ historyRetentionDays: days }),
+              () => document.querySelector<HTMLElement>(`[aria-describedby="${hintId}"]`),
+              { icon: <InfoIcon className="size-5" aria-hidden="true" /> },
+            );
+        }, reportError);
       }}
     >
-      <SelectTrigger aria-label="Keep history for" className="w-60" />
+      <SelectTrigger
+        aria-label="Keep dictations for"
+        aria-describedby={hintId}
+        className="w-60 max-w-full"
+      />
       <SelectContent>
         {options.map((n) => (
           <SelectItem key={n} value={n.toString()}>
-            {n === 365 ? "1 year" : count(n, "day")}
+            {lengthOf(n)}
           </SelectItem>
         ))}
       </SelectContent>
@@ -58,8 +76,8 @@ export function ClearHistory() {
   }
   return (
     <>
-      <Button variant="outline" onClick={show}>
-        Clear history
+      <Button variant="secondary" aria-label="Clear all history" onClick={show}>
+        Clear all
       </Button>
       <Confirm
         open={open}
@@ -67,13 +85,13 @@ export function ClearHistory() {
         title={title}
         description={
           <>
-            Deletes their text from this computer.{" "}
+            Deletes their text from this computer. This can’t be undone.{" "}
             <span className="whitespace-nowrap">Usage totals stay.</span>
           </>
         }
         action={action}
         onConfirm={() => {
-          historyActions.clear().then(() => toast("History cleared."), reportError);
+          historyActions.clear().then(() => toast.success("History cleared"), reportError);
         }}
       />
     </>

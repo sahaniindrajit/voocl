@@ -1,7 +1,7 @@
 import { CaretDownIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import { Collapsible } from "radix-ui";
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 /**
  * What a disclosure's button looks like, and the menus that open the same
@@ -13,6 +13,8 @@ export const disclosureTrigger =
 type DisclosureProps = {
   label: ReactNode;
   children: ReactNode;
+  /** Opens by itself, unless it was opened or closed before. */
+  suggested?: boolean;
   className?: string;
   contentClassName?: string;
 };
@@ -21,12 +23,21 @@ type DisclosureProps = {
  * A label that shows more under it. Opened, the content scrolls fully into
  * view, with room to spare at the bottom.
  */
-export function Disclosure({ label, children, className, contentClassName }: DisclosureProps) {
+export function Disclosure({
+  label,
+  children,
+  suggested = false,
+  className,
+  contentClassName,
+}: DisclosureProps) {
+  const [chosen, setChosen] = useState<boolean>();
   const content = useRef<HTMLDivElement>(null);
   return (
     <Collapsible.Root
       className={className}
+      open={chosen ?? suggested}
       onOpenChange={(open) => {
+        setChosen(open);
         if (!open) return;
         requestAnimationFrame(() => {
           content.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });

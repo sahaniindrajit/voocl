@@ -7,7 +7,7 @@ const DropdownMenuTrigger = MenuPrimitive.Trigger;
 
 /** What floats over the page: menus and the lists of selects. */
 export const floating =
-  "z-50 overflow-hidden rounded-[13px] border border-outline bg-raised shadow-float data-[state=open]:animate-[reveal_120ms_ease-out_both]";
+  "z-50 overflow-hidden rounded-float border border-outline bg-raised shadow-float data-[state=open]:animate-[reveal_120ms_ease-out_both]";
 
 function DropdownMenuContent({
   className,
@@ -36,9 +36,8 @@ function DropdownMenuItem({ className, destructive = false, ...props }: ItemProp
     <MenuPrimitive.Item
       data-slot="dropdown-menu-item"
       className={cn(
-        "flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-md outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-ink/[0.06] [&_svg]:size-[17px] [&_svg]:shrink-0 [&_svg]:text-pencil",
-        destructive &&
-          "text-live data-[highlighted]:bg-live/10 [&_svg]:text-live",
+        "flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-md outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-fill-soft [&_svg]:size-[17px] [&_svg]:shrink-0 [&_svg]:text-pencil",
+        destructive && "text-live data-[highlighted]:bg-live/10 [&_svg]:text-live",
         className,
       )}
       {...props}

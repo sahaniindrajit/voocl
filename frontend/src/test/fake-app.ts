@@ -104,6 +104,7 @@ export function createFakeApp() {
         Copy: vi.fn(nothing),
         Paste: vi.fn(nothing),
         Delete: vi.fn(nothing),
+        Restore: vi.fn(nothing),
         Clear: vi.fn(nothing),
       },
       Vocabulary: {

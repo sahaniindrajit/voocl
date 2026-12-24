@@ -38,6 +38,7 @@ export function useVocabulary(source: Source) {
   return {
     entries: data,
     error,
+    retry: () => void reload(),
     save: async (entry: Entry) => {
       await source.save(entry);
       await reload();

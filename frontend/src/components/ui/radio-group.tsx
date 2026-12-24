@@ -19,7 +19,7 @@ function RadioGroupItem({
       )}
       {...props}
     >
-      <RadioGroupPrimitive.Indicator className="size-1.5 rounded-full bg-on-leaf" />
+      <RadioGroupPrimitive.Indicator data-mark="on" className="size-1.5 rounded-full bg-on-leaf" />
     </RadioGroupPrimitive.Item>
   );
 }

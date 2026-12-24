@@ -3,11 +3,10 @@ import { useEffect, useId, useState } from "react";
 import { Keys } from "@/components/keys";
 import { ModelWaitHint } from "@/components/model-wait";
 import { card } from "@/components/page";
+import { InstallCount } from "@/components/setup/install-count";
 import { type StepNav, StepFrame } from "@/components/setup/step-frame";
 import { TryPhrase } from "@/components/setup/try-phrase";
-import { Button } from "@/components/ui/button";
 import { VoiceBars } from "@/components/voice-bars";
-import { useCountsInstalls } from "@/hooks/use-counts-installs";
 import { useEnter } from "@/hooks/use-enter";
 import { useHistory } from "@/hooks/use-history";
 import { useModel } from "@/hooks/use-model";
@@ -16,7 +15,6 @@ import { SessionState, useSessionState } from "@/hooks/use-session-state";
 import { Mode, useSettings } from "@/hooks/use-settings";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { isMac } from "@/lib/platform";
-import { reportError } from "@/lib/report-error";
 // The tray icons the app sets, for a light taskbar and for a dark one.
 import trayDark from "../../../desktop/icons/tray-dark.png";
 import trayLight from "../../../desktop/icons/tray-light.png";
@@ -103,9 +101,9 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
             className={
               done
                 ? "block field-sizing-content w-full animate-[reveal_150ms_ease-out_450ms_both] resize-none bg-transparent text-lg font-semibold tracking-[-0.01em] text-ink outline-none select-text"
-                : `block w-full resize-none rounded-md border bg-paper px-3.5 py-2.5 text-base outline-none select-text focus:shadow-[0_0_0_1px_var(--leaf)] ${
+                : `block w-full resize-none rounded-md border bg-paper px-3.5 py-2.5 text-base outline-none select-text focus:shadow-[0_0_0_2px_var(--leaf)] ${
                     listening
-                      ? "border-live caret-transparent focus:border-live focus:shadow-[0_0_0_1px_var(--live)]"
+                      ? "border-live caret-transparent focus:border-live focus:shadow-[0_0_0_2px_var(--live)]"
                       : `border-control/70 hover:border-control focus:border-leaf ${writing ? "caret-transparent" : ""}`
                   }`
             }
@@ -174,7 +172,7 @@ function TaskbarCorner() {
   return (
     <span
       aria-hidden="true"
-      className="flex h-7 shrink-0 items-center gap-1.5 rounded-[6px] border border-[#E1E1E1] bg-[#F3F3F3] px-2 text-black dark:border-white/12 dark:bg-[#202020] dark:text-white"
+      className="flex h-7 shrink-0 items-center gap-1.5 rounded-sm border border-[#E1E1E1] bg-[#F3F3F3] px-2 text-black dark:border-white/12 dark:bg-[#202020] dark:text-white"
     >
       <CaretUpIcon className="size-2.5 opacity-80" weight="bold" />
       <img src={trayDark} alt="" width={16} height={16} className="size-4 dark:hidden" />
@@ -242,27 +240,6 @@ function Hint({ focused, wait }: { focused: boolean; wait: ModelWait | undefined
   if (wait !== undefined) return <ModelWaitHint wait={wait} then={keys} />;
   if (!focused) return <span className="text-pencil">Click here first</span>;
   return <span className="text-pencil">{keys}</span>;
-}
-
-function InstallCount() {
-  const { settings, update } = useSettings();
-  const countsInstalls = useCountsInstalls();
-  if (!countsInstalls || !settings.telemetry) return null;
-  return (
-    <p className="mt-6 max-w-[64ch] text-sm text-pencil">
-      Once a day, Voocl tells its makers that it’s in use: a random ID, its version and your
-      operating system. Nothing else.{" "}
-      <Button
-        variant="text"
-        className="text-ink"
-        onClick={() => {
-          update({ telemetry: false }).catch(reportError);
-        }}
-      >
-        Switch off
-      </Button>
-    </p>
-  );
 }
 
 /** The first dictation since a time, once there is one. */

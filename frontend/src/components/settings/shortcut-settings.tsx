@@ -20,7 +20,7 @@ import { ShortcutField } from "./shortcut-field";
 import { ShortcutPresets } from "./shortcut-presets";
 
 const handsFreeHint = "Press to start, again to stop. Stops after 5 minutes.";
-const editHint = "Select text, hold, say what to change. Not in Local mode.";
+const editHint = "Select text, hold, say the change. Not in Local.";
 
 /** The shortcuts: to change here, or to look up where the desktop manages them. */
 export function ShortcutSettings() {
@@ -41,15 +41,15 @@ export function ShortcutSettings() {
       <Section
         aside
         title="Dictation"
-        hint="Click a shortcut and press the new keys"
-        tools={<ShortcutPresets />}
+        hint="Click one, then press new keys"
+        tools={<ShortcutPresets align="start" />}
       >
         <Setting
           icon={MicrophoneIcon}
           name="Push-to-talk"
           hint="Hold to talk. Tap Space to keep listening."
         >
-          <div data-fix="shortcut">
+          <div data-fix="shortcut" className="max-w-full">
             <ShortcutField action="pushToTalk" name="push-to-talk" several />
           </div>
         </Setting>

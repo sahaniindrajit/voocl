@@ -2,13 +2,13 @@ import type { UsageDay } from "@bindings/services";
 
 export type Period = "today" | "week" | "month" | "allTime";
 
-/** A bar of the usage chart: a day, or an hour of today. */
+/** A bar of the usage chart: a day, an hour of today, or a month. */
 export type Bar = {
   key: string;
   words: number;
   /** Long, for the tooltip and screen readers, such as "Tuesday, December 17". */
   name: string;
-  /** Today, or this hour: in full green. */
+  /** Today, this hour or this month: in full green. */
   highlight: boolean;
   /** An hour still to come: no bar at all. */
   future: boolean;
@@ -31,6 +31,8 @@ export type Chart = {
   caption: string;
   /** What a bar counts, shown over the plot, such as "Words per day". */
   unit: string;
+  /** The words of a day of the period on average, such as "1,436 a day". */
+  average?: string;
   now?: number;
 };
 
@@ -51,9 +53,10 @@ export const hourName = (hour: number) =>
   new Date(2026, 0, 1, hour).toLocaleTimeString(undefined, { hour: "numeric" });
 
 /**
- * The chart of a period: today by the hour, 7 days for the last week and 30
- * days otherwise. days are the last ones, oldest first, normally ending
- * today; hours are today's 24, from midnight. Today is the day of now on this
+ * The chart of a period: today by the hour, the last 7 or 30 days, and all
+ * time by the month, the last 12. days are the last ones, oldest first,
+ * normally ending today, and year the last year's; hours are today's 24, from
+ * midnight. Today is the day of now on this
  * computer's clock, so a list from before midnight never calls yesterday
  * "Today".
  */
@@ -61,6 +64,7 @@ export function chartOf(
   period: Period,
   days: UsageDay[],
   hours: number[],
+  year: UsageDay[] = [],
   now: Date = new Date(),
 ): Chart {
   const hour = now.getHours();
@@ -73,6 +77,19 @@ export function chartOf(
       now: (hour + 0.5) / 24,
     };
   }
+  if (period === "allTime") {
+    const bars = monthBars(year, dateKey(now).slice(0, 7));
+    return {
+      bars,
+      ticks: bars.map((bar, i) => ({
+        at: (i + 0.5) / bars.length,
+        label: dayOf(`${bar.key}-01`).toLocaleDateString(undefined, { month: "short" }),
+        strong: bar.highlight,
+      })),
+      caption: `Words per month, last ${String(months)} months`,
+      unit: "Words per month",
+    };
+  }
   const n = period === "week" ? 7 : 30;
   const shown = days.slice(-n);
   return {
@@ -80,7 +97,27 @@ export function chartOf(
     ticks: dayTicks(shown, n, dateKey(now)),
     caption: `Words per day, last ${String(n)} days`,
     unit: "Words per day",
+    average: `${Math.round(shown.reduce((sum, d) => sum + d.words, 0) / Math.max(shown.length, 1)).toLocaleString()} a day`,
   };
+}
+
+/** How many months the chart of all time shows. */
+const months = 12;
+
+/** The words of the last months, up to the one that's now, as YYYY-MM. */
+function monthBars(year: UsageDay[], now: string): Bar[] {
+  const totals = new Map<string, number>();
+  for (const { date, words } of year) {
+    const key = date.slice(0, 7);
+    totals.set(key, (totals.get(key) ?? 0) + words);
+  }
+  return [...totals].slice(-months).map(([key, words]) => ({
+    key,
+    words,
+    name: dayOf(`${key}-01`).toLocaleDateString(undefined, { month: "long", year: "numeric" }),
+    highlight: key === now,
+    future: false,
+  }));
 }
 
 function hourBars(hours: number[], now: number): Bar[] {

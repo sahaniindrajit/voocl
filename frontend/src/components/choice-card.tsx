@@ -16,6 +16,8 @@ type ChoiceCardProps = {
   /** Can't be chosen now; does says why, in the element with the id reasonId. */
   disabled?: boolean;
   reasonId?: string;
+  /** Instead of children where the cards are rows, so choosing one never moves the others. */
+  brief?: string;
   /** At the card's bottom, such as an example or what it costs. */
   children?: ReactNode;
 };
@@ -23,7 +25,10 @@ type ChoiceCardProps = {
 /**
  * A choice in a RadioGroup as an upright card, so a few of them stand side by
  * side to compare: its icon and the radio, a title, what it does, and more
- * under it. The whole card chooses it. Used for the mode and the style.
+ * under it. Where there's no room side by side, they're rows: with a brief line
+ * each, all of the same height, or else only the chosen one shows more. Side by side, their lines are on the same heights: the
+ * group is a grid, and each card takes four of its rows. The whole card chooses it. Used for the mode and the
+ * style.
  */
 export function ChoiceCard({
   value,
@@ -34,21 +39,23 @@ export function ChoiceCard({
   does,
   disabled = false,
   reasonId,
+  brief,
   children,
 }: ChoiceCardProps) {
   const titleId = useId();
+  const doesId = useId();
   return (
     <label
       className={cn(
         card,
-        "flex flex-col px-5 pt-4.5 pb-5 transition-[border-color,background-color,box-shadow] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-leaf",
+        "relative flex flex-col px-5 py-3.5 pl-16 transition-[border-color,background-color,box-shadow] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-leaf @2xl:row-span-4 @2xl:grid @2xl:grid-rows-subgrid @2xl:gap-y-0 @2xl:pt-4.5 @2xl:pb-5 @2xl:pl-5",
         chosen ? chosenCard : disabled ? "shadow-none" : "hover:border-control",
       )}
     >
-      <span className="mb-3 flex items-start justify-between">
+      <span className="flex items-start justify-between @max-2xl:absolute @max-2xl:inset-x-5 @max-2xl:top-4.5 @2xl:mb-3">
         <Icon
           className={`size-7 ${disabled ? "text-control" : "text-leaf"}`}
-          weight={chosen ? "fill" : "duotone"}
+          weight="duotone"
           aria-hidden="true"
         />
         <RadioGroupItem
@@ -56,8 +63,8 @@ export function ChoiceCard({
           disabled={disabled}
           aria-labelledby={titleId}
           aria-disabled={disabled || undefined}
-          aria-describedby={reasonId}
-          className={`focus-visible:outline-none ${disabled ? "bg-transparent hover:border-control" : ""}`}
+          aria-describedby={reasonId ?? doesId}
+          className={`mt-[5px] focus-visible:outline-none ${disabled ? "bg-transparent hover:border-control" : ""}`}
         />
       </span>
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -69,10 +76,19 @@ export function ChoiceCard({
         </span>
         {badge}
       </span>
-      <span className="mt-0.5 block text-md text-pencil">{does}</span>
+      <span id={doesId} className="mt-0.5 block text-md text-pencil">
+        {does}
+      </span>
+      {brief !== undefined && (
+        <span
+          className={`mt-1.5 line-clamp-2 text-md @2xl:hidden ${disabled ? "text-pencil" : ""}`}
+        >
+          {brief}
+        </span>
+      )}
       {children !== undefined && (
         <span
-          className={`mt-4 block flex-1 border-t pt-4 ${chosen ? "border-tint-line" : "border-rule"}`}
+          className={`mt-3 block flex-1 border-t pt-3 @2xl:mt-4 @2xl:pt-4 ${chosen ? "border-tint-line" : "border-rule"} ${chosen && brief === undefined ? "" : "@max-2xl:hidden"}`}
         >
           {children}
         </span>
@@ -84,7 +100,7 @@ export function ChoiceCard({
 /** A quiet label next to a title, such as "Recommended". */
 export function Pill({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex h-5 items-center rounded-full bg-leaf px-2 text-xs font-semibold text-on-leaf">
+    <span className="inline-flex h-5 items-center rounded-full bg-tint px-2 text-xs font-semibold text-leaf inset-ring inset-ring-tint-line">
       {children}
     </span>
   );

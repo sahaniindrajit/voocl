@@ -4,6 +4,7 @@ import { Keys } from "@/components/keys";
 import { ShortcutPresets } from "@/components/settings/shortcut-presets";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { useAfter } from "@/hooks/use-after";
 import { useGoEvent } from "@/hooks/use-go-event";
 import { useSettings } from "@/hooks/use-settings";
 import { useShortcutCapture } from "@/hooks/use-shortcut-capture";
@@ -98,7 +99,13 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
     sub = "Hold these keys whenever you want to dictate";
   }
   let shown = <Keys shortcut={pushToTalk} size="lg" tone="waiting" lit={held} />;
-  if (changing) shown = <Keys shortcut={held.join(" + ")} size="lg" tone="waiting" lit={held} />;
+  if (changing)
+    shown =
+      held.length === 0 ? (
+        <EmptyKeys />
+      ) : (
+        <Keys shortcut={held.join(" + ")} size="lg" tone="waiting" lit={held} />
+      );
   else if (other !== undefined) shown = <Keys shortcut={keys(other)} size="lg" tone="other" />;
   else if (done) shown = <Keys shortcut={pushToTalk} size="lg" tone="done" />;
 
@@ -109,32 +116,40 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
        * (a title, and a line under it when the card asks or is done), the keys, and 48 px under
        * them for what to do next, the choice, or, once done, the tip for longer texts.
        */}
-      <div className="rounded-lg border border-outline bg-paper px-6 py-10 text-center shadow-card">
-        <div aria-live="polite" className="flex h-11 flex-col items-center justify-center">
-          <p className="text-lg font-semibold tracking-[-0.012em]">{heading}</p>
-          {sub !== undefined && <p className="text-sm text-pencil">{sub}</p>}
-        </div>
-        <div className="mt-7 flex h-16 items-center justify-center">{shown}</div>
+      <div className="rounded-lg bg-stage">
         <div
-          aria-live="polite"
-          className={`mt-7 flex h-12 justify-center ${other === undefined ? "items-center" : "items-start"}`}
+          data-theme="dark"
+          data-stage=""
+          className="px-6 py-10 text-center text-ink shorter:py-5 tall:py-14"
         >
-          {other !== undefined ? (
-            <OtherKeys
-              other={other}
-              expected={pushToTalk}
-              onUse={() => {
-                use(other).catch(fail);
-              }}
-              onKeep={() => {
-                setResult({ kind: "done" });
-              }}
-            />
-          ) : done ? (
-            <HandsFreeHint />
-          ) : (
-            <Status result={result} pushToTalk={pushToTalk} changing={changing} held={held} />
-          )}
+          <div aria-live="polite" className="flex h-11 flex-col items-center justify-center">
+            <p className="text-lg font-semibold tracking-[-0.012em]">{heading}</p>
+            {sub !== undefined && <p className="text-sm text-pencil">{sub}</p>}
+          </div>
+          <div className="mt-7 flex h-16 items-center justify-center shorter:mt-3 tall:h-20">
+            {shown}
+          </div>
+          <div
+            aria-live="polite"
+            className={`mt-7 flex h-12 justify-center shorter:mt-3 ${other === undefined ? "items-center" : "items-start"}`}
+          >
+            {other !== undefined ? (
+              <OtherKeys
+                other={other}
+                expected={pushToTalk}
+                onUse={() => {
+                  use(other).catch(fail);
+                }}
+                onKeep={() => {
+                  setResult({ kind: "done" });
+                }}
+              />
+            ) : done ? (
+              <HandsFreeHint />
+            ) : (
+              <Status result={result} pushToTalk={pushToTalk} changing={changing} held={held} />
+            )}
+          </div>
         </div>
       </div>
       {/* The way to other keys, in every state; unseen but in its place while the card asks. */}
@@ -158,6 +173,8 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
             variant="text"
             onClick={() => {
               again(false);
+              // This button goes away: the keyboard goes on from the menu's, next to it.
+              document.querySelector<HTMLElement>("[data-presets]")?.focus();
             }}
           >
             Keep {pushToTalk}
@@ -165,6 +182,20 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
         )}
       </div>
     </div>
+  );
+}
+
+/** Where the new keys will be, until one is held. */
+function EmptyKeys() {
+  return (
+    <span aria-hidden="true" className="flex gap-2.5">
+      {[0, 1].map((i) => (
+        <span
+          key={i}
+          className="h-16 w-17 rounded-lg border-[1.5px] border-dashed border-white/40 tall:h-20 tall:w-22"
+        />
+      ))}
+    </span>
   );
 }
 
@@ -182,7 +213,7 @@ function OtherKeys({ other, expected, onUse, onKeep }: OtherKeysProps) {
       <Button size="lg" onClick={onUse}>
         Use {keys(other)}
       </Button>
-      <Button size="lg" variant="outline" onClick={onKeep}>
+      <Button size="lg" variant="secondary" onClick={onKeep}>
         Keep {expected}
       </Button>
     </div>
@@ -234,10 +265,7 @@ const holdFor = 600;
 
 /** Under the keys: what to do next as they're held, that it worked, or what went wrong. */
 function Status({ result, pushToTalk, changing, held }: StatusProps) {
-  const heldLong = useHeldFor(
-    held.length > 0 && missingKeys(pushToTalk, held).length === 0,
-    holdFor,
-  );
+  const heldLong = useAfter(held.length > 0 && missingKeys(pushToTalk, held).length === 0, holdFor);
   switch (result.kind) {
     case "error":
       return <span className="text-live">{result.message}</span>;
@@ -255,20 +283,4 @@ function Status({ result, pushToTalk, changing, held }: StatusProps) {
         </span>
       );
   }
-}
-
-/** Whether on has stayed on for ms; false again as soon as it's off. */
-function useHeldFor(on: boolean, ms: number): boolean {
-  const [long, setLong] = useState(false);
-  useEffect(() => {
-    if (!on) return;
-    const timer = setTimeout(() => {
-      setLong(true);
-    }, ms);
-    return () => {
-      clearTimeout(timer);
-      setLong(false);
-    };
-  }, [on, ms]);
-  return on && long;
 }

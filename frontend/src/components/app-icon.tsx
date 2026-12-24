@@ -22,13 +22,13 @@ export function AppIcon({ name, className }: AppIconProps) {
       aria-hidden="true"
       style={unknown ? undefined : { backgroundColor: look.color }}
       className={cn(
-        "grid size-7 shrink-0 place-items-center rounded-[8px] text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)] [&_svg]:size-[62%]",
+        "grid size-7 shrink-0 place-items-center rounded-md text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)] [&_svg]:size-[62%]",
         unknown && "bg-wash text-pencil",
         className,
       )}
     >
       {"icon" in look ? (
-        <look.icon weight="fill" />
+        <look.icon weight={look.lines === true ? "bold" : "fill"} />
       ) : unknown ? (
         <AppWindowIcon weight="fill" />
       ) : (

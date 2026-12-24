@@ -32,14 +32,19 @@ import {
 } from "@phosphor-icons/react";
 
 /** How an app is drawn: a white glyph on a tile in the app's own color. */
-export type AppLook = { icon: Icon; color: string };
+export type AppLook = {
+  icon: Icon;
+  color: string;
+  /** Drawn as lines, for a glyph that closes up when it's filled. */
+  lines?: boolean;
+};
 
 /**
  * The apps people dictate into most, by a part of their name, more specific
  * ones first. White on every color is 3:1 or more.
  */
 const looks: [RegExp, AppLook][] = [
-  [/slack/, { icon: SlackLogoIcon, color: "#5b2a5e" }],
+  [/slack/, { icon: SlackLogoIcon, color: "#5b2a5e", lines: true }],
   [/discord/, { icon: DiscordLogoIcon, color: "#5865f2" }],
   [/whatsapp/, { icon: WhatsappLogoIcon, color: "#128c5a" }],
   [/telegram/, { icon: TelegramLogoIcon, color: "#1f87c0" }],
@@ -55,7 +60,7 @@ const looks: [RegExp, AppLook][] = [
   [/notion/, { icon: NotionLogoIcon, color: "#2f3437" }],
   [/obsidian|onenote|evernote|\bbear\b|notes/, { icon: NotebookIcon, color: "#7a4fd0" }],
   [/docs|notepad|textedit|gedit|writer/, { icon: ArticleIcon, color: "#3b6fd4" }],
-  [/linear|jira|asana|trello|clickup/, { icon: KanbanIcon, color: "#5e6ad2" }],
+  [/jira|asana|trello|clickup/, { icon: KanbanIcon, color: "#2f6bd8" }],
   [/github/, { icon: GithubLogoIcon, color: "#30363d" }],
   [/gitlab/, { icon: GitlabLogoIcon, color: "#c8431b" }],
   [/figma/, { icon: FigmaLogoIcon, color: "#8a45e6" }],
@@ -84,6 +89,7 @@ const others = ["#0e7a5c", "#8a5a12", "#7b4a9e", "#28708f", "#a3453f", "#57652a"
 
 /** How to draw an app: a known one's look, or its first letter on a color that's always the same. */
 export function appLook(name: string): AppLook | { letter: string; color: string } {
+  if (/\blinear\b/i.test(name)) return { letter: "L", color: "#5e6ad2" };
   const known = looks.find(([part]) => part.test(name.toLowerCase()));
   if (known !== undefined) return known[1];
   const letter = /[\p{L}\p{N}]/u.exec(name)?.[0].toUpperCase() ?? "";

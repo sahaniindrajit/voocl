@@ -26,25 +26,30 @@ function AlertDialogContent({
 }
 
 function AlertDialogTitle(props: React.ComponentProps<typeof AlertDialogPrimitive.Title>) {
-  return <AlertDialogPrimitive.Title className="text-lg type-display" {...props} />;
+  return <AlertDialogPrimitive.Title className="type-display text-lg" {...props} />;
 }
 
 function AlertDialogDescription(
   props: React.ComponentProps<typeof AlertDialogPrimitive.Description>,
 ) {
-  return <AlertDialogPrimitive.Description className="mt-2 text-md text-pretty text-pencil" {...props} />;
+  return (
+    <AlertDialogPrimitive.Description className="mt-2 text-md text-pretty text-pencil" {...props} />
+  );
 }
 
+/** What the dialog asks about. Every dialog here asks before deleting. */
 function AlertDialogAction(props: React.ComponentProps<typeof AlertDialogPrimitive.Action>) {
-  return <AlertDialogPrimitive.Action className={buttonVariants()} {...props} />;
+  return (
+    <AlertDialogPrimitive.Action
+      className={buttonVariants({ variant: "destructive" })}
+      {...props}
+    />
+  );
 }
 
 function AlertDialogCancel(props: React.ComponentProps<typeof AlertDialogPrimitive.Cancel>) {
   return (
-    <AlertDialogPrimitive.Cancel
-      className={buttonVariants({ variant: "outline" })}
-      {...props}
-    />
+    <AlertDialogPrimitive.Cancel className={buttonVariants({ variant: "secondary" })} {...props} />
   );
 }
 

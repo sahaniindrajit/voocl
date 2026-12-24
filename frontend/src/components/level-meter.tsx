@@ -37,7 +37,7 @@ function barHeight(level: number): number {
 /**
  * The last moments of sound as a rolling wave, newest on the right: bars 3 px
  * wide and 3 px apart across the whole card, from the start, in the voice's
- * green (forest in light, mint in dark). Quiet bars are low, 6 px, at half
+ * mint, on the stage. Quiet bars are low, 6 px, at half
  * strength, so silence reads as one continuous row rather than dots; sound
  * grows them both ways from the middle, with speech peaking near 70% of the
  * box, and they ease back down. Every bar fades toward the left, older
@@ -47,10 +47,10 @@ export function LevelWave({ recent }: { recent: number[] }) {
   const padded = [...Array<number>(Math.max(kept - recent.length, 0)).fill(0), ...recent];
   const last = Math.max(padded.length - 1, 1);
   return (
-    <span aria-hidden="true" className="flex h-20 w-full items-center justify-between">
+    <span aria-hidden="true" className="flex h-28 w-full items-center justify-between short:h-20">
       {padded.map((level, i) => {
         const height = barHeight(level) * tallest;
-        // Above the 6 px of a quiet bar, out of 80.
+        // Above the 6 px of a quiet bar, out of 80 or more.
         const loud = height >= 7.5;
         const ramp = 0.3 + (0.7 * i) / last;
         return (

@@ -5,6 +5,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { reportError } from "@/lib/report-error";
 
 type EntryActionsProps = {
+  id: number;
   /** What's edited or deleted, for screen readers. */
   name: string;
   onEdit: () => void;
@@ -13,11 +14,11 @@ type EntryActionsProps = {
 };
 
 /** Edit and Delete at the right edge of a word or a snippet. */
-export function EntryActions({ name, onEdit, onDelete, className }: EntryActionsProps) {
+export function EntryActions({ id, name, onEdit, onDelete, className }: EntryActionsProps) {
   return (
     <RowActions className={className ?? ""}>
       <Tooltip label="Edit">
-        <Button variant="icon" aria-label={`Edit ${name}`} onClick={onEdit}>
+        <Button variant="icon" data-edit={id} aria-label={`Edit ${name}`} onClick={onEdit}>
           <PencilSimpleIcon />
         </Button>
       </Tooltip>

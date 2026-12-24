@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Struck } from "@/components/struck";
 import { Button } from "@/components/ui/button";
 import type { Dictation } from "@/hooks/use-history";
-import { Style } from "@/hooks/use-settings";
+import { Style, useSettings } from "@/hooks/use-settings";
 import { trySentences } from "@/lib/try-sentences";
 
 type TryPhraseProps = {
@@ -20,7 +20,9 @@ type TryPhraseProps = {
  * another" is in the same place, with the same name, in every state.
  */
 export function TryPhrase({ idea, onAnother, result }: TryPhraseProps) {
-  const shown = trySentences[idea % trySentences.length] ?? trySentences[0];
+  const { settings } = useSettings();
+  const sentences = trySentences(settings.mode);
+  const shown = sentences[idea % sentences.length] ?? sentences[0];
   const another = (
     <Button variant="ghost" className="-mr-2" onClick={onAnother}>
       <ArrowsClockwiseIcon />

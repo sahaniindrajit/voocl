@@ -7,6 +7,10 @@ export type Field = "said" | "written";
 export type VocabularyLabels = {
   /** The field that comes first; the other one is second. */
   first: Field;
+  /** What one of the list is, such as "Word". */
+  one: string;
+  /** What several are, such as "words". */
+  many: string;
   /** The names of the fields, and of the dictionary's columns. */
   said: string;
   written: string;

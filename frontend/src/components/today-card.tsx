@@ -1,8 +1,10 @@
-import { ClockCounterClockwiseIcon, MicrophoneIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { ClockCounterClockwiseIcon, GaugeIcon, MicrophoneIcon } from "@phosphor-icons/react";
+import { type KeyboardEvent, useState } from "react";
+import { chartTip, TipText } from "@/components/chart-tip";
 import { Keys } from "@/components/keys";
 import type { Totals } from "@/hooks/use-usage";
 import { useShortcuts } from "@/hooks/use-shortcuts";
+import { useWidth } from "@/hooks/use-width";
 import { count, savedLabel } from "@/lib/format";
 import { hourName } from "@/lib/usage-chart";
 
@@ -14,136 +16,238 @@ type TodayCardProps = {
   /** Words by hour, from midnight. */
   hours: number[];
   now: Date;
+  /** The page's title says the time saved already: the speed stands in its place. */
+  savedInTitle: boolean;
 };
 
 /**
- * Today at a glance: the words as the page's one large number, over the day
- * drawn as a voice, a bar for each hour around a middle line. Hours without
- * words, and those still to come, are dots.
+ * Today at a glance, the page's one card in full color: the words as its one
+ * large number, and next to it the day drawn as a voice, a bar for each hour
+ * around a middle line. Hours without words, and those still to come, are dots.
  */
-export function TodayCard({ today, hours, now }: TodayCardProps) {
-  const { pushToTalk } = useShortcuts();
+export function TodayCard({ today, hours, now, savedInTitle }: TodayCardProps) {
   return (
     <section
-      aria-label="Today"
-      className="relative flex min-h-52 min-w-0 flex-col overflow-hidden rounded-lg border border-tint-line bg-tint px-5 pt-4.5 pb-3.5"
+      aria-label="Today’s numbers"
+      className="@container h-full min-w-0 rounded-lg border border-transparent bg-stage"
     >
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 className="text-sm font-medium text-pencil">Today</h2>
-          <p className="mt-1.5 flex items-baseline gap-2">
-            <span className="type-display text-hero tabular-nums">
+      <div
+        data-theme="dark"
+        data-stage=""
+        className="flex h-full flex-wrap items-stretch gap-x-6 gap-y-3 px-5 pt-4 pb-3.5 text-ink"
+      >
+        <div className="flex min-w-38 flex-col">
+          <h2 className="sr-only">Today</h2>
+          <p>
+            <span className="block type-display text-[3rem] leading-[3.25rem] tabular-nums @xl:text-hero">
               {today.words.toLocaleString()}
             </span>
-            <span className="text-heading font-medium text-pencil">
-              {today.words === 1 ? "word" : "words"}
+            <span className="mt-0.5 block font-medium text-pencil">
+              {today.words === 1 ? "word" : "words"} today
             </span>
           </p>
+          <Facts today={today} savedInTitle={savedInTitle} />
         </div>
-        {today.words > 0 ? (
-          <ul className="space-y-1.5 text-right text-sm text-pencil">
-            <li className="flex items-center justify-end gap-1.5">
-              {count(today.dictations, "dictation")}
-              <MicrophoneIcon className="size-4 text-leaf" weight="fill" aria-hidden="true" />
-            </li>
-            {today.savedSeconds >= 1 && (
-              <li className="flex items-center justify-end gap-1.5">
-                {savedLabel(today.savedSeconds)} saved
-                <ClockCounterClockwiseIcon
-                  className="size-4 text-leaf"
-                  weight="bold"
-                  aria-hidden="true"
-                />
-              </li>
-            )}
-          </ul>
-        ) : (
-          pushToTalk !== "" && (
-            <p className="text-sm text-pencil">
-              Hold <Keys shortcut={pushToTalk} muted className="mx-0.5" /> to start
-            </p>
-          )
-        )}
+        <DayVoice hours={hours} now={now.getHours()} />
       </div>
-      <DayVoice hours={hours} now={now.getHours()} />
     </section>
   );
 }
 
-/** The day as a voice. Pointing at an hour says its words under it. */
+/** Under the number: the dictations and the time saved or the speed, or how to start. */
+function Facts({ today, savedInTitle }: { today: Totals; savedInTitle: boolean }) {
+  const { pushToTalk } = useShortcuts();
+  const line = "mt-auto space-y-1 pt-2 text-sm whitespace-nowrap text-white/85";
+  if (today.words === 0) {
+    return pushToTalk === "" ? null : (
+      <p className={line}>
+        Hold <Keys shortcut={pushToTalk} className="mx-0.5" /> to start
+      </p>
+    );
+  }
+  return (
+    <ul className={line}>
+      <li className="flex items-center gap-2">
+        <MicrophoneIcon className="size-4 text-leaf" weight="duotone" aria-hidden="true" />
+        {count(today.dictations, "dictation")}
+      </li>
+      {savedInTitle && today.wordsPerMinute > 0 && (
+        <li className="flex items-center gap-2">
+          <GaugeIcon className="size-4 text-leaf" weight="duotone" aria-hidden="true" />
+          {count(today.wordsPerMinute, "word")} a minute
+        </li>
+      )}
+      {!savedInTitle && today.savedSeconds >= 1 && (
+        <li className="flex items-center gap-2">
+          <ClockCounterClockwiseIcon
+            className="size-4 text-leaf"
+            weight="duotone"
+            aria-hidden="true"
+          />
+          {savedLabel(today.savedSeconds)} saved
+        </li>
+      )}
+    </ul>
+  );
+}
+
+/** An hour with this many words is as tall as the card allows at least, so a quiet day looks quiet. */
+const busyHour = 120;
+
+/** The tallest bar, in percent of the plot: over it is a band for the words of the hour pointed at. */
+const tallest = 86;
+
+/** Centered at a share of the plot, but with room for half of what's there on both sides. */
+const within = (percent: number, half: string) =>
+  `clamp(${half}, ${String(percent)}%, calc(100% - ${half}))`;
+
+/** How wide an hour's bar is, in whole pixels, so all of them look the same: under half of its slot. */
+const barWidth = (slot: number) => Math.round(Math.min(Math.max(slot * 0.44, 4), 14));
+
+/**
+ * The day as a voice. Pointing at an hour, or going to it with the arrow
+ * keys, says its words in a band over the plot, with a guide down to its bar,
+ * so they never cover another one. Screen readers get a list of the hours too.
+ */
 function DayVoice({ hours, now }: { hours: number[]; now: number }) {
   const [active, setActive] = useState<number>();
+  const [ref, measured] = useWidth<HTMLDivElement>();
   const early = hours.findIndex((words) => words > 0);
   const from = early === -1 ? morning : Math.min(early, morning);
   const shown = Array.from({ length: 24 - from }, (_, i) => from + i);
-  const top = Math.max(...hours, 1);
-  const busiest = hours.indexOf(top);
-  const at = (hour: number) => ((hour - from + 0.5) / shown.length) * 100;
-  const ticks = [9, 12, 15, 18, 21];
+  const most = Math.max(...hours, 0);
+  const peak = hours.indexOf(most);
+  const width = measured ?? shown.length * 24;
+  // Whole pixels, so the bars are evenly apart; what's left over goes to both sides.
+  const slot = Math.floor(width / shown.length);
+  const start = (width - slot * shown.length) / 2;
+  const bar = barWidth(slot);
+  const at = (hour: number) => ((start + (hour - from + 0.5) * slot) / width) * 100;
+  const share = (hour: number) => ((hours[hour] ?? 0) / Math.max(most, busyHour)) * tallest;
   const words = active === undefined ? 0 : (hours[active] ?? 0);
+  const move = (e: KeyboardEvent) => {
+    const at = active ?? now;
+    const to = {
+      ArrowLeft: active === undefined ? now : at - 1,
+      ArrowRight: active === undefined ? now : at + 1,
+      Home: from,
+      End: 23,
+    }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    setActive(Math.min(Math.max(to, from), 23));
+  };
   return (
-    <div
-      role="img"
-      aria-label={
-        early === -1 ? "Nothing dictated yet" : `Words by hour, most from ${span(busiest)}`
-      }
-      className="mt-auto pt-3"
-      onPointerLeave={() => {
-        setActive(undefined);
-      }}
-    >
-      <div className="flex h-18 items-center">
-        {shown.map((hour) => {
-          const spoken = hours[hour] ?? 0;
-          let color = "bg-voice";
-          if (hour === now) color = "bg-leaf";
-          if (spoken === 0) color = hour === now ? "bg-leaf" : "bg-voice/35";
-          return (
-            <span
-              key={hour}
-              className="flex h-full flex-1 items-center justify-center"
-              onPointerEnter={() => {
-                setActive(hour);
+    <div className="flex min-w-52 flex-1 flex-col">
+      <div
+        ref={ref}
+        role="application"
+        tabIndex={0}
+        aria-label={
+          early === -1
+            ? "Words by hour: nothing dictated yet"
+            : `Words by hour, most from ${span(peak)}. Arrow keys go from hour to hour.`
+        }
+        className="relative min-h-22 flex-1 rounded-sm @xl:min-h-32"
+        onKeyDown={move}
+        onPointerMove={(e) => {
+          const box = e.currentTarget.getBoundingClientRect();
+          const i = Math.floor(((e.clientX - box.left) / box.width) * shown.length);
+          setActive(shown[Math.min(Math.max(i, 0), shown.length - 1)]);
+        }}
+        onPointerLeave={() => {
+          setActive(undefined);
+        }}
+        onBlur={() => {
+          setActive(undefined);
+        }}
+      >
+        <div aria-hidden="true" className="absolute inset-x-0 top-3 bottom-0">
+          {shown.map((hour) => {
+            const spoken = hours[hour] ?? 0;
+            const color = hour === now ? "bg-white" : spoken === 0 ? "bg-voice/40" : "bg-voice";
+            const wide = spoken === 0 ? Math.min(bar, 8) : bar;
+            return (
+              <span
+                key={hour}
+                data-mark={hour === now ? "on" : ""}
+                style={{
+                  width: wide,
+                  left: Math.round(start + (hour - from + 0.5) * slot - wide / 2),
+                  height: spoken === 0 ? wide : `max(${String(wide)}px, ${String(share(hour))}%)`,
+                }}
+                className={`absolute top-1/2 -translate-y-1/2 rounded-full transition-opacity duration-150 ${color} ${
+                  active !== undefined && active !== hour ? "opacity-45" : ""
+                }`}
+              />
+            );
+          })}
+          {active === undefined && most > 0 && (
+            // What the bars are, said by the tallest one while none is pointed at.
+            <p
+              className="absolute -translate-x-1/2 text-xs whitespace-nowrap text-pencil tabular-nums"
+              style={{
+                left: within(at(peak), "2rem"),
+                top: `calc(${String(50 - share(peak) / 2)}% - 1.25rem)`,
               }}
             >
+              {count(most, "word")}
+            </p>
+          )}
+          {active !== undefined && (
+            <>
               <span
+                className="absolute top-1 w-px -translate-x-1/2 bg-pencil/50"
                 style={{
-                  height: spoken === 0 ? undefined : `max(18%, ${String((spoken / top) * 100)}%)`,
+                  left: `${String(at(active))}%`,
+                  height: `max(0px, calc(${String(50 - share(active) / 2)}% - 0.375rem))`,
                 }}
-                className={`w-[38%] max-w-3 min-w-1 rounded-full transition-opacity duration-150 ${color} ${
-                  spoken === 0 ? "aspect-square" : ""
-                } ${active !== undefined && active !== hour ? "opacity-45" : ""}`}
               />
-            </span>
-          );
-        })}
+              <p
+                className={`${chartTip} -top-5 -translate-x-1/2`}
+                style={{ left: within(at(active), "6rem") }}
+              >
+                <TipText words={count(words, "word")} name={span(active)} />
+              </p>
+            </>
+          )}
+        </div>
       </div>
-      <div aria-hidden="true" className="relative mt-2 h-4 text-xs text-pencil tabular-nums">
-        {active === undefined ? (
-          ticks.map((hour) => (
-            <span
-              key={hour}
-              className="absolute -translate-x-1/2 whitespace-nowrap"
-              style={{ left: `${String(at(hour))}%` }}
-            >
-              {hourName(hour)}
-            </span>
-          ))
-        ) : (
+      <div aria-hidden="true" className="relative mt-1.5 h-4 text-xs text-pencil tabular-nums">
+        {ticks.map(({ hour, wide }) => (
           <span
-            className="absolute whitespace-nowrap"
-            style={{
-              left: `${String(at(active))}%`,
-              transform: `translateX(-${String(at(active))}%)`,
-            }}
+            key={hour}
+            className={`absolute -translate-x-1/2 whitespace-nowrap ${wide ? "hidden @xl:block" : ""}`}
+            style={{ left: `${String(at(hour))}%` }}
           >
-            <span className="font-semibold text-ink">{count(words, "word")}</span> · {span(active)}
+            {hourName(hour)}
           </span>
-        )}
+        ))}
       </div>
+      <p role="status" className="sr-only">
+        {active !== undefined && `${span(active)}: ${count(words, "word")}`}
+      </p>
+      <ul className="sr-only">
+        {shown
+          .filter((hour) => (hours[hour] ?? 0) > 0)
+          .map((hour) => (
+            <li key={hour}>
+              {span(hour)}: {count(hours[hour] ?? 0, "word")}
+            </li>
+          ))}
+      </ul>
     </div>
   );
 }
+
+/** The hours named under the day; some only where there's room. */
+const ticks = [
+  { hour: 9, wide: false },
+  { hour: 12, wide: true },
+  { hour: 15, wide: false },
+  { hour: 18, wide: true },
+  { hour: 21, wide: false },
+];
 
 /** An hour for reading, such as "2 PM to 3 PM". */
 const span = (hour: number) => `${hourName(hour)} to ${hourName((hour + 1) % 24)}`;

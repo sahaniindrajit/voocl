@@ -8,7 +8,11 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
     <textarea
       data-slot="textarea"
       rows={1}
-      className={cn(fieldStyle, "field-sizing-content block max-h-60 min-h-8 resize-none", className)}
+      className={cn(
+        fieldStyle,
+        "block field-sizing-content max-h-60 min-h-8 resize-none",
+        className,
+      )}
       {...props}
     />
   );

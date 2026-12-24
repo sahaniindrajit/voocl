@@ -8,24 +8,31 @@ type PageProps = {
   tools?: ReactNode;
   /** Under the title and staying at the top with it while the page scrolls, such as tabs. */
   tabs?: ReactNode;
+  /** Closer together in a window with little height, so more of the content shows. */
+  dense?: boolean;
   children: ReactNode;
 };
 
 /**
  * Every page has the same column, so a title never moves between pages: as
- * wide as the window allows, up to 1080 px. What's in it goes by the column's
+ * wide as the window allows, up to 1080 px, and 1240 in a maximized window. What's in it goes by the column's
  * own width (it's a container), not the window's.
  */
-const column = "mx-auto w-full max-w-[72.5rem] px-10";
+const column = "mx-auto w-full max-w-[72.5rem] px-5 sm:px-10 min-[100rem]:max-w-[82.5rem]";
 
 /** A page: its title, then its content. */
-export function Page({ title, intro, tools, tabs, children }: PageProps) {
+export function Page({ title, intro, tools, tabs, dense = false, children }: PageProps) {
   const [marker, scrolled] = useScrolled();
   return (
     <div className="relative pb-16">
       {tabs === undefined ? (
-        <div className={`${column} pt-9`}>
-          <PageHeader title={title} intro={intro} tools={tools} />
+        <div className={`${column} pt-9 short:pt-7`}>
+          <PageHeader
+            title={title}
+            intro={intro}
+            tools={tools}
+            className={dense ? "mb-6 short:mb-4" : undefined}
+          />
         </div>
       ) : (
         <>
@@ -33,9 +40,9 @@ export function Page({ title, intro, tools, tabs, children }: PageProps) {
           <div ref={marker} aria-hidden="true" className="absolute inset-x-0 top-0 h-px" />
           <div
             data-sticky-header=""
-            className={`sticky top-0 z-10 mb-8 border-b bg-page/90 backdrop-blur-md transition-colors ${scrolled ? "border-outline" : "border-rule"}`}
+            className={`sticky top-0 z-10 mb-8 border-b bg-page transition-colors ${scrolled ? "border-outline" : "border-rule"}`}
           >
-            <div className={`${column} pt-9`}>
+            <div className={`${column} pt-9 short:pt-7`}>
               <PageHeader title={title} intro={intro} tools={tools} className="mb-3" />
               {tabs}
             </div>
@@ -75,15 +82,15 @@ export function PageHeader({
   title,
   intro,
   tools,
-  className = "mb-7",
-}: Omit<PageProps, "children" | "tabs"> & { className?: string }) {
+  className = "mb-6",
+}: Omit<PageProps, "children" | "tabs" | "dense"> & { className?: string }) {
   return (
     <header className={className}>
-      <div className="flex min-h-9 items-center justify-between gap-6">
+      <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <h1 className="min-w-0 type-display text-xl">{title}</h1>
         {tools}
       </div>
-      {intro !== undefined && <p className="mt-1.5 max-w-[68ch] text-pencil">{intro}</p>}
+      {intro !== undefined && <p className="mt-1.5 max-w-[76ch] text-pencil">{intro}</p>}
     </header>
   );
 }
@@ -140,7 +147,7 @@ export function Section({
   return (
     <section
       aria-label={name}
-      className={`mb-9 ${aside && titled ? "@4xl:grid @4xl:grid-cols-[15rem_minmax(0,1fr)] @4xl:gap-x-10" : ""} ${className}`}
+      className={`mb-9 ${aside && titled ? "@4xl:grid @4xl:grid-cols-[12.5rem_minmax(0,1fr)] @4xl:gap-x-10" : ""} ${className}`}
     >
       {titled && (
         <SectionHeader
@@ -158,15 +165,18 @@ export function Section({
 /** What holds a page's content: a white sheet on the page, in dark a step lighter than it. */
 export const card = "min-w-0 rounded-lg border border-outline bg-paper shadow-card";
 
+/** The title of a small card next to others: 15 px semibold ink. */
+export const cardTitle = "text-base font-semibold";
+
 /** The small label over a group or a figure, such as a day of the history: 13 px medium pencil. */
 export const groupLabel = "text-sm font-medium text-pencil";
 
-/** A card that's chosen: a 2 px green outline and a tint of green. */
-export const chosenCard = "border-leaf bg-tint shadow-[inset_0_0_0_1px_var(--leaf)]";
+/** A card that's chosen: a tint of green and a 2 px green outline, which grows outward by 1 px. */
+export const chosenCard = "-m-px border-2 border-leaf bg-tint shadow-none";
 
 /** Rows inside a Section: dividers between them, round hover fills at the ends. */
 export const rowStyle =
-  "border-rule not-first:border-t first:rounded-t-[13px] last:rounded-b-[13px]";
+  "border-rule not-first:border-t first:rounded-t-[calc(var(--radius-lg)-1px)] last:rounded-b-[calc(var(--radius-lg)-1px)]";
 
 /** A row of a Section. */
 export function Row({ children, className = "" }: { children?: ReactNode; className?: string }) {

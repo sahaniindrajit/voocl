@@ -1,4 +1,4 @@
-import { type ReactNode, useOptimistic, useTransition } from "react";
+import { type ReactNode, useEffect, useOptimistic, useRef, useTransition } from "react";
 import { Settings as Service } from "@bindings/services";
 import { SettingsContext, type SettingsState } from "./use-settings";
 import { useGoEvent } from "./use-go-event";
@@ -31,6 +31,11 @@ function Provider({ children, state, reload }: ProviderProps) {
   // Controls react at once. If saving fails, they go back by themselves.
   const [shown, show] = useOptimistic(state);
   const [, startTransition] = useTransition();
+  // The latest, for changes made later than they were rendered, such as an undo.
+  const latest = useRef(shown);
+  useEffect(() => {
+    latest.current = shown;
+  });
 
   const change = (next: SettingsState, save: () => Promise<void>) =>
     new Promise<void>((resolve, reject) => {
@@ -46,8 +51,8 @@ function Provider({ children, state, reload }: ProviderProps) {
       value={{
         ...shown,
         update: (changes) => {
-          const settings = { ...shown.settings, ...changes };
-          return change({ ...shown, settings }, () => Service.Update(settings));
+          const settings = { ...latest.current.settings, ...changes };
+          return change({ ...latest.current, settings }, () => Service.Update(settings));
         },
         applyShortcutPreset: (preset) => change(shown, () => Service.UseShortcutPreset(preset)),
         saveKey: (account, key) => change(shown, () => Service.SaveKey(account, key)),
