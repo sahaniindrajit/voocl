@@ -8,9 +8,10 @@ import (
 )
 
 // Rules cleans up transcripts without a language model, for Local mode: it
-// removes filler words, stutters and false starts, and fixes capital letters
-// and the spacing around punctuation. It doesn't change any other word, so
-// Clean and Formal are the same here.
+// removes filler words, stutters and false starts, applies clear corrections
+// ("no wait", "scratch that"), and fixes capital letters and the spacing around
+// punctuation. It doesn't change any other word, so Clean and Formal are the
+// same here.
 type Rules struct{}
 
 // Clean cleans up text. It never fails.
@@ -30,8 +31,10 @@ func CleanWithRules(text string) string {
 func cleanLine(line string) string {
 	words := splitWords(line)
 	words = dropFillers(words)
+	words = applyCorrections(words)
 	words = dropFalseStarts(words)
 	words = dropRepeats(words)
+	words = dropRepeatedPhrases(words)
 	capitalize(words)
 	parts := make([]string, len(words))
 	for i, w := range words {

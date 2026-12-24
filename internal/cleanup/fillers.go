@@ -114,3 +114,45 @@ func isRepeat(previous, w word) bool {
 	}
 	return strings.IndexFunc(lower, unicode.IsDigit) < 0
 }
+
+// unfinished are words a sentence doesn't stop at, so a phrase that ends with
+// one was broken off.
+var unfinished = wordSet("the a an to of and or for with in on at from by my your our his her their i i'm we we're is are was it's that's")
+
+// dropRepeatedPhrases removes two to four words said again right away: "send
+// the, send the report". With a comma in between, the first ones need to be
+// broken off, because "I know, I know" is said on purpose.
+func dropRepeatedPhrases(words []word) []word {
+	for i := 0; i < len(words); i++ {
+		for n := 4; n > 1; n-- {
+			if isRepeatedPhrase(words[i:], n) {
+				words = append(words[:i:i], words[i+n:]...)
+				i-- // it may have been said three times
+				break
+			}
+		}
+	}
+	return words
+}
+
+func isRepeatedPhrase(words []word, n int) bool {
+	if len(words) < 2*n || sameWords(words[:n], words[n:]) < n {
+		return false
+	}
+	for i, w := range words[:n] {
+		if (i > 0 && w.lead != "") || (i < n-1 && w.trail != "") || strings.IndexFunc(w.core, unicode.IsDigit) >= 0 {
+			return false
+		}
+	}
+	last := words[n-1]
+	return words[n].lead == "" && (last.trail == "" || last.trail == "," && unfinished[last.lower()]) && !allMeantTwice(words[:n])
+}
+
+func allMeantTwice(words []word) bool {
+	for _, w := range words {
+		if !meantTwice[w.lower()] {
+			return false
+		}
+	}
+	return true
+}

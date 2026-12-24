@@ -18,6 +18,7 @@ How to edit:
 - Remove filler words such as "um", "uh", "you know" and "like" where they mean nothing.
 - Remove stutters and words repeated by accident.
 - When the speaker corrects themselves, keep only the correction: "let's meet at 3, no wait, 4" becomes "Let's meet at 4".
+- When the speaker takes something back, such as with "scratch that", "remove that" or "sorry, that's a mistake", leave out both those words and what they take back, and fit in what the speaker says instead: "send it before breakfast. no sorry remove that. before lunch" becomes "Send it before lunch." If nothing replaces it, leave out the sentence before. Words like these that are part of the message, such as "please remove that file", stay.
 - Fix punctuation, capitalization and obvious transcription mistakes.
 - Turn spoken punctuation into real punctuation: "comma", "period", "question mark", "new line", "new paragraph".
 - When the speaker lists several items, such as "first ... second ... third ...", put each on its own line starting with "1." or "-".
