@@ -8,7 +8,12 @@ import { Mode, useSettings } from "./use-settings";
  * wait instead. Undefined once it's ready, in OpenAI mode, and until the
  * model's status is known.
  */
-export type ModelWait = { state: "downloading" | "paused" | "missing"; percent: number };
+export type ModelWait = {
+  state: "downloading" | "paused" | "missing";
+  percent: number;
+  /** The model's size, in bytes. */
+  total: number;
+};
 
 export function useModelWait(): ModelWait | undefined {
   const { settings } = useSettings();
@@ -16,6 +21,7 @@ export function useModelWait(): ModelWait | undefined {
   if (settings.mode === Mode.ModeOpenAI || status === undefined) return undefined;
   if (status.state === ModelState.StateReady) return undefined;
   const percent = Math.floor((status.done / Math.max(status.total, 1)) * 100);
-  if (status.state === ModelState.StateDownloading) return { state: "downloading", percent };
-  return { state: status.done > 0 ? "paused" : "missing", percent };
+  const { total } = status;
+  if (status.state === ModelState.StateDownloading) return { state: "downloading", percent, total };
+  return { state: status.done > 0 ? "paused" : "missing", percent, total };
 }

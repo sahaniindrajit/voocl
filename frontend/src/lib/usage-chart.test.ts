@@ -8,7 +8,7 @@ import {
   niceTicks,
   periodChange,
   savedOn,
-  tipLeft,
+  tipPlace,
 } from "./usage-chart";
 
 const days = Array.from({ length: 30 }, (_, i) => ({
@@ -51,7 +51,7 @@ describe("chartOf", () => {
       { at: 0.25, label: "6 AM", strong: false },
       { at: 0.5, label: "12 PM", strong: false },
       { at: 0.75, label: "6 PM", strong: false },
-      { at: 1, label: "12 AM", strong: false },
+      { at: 1, label: "11 PM", strong: false },
     ]);
     expect(chart.bars[14]).toMatchObject({ words: 28, name: "2 PM to 3 PM", highlight: true });
     expect(chart.bars.filter((b) => b.highlight)).toHaveLength(1);
@@ -67,7 +67,7 @@ describe("chartOf", () => {
       "6 AM",
       "12 PM",
       "6 PM",
-      "12 AM",
+      "11 PM",
     ]);
   });
 
@@ -204,26 +204,19 @@ describe("savedOn", () => {
   });
 });
 
-describe("tipLeft", () => {
+describe("tipPlace", () => {
   const now = { from: 300, to: 328 };
   it.each([
-    ["centers it on its place", { center: 100, width: 140, room: 600 }, 30],
-    ["keeps it inside on the left", { center: 20, width: 140, room: 600 }, 0],
-    ["keeps it inside on the right", { center: 590, width: 140, room: 600 }, 460],
-    ["leaves it where Now is far", { center: 100, width: 140, room: 600, now }, 30],
-    ["puts it before Now for a bar before it", { center: 290, width: 140, room: 600, now }, 154],
-    ["puts it after Now for a bar after it", { center: 318, width: 140, room: 600, now }, 334],
-    [
-      "puts it on the other side without room",
-      { center: 20, width: 140, room: 600, now: { from: 10, to: 38 } },
-      44,
-    ],
-    [
-      "keeps it centered without room on either side",
-      { center: 100, width: 140, room: 200, now: { from: 90, to: 118 } },
-      30,
-    ],
-  ])("%s", (_, place, want) => {
-    expect(tipLeft({ gap: 6, ...place })).toBe(want);
+    ["centers it on its place", { center: 100, width: 140, room: 600 }, 30, false],
+    ["keeps it inside on the left", { center: 20, width: 140, room: 600 }, 0, false],
+    ["keeps it inside on the right", { center: 590, width: 140, room: 600 }, 460, false],
+    ["leaves Now where it's far", { center: 100, width: 140, room: 600, now }, 30, false],
+    ["leaves Now 8 px clear of it", { center: 222, width: 140, room: 600, now }, 152, false],
+    ["hides Now within 8 px of it", { center: 223, width: 140, room: 600, now }, 153, true],
+    ["hides Now under it", { center: 314, width: 140, room: 600, now }, 244, true],
+    ["hides Now within 8 px after it", { center: 405, width: 140, room: 600, now }, 335, true],
+    ["leaves Now 8 px clear after it", { center: 406, width: 140, room: 600, now }, 336, false],
+  ])("%s", (_, place, left, hidesNow) => {
+    expect(tipPlace({ gap: 8, ...place })).toEqual({ left, hidesNow });
   });
 });

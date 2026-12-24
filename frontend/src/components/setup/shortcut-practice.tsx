@@ -120,19 +120,25 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
             )}
           </div>
         </div>
-        {done && (
-          <div className="border-t border-rule px-6 py-4">
-            <HandsFreeHint className="mx-auto" />
-          </div>
-        )}
-      </div>
-      {/* The way to other keys, in every state; off while the card asks which keys to use. */}
-      <div className="mt-3 flex min-h-7 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <ShortcutPresets
-          label="Use a different shortcut"
-          align="start"
-          disabled={other !== undefined}
+        {/*
+         * The tip's place is kept in the card from the start, unseen with its rule, so the card
+         * is as tall in every state and nothing under it moves once the tip shows: a 1 px rule,
+         * 16 px, two 24 px lines and 16 px.
+         */}
+        <div
+          aria-hidden={!done}
+          className={`border-t border-rule px-6 py-4 ${done ? "" : "invisible"}`}
         >
+          {done ? <HandsFreeHint className="mx-auto" /> : <span className="block h-12" />}
+        </div>
+      </div>
+      {/* The way to other keys, in every state; unseen but in its place while the card asks. */}
+      <div
+        aria-hidden={other !== undefined}
+        inert={other !== undefined}
+        className={`mt-3 flex min-h-7 flex-wrap items-center justify-between gap-x-4 gap-y-2 ${other !== undefined ? "invisible" : ""}`}
+      >
+        <ShortcutPresets label="Use a different shortcut" align="start">
           <DropdownMenuItem
             onSelect={() => {
               again(true);

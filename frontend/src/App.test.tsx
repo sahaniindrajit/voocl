@@ -178,10 +178,11 @@ describe("history", () => {
     app.data.history = [dictation(1, "Book the dentist")];
     await open("/");
     const card = within(await screen.findByRole("region", { name: "Last 7 days" }));
-    // Two dictations say little about speed: a dash, and when it comes, said on the figure's
+    // Two dictations say little about speed: "Soon", and when it comes, said on the figure's
     // name rather than on a line of its own, so the card is as tall as with the speed.
     expect(card.getByText(/After a few more dictations/)).toBeTruthy();
-    expect(card.getByText("–")).toBeTruthy();
+    expect(card.getByText("Soon")).toBeTruthy();
+    expect(card.queryByText("–")).toBeNull();
     expect(document.querySelectorAll("section[aria-label='Last 7 days'] dd")).toHaveLength(3);
     expect(card.queryByText("90")).toBeNull();
     expect(card.getByText("<1 min")).toBeTruthy();
@@ -247,7 +248,8 @@ describe("history", () => {
   it("says across the page that dictation is paused without a key", async () => {
     app.data.state.hasOpenaiKey = false;
     await open("/");
-    const banner = await screen.findByText(/Dictation is paused/);
+    // The banner's own sentence: an empty history's box says only that dictation is paused.
+    const banner = await screen.findByText(/^Dictation is paused:/);
     expect(banner.closest("[role=status]")?.textContent).toContain("add your OpenAI key");
     expect(screen.getByRole("link", { name: "Add key" }).getAttribute("href")).toContain(
       "/settings/transcription",
@@ -277,12 +279,13 @@ describe("history", () => {
     );
     const box = card.getByRole("textbox", { name: "Try it here" });
     expect(box).toHaveProperty("disabled", true);
-    expect(card.getByText("Add your OpenAI key to try it here").id).toBe(
-      box.getAttribute("aria-describedby"),
-    );
-    // Nothing dictated and no key: the page says the key is the one step left.
+    // The banner asks for the key, so the box and the line under the title don't repeat it.
+    expect(card.getByText("Dictation is paused").id).toBe(box.getAttribute("aria-describedby"));
+    expect(screen.queryByText(/key to try it here/)).toBeNull();
+    // Nothing dictated and no key: the page says one step is left.
     expect(screen.getByRole("heading", { level: 1, name: "One step left" })).toBeTruthy();
-    expect(screen.getByText("Add your OpenAI key to start dictating")).toBeTruthy();
+    expect(screen.getByText("Try your first dictation here, or in any app")).toBeTruthy();
+    expect(screen.queryByText(/key to start dictating/)).toBeNull();
     // The banner and the sidebar's card both lead to the key.
     expect(screen.getByRole("link", { name: "Add key" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /No OpenAI key.*Add key/ })).toBeTruthy();
@@ -306,19 +309,35 @@ describe("history", () => {
       pricesUpdated: "2026-12-20",
     });
     try {
-      await open("/");
+      const user = await open("/");
       const card = within(await screen.findByRole("region", { name: "Start dictating" }));
-      // Dictating would fail until the model is there, so the box is off and says how far it got.
-      expect(await card.findByText("Speech model downloading… 45%")).toBeTruthy();
+      // Dictating would fail until the model is there, so the box is off and says how far it got,
+      // and the page that it's on its way.
+      expect(await card.findByText("Speech model downloading…")).toBeTruthy();
+      expect(card.getByText("45%")).toBeTruthy();
+      expect(screen.getByRole("heading", { level: 1, name: "Almost ready" })).toBeTruthy();
+      expect(screen.getByText("The speech model is downloading")).toBeTruthy();
       const box = card.getByRole("textbox", { name: "Try it here" });
       expect(box).toHaveProperty("disabled", true);
-      expect(card.getByRole("progressbar", { name: "Speech model" })).toBeTruthy();
-      // Paused, it says so, and where to go on.
+      expect(
+        card.getByRole("progressbar", { name: "Speech model" }).getAttribute("aria-valuenow"),
+      ).toBe("45");
+      // Paused, it says so, and resumes right there, not in Settings.
       act(() => {
         app.emit("model:download", { state: State.StateMissing, done: 308e6, total: 670e6 });
       });
       expect(card.getByText("Speech model paused at 45%")).toBeTruthy();
-      expect(card.getByText("Resume it in Settings to try it here")).toBeTruthy();
+      expect(screen.getByRole("heading", { level: 1, name: "One step left" })).toBeTruthy();
+      expect(screen.getByText("Get the speech model to start dictating")).toBeTruthy();
+      expect(card.queryByText(/in Settings/)).toBeNull();
+      await user.click(card.getByRole("button", { name: "Resume download" }));
+      expect(app.services.Model.Download).toHaveBeenCalledOnce();
+      // Never started, it offers the download, with its size.
+      act(() => {
+        app.emit("model:download", { state: State.StateMissing, done: 0, total: 670e6 });
+      });
+      expect(card.getByText("No speech model yet")).toBeTruthy();
+      expect(card.getByRole("button", { name: "Download speech model (670 MB)" })).toBeTruthy();
       // Once it's there, the box is on.
       act(() => {
         app.emit("model:download", { state: State.StateReady, done: 670e6, total: 670e6 });
@@ -432,6 +451,9 @@ describe("usage", () => {
     // "Now" is at the top of this hour's line, so every 6th hour keeps its label under the plot.
     expect(screen.getByText("Now")).toBeTruthy();
     expect(screen.getAllByText("12 PM")).toHaveLength(1);
+    // Midnight is named once, on the left; the right edge is the last hour's.
+    expect(screen.getAllByText("12 AM")).toHaveLength(1);
+    expect(screen.getByText("11 PM")).toBeTruthy();
   });
 });
 
@@ -473,7 +495,12 @@ describe("style", () => {
     await open("/style");
     const controls = [...screen.getAllByRole("combobox"), ...screen.getAllByRole("switch")];
     expect(controls.length).toBeGreaterThan(0);
-    for (const control of controls) expect(control).toHaveProperty("disabled", true);
+    // Every control that's off looks off the same way: at half strength, not allowed.
+    for (const control of [...controls, screen.getByRole("radio", { name: "Formal" })]) {
+      expect(control).toHaveProperty("disabled", true);
+      expect(control.className).toContain("disabled:opacity-50");
+      expect(control.className).toContain("disabled:cursor-not-allowed");
+    }
     // Formal says why in its own line, and points to it; one notice, under the styles, names
     // everything else that's off, once.
     expect(screen.getByText(/^App styles, translation and programming need/)).toBeTruthy();
@@ -526,6 +553,41 @@ describe("settings", () => {
     const user = await open("/settings/transcription");
     await user.click(await screen.findByRole("button", { name: /No OpenAI key.*Add key/ }));
     expect(document.activeElement).toBe(screen.getByLabelText("OpenAI API key"));
+  });
+
+  it("says how far the model got in the sidebar, in full, and resumes it there", async () => {
+    app.data.state.settings.mode = Mode.ModeLocal;
+    app.services.Model.Status.mockResolvedValue({
+      state: State.StateDownloading,
+      done: 308e6,
+      total: 670e6,
+    });
+    try {
+      const user = await open("/usage");
+      const sidebar = within(screen.getByRole("navigation", { name: "Pages" }));
+      // Downloading: the state and the percentage on line 1, a bar instead of the keys on line 2.
+      expect(await sidebar.findByText("Downloading model · 45%")).toBeTruthy();
+      expect(
+        sidebar.getByRole("progressbar", { name: "Speech model" }).getAttribute("aria-valuenow"),
+      ).toBe("45");
+      expect(sidebar.queryByText("Hold")).toBeNull();
+      // No line of the card is ever cut short: each fits its 167 px, measured at the 840 px
+      // window's width ("Downloading model · 99%", the longest, is 162 px).
+      const card = sidebar.getByText("Downloading model · 45%").closest("[aria-live]");
+      expect(card?.querySelector(".truncate")).toBeNull();
+      expect(sidebar.getByText("Downloading model · 45%").className).toContain("whitespace-nowrap");
+      // Paused: it says so, and resumes from the card, without leaving the page.
+      act(() => {
+        app.emit("model:download", { state: State.StateMissing, done: 308e6, total: 670e6 });
+      });
+      await user.click(sidebar.getByRole("button", { name: /Model paused · 45%.*Resume/ }));
+      expect(app.services.Model.Download).toHaveBeenCalledOnce();
+      expect(screen.getByRole("heading", { level: 1, name: "Usage" })).toBeTruthy();
+    } finally {
+      app.services.Model.Status.mockImplementation(() =>
+        Promise.resolve({ state: State.StateMissing, done: 0, total: 670e6 }),
+      );
+    }
   });
 
   it("asks before clearing the history, with how many dictations it holds", async () => {
@@ -888,7 +950,7 @@ describe("desktop that manages shortcuts", () => {
     await open("/settings/shortcuts");
     expect(screen.getByText(/Wayland session/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Ask now" })).toBeNull();
-    expect(screen.getByText(/No shortcut for dictating yet/)).toBeTruthy();
+    expect(screen.getByText(/No dictation shortcut/)).toBeTruthy();
   });
 
   it("has no styles for apps, which it can't tell apart", async () => {
@@ -922,19 +984,20 @@ describe("first-run setup", () => {
     expect(screen.queryByText(/out loud/)).toBeNull();
     status.resolve(downloading);
     // Dictating would fail at once, so the box waits: how far the model got, on a line, with
-    // the keys dimmed under it, and the bar says what it waits for. Skip stays.
-    expect(await screen.findByText("Speech model downloading… 14%")).toBeTruthy();
+    // the keys under it, and the bar says skipping is fine. Skip stays.
+    expect(await screen.findByText("Speech model downloading…")).toBeTruthy();
+    expect(screen.getByText("14%")).toBeTruthy();
     expect(
       screen.getByRole("progressbar", { name: "Speech model" }).getAttribute("aria-valuenow"),
     ).toBe("14");
-    expect(screen.getByText("Waiting for the model")).toBeTruthy();
+    expect(screen.getByText("Skip now, it keeps downloading")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Skip for now" })).toHaveProperty("disabled", false);
     // Once it's there, the box asks to speak by itself.
     act(() => {
       app.emit("model:download", { state: State.StateReady, done: 670e6, total: 670e6 });
     });
     expect(screen.queryByText(/Speech model downloading/)).toBeNull();
-    expect(screen.getByText("Dictate it to finish")).toBeTruthy();
+    expect(screen.getByText("Dictate the sentence to continue")).toBeTruthy();
     expect(screen.getByText(/and read the sentence above/)).toBeTruthy();
     app.services.Model.Status.mockImplementation(() =>
       Promise.resolve({ state: State.StateMissing, done: 0, total: 670e6 }),
@@ -1010,7 +1073,7 @@ describe("first-run setup", () => {
     expect(buttons).toEqual(["Skip for now", "Back", "Start using Voocl"]);
     const start = bar().getByRole("button", { name: "Start using Voocl" });
     expect(document.getElementById(start.getAttribute("aria-describedby") ?? "")?.textContent).toBe(
-      "Dictate it to finish",
+      "Dictate the sentence to continue",
     );
   });
 
@@ -1159,19 +1222,22 @@ describe("first-run setup", () => {
     expect(document.getElementById(next.getAttribute("aria-describedby") ?? "")?.textContent).toBe(
       "Choose which keys to use",
     );
-    // The way to other keys stays, off while the card asks.
-    expect(screen.getByRole("button", { name: "Use a different shortcut" })).toHaveProperty(
-      "disabled",
-      true,
-    );
+    // The way to other keys keeps its place, unseen while the card asks.
+    expect(screen.queryByRole("button", { name: "Use a different shortcut" })).toBeNull();
+    expect(
+      screen
+        .getByRole("button", { name: "Use a different shortcut", hidden: true })
+        .closest(".invisible"),
+    ).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: /^Keep Ctrl\s\+\sAlt$/ }));
     expect(await screen.findByText(/That’s it/)).toBeTruthy();
     expect(screen.getByText("Your shortcut")).toBeTruthy();
     expect(app.services.Settings.Update).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Continue" })).toHaveProperty("disabled", false);
-    // The tip for longer texts is in the card now, and Enter goes on.
+    // The tip for longer texts is in the card now, in the room kept for it, and Enter goes on.
     expect(screen.getByText(/For longer texts/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Use a different shortcut" })).toBeTruthy();
     expect(
       within(screen.getByRole("contentinfo")).getByText("Press Enter to continue"),
     ).toBeTruthy();

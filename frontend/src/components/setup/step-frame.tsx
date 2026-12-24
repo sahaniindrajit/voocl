@@ -88,7 +88,11 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
         className={`relative shrink-0 border-t border-rule bg-canvas px-8 transition-shadow ${more ? "shadow-[0_-8px_16px_-8px_rgb(0_0_0/0.12)] dark:shadow-[0_-8px_16px_-8px_rgb(0_0_0/0.5)]" : ""}`}
       >
         <div className="mx-auto flex min-h-16 max-w-[32rem] items-center gap-2 py-3.5">
-          <div id={noteId} aria-live="polite" className="mr-auto min-w-0 pr-4 text-sm text-pencil">
+          <div
+            id={noteId}
+            aria-live="polite"
+            className="mr-auto min-w-0 pr-4 text-sm leading-4 text-balance text-pencil"
+          >
             {note ?? <DownloadNote />}
           </div>
           {skip !== undefined && (

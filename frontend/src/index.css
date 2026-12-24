@@ -24,7 +24,12 @@
    * secondary buttons. 3.05:1 on paper, and no more, so it never looks focused.
    */
   --field: oklch(0.665 0.008 265);
-  --wash: oklch(0.952 0.005 265);
+  /*
+   * Quiet fills, such as a segmented control's track, keycaps and fields that
+   * are off: from the canvas's warm grey, a step darker, so the light theme's
+   * greys are one ramp (#EDEDEB; pencil on it 5.4:1).
+   */
+  --wash: color-mix(in oklab, var(--canvas), black 2%);
   /* The track of a switch that's off, inside a field outline. */
   --track: oklch(0.76 0.008 265);
   --knob: oklch(1 0 265);
@@ -38,8 +43,8 @@
   --nav-active: #e6e6e3;
   /* The outline of the panel and of the sidebar's status: black at 10%. */
   --frame: rgb(0 0 0 / 0.1);
-  /* Badges such as "Recommended": a quiet ink tint. */
-  --badge: color-mix(in oklab, var(--ink) 9%, transparent);
+  /* Badges such as "Recommended": the canvas's warm grey, two steps darker (#E7E7E5). */
+  --badge: color-mix(in oklab, var(--canvas), black 4%);
   /* The logo's green, for marks that aren't controls: charts, progress, the voice. */
   --brand: #0e5a46;
   /* The lighter green, 3:1 on paper: the voice, the caret, chart bars other than today. */
@@ -51,6 +56,8 @@
    * step: from the logo's forest green, lighter than today, 4.2:1 on paper.
    */
   --bar: #2e8a68;
+  /* Today's bar, or this hour's: in light the logo's dark green. */
+  --bar-today: var(--brand-solid);
   /* The voice: in light the bars' forest green, in dark the logo's mint. */
   --voice: var(--bar);
   /*
@@ -96,6 +103,7 @@
     --control: oklch(0.62 0.01 265);
     --field: oklch(0.52 0.008 265);
     --wash: oklch(0.268 0.006 265);
+    --badge: color-mix(in oklab, var(--ink) 9%, transparent);
     --track: rgb(255 255 255 / 0.14);
     --knob: rgb(255 255 255 / 0.9);
     --card: 0 0 0 transparent;
@@ -105,6 +113,16 @@
     --brand-ink: #86e3b4;
     --brand-solid: #86e3b4;
     --bar: #27875f;
+    /*
+     * Today's bar: one step lighter than the others (+0.1 L), not the mint, so
+     * it leads without being the brightest thing in the window: 5.65:1 on
+     * paper, the others 3.78:1. Pointing at a bar dims the others further than
+     * in light, so the one pointed at stands 2:1 or more off every dimmed bar:
+     * the bars’ green at 42% (2.30:1 under it), today’s at 38% (2.08:1).
+     */
+    --bar-today: #4ba67c;
+    --bar-dim: color-mix(in oklab, var(--bar) 42%, var(--paper));
+    --bar-dim-today: color-mix(in oklab, var(--bar-today) 38%, var(--paper));
     --voice: var(--brand-ink);
     --leaf: oklch(0.62 0.19 266);
     --leaf-solid: oklch(0.57 0.19 266);
@@ -139,6 +157,7 @@
   --color-track: var(--track);
   --color-row-hover: var(--row-hover);
   --color-bar: var(--bar);
+  --color-bar-today: var(--bar-today);
   --color-bar-dim: var(--bar-dim);
   --color-bar-dim-today: var(--bar-dim-today);
   --color-voice: var(--voice);

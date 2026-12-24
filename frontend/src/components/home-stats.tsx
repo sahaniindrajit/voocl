@@ -9,8 +9,9 @@ const enough = { dictations: 5, words: 100 };
 
 /**
  * The last 7 days' words, the speed and the typing time saved. Usage has the
- * chart. With little to go on, the speed waits as a dash, and its name says
- * why when pointed at, so the card is as tall in every state.
+ * chart. With little to go on, the speed says "Soon" in pencil, at the
+ * figures' size, and its name says why when pointed at or focused, so the
+ * card is as tall in every state.
  */
 export function HomeStats({ week }: { week: Totals }) {
   const speed = week.dictations >= enough.dictations || week.words >= enough.words;
@@ -18,7 +19,7 @@ export function HomeStats({ week }: { week: Totals }) {
     <StatsCard title="Last 7 days" className="mb-10">
       <Figure name="Words">{week.words.toLocaleString()}</Figure>
       <Figure name="Words per minute" note={speed ? undefined : "After a few more dictations"}>
-        {speed ? week.wordsPerMinute.toString() : "–"}
+        {speed ? week.wordsPerMinute.toString() : <span className="text-pencil">Soon</span>}
       </Figure>
       <Figure name="Time saved">
         {week.savedSeconds < 1 ? "–" : savedLabel(week.savedSeconds)}
@@ -66,8 +67,9 @@ type FigureProps = {
 
 /**
  * A figure: the number, 24 px display type, and what it counts under it. A
- * note shows as a tooltip on the name, dotted to say so, never as a line of
- * its own, so the three in a card look alike and are as tall in every state.
+ * note shows as a tooltip on the name, which takes focus for it, never as a
+ * line of its own, so the three in a card look alike and are as tall in
+ * every state.
  */
 export function Figure({ name, children, note }: FigureProps) {
   return (
@@ -78,10 +80,7 @@ export function Figure({ name, children, note }: FigureProps) {
         ) : (
           <>
             <Tooltip label={note}>
-              <span
-                tabIndex={0}
-                className="rounded-xs underline decoration-pencil/50 decoration-dotted underline-offset-[3px]"
-              >
+              <span tabIndex={0} className="rounded-xs">
                 {name}
               </span>
             </Tooltip>

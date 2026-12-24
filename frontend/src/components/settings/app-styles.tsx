@@ -81,11 +81,11 @@ export function AppStyles({ disabled = false }: { disabled?: boolean }) {
 const appRow = "flex min-h-[3.75rem] items-center justify-end gap-6";
 
 /**
- * The last row's button: an outlined 32 px button, like Add word. Off, the
- * outline and the label step back to the line and pencil.
+ * The last row's button: an outlined 32 px button, like Add word. Off, it's
+ * at 50%, as every control that's off in Local mode.
  */
 const addLook =
-  "h-8 w-auto shrink-0 gap-1.5 px-3 text-md font-medium data-[placeholder]:text-ink enabled:hover:border-control enabled:hover:bg-wash disabled:border-line disabled:shadow-none disabled:data-[placeholder]:text-pencil [&>svg:last-child]:hidden";
+  "h-8 w-auto shrink-0 gap-1.5 px-3 text-md font-medium data-[placeholder]:text-ink enabled:hover:border-control enabled:hover:bg-wash [&>svg:last-child]:hidden";
 
 /** Adds an app from the ones that are open: an outlined button in the list's last row. */
 function AddApp({ disabled = false }: { disabled?: boolean }) {

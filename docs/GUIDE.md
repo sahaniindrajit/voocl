@@ -71,7 +71,7 @@ The first start takes you through a few steps: a microphone test, the mode, a qu
 
 Voocl understands English in all three.
 
-An API key isn't the same as a ChatGPT or Claude subscription: you pay the provider for what you use, typically under $1 a month. Paste your key and Voocl checks and saves it right away, in the setup and in Settings alike; a key you type is saved with **Continue** in the setup, or **Save key** in Settings. Claude and Local mode download a speech model once, about 670 MB. The download starts as soon as you pick the mode and goes on in the background while you finish the setup. You can dictate once it's done: until then, the first dictation shows how far it got and lets you try as soon as it's ready, or you can skip it and try later.
+An API key isn't the same as a ChatGPT or Claude subscription: you pay the provider for what you use, typically under $1 a month. Paste your key and Voocl checks and saves it right away, in the setup and in Settings alike; a key you type is saved with **Continue** in the setup, or **Save key** in Settings. Claude and Local mode download a speech model once, about 670 MB. The download starts as soon as you pick the mode and goes on in the background while you finish the setup. You can dictate once it's done: until then, the first dictation shows how far it got and lets you try as soon as it's ready, or you can skip it and try later; it keeps downloading. If the download was paused, **Resume download** there, on Home, or **Resume** in the sidebar picks it up again.
 
 After setup the window closes and Voocl waits in the tray, next to the clock. Windows may hide the icon behind the **^** arrow; drag it out to always see it. Click it to open Voocl.
 
