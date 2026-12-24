@@ -6,14 +6,12 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { MoreMenu } from "@/components/ui/menu-button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { ModelState, useModel } from "@/hooks/use-model";
-import { useSettings } from "@/hooks/use-settings";
 import { megabytes } from "@/lib/format";
 import { reportError } from "@/lib/report-error";
 
 /** Downloads or removes the local speech model, on one line inside the chosen mode's card. */
 export function ModelDownload() {
   const { status, error, download, pause, remove } = useModel();
-  const { settings } = useSettings();
   const [removing, setRemoving] = useState(false);
   if (status === undefined) return null;
   const total = megabytes(status.total);
@@ -90,9 +88,11 @@ export function ModelDownload() {
           </Button>
         )}
       </div>
-      {/* The setup's card is short on room, and its bar already says Continue works. */}
-      {downloading && settings.onboardingDone && (
-        <p className="mt-1 text-sm text-pencil">Downloads in the background. You can keep going.</p>
+      {/* The same in the setup and the settings: nothing waits for it. */}
+      {downloading && (
+        <p className="mt-1 text-sm leading-4 text-pencil">
+          Downloads in the background. You can keep going.
+        </p>
       )}
       {error !== undefined && (
         <p role="alert" className="mt-1 text-sm text-live">

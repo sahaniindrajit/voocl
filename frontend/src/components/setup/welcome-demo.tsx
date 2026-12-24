@@ -125,7 +125,7 @@ function FloatingBar({ keys }: { keys: string[] }) {
           {keys.map((key) => (
             <kbd
               key={key}
-              className={`grid h-5 min-w-5 animate-[demo-keys_10s_linear_infinite] place-items-center rounded-[5px] border border-b-2 border-white/20 bg-white/[0.06] px-1.5 font-sans text-xs leading-none font-medium text-white/70 ${loop}`}
+              className={`grid h-5 min-w-5 animate-[demo-keys_10s_linear_infinite] place-items-center rounded-[5px] border border-b-2 border-white/20 bg-white/[0.06] px-1.5 font-sans text-xs leading-none font-medium text-white/80 ${loop}`}
             >
               {key}
             </kbd>

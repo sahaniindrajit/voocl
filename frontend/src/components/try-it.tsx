@@ -1,17 +1,18 @@
 import { useEffect, useId, useState } from "react";
 import { Keys } from "@/components/keys";
 import { TrayIcon } from "@/components/mark";
+import { ModelWaitHint } from "@/components/model-wait";
 import { type StepNav, StepFrame } from "@/components/setup/step-frame";
 import { TryPhrase } from "@/components/setup/try-phrase";
 import { Button } from "@/components/ui/button";
 import { useCountsInstalls } from "@/hooks/use-counts-installs";
 import { useEnter } from "@/hooks/use-enter";
 import { useHistory } from "@/hooks/use-history";
-import { ModelState, useModel } from "@/hooks/use-model";
+import { useModel } from "@/hooks/use-model";
+import { type ModelWait, useModelWait } from "@/hooks/use-model-wait";
 import { SessionState, useSessionState } from "@/hooks/use-session-state";
 import { Mode, useSettings } from "@/hooks/use-settings";
 import { useShortcuts } from "@/hooks/use-shortcuts";
-import { megabytes } from "@/lib/format";
 import { isMac } from "@/lib/platform";
 import { reportError } from "@/lib/report-error";
 
@@ -27,6 +28,7 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
   const [since, setSince] = useState(() => Date.now());
   const [focused, setFocused] = useState(true);
   const first = useFirstDictation(since);
+  const wait = useModelWait();
   const hintId = useId();
   const wroteId = useId();
   useFillIn(first?.text, text, setText);
@@ -44,6 +46,7 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
   // Off, the left of the bar says what turns the main button on; on, that Enter starts. Skip
   // keeps its place once done, unseen, so Back and the main button never move.
   let note = "Dictate it to finish";
+  if (first === undefined && wait !== undefined) note = waitNote[wait.state];
   if (first !== undefined)
     note =
       pushToTalk === ""
@@ -111,7 +114,13 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
               aria-live="polite"
               className="pointer-events-none absolute inset-x-5 top-4 px-3.5 py-2.5 text-md"
             >
-              {listening ? <Listening /> : writing ? <Writing /> : <Hint focused={focused} />}
+              {listening ? (
+                <Listening />
+              ) : writing ? (
+                <Writing />
+              ) : (
+                <Hint focused={focused} wait={wait} />
+              )}
             </p>
           )}
         </div>
@@ -128,9 +137,12 @@ function KeepsRunning() {
   if (pushToTalk === "") return null;
   return (
     <p className="mt-4 flex animate-reveal items-center gap-3 rounded-lg border border-outline bg-paper px-4 py-3 text-md shadow-card">
-      {/* The real tray asset: the light icon on a small dark "taskbar", in both themes. */}
-      <span className="grid size-5 shrink-0 place-items-center rounded-[5px] bg-[#1E1F24] dark:bg-[#2A2C31] dark:ring-1 dark:ring-white/12">
-        <TrayIcon className="size-4.5 text-[#F3F4F6]" />
+      {/*
+       * The real tray asset, 14 px, centered on a strip of dark taskbar (36 × 22 px, 4 px
+       * corners), so it reads as the taskbar rather than an app's tile, in both themes.
+       */}
+      <span className="grid h-5.5 w-9 shrink-0 place-items-center rounded-[4px] bg-[#1E1F24] dark:bg-[#2A2C31] dark:ring-1 dark:ring-white/12">
+        <TrayIcon className="size-3.5 text-[#F3F4F6]" />
       </span>
       <span>
         Voocl lives in your {isMac ? "menu bar" : "tray"}. Open any app, hold{" "}
@@ -180,33 +192,43 @@ function Listening() {
   );
 }
 
+/** The bar's note while the speech model isn't there yet, so nothing can be dictated. */
+const waitNote: Record<ModelWait["state"], string> = {
+  downloading: "Waiting for the model",
+  paused: "Resume the model first",
+  missing: "Get the model first",
+};
+
 /** Inside the empty box: what to do, or why it can't work yet. */
-function Hint({ focused }: { focused: boolean }) {
+function Hint({ focused, wait }: { focused: boolean; wait: ModelWait | undefined }) {
   const { settings } = useSettings();
   const { pushToTalk } = useShortcuts();
   const { status } = useModel();
-  const ready = settings.mode === Mode.ModeOpenAI || status?.state === ModelState.StateReady;
   if (pushToTalk === "")
     return (
       <span className="text-pencil">
         Voocl has no shortcut yet. You can finish and add one in Settings.
       </span>
     );
-  if (ready) {
-    if (!focused) return <span className="text-pencil">Click here first</span>;
-    return (
-      <span className="text-pencil">
-        Hold <Keys shortcut={pushToTalk} muted className="mx-0.5" /> and read the sentence above
-      </span>
-    );
-  }
-  if (status === undefined) return "\u00a0"; // until the model's status is known
-  return (
-    <span className="text-pencil">
-      The speech model is still downloading: {megabytes(status.done)} of {megabytes(status.total)}{" "}
-      MB. Wait a moment, or finish and try it later.
-    </span>
+  const keys = (
+    <>
+      Hold <Keys shortcut={pushToTalk} muted className="mx-0.5" /> and read the sentence above
+    </>
   );
+  // Until the model's status is known, nothing, so the hint doesn't flicker.
+  if (settings.mode !== Mode.ModeOpenAI && status === undefined) return "\u00a0";
+  if (wait !== undefined) {
+    // Downloading, what to do once it's there, dimmed; paused or missing, how to get it.
+    const then =
+      wait.state === "downloading" ? (
+        <span className="opacity-70">{keys}</span>
+      ) : (
+        `Go back to ${wait.state === "paused" ? "resume" : "get"} it, or skip for now.`
+      );
+    return <ModelWaitHint wait={wait} then={then} />;
+  }
+  if (!focused) return <span className="text-pencil">Click here first</span>;
+  return <span className="text-pencil">{keys}</span>;
 }
 
 function InstallCount() {

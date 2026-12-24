@@ -75,11 +75,11 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
         ref={scrollRef}
         className={`min-h-0 flex-1 overflow-y-auto px-8 ${more ? "mask-b-from-[calc(100%-2rem)]" : ""}`}
       >
-        <section aria-labelledby={titleId} className="mx-auto w-full max-w-[32rem] pt-4 pb-24">
+        <section aria-labelledby={titleId} className="mx-auto w-full max-w-[32rem] pt-3 pb-24">
           <h1 id={titleId} className="text-xl type-display">
             {title}
           </h1>
-          <p className="mt-1.5 mb-5 max-w-[60ch] text-pretty text-pencil">{intro}</p>
+          <p className="mt-1.5 mb-4 max-w-[60ch] text-pretty text-pencil">{intro}</p>
           {children}
         </section>
       </div>

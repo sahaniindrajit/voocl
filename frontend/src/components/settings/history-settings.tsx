@@ -65,7 +65,12 @@ export function ClearHistory() {
         open={open}
         onOpenChange={setOpen}
         title={title}
-        description="This deletes their text from this computer. Usage totals stay."
+        description={
+          <>
+            Deletes their text from this computer.{" "}
+            <span className="whitespace-nowrap">Usage totals stay.</span>
+          </>
+        }
         action={action}
         onConfirm={() => {
           historyActions.clear().then(() => toast("History cleared."), reportError);

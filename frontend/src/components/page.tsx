@@ -8,7 +8,8 @@ type PageProps = {
   tools?: ReactNode;
   /**
    * The title and its controls stay at the top while the page scrolls, on the
-   * paper, with a 1 px rule under them once anything is under them.
+   * paper, with a 1 px rule and a 16 px fade under them once anything is under
+   * them. What's scrolled into view stops clear of both.
    */
   sticky?: boolean;
   children: ReactNode;
@@ -24,10 +25,16 @@ export function Page({ title, intro, tools, sticky = false, children }: PageProp
         <div ref={marker} aria-hidden="true" className="absolute inset-x-0 top-0 h-px" />
         <div
           // The same top padding as every other page, so the title never moves between pages
-          // or as it scrolls; only the rule comes once something is under it.
+          // or as it scrolls; only the rule comes once something is under it, and what
+          // scrolls under it fades out over 16 px instead of being cut at the rule.
+          data-sticky-header=""
           className={`sticky top-0 z-10 -mx-10 mb-5 border-b bg-paper px-10 pt-9 pb-3 transition-colors ${scrolled ? "border-rule" : "border-transparent"}`}
         >
           <PageHeader title={title} intro={intro} tools={tools} className="mb-0" />
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 top-full mt-px h-4 bg-linear-to-b from-paper to-transparent transition-opacity ${scrolled ? "opacity-100" : "opacity-0"}`}
+          />
         </div>
         {children}
       </div>

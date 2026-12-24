@@ -32,7 +32,7 @@ function AlertDialogTitle(props: React.ComponentProps<typeof AlertDialogPrimitiv
 function AlertDialogDescription(
   props: React.ComponentProps<typeof AlertDialogPrimitive.Description>,
 ) {
-  return <AlertDialogPrimitive.Description className="mt-2 text-md text-balance text-pencil" {...props} />;
+  return <AlertDialogPrimitive.Description className="mt-2 text-md text-pretty text-pencil" {...props} />;
 }
 
 function AlertDialogAction(props: React.ComponentProps<typeof AlertDialogPrimitive.Action>) {

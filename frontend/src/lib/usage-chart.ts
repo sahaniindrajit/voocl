@@ -197,3 +197,32 @@ export function periodChange(days: UsageDay[], n: number): number | undefined {
   if (before < 1) return undefined;
   return savedBy(days.slice(-n)) - before;
 }
+
+/** A box to place along a line: where it'd be centered, how wide it is and the line's length. */
+export type TipPlace = {
+  center: number;
+  width: number;
+  room: number;
+  /** What it must stay clear of, such as "Now", from where to where. */
+  now?: { from: number; to: number } | undefined;
+  /** The room to keep between them. */
+  gap: number;
+};
+
+/**
+ * Where a box starts: centered on its place but inside the line, and clear
+ * of "Now", on the side of it where its place is, or the other side when
+ * that one has no room. Without room on either side, it stays centered.
+ */
+export function tipLeft({ center, width, room, now, gap }: TipPlace): number {
+  const clamp = (left: number) => Math.min(Math.max(left, 0), Math.max(room - width, 0));
+  const left = clamp(center - width / 2);
+  if (now === undefined) return left;
+  const clear = (l: number) => l + width + gap <= now.from || l >= now.to + gap;
+  if (clear(left)) return left;
+  const before = now.from - gap - width;
+  const after = now.to + gap;
+  const sides = center < (now.from + now.to) / 2 ? [before, after] : [after, before];
+  const fits = sides.find((l) => l >= 0 && l + width <= room);
+  return fits ?? left;
+}

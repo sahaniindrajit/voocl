@@ -53,7 +53,7 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
   };
 
   const menu = (canAdd || removable.length > 0) && (
-    <MoreMenu label={`More for ${name}`} className="size-6 rounded-[5px] [&_svg]:size-3.5">
+    <MoreMenu label={`More for ${name}`} className="size-7 rounded-[5px] [&_svg]:size-4">
       {canAdd && (
         <DropdownMenuItem
           aria-label={`Add another shortcut for ${name}`}
@@ -86,7 +86,8 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
         {pills.map((shortcut, index) => {
           const busy = capturing && index === changing;
           const unset = shortcut === "" && !busy;
-          // The first field holds the "…" menu at its right edge, 4 px in.
+          // The first field holds the "…" menu at its right edge, a 28 px target 1 px in, as
+          // tall as the field inside its outline, 4 px right of the pencil, also 28 px.
           const withMenu = index === 0 && menu !== false && !busy;
           return (
             <div
@@ -110,7 +111,7 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
                   if (busy) cancel();
                   else change(index).catch(show);
                 }}
-                className={`flex h-full w-full items-center justify-between gap-2 rounded-[inherit] pl-2 focus-visible:outline-none ${withMenu ? "pr-[31px]" : "pr-[3px]"}`}
+                className={`flex h-full w-full items-center justify-between gap-2 rounded-[inherit] pl-2 focus-visible:outline-none ${withMenu ? "pr-[33px]" : "pr-px"}`}
               >
                 {busy ? (
                   <span className="flex items-center gap-2 px-0.5 text-md font-medium text-link">
@@ -123,14 +124,14 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
                   <Keys shortcut={keys(shortcut)} />
                 )}
                 {!busy && (
-                  <span className="grid size-6 shrink-0 place-items-center text-pencil opacity-0 transition-opacity group-hover/field:opacity-100 group-has-[:focus-visible]/field:opacity-100">
-                    <Pencil className="size-3.5" aria-hidden="true" />
+                  <span className="grid size-7 shrink-0 place-items-center text-pencil opacity-0 transition-opacity group-hover/field:opacity-100 group-has-[:focus-visible]/field:opacity-100">
+                    <Pencil className="size-4" aria-hidden="true" />
                   </span>
                 )}
               </button>
               {withMenu && (
                 // Inside the field, shown when the row is pointed at or reached with the keyboard.
-                <div className="absolute top-[3px] right-[3px] opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 has-[[data-state=open]]:opacity-100">
+                <div className="absolute top-px right-px opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 has-[[data-state=open]]:opacity-100">
                   {menu}
                 </div>
               )}

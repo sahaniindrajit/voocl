@@ -21,17 +21,18 @@ function useAppStyles() {
 }
 
 /**
- * The apps with another style. Their selects are 240 px and end where every
- * other select does; the remove button shows on hover or focus, left of the
- * select and out of the layout, so the column never moves.
+ * The apps with another style, then a row to add one, as tall as theirs:
+ * "No apps yet" on its left while there's none, and "+ Add an app" where the
+ * selects are. Their selects are 240 px and end where every other select
+ * does; the remove button shows on hover or focus, left of the select and out
+ * of the layout, so the column never moves.
  */
 export function AppStyles({ disabled = false }: { disabled?: boolean }) {
   const { chosen, save } = useAppStyles();
-  if (chosen.length === 0) return null;
   return (
-    <section aria-label="Styles for apps">
+    <>
       {chosen.map(({ app, name, style }) => (
-        <Row key={app} className="group relative flex min-h-[3.75rem] items-center gap-6">
+        <Row key={app} className={`group relative ${appRow}`}>
           <h3 className="mr-auto min-w-0 truncate">{name}</h3>
           {/* Shown when the row is pointed at or reached with the keyboard, like other lists. */}
           <div className={`absolute top-1/2 right-[16.75rem] -translate-y-1/2 ${rowActions}`}>
@@ -68,19 +69,26 @@ export function AppStyles({ disabled = false }: { disabled?: boolean }) {
           </Select>
         </Row>
       ))}
-    </section>
+      <Row className={appRow}>
+        {chosen.length === 0 && <p className="mr-auto text-pencil">No apps yet</p>}
+        <AddApp disabled={disabled} />
+      </Row>
+    </>
   );
 }
 
+/** An app's row, and the one to add one: 60 px, its controls on the right. */
+const appRow = "flex min-h-[3.75rem] items-center justify-end gap-6";
+
 /**
- * On the right of the section's title: an outlined 32 px button, like Add word.
- * Off, the outline and the label step back to the line and pencil.
+ * The last row's button: an outlined 32 px button, like Add word. Off, the
+ * outline and the label step back to the line and pencil.
  */
 const addLook =
   "h-8 w-auto shrink-0 gap-1.5 px-3 text-md font-medium data-[placeholder]:text-ink enabled:hover:border-control enabled:hover:bg-wash disabled:border-line disabled:shadow-none disabled:data-[placeholder]:text-pencil [&>svg:last-child]:hidden";
 
-/** Adds an app from the ones that are open: an outlined button on the right of the section's title. */
-export function AddApp({ disabled = false }: { disabled?: boolean }) {
+/** Adds an app from the ones that are open: an outlined button in the list's last row. */
+function AddApp({ disabled = false }: { disabled?: boolean }) {
   const { chosen, save, style } = useAppStyles();
   const { apps, reload } = useOpenApps();
   const others = apps.filter(({ app }) => !chosen.some((c) => c.app === app));

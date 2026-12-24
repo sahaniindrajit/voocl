@@ -51,8 +51,9 @@ export function KeyField({ account, draft }: KeyFieldProps) {
     <div className="flex min-h-9 items-center gap-2">
       <p className="mr-auto flex min-w-0 items-center gap-2">
         <Check className="size-4 shrink-0 text-ok" aria-hidden="true" />
-        <span className="font-medium">{name} key saved</span>
-        <span className="truncate text-sm text-pencil">In your system’s password store</span>
+        {/* The same label and note as the field's, so the row reads the same saved or not. */}
+        <span className="text-md font-medium">{name} key saved</span>
+        <span className="truncate text-sm text-pencil">Kept in your password store</span>
       </p>
       <Button
         variant="outline"
@@ -117,7 +118,7 @@ function KeyInput({ account, value, onChange, onPaste, error, check }: KeyInputP
     <>
       <div className="mb-1.5 flex h-6 items-center gap-4">
         <div className="mr-auto flex min-w-0 items-center gap-2">
-          <label htmlFor={id} className="shrink-0 text-sm font-medium">
+          <label htmlFor={id} className="shrink-0 text-md font-medium">
             {name} API key
           </label>
           <KeyStatus check={check} id={statusId} />
@@ -136,7 +137,7 @@ function KeyInput({ account, value, onChange, onPaste, error, check }: KeyInputP
           placeholder={account === Account.Anthropic ? "sk-ant-…" : "sk-…"}
           value={value}
           readOnly={busy}
-          className={paste === undefined ? "" : "pr-10"}
+          className={paste === undefined ? "" : "pr-9"}
           onChange={(e) => {
             onChange(e.target.value);
           }}
@@ -146,12 +147,13 @@ function KeyInput({ account, value, onChange, onPaste, error, check }: KeyInputP
           }}
         />
         {paste !== undefined && (
-          <Tooltip label="Paste">
+          <Tooltip label="Paste key">
+            {/* A 28 px target inside the 32 px field, its icon in pencil and ink on hover. */}
             <Button
               variant="icon"
-              aria-label="Paste"
+              aria-label="Paste key"
               disabled={busy}
-              className="absolute top-1/2 right-1 size-6 -translate-y-1/2 rounded-sm [&_svg]:size-3.5"
+              className="absolute top-1/2 right-0.5 size-7 -translate-y-1/2 rounded-[5px] [&_svg]:size-4"
               onClick={paste}
             >
               <ClipboardPaste />
