@@ -106,13 +106,13 @@ dictate() {
 	"$work/keys" release
 
 	eventually sh -c "[ -n \"\$('$work/keys' text TextEdit)\" ]" || fail "nothing was pasted"
-	sleep 1 # the clipboard comes back after 400 ms
+	sleep 1 # the rest of the text
 	screencapture -x "$results/pasted.png"
 	text=$("$work/keys" text TextEdit)
 	echo "Said:   $said"
 	echo "Pasted: $text"
 	heard "$text" || fail "the pasted text isn't what was said"
-	[ "$(pbpaste)" = before ] || fail "the clipboard wasn't put back"
+	eventually sh -c '[ "$(pbpaste)" = before ]' || fail "the clipboard wasn't put back"
 	grep -q "dictation done" "$log" || fail "the log doesn't show the dictation"
 }
 

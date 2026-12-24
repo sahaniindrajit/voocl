@@ -182,7 +182,7 @@ Applied after cleanup, by our code (not the LLM), in Raw style as well.
 1. Save the current clipboard contents (all formats where possible; text at minimum).
 2. Put the final text on the clipboard.
 3. Send `Ctrl+V` to the focused window with `SendInput`.
-4. Wait 400 ms, then restore the previous clipboard, unless something else was copied in the meantime. Some apps read the clipboard late and would otherwise paste the old contents.
+4. Wait 2 s, then restore the previous clipboard, unless something else was copied in the meantime. Apps on a slow or busy computer read the clipboard late and would otherwise paste the old contents.
 
 - Before `Ctrl+V`, wait up to 1 s for the user to release shortcut keys, then release them on their behalf. A held `Alt` would change the shortcut.
 - The temporary clipboard text is marked so clipboard history, cloud sync and clipboard managers ignore it.
