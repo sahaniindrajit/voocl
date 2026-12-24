@@ -196,7 +196,7 @@ func (f fakeSpeech) Transcribe(context.Context, audio.Clip, provider.TranscribeO
 	defer f.mu.Unlock()
 	return provider.Transcript{Text: f.spoken, Model: "parakeet-tdt-0.6b-v2"}, nil
 }
-func (f fakeSpeech) Prepare(context.Context) {}
+func (f fakeSpeech) PrepareDrafts(context.Context, func(string)) {}
 func (f fakeSpeech) Unload(context.Context) error {
 	f.with(func() { f.unloaded++ })
 	return nil

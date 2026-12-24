@@ -197,7 +197,7 @@ Works in X11 sessions ([0007](decisions/0007-linux-x11.md)), and in Wayland sess
 - NVIDIA Parakeet TDT 0.6B (English, INT8 ONNX), run through `sherpa-onnx`.
 - Downloaded on demand from Hugging Face, pinned to a commit, with the archive on sherpa-onnx's GitHub Releases as a fallback. The runtime (8 MB) comes from GitHub Releases as well. Everything is verified with SHA-256 before it's used.
 - Runs in a helper process: Voocl's own executable started as `voocl speech-worker` ([0006](decisions/0006-local-model-process.md)). It starts when a recording starts and ends after 5 minutes of inactivity. Never started with the app.
-- The app sends audio over stdin and gets text over stdout. Long recordings are split at pauses, into pieces of at most 20 seconds. Finished pieces are transcribed while the recording goes on, so the wait at the end stays short.
+- The app sends audio over stdin and gets text over stdout. Long recordings are split at pauses, into pieces of at most 20 seconds. Finished pieces are transcribed while the recording goes on, and the rest in every pause as a draft, so the wait at the end stays short. The session cleans up drafts early as well (`internal/session/ahead.go`).
 - Stored in the local data folder, see below.
 
 ## Storage

@@ -6,8 +6,6 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/sahaniindrajit/voocl/internal/cleanup"
-
 	"github.com/sahaniindrajit/voocl/internal/audio"
 	"github.com/sahaniindrajit/voocl/internal/paste"
 	"github.com/sahaniindrajit/voocl/internal/provider"
@@ -56,12 +54,14 @@ func (s *Session) onTranscribed(ctx context.Context, e transcribed) {
 	}
 	s.result.Raw = text
 	s.result.TranscribeModel = e.res.Model
+	s.result.TranscribeTime = s.opts.Clock.Now().Sub(s.stopped)
 	if s.editing {
 		s.edit(ctx, e, text)
 		return
 	}
 	if s.setup.PressEnter {
-		text, s.enter = cutEnter(text)
+		_, s.enter = cutEnter(text)
+		text = s.setup.toClean(text)
 	}
 	if text == "" {
 		s.deliverText(ctx, "")
@@ -77,12 +77,10 @@ func (s *Session) onTranscribed(ctx context.Context, e transcribed) {
 func (s *Session) clean(ctx context.Context, raw string) {
 	s.state = StateCleaning
 	s.publish(Update{})
-	gen, setup := s.gen, s.setup
-	opts := cleanup.Options{
-		Style: setup.Style, Dictionary: setup.Dictionary, Programming: setup.Programming, TranslateTo: setup.TranslateTo,
-	}
+	gen, ahead := s.gen, s.ahead
+	s.cleaning = s.opts.Clock.Now()
 	s.work(ctx, func(ctx context.Context) {
-		res, err := setup.Cleaner.Clean(ctx, raw, opts)
+		res, err := ahead.result(ctx, raw)
 		s.deliver(cleaned{gen: gen, raw: raw, res: res, err: err})
 	})
 }
@@ -91,6 +89,7 @@ func (s *Session) clean(ctx context.Context, raw string) {
 // transcript instead so the dictation isn't lost.
 func (s *Session) onCleaned(ctx context.Context, e cleaned) {
 	s.endWork()
+	s.result.CleanupTime = s.opts.Clock.Now().Sub(s.cleaning)
 	if e.err != nil {
 		s.log.Warn("cleanup failed, pasting raw transcript", "err", e.err)
 		s.cleanupFailed = true
@@ -176,12 +175,26 @@ func (s *Session) endWork() {
 }
 
 // prepare lets the providers get ready while the user is still speaking.
-func (s Setup) prepare(ctx context.Context) {
+// onDraft gets the text so far in pauses, if the transcriber can do that.
+func (s Setup) prepare(ctx context.Context, onDraft func(text string)) {
 	var wg sync.WaitGroup
 	for _, v := range []any{s.Transcriber, s.Cleaner} {
-		if p, ok := v.(Preparer); ok {
+		switch p := v.(type) {
+		case Drafter:
+			wg.Go(func() { p.PrepareDrafts(ctx, onDraft) })
+		case Preparer:
 			wg.Go(func() { p.Prepare(ctx) })
 		}
 	}
 	wg.Wait()
+}
+
+// toClean returns the part of a transcript that's cleaned up: without a spoken
+// "press enter" at the end.
+func (s Setup) toClean(text string) string {
+	text = strings.TrimSpace(text)
+	if s.PressEnter {
+		text, _ = cutEnter(text)
+	}
+	return text
 }

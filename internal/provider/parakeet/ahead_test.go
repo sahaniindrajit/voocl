@@ -3,6 +3,7 @@ package parakeet
 import (
 	"slices"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -35,10 +36,15 @@ func (r *recording) set(samples []int16, stopped bool) {
 // transcriber has seen what's recorded so far.
 func (h *harness) follow(t *testing.T) (rec *recording, look func()) {
 	t.Helper()
+	return h.followDrafts(t, nil)
+}
+
+func (h *harness) followDrafts(t *testing.T, onDraft func(string)) (rec *recording, look func()) {
+	t.Helper()
 	rec = &recording{asked: make(chan struct{}, 100)}
 	h.opts.Recorded = rec.from
 	ended := make(chan struct{})
-	go func() { h.Prepare(t.Context()); close(ended) }()
+	go func() { h.PrepareDrafts(t.Context(), onDraft); close(ended) }()
 	t.Cleanup(func() {
 		rec.set(nil, true)
 		for {
@@ -54,7 +60,10 @@ func (h *harness) follow(t *testing.T) (rec *recording, look func()) {
 		t.Helper()
 		limit := time.After(10 * time.Second)
 		for {
-			h.clock.Advance(aheadEvery)
+			// Time stands still during a job, or the model would seem slow.
+			if len(h.busy) == 0 {
+				h.clock.Advance(aheadEvery)
+			}
 			select {
 			case <-rec.asked:
 				return
@@ -152,6 +161,61 @@ func TestFinishedPart(t *testing.T) {
 			}
 			if got < tt.want-tolerance || got > tt.want+tolerance || tt.want == 0 && got != 0 {
 				t.Errorf("cut after %.1f s, want %.1f", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestDraftsInPauses(t *testing.T) {
+	full := speech(12, 3, 6)
+	upTo := func(s float64) []int16 { return full[:int(s*sampleRate)] }
+	// A pause, and then the sound of a key.
+	click := slices.Clone(upTo(3.4))
+	for i := range 3 * frame {
+		click[len(click)-1-i] = 3000
+	}
+	soft := slices.Clone(upTo(3.4))
+	for i := range 7 * frame {
+		soft[len(soft)-1-i] = int16(300 - 600*(i%2))
+	}
+	tests := []struct {
+		name  string
+		seen  []float64 // lengths of the recording when the transcriber looks
+		final []int16
+		// draft is the length of the draft that's used, 0 if there's none.
+		draft float64
+		told  int // how often a draft was passed on
+	}{
+		{"no pause", []float64{1, 2}, upTo(2.5), 0, 0},
+		{"ends in the pause", []float64{2, 3.25}, upTo(3.4), 3.25, 1},
+		{"goes on after the pause", []float64{3.25, 4}, upTo(4.5), 0, 1},
+		{"second pause", []float64{3.25, 5, 6.25}, upTo(6.4), 6.25, 2},
+		{"a key can be heard", []float64{3.25}, click, 3.25, 1},
+		{"a soft word", []float64{3.25}, soft, 0, 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			h := newTranscriber(t, "ok")
+			var told atomic.Int32
+			rec, look := h.followDrafts(t, func(string) { told.Add(1) })
+			for _, s := range tt.seen {
+				rec.set(upTo(s), false)
+				for range 4 {
+					look()
+				}
+			}
+			rec.set(nil, true)
+			look()
+			want := len(tt.final)
+			if tt.draft > 0 {
+				want = int(tt.draft * sampleRate)
+			}
+			_, lengths, err := h.transcribe(t.Context(), tt.final)
+			if err != nil || !slices.Equal(lengths, []int{want}) {
+				t.Errorf("got pieces %v, %v; want one with %d samples", lengths, err, want)
+			}
+			if n := int(told.Load()); n != tt.told {
+				t.Errorf("%d drafts were passed on, want %d", n, tt.told)
 			}
 		})
 	}

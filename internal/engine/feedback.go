@@ -133,6 +133,7 @@ func (e *Engine) onResult(r session.Result) {
 		e.log.Error("save dictation", "error", err)
 		return
 	}
-	e.log.Info("dictation done", "mode", r.Mode, "style", r.Style, "audio", r.Audio.Round(time.Millisecond), "latency", r.Latency.Round(time.Millisecond))
+	e.log.Info("dictation done", "mode", r.Mode, "style", r.Style, "audio", r.Audio.Round(time.Millisecond), "latency", r.Latency.Round(time.Millisecond),
+		"transcribe", r.TranscribeTime.Round(time.Millisecond), "cleanup", r.CleanupTime.Round(time.Millisecond))
 	e.emit(Event{Kind: EventHistory})
 }

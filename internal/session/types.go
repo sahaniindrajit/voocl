@@ -169,6 +169,9 @@ type Result struct {
 	InputTokens, OutputTokens int
 	// Latency is the time from the end of the recording to the paste.
 	Latency time.Duration
+	// TranscribeTime is the part of it until the transcript was there, and
+	// CleanupTime the part cleanup took.
+	TranscribeTime, CleanupTime time.Duration
 }
 
 // Recorder captures audio from the microphone.
@@ -183,6 +186,13 @@ type Recorder interface {
 // while the user is still speaking, such as by loading a model.
 type Preparer interface {
 	Prepare(ctx context.Context)
+}
+
+// Drafter is a transcriber that has a transcript ready in pauses, in case the
+// recording ends there.
+type Drafter interface {
+	// PrepareDrafts is Prepare, and calls onDraft with the text so far.
+	PrepareDrafts(ctx context.Context, onDraft func(text string))
 }
 
 // Transcriber turns audio into text.

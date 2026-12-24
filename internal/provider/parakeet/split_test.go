@@ -3,6 +3,7 @@ package parakeet
 import (
 	"math/rand/v2"
 	"testing"
+	"time"
 )
 
 // speech returns noise of the given length in seconds, quiet at the pauses,
@@ -71,5 +72,22 @@ func TestSplit(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestPauseFor(t *testing.T) {
+	tests := []struct {
+		draft time.Duration
+		want  int // frames of 20 ms
+	}{
+		{0, 10},
+		{300 * time.Millisecond, 10},
+		{800 * time.Millisecond, 20},
+		{5 * time.Second, 30},
+	}
+	for _, tt := range tests {
+		if got := pauseFor(tt.draft); got != tt.want {
+			t.Errorf("pauseFor(%v) = %d, want %d", tt.draft, got, tt.want)
+		}
 	}
 }

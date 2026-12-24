@@ -58,7 +58,7 @@ type (
 	}
 	speech interface {
 		session.Transcriber
-		session.Preparer
+		session.Drafter
 		Unload(ctx context.Context) error
 		Close()
 	}
