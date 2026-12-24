@@ -1,7 +1,7 @@
-import { PlusIcon } from "@phosphor-icons/react";
-import { list } from "@/components/page";
+import { LightningIcon, PlusIcon } from "@phosphor-icons/react";
+import { EmptyState } from "@/components/empty-state";
+import { InAndOut } from "@/components/in-and-out";
 import { snippetColumns, SnippetRow } from "@/components/snippet-row";
-import { Button } from "@/components/ui/button";
 import { VocabularyPage } from "@/components/vocabulary-page";
 import { snippets, useVocabulary } from "@/hooks/use-vocabulary";
 
@@ -29,50 +29,53 @@ export function SnippetsPage() {
       none={NoSnippets}
       vocabulary={useVocabulary(snippets)}
       view={SnippetRow}
-      headings={<Headings />}
+      shows={(entries) => (
+        <InAndOut
+          from="You say"
+          pairs={entries.slice(0, 1).map((e) => ({ from: e.said, to: e.written }))}
+        />
+      )}
+      headings={
+        <div
+          className={`${snippetColumns} h-10 items-center border-b border-rule px-5 text-sm font-medium text-pencil`}
+        >
+          <span>You say</span>
+          <span>Voocl writes</span>
+        </div>
+      }
     />
   );
 }
 
-/** While the list is empty: what a line looks like, and ways to start. */
+/** While the list is empty: what it's for, and how to start. */
 function NoSnippets({ onAdd }: { onAdd: (said?: string) => void }) {
   return (
-    <>
-      <Headings />
-      <div className={list}>
-        <p className={`${snippetColumns} min-h-11 items-center text-pencil`}>
-          <span>“my email”</span>
-          <span className="flex items-baseline gap-3">
-            hello@example.com <span className="text-sm">Example</span>
-          </span>
-        </p>
-      </div>
-      <div className="border-t border-rule pt-7">
-        <h2 className="mb-3 text-heading font-semibold">Start with one of these</h2>
-        <ul className="flex flex-wrap gap-2">
-          {ideas.map((said) => (
-            <li key={said}>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  onAdd(said);
-                }}
-              >
-                <PlusIcon weight="bold" aria-hidden="true" />“{said}”
-              </Button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </>
-  );
-}
-
-function Headings() {
-  return (
-    <div className={`${snippetColumns} h-9 items-center text-sm font-medium text-pencil`}>
-      <span>You say</span>
-      <span>Voocl writes</span>
-    </div>
+    <EmptyState
+      icon={LightningIcon}
+      title="Say less, write more"
+      text="Save a text once, then say its short name in any dictation and Voocl writes it out."
+    >
+      <p className="mb-3 text-sm font-medium text-pencil">Start with one of these</p>
+      <ul className="grid gap-2">
+        {ideas.map((said) => (
+          <li key={said}>
+            <button
+              type="button"
+              className="group flex h-10 w-full items-center justify-between rounded-md bg-fill px-3.5 font-medium transition-colors hover:bg-fill-hover"
+              onClick={() => {
+                onAdd(said);
+              }}
+            >
+              “{said}”
+              <PlusIcon
+                className="size-4 text-pencil transition-colors group-hover:text-ink"
+                weight="bold"
+                aria-hidden="true"
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </EmptyState>
   );
 }

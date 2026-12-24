@@ -8,7 +8,7 @@ export type Bar = {
   words: number;
   /** Long, for the tooltip and screen readers, such as "Tuesday, December 17". */
   name: string;
-  /** Today, this hour or this month: in ink. */
+  /** Today, this hour or this month: in the text's color. */
   highlight: boolean;
   /** An hour still to come: no bar at all. */
   future: boolean;
@@ -31,7 +31,7 @@ export type Chart = {
   caption: string;
   /** What a bar counts, shown over the plot, such as "Words per day". */
   unit: string;
-  /** The words of a day of the period on average, such as "1,436 on average". */
+  /** The words of a day of the period on average, such as "1,436 a day". */
   average?: string;
   now?: number;
 };
@@ -97,7 +97,11 @@ export function chartOf(
     ticks: dayTicks(shown, n, dateKey(now)),
     caption: `Words per day, last ${String(n)} days`,
     unit: "Words per day",
-    average: `${Math.round(shown.reduce((sum, d) => sum + d.words, 0) / Math.max(shown.length, 1)).toLocaleString()} on average`,
+    // Of a day or two it would say nothing.
+    average:
+      shown.filter((d) => d.words > 0).length < 3
+        ? undefined
+        : `${Math.round(shown.reduce((sum, d) => sum + d.words, 0) / Math.max(shown.length, 1)).toLocaleString()} a day`,
   };
 }
 

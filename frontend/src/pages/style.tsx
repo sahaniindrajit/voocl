@@ -1,17 +1,22 @@
-import { InfoIcon } from "@phosphor-icons/react";
-import { useId } from "react";
+import {
+  BriefcaseIcon,
+  type Icon,
+  InfoIcon,
+  QuotesIcon,
+  TextStrikethroughIcon,
+} from "@phosphor-icons/react";
+import { type ReactNode, useId } from "react";
 import { Link } from "wouter";
-import { ChoiceRow } from "@/components/choice-row";
-import { choices as choicesPanel, Page, Row, Section } from "@/components/page";
+import { ChoiceCard } from "@/components/choice-card";
+import { Page, Row, Section, Stage } from "@/components/page";
 import { AddAppStyle, AppStyles } from "@/components/settings/app-styles";
 import { SwitchSetting } from "@/components/settings/switch-setting";
 import { Translation } from "@/components/settings/translation";
-import { StruckWords } from "@/components/struck";
+import { Struck } from "@/components/struck";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { Mode, Style, useSettings } from "@/hooks/use-settings";
 import { styleNames } from "@/lib/names";
 import { reportError } from "@/lib/report-error";
-import { withCuts } from "@/lib/strike";
 
 /** A sentence as it's said, and as each style writes it. */
 type Example = { said: string; clean: string; formal: string; does: string };
@@ -24,25 +29,37 @@ const example: Example = {
   does: "Ums and corrections removed",
 };
 
-type Choice = { style: Style; does: string; writes: string };
+type Choice = { style: Style; icon: Icon; does: string; writes: string };
 
 const choices: Choice[] = [
-  { style: Style.StyleRaw, does: "Exactly as you said it", writes: example.said },
+  { style: Style.StyleRaw, icon: QuotesIcon, does: "Exactly as you said it", writes: example.said },
   {
     style: Style.StyleClean,
+    icon: TextStrikethroughIcon,
     does: example.does,
     writes: example.clean,
   },
   {
     style: Style.StyleFormal,
+    icon: BriefcaseIcon,
     does: "Complete sentences",
     writes: example.formal,
   },
 ];
 
-/** The radio, the style and its sentence. */
-const columns =
-  "grid grid-cols-[1.125rem_minmax(0,1fr)] gap-x-3.5 gap-y-2 @2xl:grid-cols-[1.125rem_minmax(0,14rem)_minmax(0,1fr)]";
+/** The sentence the styles are compared on, with what the chosen one takes out struck. */
+function Said({ children }: { children: ReactNode }) {
+  return (
+    <div className="mb-4">
+      <Stage className="px-5 py-5">
+        <p className="text-sm font-medium text-pencil">You say</p>
+        <p className="mt-1 text-lg font-medium text-balance @min-[40rem]:text-lead @min-[40rem]:tracking-[-0.015em] @min-[40rem]:[--strike-width:2.5px]">
+          “{children}”
+        </p>
+      </Stage>
+    </div>
+  );
+}
 
 /**
  * In Local mode, once, under the styles: what needs another mode, and where to
@@ -51,7 +68,7 @@ const columns =
  */
 function LocalNotice() {
   return (
-    <p className="mb-9 flex items-center gap-2 text-sm text-pencil">
+    <p className="mb-9 flex items-center gap-2 text-md text-pencil">
       <InfoIcon className="size-4.5 shrink-0" aria-hidden="true" />
       <span>
         App styles, translation and programming need OpenAI or Claude mode
@@ -75,23 +92,31 @@ export function StylePage() {
 
   return (
     <Page title="Style" intro="How Voocl tidies up what you say">
+      <Said>
+        {chosen === Style.StyleRaw ? (
+          example.said
+        ) : (
+          <Struck raw={example.said} text={example.clean} />
+        )}
+      </Said>
       <RadioGroup
         aria-label="Style"
         value={chosen}
-        className={`${local ? "mb-4" : "mb-9"} ${choicesPanel}`}
+        className={`${local ? "mb-4" : "mb-9"} grid gap-4 @2xl:grid-cols-3`}
         onValueChange={(value) => {
           const picked = choices.find((c) => (c.style as string) === value);
           if (picked) update({ style: picked.style }).catch(reportError);
         }}
       >
-        {choices.map(({ style, does, writes }) => {
+        {choices.map(({ style, icon, does, writes }) => {
           const disabled = local && style === Style.StyleFormal;
           return (
-            <ChoiceRow
+            <ChoiceCard
               key={style}
               value={style}
               chosen={style === chosen}
-              columns={columns}
+              icon={icon}
+              brief={writes}
               disabled={disabled}
               reasonId={disabled ? reasonId : undefined}
               title={styleNames[style]}
@@ -105,14 +130,8 @@ export function StylePage() {
                 )
               }
             >
-              <span className="text-md @max-2xl:col-start-2">
-                {style === Style.StyleClean ? (
-                  <StruckWords words={withCuts(example.said, writes) ?? []} />
-                ) : (
-                  writes
-                )}
-              </span>
-            </ChoiceRow>
+              <span className={`block text-md ${disabled ? "text-pencil" : ""}`}>{writes}</span>
+            </ChoiceCard>
           );
         })}
       </RadioGroup>

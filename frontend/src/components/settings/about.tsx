@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Logo, Name } from "@/components/mark";
-import { Section } from "@/components/page";
+import { Row, Section } from "@/components/page";
 import { Setting } from "@/components/settings/setting";
 import { Button } from "@/components/ui/button";
 import { useUpdate } from "@/hooks/use-update";
@@ -15,16 +15,16 @@ export function About() {
   return (
     <>
       <h2 className="sr-only">About Voocl</h2>
-      <div className="mt-3 mb-8 flex items-center gap-4">
-        <Logo className="size-14" />
-        <div>
-          <Name className="block h-6 w-auto" />
-          <p className="mt-1.5 text-md text-pencil">
-            <VersionName />
-          </p>
-        </div>
-      </div>
       <Section label="About Voocl">
+        <Row className="flex items-center gap-4 py-5!">
+          <Logo className="size-14" />
+          <div>
+            <Name className="block h-6 w-auto" />
+            <p className="mt-1.5 text-md text-pencil">
+              <VersionName />
+            </p>
+          </div>
+        </Row>
         <UpdateSetting />
         <Setting
           name="Privacy"
@@ -62,7 +62,7 @@ export function About() {
           </Button>
         </Setting>
       </Section>
-      <p className="max-w-[60ch] text-sm text-pencil">
+      <p className="-mt-5 max-w-[60ch] text-sm text-pencil">
         Local speech recognition uses Parakeet TDT 0.6B v2 by NVIDIA, licensed under CC BY 4.0, and
         runs on sherpa-onnx.
       </p>

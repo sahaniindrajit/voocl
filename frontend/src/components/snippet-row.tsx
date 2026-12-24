@@ -9,7 +9,7 @@ type SnippetRowProps = { entry: Entry; onEdit: () => void; onDelete: () => Promi
 /** A snippet: what's said, as a quote, and next to it the text, up to three lines of it. */
 export function SnippetRow({ entry, onEdit, onDelete }: SnippetRowProps) {
   return (
-    <div className={`${snippetColumns} group min-h-11 items-baseline py-2.5`}>
+    <div className={`${snippetColumns} group min-h-12 items-baseline px-5 py-3`}>
       <p title={entry.said} className="truncate text-base font-medium select-text">
         “{entry.said}”
       </p>

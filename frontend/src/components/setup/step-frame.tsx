@@ -187,7 +187,7 @@ function Steps({ at, last }: { at: number; last: boolean }) {
             className="group/step flex h-8 items-center gap-2.5 rounded-md px-2.5 text-md font-medium text-pencil transition-colors data-[state=now]:bg-fill-hover data-[state=now]:text-ink max-sm:justify-center max-sm:px-0"
           >
             {i < at ? (
-              <CheckIcon className="size-[17px]" weight="bold" aria-hidden="true" />
+              <CheckIcon className="size-[17px] text-ok" weight="bold" aria-hidden="true" />
             ) : (
               <Icon
                 className="size-[17px]"

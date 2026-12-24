@@ -68,7 +68,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           ref={scrollRef}
           data-scroll=""
           // What's scrolled into view or focused stops clear of a sticky header, and of the fade.
-          className={`h-full scroll-pb-12 overflow-y-auto has-[[data-sticky-header]]:scroll-pt-36 ${more ? "mask-b-from-[calc(100%-1rem)]" : ""}`}
+          className={`h-full scroll-pb-12 [scrollbar-gutter:stable] overflow-y-auto has-[[data-sticky-header]]:scroll-pt-36 ${more ? "mask-b-from-[calc(100%-1rem)]" : ""}`}
         >
           {children}
         </div>

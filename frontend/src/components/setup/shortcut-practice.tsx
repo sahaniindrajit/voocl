@@ -2,6 +2,7 @@ import { CheckIcon } from "@phosphor-icons/react";
 import { type ReactNode, useEffect, useState } from "react";
 import { Keys } from "@/components/keys";
 import { ShortcutPresets } from "@/components/settings/shortcut-presets";
+import { Stage } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { useAfter } from "@/hooks/use-after";
@@ -116,7 +117,7 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
        * (a title, and a line under it when the card asks or is done), the keys, and 48 px under
        * them for what to do next, the choice, or, once done, the tip for longer texts.
        */}
-      <div className="rounded-lg bg-wash">
+      <Stage>
         <div className="px-6 pt-12 pb-3 text-center text-ink shorter:py-4 tall:pt-16 tall:pb-7">
           <div aria-live="polite" className="flex h-11 flex-col items-center justify-center">
             <p className="text-lg type-title">{heading}</p>
@@ -147,7 +148,7 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
             )}
           </div>
         </div>
-      </div>
+      </Stage>
       {/* The way to other keys, in every state; unseen but in its place while the card asks. */}
       <div
         aria-hidden={other !== undefined}

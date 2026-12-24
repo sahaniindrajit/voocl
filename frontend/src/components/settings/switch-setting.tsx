@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { panelRow } from "@/components/page";
+import { rowStyle } from "@/components/page";
 import { SettingLabel } from "@/components/settings/setting";
 import { Switch } from "@/components/ui/switch";
 
@@ -16,7 +16,7 @@ type SwitchSettingProps = {
 export function SwitchSetting({ name, does, on, onChange, disabled = false }: SwitchSettingProps) {
   const hintId = useId();
   return (
-    <label className={`${panelRow} flex min-h-13 items-center justify-between gap-6 py-2.5`}>
+    <label className={`${rowStyle} flex min-h-13 items-center justify-between gap-6 px-5 py-2.5`}>
       <SettingLabel as="span" name={name} hint={does} hintId={hintId} />
       <Switch
         checked={on}

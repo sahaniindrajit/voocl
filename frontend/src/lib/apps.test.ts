@@ -11,6 +11,11 @@ describe("appName", () => {
     ["Notepad - Untitled", "Notepad"],
     ["Microsoft", "Microsoft"],
     ["Open-source BYOK voice dictation", "Voocl"],
+    ["WhatsApp.Root", "WhatsApp"],
+    ["herdr-app", "Herdr"],
+    ["zen", "Zen"],
+    ["iTerm2", "iTerm2"],
+    [".app", ".app"],
     ["", ""],
   ])("%s is %s", (name, want) => {
     expect(appName(name)).toBe(want);
@@ -60,11 +65,18 @@ describe("topApps", () => {
     ];
     expect(topApps(apps, 2)).toEqual({
       shown: [
-        { name: "Chrome", words: 70 },
-        { name: "Slack", words: 50 },
+        { name: "Chrome", words: 70, percent: 55 },
+        { name: "Slack", words: 50, percent: 39 },
       ],
       rest: { apps: 2, words: 7 },
     });
+    // Rounded one by one, these would be 102.
+    const uneven = [47.4, 25.6, 15.6, 6.8, 4.6].map((words, i) => ({
+      name: `App ${String(i)}`,
+      words,
+    }));
+    const { shown } = topApps(uneven, 5);
+    expect(shown.reduce((sum, a) => sum + a.percent, 0)).toBe(100);
     expect(topApps([], 5)).toEqual({ shown: [], rest: { apps: 0, words: 0 } });
   });
 });

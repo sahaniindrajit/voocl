@@ -47,7 +47,7 @@ export function AppIcon({ name, picture, className }: AppIconProps) {
   const known = useAppPicture(name);
   const own = picture?.src ? picture : known;
   if (appName(name) === "Voocl") return <Logo className={cn("size-7", className)} />;
-  const look = appLook(name);
+  const look = appLook(appName(name));
   const tile = "grid size-7 shrink-0 place-items-center rounded-md";
   if (own !== undefined || "logo" in look) {
     return (

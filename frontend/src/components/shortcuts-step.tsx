@@ -1,6 +1,7 @@
 import { InfoIcon } from "@phosphor-icons/react";
 import { AccessibilityAccess } from "@/components/accessibility-access";
 import { DesktopAccess } from "@/components/desktop-access";
+import { Stage } from "@/components/page";
 import { Keys } from "@/components/keys";
 import { ShortcutPresets } from "@/components/settings/shortcut-presets";
 import { useDesktopAccess } from "@/hooks/use-desktop-access";
@@ -13,11 +14,13 @@ export function ShortcutsStep() {
   return (
     <>
       {pushToTalk !== "" && (
-        <div className="mb-6 grid place-items-center rounded-lg bg-wash px-6 py-10">
-          <Keys shortcut={pushToTalk} size="lg" />
-          <p className="mt-5 text-pencil">
-            Hold these keys while you speak, and let go when you’re done.
-          </p>
+        <div className="mb-6">
+          <Stage className="grid place-items-center px-6 py-10">
+            <Keys shortcut={pushToTalk} size="lg" />
+            <p className="mt-5 text-pencil">
+              Hold these keys while you speak, and let go when you’re done.
+            </p>
+          </Stage>
         </div>
       )}
       {handsFree !== "" && (

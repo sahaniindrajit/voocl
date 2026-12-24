@@ -1,3 +1,4 @@
+import { Stage } from "@/components/page";
 import { CheckIcon } from "@phosphor-icons/react";
 import { LevelWave } from "@/components/level-meter";
 import { MicrophoneSelect } from "@/components/settings/microphone-picker";
@@ -43,7 +44,7 @@ export function MicrophoneStep({ nav }: { nav: StepNav }) {
         <span className="mb-1.5 block text-sm font-medium text-pencil">Microphone</span>
         <MicrophoneSelect className="h-10" />
       </label>
-      <div className="rounded-lg bg-wash">
+      <Stage>
         <div className="flex h-60 flex-col px-6 pb-5 text-ink short:h-46 tall:h-80">
           <div className="flex flex-1 items-center">
             <LevelWave recent={recent} />
@@ -57,7 +58,7 @@ export function MicrophoneStep({ nav }: { nav: StepNav }) {
               <p role="status" className="flex items-center gap-2 font-medium">
                 {heard ? (
                   <span className="flex animate-pop items-center gap-2 text-ok">
-                    <span className="grid size-5 place-items-center rounded-full bg-accent text-on-accent">
+                    <span className="grid size-5 place-items-center rounded-full bg-ok text-on-accent">
                       <CheckIcon className="size-3.5" weight="bold" aria-hidden="true" />
                     </span>
                     We hear you
@@ -71,7 +72,7 @@ export function MicrophoneStep({ nav }: { nav: StepNav }) {
             )}
           </div>
         </div>
-      </div>
+      </Stage>
       {/* Help comes last, right under the sound it's about. */}
       {!heard && (
         <Disclosure
