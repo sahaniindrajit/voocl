@@ -9,7 +9,7 @@ import { useSettings } from "@/hooks/use-settings";
 import { useShortcutCapture } from "@/hooks/use-shortcut-capture";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { messageOf } from "@/lib/report-error";
-import { keys, nextStep } from "@/lib/shortcuts";
+import { keys, missingKeys, nextStep } from "@/lib/shortcuts";
 
 /** Where the practice is: waiting for the keys, done, or asking what to do about other keys. */
 export type PracticeState = "waiting" | "done" | "other";
@@ -216,8 +216,15 @@ type StatusProps = {
   held: string[];
 };
 
+/** How long every key is held before the line says to let go. */
+const holdFor = 600;
+
 /** Under the keys: what to do next as they're held, that it worked, or what went wrong. */
 function Status({ result, pushToTalk, changing, held }: StatusProps) {
+  const heldLong = useHeldFor(
+    held.length > 0 && missingKeys(pushToTalk, held).length === 0,
+    holdFor,
+  );
   switch (result.kind) {
     case "done":
       return (
@@ -238,8 +245,24 @@ function Status({ result, pushToTalk, changing, held }: StatusProps) {
       return (
         <span className="text-pencil">
           <span className="sr-only">Waiting for {pushToTalk}. </span>
-          {nextStep(pushToTalk, held)}
+          {nextStep(pushToTalk, held, heldLong)}
         </span>
       );
   }
+}
+
+/** Whether on has stayed on for ms; false again as soon as it's off. */
+function useHeldFor(on: boolean, ms: number): boolean {
+  const [long, setLong] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    const timer = setTimeout(() => {
+      setLong(true);
+    }, ms);
+    return () => {
+      clearTimeout(timer);
+      setLong(false);
+    };
+  }, [on, ms]);
+  return on && long;
 }

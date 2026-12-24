@@ -93,15 +93,21 @@ type KeyInputProps = {
   /** A key was pasted, with the button or into the field: it's saved at once. */
   onPaste: (key: string) => void;
   error: string | undefined;
-  describedBy: string;
-  /** While the key is checked, the field waits. */
-  busy?: boolean;
+  /** The check's progress, if any: next to the field's name, where the hint is. */
+  check?: "checking" | "saved";
 };
 
-/** The field, with its name above it, where to get a key above that, and Paste inside it. */
-function KeyInput({ account, value, onChange, onPaste, error, describedBy, busy }: KeyInputProps) {
+/**
+ * The field, with its name above it and, right of the name, where the key is
+ * kept or how its check goes; where to get a key on the right of that line,
+ * Paste inside the field, and an error under it.
+ */
+function KeyInput({ account, value, onChange, onPaste, error, check }: KeyInputProps) {
   const { name } = accounts[account];
   const id = useId();
+  const statusId = useId();
+  const errorId = useId();
+  const busy = check === "checking";
   const pasted = (text: string) => {
     onChange(text);
     if (text !== "") onPaste(text);
@@ -109,10 +115,13 @@ function KeyInput({ account, value, onChange, onPaste, error, describedBy, busy 
   const paste = usePaste(pasted);
   return (
     <>
-      <div className="mb-1.5 flex h-6 items-center justify-between gap-4">
-        <label htmlFor={id} className="text-sm font-medium">
-          {name} API key
-        </label>
+      <div className="mb-1.5 flex h-6 items-center gap-4">
+        <div className="mr-auto flex min-w-0 items-center gap-2">
+          <label htmlFor={id} className="shrink-0 text-sm font-medium">
+            {name} API key
+          </label>
+          <KeyStatus check={check} id={statusId} />
+        </div>
         <KeyHelp account={account} />
       </div>
       <div className="relative">
@@ -123,7 +132,7 @@ function KeyInput({ account, value, onChange, onPaste, error, describedBy, busy 
           autoComplete="off"
           spellCheck={false}
           aria-invalid={error !== undefined}
-          aria-describedby={describedBy}
+          aria-describedby={error === undefined ? statusId : `${statusId} ${errorId}`}
           placeholder={account === Account.Anthropic ? "sk-ant-…" : "sk-…"}
           value={value}
           readOnly={busy}
@@ -150,6 +159,11 @@ function KeyInput({ account, value, onChange, onPaste, error, describedBy, busy 
           </Tooltip>
         )}
       </div>
+      {error !== undefined && (
+        <p id={errorId} role="alert" className="mt-1.5 text-sm text-live">
+          {error}
+        </p>
+      )}
     </>
   );
 }
@@ -175,46 +189,41 @@ function usePaste(onChange: (value: string) => void): (() => void) | undefined {
   };
 }
 
-type KeyMessageProps = { error?: string; check?: "checking" | "saved"; id: string };
-
-/** Under the field: an error, the check's progress, or where the key is kept. */
-function KeyMessage({ error, check, id }: KeyMessageProps) {
-  let message = <p className="text-sm text-pencil">Kept in your system’s password store</p>;
-  if (error !== undefined) {
+/** Right of the field's name: where the key is kept, or how its check goes. */
+function KeyStatus({ check, id }: { check?: "checking" | "saved"; id: string }) {
+  let message = <>Kept in your password store</>;
+  if (check === "checking") {
     message = (
-      <p role="alert" className="text-sm text-live">
-        {error}
-      </p>
-    );
-  } else if (check === "checking") {
-    message = (
-      <p className="flex items-center gap-1.5 text-sm text-pencil">
+      <>
         <LoaderCircle
-          className="size-3 animate-spin motion-reduce:animate-none"
+          className="size-3 shrink-0 animate-spin motion-reduce:animate-none"
           strokeWidth={2.5}
           aria-hidden="true"
         />
         Checking your key…
-      </p>
+      </>
     );
   } else if (check === "saved") {
     message = (
-      <p className="flex animate-pop items-center gap-1.5 text-sm font-medium text-ok">
-        <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />
+      <span className="flex animate-pop items-center gap-1.5 font-medium text-ok">
+        <Check className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
         Key saved
-      </p>
+      </span>
     );
   }
   return (
-    <div id={id} aria-live="polite" className="mt-1.5">
+    <span
+      id={id}
+      aria-live="polite"
+      className="flex min-w-0 items-center gap-1.5 truncate text-sm text-pencil"
+    >
       {message}
-    </div>
+    </span>
   );
 }
 
 /** The setup's field: a pasted key is saved at once, a typed one by Enter or Continue. */
 function KeyDraftField({ account, draft }: { account: KeyAccount; draft: KeyDraft }) {
-  const id = useId();
   return (
     <form
       onSubmit={(e) => {
@@ -228,10 +237,8 @@ function KeyDraftField({ account, draft }: { account: KeyAccount; draft: KeyDraf
         onChange={draft.onChange}
         onPaste={draft.onPaste}
         error={draft.error}
-        describedBy={id}
-        busy={draft.check === "checking"}
+        check={draft.check}
       />
-      <KeyMessage error={draft.error} check={draft.check} id={id} />
     </form>
   );
 }
@@ -247,7 +254,6 @@ type KeyFormProps = {
  * saved at once; a typed one by Enter or Save, which shows only for it.
  */
 function KeyForm({ account, onSaved, onCancel }: KeyFormProps) {
-  const id = useId();
   const { saveKey } = useSettings();
   const [key, setKey] = useState("");
   const [checking, setChecking] = useState(false);
@@ -282,10 +288,8 @@ function KeyForm({ account, onSaved, onCancel }: KeyFormProps) {
         }}
         onPaste={save}
         error={error}
-        describedBy={id}
-        busy={checking}
+        check={checking ? "checking" : undefined}
       />
-      <KeyMessage error={error} check={checking ? "checking" : undefined} id={id} />
       {(onCancel !== undefined || typed) && (
         <div className="mt-3 flex items-center gap-2">
           {onCancel !== undefined && (

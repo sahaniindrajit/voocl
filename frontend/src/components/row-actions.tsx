@@ -15,23 +15,28 @@ type ActionPillProps = {
   className?: string;
 };
 
+const pill = "flex items-center gap-0.5 rounded-md border border-line bg-raised p-0.5 shadow-lift";
+
 /**
  * A row's actions grouped in a small raised pill: 32 px icon buttons on the
  * raised paper, a 1 px outline and an 8 px radius, hidden until the row is
- * pointed at or reached with the keyboard. The same in every list: centered
- * on the row, in room the row keeps for it, so it never covers the text.
+ * pointed at or reached with the keyboard. The same in every list: at rest
+ * the row's text has all of its width; shown, the pill lies over the right
+ * edge of the row, centered on it, on the row's hover fill, which the text
+ * fades into over 48 px. Place it in a positioned box as tall as the row's
+ * text; className sets its right edge.
  */
 export function ActionPill({ children, shown = false, className }: ActionPillProps) {
   return (
     <div
       className={cn(
         rowActions,
-        "items-center gap-0.5 rounded-md border border-line bg-raised p-0.5 shadow-lift",
+        "pointer-events-none absolute inset-y-0 right-0 items-center bg-[linear-gradient(to_right,transparent,var(--row-hover)_3rem)] pl-12",
         shown && "opacity-100",
         className,
       )}
     >
-      {children}
+      <div className={cn(pill, "pointer-events-auto")}>{children}</div>
     </div>
   );
 }

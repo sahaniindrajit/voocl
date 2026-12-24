@@ -128,7 +128,10 @@ function KeepsRunning() {
   if (pushToTalk === "") return null;
   return (
     <p className="mt-4 flex animate-reveal items-center gap-3 rounded-lg border border-outline bg-paper px-4 py-3 text-md shadow-card">
-      <TrayIcon className="-my-1 size-7 shrink-0 text-ink" />
+      {/* The real tray asset: the light icon on a small dark "taskbar", in both themes. */}
+      <span className="grid size-5 shrink-0 place-items-center rounded-[5px] bg-[#1E1F24] dark:bg-[#2A2C31] dark:ring-1 dark:ring-white/12">
+        <TrayIcon className="size-4.5 text-[#F3F4F6]" />
+      </span>
       <span>
         Voocl lives in your {isMac ? "menu bar" : "tray"}. Open any app, hold{" "}
         <Keys shortcut={pushToTalk} muted className="mx-0.5" /> and talk.

@@ -1,14 +1,15 @@
-import { type CSSProperties, type KeyboardEvent, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
 import { groupLabel } from "@/components/page";
 import { count } from "@/lib/format";
-import { type Bar, type Chart, niceTicks, type Tick } from "@/lib/usage-chart";
+import { type Bar, type Chart, chartTicks, type Tick } from "@/lib/usage-chart";
 
 /**
  * Words per day, or per hour of today, as bars over lines at round steps,
  * labelled on the left. Today, or this hour, is in the strongest green; the
  * rest weaker; nothing where there were no words; a dashed line marks this
- * hour. Pointing at a bar dims all the others to one tint and shows its words
- * above the plot; moving between them with the arrow keys rings the bar
+ * hour, with "Now" at its top. Pointing at a bar dims all the others to one
+ * tint and shows its words over the plot, never over another bar, with a
+ * guide down to it; moving between them with the arrow keys rings the bar
  * instead. Over the plot, what a bar counts; the period is on the tabs above.
  */
 export function UsageChart({ chart }: { chart: Chart }) {
@@ -22,7 +23,7 @@ export function UsageChart({ chart }: { chart: Chart }) {
     return now === -1 ? last : now;
   });
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const ticks = niceTicks(Math.max(0, ...bars.map((b) => b.words)));
+  const ticks = chartTicks(Math.max(0, ...bars.map((b) => b.words)));
   const top = ticks.at(-1) ?? 0;
   const total = bars.reduce((sum, b) => sum + b.words, 0);
   const share = (words: number) => (top > 0 ? words / top : 0);
@@ -40,14 +41,19 @@ export function UsageChart({ chart }: { chart: Chart }) {
 
   return (
     <figure>
-      <figcaption className={groupLabel}>{unit}</figcaption>
-      {/* 48 px over the plot are kept for the words of the bar pointed at. */}
+      {/* The words of the bar pointed at lie over this line, so it steps aside for them. */}
+      <figcaption
+        className={`${groupLabel} transition-opacity duration-150 ${active === undefined ? "" : "opacity-0"}`}
+      >
+        {unit}
+      </figcaption>
+      {/* 20 px between what a bar counts and the plot; the words of the bar pointed at lie over both. */}
       <div
-        className="grid grid-cols-[calc(var(--axis)+0.75rem)_minmax(0,1fr)] pt-12 text-sm"
+        className="grid grid-cols-[calc(var(--axis)+0.75rem)_minmax(0,1fr)] pt-5 text-sm"
         style={{ "--axis": axis } as CSSProperties}
       >
         <Axis ticks={ticks} />
-        <div className="relative h-36">
+        <div className="relative h-43">
           <Lines ticks={ticks} />
           {now !== undefined && <NowLine at={now} />}
           <div
@@ -146,7 +152,7 @@ function Axis({ ticks }: { ticks: number[] }) {
   const top = ticks.at(-1) ?? 0;
   const label = "absolute right-3 -translate-y-1/2 text-sm text-pencil tabular-nums";
   return (
-    <div aria-hidden="true" className="relative h-36">
+    <div aria-hidden="true" className="relative h-43">
       {ticks.map((tick) => (
         <span
           key={tick}
@@ -181,40 +187,74 @@ function Lines({ ticks }: { ticks: number[] }) {
 
 /**
  * This hour: a dashed line in pencil from the top of the plot to its base,
- * behind the bars, over "Now".
+ * behind the bars, with "Now" over its top, 12 px medium ink.
  */
 function NowLine({ at }: { at: number }) {
   return (
-    <span
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 w-px -translate-x-1/2 bg-[repeating-linear-gradient(to_bottom,var(--pencil)_0_3px,transparent_3px_6px)] opacity-60"
-      style={{ left: `${String(at * 100)}%` }}
-    />
+    <>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 w-px -translate-x-1/2 bg-[repeating-linear-gradient(to_bottom,var(--pencil)_0_3px,transparent_3px_6px)] opacity-60"
+        style={{ left: `${String(at * 100)}%` }}
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-full mb-1 text-xs leading-4 font-medium whitespace-nowrap text-ink"
+        style={place(at)}
+      >
+        Now
+      </span>
+    </>
   );
 }
 
 /**
- * The day and its words, 8 px above the bar pointed at, and inside the
- * card: near its edges it lines up with the bar instead of centering on it.
+ * The day and its words on one line, over the plot, 8 px above its top line,
+ * so it never covers another bar: centered on the bar pointed at but never
+ * past the plot's edges, with a 1 px guide down to the bar.
  */
 function Tip({ bar, at, of, height }: { bar: Bar; at: number; of: number; height: number }) {
   const x = (at + 0.5) / of;
-  const align =
-    x < 0.15
-      ? "translate-x-[-12px]"
-      : x > 0.85
-        ? "-translate-x-[calc(100%-12px)]"
-        : "-translate-x-1/2";
+  const [ref, left] = useClampedLeft(x, `${bar.name} ${String(bar.words)}`);
   return (
-    <p
-      aria-hidden="true"
-      className={`pointer-events-none absolute z-10 rounded-sm bg-ink px-2 py-1 text-xs whitespace-nowrap text-paper shadow-md ${align}`}
-      style={{ left: `${String(x * 100)}%`, bottom: `calc(${String(height * 100)}% + 8px)` }}
-    >
-      <span className="block opacity-80">{bar.name}</span>
-      <span className="block font-semibold tabular-nums">{count(bar.words, "word")}</span>
-    </p>
+    <>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-2 w-px -translate-x-1/2 bg-pencil/50"
+        style={{
+          left: `${String(x * 100)}%`,
+          height: `calc(${String((1 - height) * 100)}% + 8px)`,
+        }}
+      />
+      <p
+        ref={ref}
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-[calc(100%+8px)] z-10 flex gap-2 rounded-sm bg-ink px-2 py-1 text-xs whitespace-nowrap text-paper shadow-md"
+        style={{ left }}
+      >
+        <span className="opacity-80">{bar.name}</span>
+        <span className="font-semibold tabular-nums">{count(bar.words, "word")}</span>
+      </p>
+    </>
   );
+}
+
+/**
+ * Where a box centered at x, from 0 to 1 across its parent, starts, kept
+ * inside the parent; measured again when x or the box's text changes.
+ */
+function useClampedLeft(x: number, text: string) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [left, setLeft] = useState<number>();
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const parent = el?.parentElement ?? null;
+    if (el === null || parent === null) return;
+    const room = parent.clientWidth;
+    const width = el.offsetWidth;
+    setLeft(Math.min(Math.max(x * room - width / 2, 0), Math.max(room - width, 0)));
+  }, [x, text]);
+  return [ref, left] as const;
 }
 
 /**

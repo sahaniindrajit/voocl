@@ -31,21 +31,21 @@ export function DictationEntry({ entry }: { entry: Dictation }) {
   return (
     <article
       aria-label={`Dictation at ${time}`}
-      className={`${rowStyle} group px-5 py-3.5 transition-colors focus-within:bg-row-hover hover:bg-row-hover`}
+      className={`${rowStyle} group px-5 py-3.5 transition-colors focus-within:bg-row-hover hover:bg-row-hover has-[[data-state=open]]:bg-row-hover ${open ? "bg-row-hover" : ""}`}
     >
       {/*
-       * The text and its line, with room kept on the right for the actions, which are centered
-       * on both, so they never cover the text.
+       * The text and its line, the whole width; the actions, centered on both, lie over their
+       * right edge only while shown, on the hover fill the text fades into.
        */}
       <div className="relative">
         {/* Closed, at most two lines, with its own line breaks but no blank lines; open, all of it. */}
         <p
           ref={textRef}
-          className={`pr-30 text-md select-text ${text.open ? "whitespace-pre-wrap" : "line-clamp-2 whitespace-pre-line"}`}
+          className={`text-md select-text ${text.open ? "whitespace-pre-wrap" : "line-clamp-2 whitespace-pre-line"}`}
         >
           {text.open ? entry.text : previewText(entry.text)}
         </p>
-        <div className="mt-1 flex h-5 items-center pr-30 text-sm text-pencil">
+        <div className="mt-1 flex h-5 items-center text-sm text-pencil">
           <p>
             <time dateTime={new Date(entry.createdAt).toISOString()} className="tabular-nums">
               {time}
@@ -73,7 +73,7 @@ export function DictationEntry({ entry }: { entry: Dictation }) {
             </button>
           )}
         </div>
-        <ActionPill shown={open} className="absolute top-1/2 right-0 -translate-y-1/2">
+        <ActionPill shown={open}>
           {copied.on ? (
             <span className="flex h-8 items-center gap-1.5 px-2 text-sm font-medium text-ok">
               <Check className="size-4" aria-hidden="true" />

@@ -18,7 +18,7 @@ export function DictionaryPage() {
         add: "Add word",
       }}
       none="No words yet. Add the names and terms you say often."
-      note={() => "Applies in every mode, including Local."}
+      note={() => "Applies in every mode, including Local"}
       vocabulary={useVocabulary(dictionary)}
     />
   );

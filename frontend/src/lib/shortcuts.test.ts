@@ -23,8 +23,13 @@ it.each([
   { held: [], want: "Hold them together, then let go." },
   { held: ["Ctrl"], want: "Now add Alt." },
   { held: ["Alt"], want: "Now add Ctrl." },
-  { held: ["Ctrl", "Alt"], want: "Keep holding… now let go." },
+  { held: ["Ctrl", "Alt"], want: "Keep holding…" },
   { held: ["Shift"], want: "Now add Ctrl and Alt." },
 ])("says what to do with $held held", ({ held, want }) => {
   expect(nextStep(keys("Ctrl+Alt", false), held)).toBe(want);
+});
+
+it("says to let go once every key has been held a moment", () => {
+  expect(nextStep(keys("Ctrl+Alt", false), ["Ctrl", "Alt"], true)).toBe("Now let go.");
+  expect(nextStep(keys("Ctrl+Alt", false), ["Ctrl"], true)).toBe("Now add Alt.");
 });

@@ -149,7 +149,7 @@ describe("history", () => {
     ];
     await open("/");
     // Under the greeting, a time rather than a second set of numbers.
-    expect(await screen.findByText("Last dictation 12 min ago.")).toBeTruthy();
+    expect(await screen.findByText("Last dictation 12 min ago")).toBeTruthy();
     // One timeframe, named once, for the three figures.
     expect(screen.getByRole("heading", { name: "Last 7 days" })).toBeTruthy();
     expect(screen.getByText("3,104")).toBeTruthy();
@@ -178,8 +178,11 @@ describe("history", () => {
     app.data.history = [dictation(1, "Book the dentist")];
     await open("/");
     const card = within(await screen.findByRole("region", { name: "Last 7 days" }));
-    // Two dictations say little about speed: a dash, and when it comes.
-    expect(card.getByText("After a few more dictations")).toBeTruthy();
+    // Two dictations say little about speed: a dash, and when it comes, said on the figure's
+    // name rather than on a line of its own, so the card is as tall as with the speed.
+    expect(card.getByText(/After a few more dictations/)).toBeTruthy();
+    expect(card.getByText("–")).toBeTruthy();
+    expect(document.querySelectorAll("section[aria-label='Last 7 days'] dd")).toHaveLength(3);
     expect(card.queryByText("90")).toBeNull();
     expect(card.getByText("<1 min")).toBeTruthy();
     // The ways to the dictionary and snippets stay under the history for now.
@@ -191,7 +194,7 @@ describe("history", () => {
     const later = within(await screen.findByRole("region", { name: "Last 7 days" }));
     expect(later.getByText("90")).toBeTruthy();
     expect(later.getByText("15 min")).toBeTruthy();
-    expect(later.queryByText("After a few more dictations")).toBeNull();
+    expect(later.queryByText(/After a few more dictations/)).toBeNull();
     expect(screen.queryByRole("navigation", { name: "Next steps" })).toBeNull();
   });
 
@@ -214,7 +217,7 @@ describe("history", () => {
     });
     await open("/");
     expect(await screen.findByRole("heading", { level: 1, name: "You’re set up" })).toBeTruthy();
-    expect(screen.getByText("Try your first dictation here, or in any app.")).toBeTruthy();
+    expect(screen.getByText("Try your first dictation here, or in any app")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Try saying" })).toBeTruthy();
     // Two sentences, each as you'd say it, nothing struck, then what Voocl writes.
     const tries = within(screen.getByRole("region", { name: "Start dictating" })).getAllByRole(
@@ -279,7 +282,7 @@ describe("history", () => {
     );
     // Nothing dictated and no key: the page says the key is the one step left.
     expect(screen.getByRole("heading", { level: 1, name: "One step left" })).toBeTruthy();
-    expect(screen.getByText("Add your OpenAI key to start dictating.")).toBeTruthy();
+    expect(screen.getByText("Add your OpenAI key to start dictating")).toBeTruthy();
     // The banner and the sidebar's card both lead to the key.
     expect(screen.getByRole("link", { name: "Add key" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /No OpenAI key.*Add key/ })).toBeTruthy();
@@ -355,6 +358,13 @@ describe("usage", () => {
     expect(
       within(week).getByRole("button", { name: "Tuesday, December 29: 10 words" }),
     ).toBeTruthy();
+    // Pointing at a bar shows its words on one line over the plot, where the caption steps aside.
+    await user.hover(within(week).getByRole("button", { name: /^Tuesday, December 29/ }));
+    expect(screen.getByText("Tuesday, December 29").parentElement?.textContent).toBe(
+      "Tuesday, December 2910 words",
+    );
+    expect(screen.getByText("Words per day").className).toContain("opacity-0");
+    await user.unhover(within(week).getByRole("button", { name: /^Tuesday, December 29/ }));
     // 11 min saved in the last 7 days against 1 min in the 7 before.
     expect(screen.getByText(/10 min more than the 7 days before/)).toBeTruthy();
 
@@ -375,14 +385,19 @@ describe("usage", () => {
     expect(screen.getByText("Words by hour")).toBeTruthy();
     expect(within(today).getAllByRole("button")).toHaveLength(24);
     expect(within(today).getByRole("button", { name: "12 AM to 1 AM: 40 words" })).toBeTruthy();
+    // "Now" is at the top of this hour's line, so every 6th hour keeps its label under the plot.
+    expect(screen.getByText("Now")).toBeTruthy();
+    expect(screen.getAllByText("12 PM")).toHaveLength(1);
   });
 });
 
 describe("style", () => {
   it("chooses a style for one app and goes back", async () => {
     const user = await open("/style");
-    // With no app yet, the list says so in one line; adding is always on the section's title.
-    expect(await screen.findByText("No apps yet")).toBeTruthy();
+    // With no app yet, one plain line says so, with no group around it; adding is always on
+    // the section's title.
+    const none = await screen.findByText("No apps yet");
+    expect(none.closest(".border-outline")).toBeNull();
     await user.click(await screen.findByRole("combobox", { name: "Add an app style" }));
     await user.click(await screen.findByRole("option", { name: "Slack" }));
     await user.click(await screen.findByRole("combobox", { name: "Style in Slack" }));
@@ -404,10 +419,12 @@ describe("style", () => {
     const controls = [...screen.getAllByRole("combobox"), ...screen.getAllByRole("switch")];
     expect(controls.length).toBeGreaterThan(0);
     for (const control of controls) expect(control).toHaveProperty("disabled", true);
-    // One notice, under the styles, names everything that's off and says why; Formal points to it.
-    const notice = screen.getByText(/^Formal, app styles, translation and programming need/);
+    // One notice, under the styles, names everything that's off and says why; Formal says why
+    // in its own line too, and points to it.
+    expect(screen.getByText(/^Formal, app styles, translation and programming need/)).toBeTruthy();
+    const reason = screen.getByText("needs an OpenAI or Claude key");
     expect(screen.getByRole("radio", { name: "Formal" }).getAttribute("aria-describedby")).toBe(
-      notice.closest("p")?.id,
+      reason.id,
     );
     const links = screen.getAllByRole("link", { name: "Change mode" });
     expect(links).toHaveLength(1);
@@ -616,7 +633,7 @@ describe("dictionary and snippets", () => {
       "Supabase",
       "super base",
     ]);
-    expect(screen.getByText("Applies in every mode, including Local.")).toBeTruthy();
+    expect(screen.getByText("Applies in every mode, including Local")).toBeTruthy();
   });
 
   it("shows a dash for nothing, and a snippet's lines on one line", async () => {
@@ -634,7 +651,7 @@ describe("dictionary and snippets", () => {
     const line = await list.findByRole("listitem");
     expect(within(line).getByRole("img", { name: "new line" })).toBeTruthy();
     expect(
-      screen.getByText("Say “sign off” anywhere in a dictation, and Voocl inserts its text."),
+      screen.getByText("Say “sign off” anywhere in a dictation, and Voocl inserts its text"),
     ).toBeTruthy();
   });
 
@@ -916,6 +933,23 @@ describe("first-run setup", () => {
     );
   });
 
+  it("fades the step in under the progress once it scrolls, never behind it", async () => {
+    app.data.state.settings.onboardingDone = false;
+    const user = await open("/");
+    await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
+    const fade = screen.getByTestId("step-top-fade");
+    expect(fade.className).toContain("opacity-0");
+    // The step scrolls in its own box, under the header, which holds the progress.
+    const box = fade.parentElement?.nextElementSibling;
+    if (!(box instanceof HTMLElement)) throw new Error("no scrolling box");
+    expect(fade.parentElement?.querySelector("[role=progressbar]")).toBeTruthy();
+    act(() => {
+      box.scrollTop = 40;
+      box.dispatchEvent(new Event("scroll"));
+    });
+    expect(fade.className).toContain("opacity-100");
+  });
+
   it("goes on with Enter once it hears the user", async () => {
     app.data.state.settings.onboardingDone = false;
     app.services.Settings.MicrophoneLevel.mockResolvedValue(0.6);
@@ -992,7 +1026,9 @@ describe("first-run setup", () => {
       app.emit("shortcut:held", "Ctrl+Alt");
     });
     expect(held()).toEqual(["Ctrl", "Alt"]);
-    expect(screen.getByText(/Keep holding… now let go\./)).toBeTruthy();
+    expect(screen.getByText(/Keep holding…/)).toBeTruthy();
+    // Held a moment, it says to let go.
+    expect(await screen.findByText(/Now let go\./, {}, { timeout: 2000 })).toBeTruthy();
     // The heading stays where it is: only its words change.
     expect(screen.getByText("Press and hold")).toBeTruthy();
   });
@@ -1007,10 +1043,15 @@ describe("first-run setup", () => {
       app.data.state.hasOpenaiKey = true;
       return Promise.resolve();
     });
-    await user.click(await screen.findByLabelText("OpenAI API key", { selector: "input" }));
+    const field = await screen.findByLabelText("OpenAI API key", { selector: "input" });
+    // Where the key is kept, and then how its check goes, is said right of the field's name.
+    const status = () => document.getElementById(field.getAttribute("aria-describedby") ?? "");
+    expect(status()?.textContent).toBe("Kept in your password store");
+    await user.click(field);
     await user.paste("sk-test");
     expect(app.services.Settings.SaveKey).toHaveBeenCalledWith("openai", "sk-test");
     expect(await screen.findByText("Key saved")).toBeTruthy();
+    expect(status()?.textContent).toBe("Key saved");
     // It stays on the step, with Continue on and ready for Enter.
     const next = within(screen.getByRole("contentinfo")).getByRole("button", { name: "Continue" });
     await waitFor(() => {

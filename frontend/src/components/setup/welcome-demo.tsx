@@ -132,13 +132,13 @@ function FloatingBar({ keys }: { keys: string[] }) {
           ))}
         </span>
         <span
-          className={`flex [transform:scaleY(0.15)] animate-[demo-wave_10s_linear_infinite] items-center gap-[3px] opacity-40 ${loop}`}
+          className={`flex [transform:scaleY(0.15)] animate-[demo-wave_10s_linear_infinite] items-center gap-[3px] opacity-70 ${loop}`}
         >
           {levels.map((delay) => (
             <span
               key={delay}
               style={{ animationDelay: `${String(delay)}ms` }}
-              className={`h-3.5 w-[3px] animate-[demo-level_420ms_ease-in-out_infinite] rounded-full bg-brand-ink ${loop}`}
+              className={`h-3.5 w-[3px] animate-[demo-level_420ms_ease-in-out_infinite] rounded-full bg-[#86E3B4] ${loop}`}
             />
           ))}
         </span>

@@ -123,7 +123,7 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
                   <Keys shortcut={keys(shortcut)} />
                 )}
                 {!busy && (
-                  <span className="grid size-6 shrink-0 place-items-center text-pencil opacity-0 transition-opacity group-hover/field:opacity-100">
+                  <span className="grid size-6 shrink-0 place-items-center text-pencil opacity-0 transition-opacity group-hover/field:opacity-100 group-has-[:focus-visible]/field:opacity-100">
                     <Pencil className="size-3.5" aria-hidden="true" />
                   </span>
                 )}

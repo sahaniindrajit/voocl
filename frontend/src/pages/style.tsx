@@ -36,7 +36,7 @@ const examples: { style: Style; does: string; preview: ReactNode; under?: ReactN
   {
     style: Style.StyleFormal,
     does: "Complete, professional sentences",
-    preview: "I recommend moving the launch to Thursday.",
+    preview: "We propose moving the launch to Thursday.",
   },
 ];
 
@@ -59,11 +59,12 @@ function Preview({ chosen, off, children, under }: PreviewProps) {
 
 /**
  * In Local mode, once, under the styles: what needs a key, and where to
- * change the mode. Every control it names is off the same way.
+ * change the mode. Every control it names is off the same way; Formal also
+ * says why in its own line.
  */
-function LocalNotice({ id }: { id: string }) {
+function LocalNotice() {
   return (
-    <p id={id} className="mb-10 flex items-center gap-2 text-md text-pencil">
+    <p className="mb-10 flex items-center gap-2 text-md text-pencil">
       <Info className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
       <span>
         Formal, app styles, translation and programming need an OpenAI or Claude key
@@ -110,7 +111,15 @@ export function StylePage() {
               disabled={disabled}
               reasonId={disabled ? reasonId : undefined}
               title={styleNames[style]}
-              does={does}
+              does={
+                disabled ? (
+                  <>
+                    {does}; <span id={reasonId}>needs an OpenAI or Claude key</span>
+                  </>
+                ) : (
+                  does
+                )
+              }
               detail={
                 <Preview chosen={style === chosen} off={disabled} under={under}>
                   {preview}
@@ -120,24 +129,24 @@ export function StylePage() {
           );
         })}
       </RadioGroup>
-      {local && <LocalNotice id={reasonId} />}
+      {local && <LocalNotice />}
       <Section
         title="Apps"
         hint="Use another style in some apps, such as Raw in chats and Formal in email"
         tools={desktop === null && <AddApp disabled={local} />}
+        // With no app yet, one plain muted line under the description, no group around it.
+        bare={desktop === null && apps === 0}
       >
         {desktop !== null ? (
           <Row>
             <p className="text-pencil">
-              Wayland doesn’t tell apps which app you’re in, so one style applies everywhere.
+              Wayland doesn’t tell apps which app you’re in, so one style applies everywhere
             </p>
           </Row>
         ) : apps > 0 ? (
           <AppStyles disabled={local} />
         ) : (
-          <Row>
-            <p className="text-md text-pencil">No apps yet</p>
-          </Row>
+          <p className="text-md text-pencil">No apps yet</p>
         )}
       </Section>
       <Section title="Language and code">

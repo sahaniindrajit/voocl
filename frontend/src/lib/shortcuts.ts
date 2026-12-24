@@ -29,11 +29,17 @@ export function anyOf(shortcuts: string[] | null, mac = isMac): string {
 
 /**
  * What to do with the keys held so far: hold them together, add the ones
- * still missing, or let go once they're all down.
+ * still missing, keep holding once they're all down, and let go once they've
+ * been held long enough.
  */
-export function nextStep(shortcut: string, held: string[]): string {
-  const missing = shortcut.split(/\s*\+\s*/).filter((k) => k !== "" && !held.includes(k));
+export function nextStep(shortcut: string, held: string[], heldLong = false): string {
+  const missing = missingKeys(shortcut, held);
   if (held.length === 0) return "Hold them together, then let go.";
-  if (missing.length === 0) return "Keep holding… now let go.";
+  if (missing.length === 0) return heldLong ? "Now let go." : "Keep holding…";
   return `Now add ${missing.join(" and ")}.`;
+}
+
+/** The keys of a shortcut not held yet. */
+export function missingKeys(shortcut: string, held: string[]): string[] {
+  return shortcut.split(/\s*\+\s*/).filter((k) => k !== "" && !held.includes(k));
 }

@@ -30,8 +30,8 @@
   --knob: oklch(1 0 265);
   /* What floats on a row, such as its actions: the paper in light, a step lighter in dark. */
   --raised: var(--paper);
-  /* A row that's pointed at: black at 3% on paper. */
-  --row-hover: color-mix(in oklab, black 3%, var(--paper));
+  /* A row that's pointed at: black at 4.5% on paper. */
+  --row-hover: color-mix(in oklab, black 4.5%, var(--paper));
   /* Under cards and groups on paper, light only. */
   --card: 0 1px 2px rgb(0 0 0 / 0.04);
   /* The chosen page in the navigation, with a blue icon and a medium ink label. */
@@ -404,11 +404,11 @@
   }
 }
 
-/* The floating bar's voice: a flat, faint line while idle, alive while the keys are held. */
+/* The floating bar's voice: flat mint dots at 70% while idle, alive while the keys are held. */
 @keyframes demo-wave {
   0%,
   62% {
-    opacity: 0.4;
+    opacity: 0.7;
     transform: scaleY(0.15);
   }
   64%,
@@ -418,7 +418,7 @@
   }
   88%,
   100% {
-    opacity: 0.4;
+    opacity: 0.7;
     transform: scaleY(0.15);
   }
 }

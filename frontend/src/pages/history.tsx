@@ -32,13 +32,13 @@ export function HistoryPage() {
   // Only those who skipped the setup's try-it see this: that dictation is in the history.
   if (firstRun) {
     title = "You’re set up";
-    intro = "Try your first dictation here, or in any app.";
-  } else if (last !== undefined) intro = `${lastDictation(last, now)}.`;
-  else if (empty) intro = "No dictations in your history.";
+    intro = "Try your first dictation here, or in any app";
+  } else if (last !== undefined) intro = lastDictation(last, now);
+  else if (empty) intro = "No dictations in your history";
   // Nothing dictated yet and no key: the one thing left is the key.
   if (missingKey !== undefined && (firstRun || empty)) {
     title = "One step left";
-    intro = `Add your ${missingKey} key to start dictating.`;
+    intro = `Add your ${missingKey} key to start dictating`;
   }
   // The ways to Dictionary and Snippets stay under the history for the first ten dictations.
   const nextSteps =

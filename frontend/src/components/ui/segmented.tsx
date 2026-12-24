@@ -16,16 +16,28 @@ function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimi
   );
 }
 
-function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
+/**
+ * A choice in a segmented control. The chosen one is on the paper, its label
+ * semibold; each is as wide as its label in semibold, so choosing never moves
+ * the others.
+ */
+function TabsTrigger({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
+      data-text={typeof children === "string" ? children : undefined}
       className={cn(
-        "h-[30px] rounded-[5px] px-3 text-sm font-medium text-pencil transition-[color,background-color,box-shadow] hover:text-ink focus-visible:outline-offset-[1px] data-[state=active]:bg-paper data-[state=active]:text-ink data-[state=active]:shadow-sm data-[state=active]:shadow-black/8 dark:data-[state=active]:bg-[oklch(0.34_0.007_265)] dark:data-[state=active]:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1)]",
+        "inline-flex h-[30px] flex-col items-center justify-center rounded-[5px] px-3 text-sm font-medium text-pencil transition-[color,background-color,box-shadow] after:invisible after:h-0 after:overflow-hidden after:font-semibold after:content-[attr(data-text)] hover:text-ink focus-visible:outline-offset-[1px] data-[state=active]:bg-paper data-[state=active]:font-semibold data-[state=active]:text-ink data-[state=active]:shadow-sm data-[state=active]:shadow-black/8 dark:data-[state=active]:bg-[oklch(0.34_0.007_265)] dark:data-[state=active]:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]",
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+    </TabsPrimitive.Trigger>
   );
 }
 
