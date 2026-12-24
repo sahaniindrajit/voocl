@@ -10,6 +10,7 @@ describe("appName", () => {
     ["Microsoft Visual Studio Code", "VS Code"],
     ["Notepad - Untitled", "Notepad"],
     ["Microsoft", "Microsoft"],
+    ["Open-source BYOK voice dictation", "Voocl"],
     ["", ""],
   ])("%s is %s", (name, want) => {
     expect(appName(name)).toBe(want);

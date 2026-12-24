@@ -3,6 +3,7 @@ package macos
 /*
 #cgo CFLAGS: -x objective-c
 #cgo LDFLAGS: -framework AppKit -framework CoreGraphics
+#include <stdlib.h>
 #include "apps_darwin.h"
 */
 import "C"
@@ -22,13 +23,15 @@ type App struct {
 	// a bundle.
 	BundleID string
 	Name     string
+	// Path is the bundle's folder, or "".
+	Path string
 }
 
 // IsSelf reports whether the app is this process.
 func (a App) IsSelf() bool { return a.PID == os.Getpid() }
 
 func appOf(c *C.App) App {
-	return App{PID: int(c.pid), BundleID: C.GoString(c.bundleID), Name: C.GoString(c.name)}
+	return App{PID: int(c.pid), BundleID: C.GoString(c.bundleID), Name: C.GoString(c.name), Path: C.GoString(c.path)}
 }
 
 // Frontmost returns the app that gets the keys. ok is false if there's none.
@@ -55,6 +58,23 @@ func WindowApps() []App {
 		apps = append(apps, appOf(&c))
 	}
 	return apps
+}
+
+// AppIcon returns the icon of the app at path as a PNG file, at least size
+// pixels wide, or nil.
+func AppIcon(path string, size int) []byte {
+	if path == "" {
+		return nil
+	}
+	p := C.CString(path)
+	defer C.free(unsafe.Pointer(p))
+	var n C.int
+	data := C.appIcon(p, C.int(size), &n)
+	if data == nil {
+		return nil
+	}
+	defer C.free(data)
+	return C.GoBytes(data, n)
 }
 
 // Activate brings an app to the front. It returns false if that's not possible.

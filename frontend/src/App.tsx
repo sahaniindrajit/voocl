@@ -4,6 +4,7 @@ import { Toaster } from "sonner";
 import { Route, Router, Switch } from "wouter";
 import { useHashLocation } from "wouter/use-hash-location";
 import { AppShell } from "@/components/app-shell";
+import { AppIconsProvider } from "@/hooks/app-icons-provider";
 import { SettingsProvider } from "@/hooks/settings-provider";
 import { type KeptForm, KeptFormsContext } from "@/hooks/use-kept-forms";
 import { useSettings } from "@/hooks/use-settings";
@@ -20,7 +21,9 @@ import { UsagePage } from "@/pages/usage";
 function App() {
   return (
     <SettingsProvider failed={(message) => <p className="p-6 text-live">{message}</p>}>
-      <Pages />
+      <AppIconsProvider>
+        <Pages />
+      </AppIconsProvider>
       <Toaster
         position="bottom-right"
         // Over the page but under menus and dialogs, so it never covers what was just opened.

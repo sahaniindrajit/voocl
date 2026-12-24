@@ -12,6 +12,8 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/sahaniindrajit/voocl/internal/activeapp"
+	"github.com/sahaniindrajit/voocl/internal/appicon"
 	"github.com/sahaniindrajit/voocl/internal/clock"
 	"github.com/sahaniindrajit/voocl/internal/database"
 	"github.com/sahaniindrajit/voocl/internal/history"
@@ -61,6 +63,8 @@ type Event struct {
 type Options struct {
 	// ConfigDir holds the settings and the database.
 	ConfigDir string
+	// IconDir holds copies of the icons of apps.
+	IconDir string
 	// ModelDir holds the files for local transcription.
 	ModelDir string
 	// OnEvent is called for changes, from any goroutine. It must return
@@ -84,12 +88,15 @@ type Engine struct {
 	rules   *textrules.Store
 	history *history.Store
 	usage   *usage.Store
+	icons   *appicon.Store
 	parts   parts
 	session *session.Session
 	jobs    sync.WaitGroup
 
 	current  atomic.Pointer[settings.Settings]
 	compiled atomic.Pointer[rules]
+	// app is the one that the last dictation started in.
+	app atomic.Pointer[activeapp.App]
 	// deleted has the *history.Entry that RestoreEntry can bring back, by ID.
 	deleted sync.Map
 	// previous is the session's state before the current one. Only onUpdate
@@ -115,7 +122,7 @@ func New(ctx context.Context, opts Options) (*Engine, error) {
 }
 
 func create(ctx context.Context, opts Options, c clock.Clock, newParts func(*Engine) (parts, error)) (e *Engine, err error) {
-	if opts.ConfigDir == "" || opts.ModelDir == "" {
+	if opts.ConfigDir == "" || opts.IconDir == "" || opts.ModelDir == "" {
 		return nil, errors.New("new engine: folders are required")
 	}
 	e = &Engine{opts: opts, log: opts.Logger, clock: c, http: provider.NewHTTPClient()}
@@ -135,6 +142,7 @@ func create(ctx context.Context, opts Options, c clock.Clock, newParts func(*Eng
 		return nil, err
 	}
 	e.rules, e.history, e.usage = textrules.NewStore(e.db), history.NewStore(e.db, c), usage.NewStore(e.db, c)
+	e.icons = appicon.NewStore(opts.IconDir, c)
 	defer func() {
 		if err != nil {
 			err = errors.Join(err, e.Close(ctx))
@@ -221,7 +229,8 @@ func (e *Engine) emit(ev Event) {
 	}
 }
 
-// expireHistory deletes old entries right away and then regularly.
+// expireHistory deletes old entries, and the icons that belong to none, right
+// away and then regularly.
 func (e *Engine) expireHistory(ctx context.Context) {
 	ticker := time.NewTicker(expireEvery)
 	defer ticker.Stop()
@@ -234,6 +243,7 @@ func (e *Engine) expireHistory(ctx context.Context) {
 			e.log.Info("deleted old history", "entries", removed)
 			e.emit(Event{Kind: EventHistory})
 		}
+		e.removeOldIcons(ctx)
 		select {
 		case <-ticker.C:
 		case <-ctx.Done():

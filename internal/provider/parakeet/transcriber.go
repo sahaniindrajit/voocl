@@ -42,7 +42,7 @@ type Options struct {
 	Logger *slog.Logger
 }
 
-// Transcriber implements session.Transcriber and session.Preparer. It starts
+// Transcriber implements session.Transcriber and session.Drafter. It starts
 // the helper when it's needed and ends it after five minutes without use.
 // Create one with New and call Close when done.
 type Transcriber struct {
@@ -57,6 +57,7 @@ type Transcriber struct {
 	idle   clock.Timer
 	closed bool
 	ahead  parts
+	pace   float64 // nanoseconds the last piece took per sample
 }
 
 // New returns a Transcriber. It doesn't start anything yet.
@@ -73,7 +74,11 @@ func New(opts Options) (*Transcriber, error) {
 
 // Prepare loads the model, so it's ready when the recording ends, and works
 // ahead until then.
-func (t *Transcriber) Prepare(ctx context.Context) {
+func (t *Transcriber) Prepare(ctx context.Context) { t.PrepareDrafts(ctx, nil) }
+
+// PrepareDrafts is Prepare, and calls onDraft in pauses with the text so far. If
+// the recording ends there, Transcribe returns the same text.
+func (t *Transcriber) PrepareDrafts(ctx context.Context, onDraft func(text string)) {
 	err := t.job(ctx, func() error {
 		_, err := t.helper()
 		return err
@@ -83,7 +88,7 @@ func (t *Transcriber) Prepare(ctx context.Context) {
 		t.log.Warn("prepare local model", "error", err)
 	}
 	if err == nil && t.opts.Recorded != nil {
-		t.workAhead(ctx)
+		t.workAhead(ctx, onDraft)
 	}
 }
 
@@ -135,7 +140,11 @@ func (t *Transcriber) transcribePiece(piece []int16) (string, error) {
 		if p, err = t.helper(); err != nil {
 			return "", err
 		}
+		started := t.opts.Clock.Now()
 		if text, err = withLimit(t, p, func() (string, error) { return p.transcribe(piece) }); err == nil {
+			t.mu.Lock()
+			t.pace = float64(t.opts.Clock.Now().Sub(started)) / float64(max(len(piece), 1))
+			t.mu.Unlock()
 			return text, nil
 		}
 		t.log.Warn("local transcription failed", "attempt", attempt+1, "error", err)

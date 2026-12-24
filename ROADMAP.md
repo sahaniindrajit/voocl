@@ -104,7 +104,10 @@ Hold a key, speak, get text pasted.
 - [x] A shorter floating bar
 - [x] "System default" microphone follows the default device, such as headphones plugged in later
 - [x] Local mode removes filler words (um, uh, ah) and repeats, and offers the cleanup levels too
-- [ ] UI review by five jurors until every part scores 9 or more out of 10
+- [x] UI review by five jurors until every part scores 9 or more out of 10
+- [x] Take-backs ("scratch that", "sorry, remove that") work in every mode, Local too
+- [x] Claude mode: transcribe and clean up during pauses, so less is left to do at the end
+- [x] Apps show their own icon, read from the computer
 
 ## Later
 

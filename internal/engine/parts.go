@@ -58,7 +58,7 @@ type (
 	}
 	speech interface {
 		session.Transcriber
-		session.Preparer
+		session.Drafter
 		Unload(ctx context.Context) error
 		Close()
 	}
@@ -89,6 +89,8 @@ type parts struct {
 	// currentApp returns the app the user works in, or an empty App.
 	currentApp func() activeapp.App
 	openApps   func() []activeapp.App
+	// iconOf returns an app's icon as a PNG or SVG file.
+	iconOf func(activeapp.App) ([]byte, error)
 	// newTest returns a recorder for testing the microphone with this ID. It's
 	// separate, so dictation works at the same time.
 	newTest func(deviceID string) (recorder, error)
@@ -100,7 +102,7 @@ type parts struct {
 func systemParts(ctx context.Context, e *Engine, modelDir string, c clock.Clock, log *slog.Logger) (parts, error) {
 	p := parts{keys: keystore.New(keystore.Service), play: sound.NewPlayer().Play, speakers: mute.New(log)}
 	p.currentApp = func() activeapp.App { app, _ := activeapp.Current(); return app }
-	p.openApps = activeapp.Open
+	p.openApps, p.iconOf = activeapp.Open, activeapp.Icon
 	p.newTest = func(id string) (recorder, error) {
 		r, err := audio.NewRecorder(audio.RecorderOptions{DeviceID: func() string { return id }, Logger: log})
 		if err != nil {

@@ -44,7 +44,7 @@ const modes = [
     icon: LaptopIcon,
     does: "Nothing leaves this computer",
     speech: "Speech stays here",
-    cleanup: "Only cuts ums and repeats",
+    cleanup: "Cuts ums, repeats and slips",
     cost: "Free, works offline",
     download: modelDownload,
     model: true,

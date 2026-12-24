@@ -1,5 +1,7 @@
 package parakeet
 
+import "time"
+
 // Memory use grows steeply with the length of what's transcribed at once
 // (5 minutes take over 5 GB), so longer recordings are split where the
 // speaker pauses.
@@ -44,6 +46,48 @@ func finishedPart(samples []int16) int {
 	}
 	cut, _ := quietest(samples, minPiece, to, pauseSize)
 	return cut
+}
+
+const (
+	// draftPause is how many frames of quiet make a pause worth a draft: 200 ms.
+	// It's short, because people stop recording soon after the last word.
+	draftPause = 10
+	// maxDraftPause is the longest pause a draft waits for: 600 ms.
+	maxDraftPause = 30
+	// clicks is how many loud frames after a draft aren't speech yet: 80 ms.
+	// Letting go of the keys can be heard, and a word takes longer.
+	clicks = 4
+	// alwaysQuiet is a level that's quiet in any recording.
+	alwaysQuiet = 60
+)
+
+// pauseFor returns how many frames of quiet a draft that takes this long is
+// worth. If the user goes on and then stops while a draft is being made, they
+// wait for it, so a long one needs a pause that's more likely the end.
+func pauseFor(draft time.Duration) int {
+	const frameTime = time.Second * frame / sampleRate
+	return min(max(int(draft/2/frameTime), draftPause), maxDraftPause)
+}
+
+// isPause reports whether samples end with a pause of that many frames after
+// some speech.
+func isPause(samples []int16, frames int) bool {
+	end := len(samples) - frames*frame
+	return end > 0 && loudnessOf(samples[end:]) <= loudnessOf(samples[:end])/quietRatio
+}
+
+// staysQuiet reports whether nothing was said after the pause that ends at from.
+// It compares with the noise in that pause, not with the speech, so that a word
+// said softly isn't missed.
+func staysQuiet(samples []int16, from int) bool {
+	noise := loudnessOf(samples[max(from-draftPause*frame, 0):from])
+	loud := 0
+	for i := from; i < len(samples); i += frame {
+		if loudnessOf(samples[i:min(i+frame, len(samples))]) > max(3*noise, alwaysQuiet) {
+			loud++
+		}
+	}
+	return loud <= clicks
 }
 
 // quietest looks for the quietest place between two offsets that's size frames

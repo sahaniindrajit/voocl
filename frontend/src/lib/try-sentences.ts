@@ -9,13 +9,15 @@ type TrySentence = {
   watch: string;
 };
 
-/** With an AI mode, also a correction and a split, which take understanding. */
+const correction: TrySentence = {
+  say: "Um, can we move the call to Tuesday, no wait, Thursday?",
+  result: "Can we move the call to Thursday?",
+  watch: "Watch the “um” and the correction disappear.",
+};
+
+/** With an AI mode, also a split, which takes understanding. */
 const sentences: [TrySentence, ...TrySentence[]] = [
-  {
-    say: "Um, can we move the call to Tuesday, no wait, Thursday?",
-    result: "Can we move the call to Thursday?",
-    watch: "Watch the “um” and the correction disappear.",
-  },
+  correction,
   {
     say: "Remind me to send the report on Friday, uh, and to book a table for four.",
     result: "Remind me to send the report on Friday and to book a table for four.",
@@ -30,15 +32,11 @@ const sentences: [TrySentence, ...TrySentence[]] = [
 
 /** In Local mode, only what fixed rules can clean (internal/cleanup tests these). */
 const localSentences: [TrySentence, ...TrySentence[]] = [
+  correction,
   {
-    say: "Um, can we we move the call to uh Thursday?",
-    result: "Can we move the call to Thursday?",
-    watch: "Watch the “um”, the “uh” and the second “we” disappear.",
-  },
-  {
-    say: "Remind me to send the the report on Friday, uh, before lunch.",
-    result: "Remind me to send the report on Friday, before lunch.",
-    watch: "Watch the “uh” and the second “the” disappear.",
+    say: "Remind me to send the uh the report before breakfast, scratch that, before lunch.",
+    result: "Remind me to send the report before lunch.",
+    watch: "Watch the “uh” and what you scratched disappear.",
   },
 ];
 

@@ -45,7 +45,7 @@ func TestWholeDictation(t *testing.T) {
 		model: localmodel.Status{State: localmodel.StateMissing},
 	}
 	events := make(chan Event, 1000)
-	opts := Options{ConfigDir: t.TempDir(), ModelDir: t.TempDir(), OpenAIURL: server.URL + "/v1", OnEvent: func(e Event) { events <- e }}
+	opts := Options{ConfigDir: t.TempDir(), IconDir: t.TempDir(), ModelDir: t.TempDir(), OpenAIURL: server.URL + "/v1", OnEvent: func(e Event) { events <- e }}
 	e, err := create(t.Context(), opts, clock.Real(), func(e *Engine) (parts, error) {
 		p, err := systemParts(t.Context(), e, opts.ModelDir, e.clock, e.log)
 		if err != nil {

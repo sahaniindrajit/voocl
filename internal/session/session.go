@@ -63,13 +63,15 @@ type Session struct {
 	capTimer      clock.Timer
 	cancelWork    context.CancelFunc
 	cleanupFailed bool
-	enter         bool       // press Enter after pasting
-	editing       bool       // the recording says how to edit the selected text
-	setup         Setup      // of the current dictation
-	stopped       time.Time  // when the current recording ended
-	result        *Result    // of the current dictation, nil while pasting an old text
-	kept          *recording // last failed recording, for Retry
-	lastText      string     // last transcript, for paste/copy last
+	enter         bool          // press Enter after pasting
+	editing       bool          // the recording says how to edit the selected text
+	setup         Setup         // of the current dictation
+	ahead         *aheadCleaner // cleans it up, nil if that isn't needed
+	stopped       time.Time     // when the current recording ended
+	cleaning      time.Time     // when its cleanup started
+	result        *Result       // of the current dictation, nil while pasting an old text
+	kept          *recording    // last failed recording, for Retry
+	lastText      string        // last transcript, for paste/copy last
 }
 
 // recording is what Retry needs to know about one.
@@ -196,6 +198,7 @@ func (s *Session) shutdown(ctx context.Context) {
 		}
 	}
 	s.endWork()
+	s.endAhead()
 	close(s.done)
 	s.workers.Wait()
 	s.kept = nil
@@ -314,8 +317,15 @@ func (s *Session) startRecording(ctx context.Context, handsFree bool) {
 		return
 	}
 	s.startCapTimer()
-	setup := s.setup
-	s.workers.Go(func() { setup.prepare(ctx) })
+	s.ahead = s.newAhead()
+	setup, ahead := s.setup, s.ahead
+	s.workers.Go(func() {
+		setup.prepare(ctx, func(text string) {
+			if ahead != nil {
+				ahead.draft(ctx, setup.toClean(text), s.workers.Go)
+			}
+		})
+	})
 }
 
 // loadSetup asks for the settings of the next dictation.
@@ -346,6 +356,7 @@ func (s *Session) retry(ctx context.Context) {
 	clip := s.kept.clip
 	s.kept = nil
 	s.stopped = s.opts.Clock.Now()
+	s.ahead = s.newAhead()
 	s.transcribe(ctx, clip)
 }
 
@@ -442,6 +453,7 @@ func (s *Session) fail(err error) {
 func (s *Session) toIdle(u Update) {
 	s.stopCapTimer()
 	s.endWork()
+	s.endAhead()
 	s.state = StateIdle
 	s.handsFree = false
 	s.started = time.Time{}

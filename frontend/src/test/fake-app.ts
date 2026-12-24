@@ -1,7 +1,8 @@
+import { Tone } from "@bindings/internal/appicon";
 import { Mode, Style, Theme } from "@bindings/internal/settings";
 import { State } from "@bindings/internal/localmodel";
 import { Permission } from "@bindings/internal/paste";
-import type { Dictation, SettingsState } from "@bindings/services";
+import type { AppIcon, Dictation, SettingsState } from "@bindings/services";
 import { vi } from "vitest";
 
 type Handler = (event: { data: unknown }) => void;
@@ -43,7 +44,7 @@ export function createFakeApp() {
       theme: Theme.ThemeSystem,
     },
   };
-  const data = { state, history: [] as Dictation[] };
+  const data = { state, history: [] as Dictation[], icons: [] as AppIcon[] };
   const emit = (name: string, payload?: unknown) => {
     handlers.get(name)?.forEach((h) => {
       h({ data: payload });
@@ -72,7 +73,6 @@ export function createFakeApp() {
           data.state = { ...data.state, settings };
           return Promise.resolve();
         }),
-        OpenApps: vi.fn(() => Promise.resolve([{ app: "slack.exe", name: "Slack" }])),
         Languages: vi.fn(() => Promise.resolve([{ code: "es", name: "Spanish" }])),
         UseShortcutPreset: vi.fn(nothing),
         SaveKey: vi.fn(nothing),
@@ -121,6 +121,14 @@ export function createFakeApp() {
         DeleteSnippet: vi.fn(nothing),
       },
       Usage: { Summary: vi.fn() },
+      Apps: {
+        Open: vi.fn(() =>
+          Promise.resolve([
+            { app: "slack.exe", name: "Slack", picture: { src: "", tone: Tone.Mixed } },
+          ]),
+        ),
+        Icons: vi.fn(() => Promise.resolve(data.icons)),
+      },
       About: {
         OpenLink: vi.fn(nothing),
         Version: vi.fn(() => Promise.resolve("1.0.0")),

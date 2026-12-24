@@ -137,7 +137,7 @@ function AddApp({ disabled = false, onAdd }: { disabled?: boolean; onAdd: () => 
         if (picked === undefined) return;
         added.current = true;
         onAdd();
-        void save([...chosen, { ...picked, style }]);
+        void save([...chosen, { app: picked.app, name: picked.name, style }]);
       }}
     >
       <SelectTrigger
@@ -158,8 +158,12 @@ function AddApp({ disabled = false, onAdd }: { disabled?: boolean; onAdd: () => 
         {others.length === 0 && (
           <p className="px-3 py-1.5 text-md text-pencil">Open the app first, then look here.</p>
         )}
-        {others.map(({ app, name }) => (
-          <SelectItem key={app} value={app} before={<AppIcon name={name} className="size-6" />}>
+        {others.map(({ app, name, picture }) => (
+          <SelectItem
+            key={app}
+            value={app}
+            before={<AppIcon name={name} picture={picture} className="size-6" />}
+          >
             {name}
           </SelectItem>
         ))}

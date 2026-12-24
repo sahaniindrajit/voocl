@@ -419,7 +419,7 @@ func TestBrokenSettingsFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	f := &fakeSystem{saved: map[keystore.Account]string{}}
-	got, err := create(t.Context(), Options{ConfigDir: dir, ModelDir: dir}, nil, func(*Engine) (parts, error) {
+	got, err := create(t.Context(), Options{ConfigDir: dir, IconDir: filepath.Join(dir, "icons"), ModelDir: dir}, nil, func(*Engine) (parts, error) {
 		return parts{recorder: fakeRecorder{f}, paster: fakePaster{f}, hotkeys: fakeHotkeys{f}, bar: fakeBar{f}, keys: fakeKeys{f}, speech: fakeSpeech{f}, model: fakeModel{f}}, nil
 	})
 	if err == nil {

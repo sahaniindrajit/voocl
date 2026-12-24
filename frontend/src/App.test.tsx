@@ -2,6 +2,7 @@ import { act, cleanup, render, screen, waitFor, within } from "@testing-library/
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { Tone } from "@bindings/internal/appicon";
 import { DesktopStatus } from "@bindings/internal/hotkey";
 import { State } from "@bindings/internal/localmodel";
 import { Permission } from "@bindings/internal/paste";
@@ -105,6 +106,28 @@ afterEach(() => {
 });
 
 describe("history", () => {
+  it("shows an app's own icon once it's there, and its logo until then", async () => {
+    app.data.history = [
+      { ...dictation(2, "Move the launch"), app: "Zen" },
+      dictation(1, "Book the dentist"),
+    ];
+    await open("/");
+    const rows = await screen.findAllByRole("article");
+    const icon = (i: number) => rows[i]?.querySelector("img")?.getAttribute("src");
+    expect(icon(0)).toBeUndefined();
+    expect(icon(1)).toMatch(/^data:image\/svg/);
+    app.data.icons = [
+      { name: "Zen", picture: { src: "data:image/png;base64,zen", tone: Tone.Dark } },
+    ];
+    act(() => {
+      app.emit("history:changed");
+    });
+    await waitFor(() => {
+      expect(icon(0)).toBe("data:image/png;base64,zen");
+    });
+    expect(icon(1)).toMatch(/^data:image\/svg/);
+  });
+
   it("shows new dictations, searches, and copies", async () => {
     const user = await open("/");
     expect(await screen.findByText(/in any app and start talking/)).toBeTruthy();
@@ -685,10 +708,10 @@ describe("style", () => {
     expect(screen.getByRole("radio", { name: "Formal" }).getAttribute("aria-describedby")).toBe(
       reason.id,
     );
-    // Clean shows only what Local's rules take out: filler words and a repeat, no correction.
+    // Clean shows only what Local's rules take out: a filler word and a correction.
     const struck = [...document.querySelectorAll("s")].map((el) => el.firstChild?.textContent);
-    expect(struck).toEqual(["Um,", "I’ll", "uh"]);
-    expect(screen.getByText("Ums and repeats removed")).toBeTruthy();
+    expect(struck).toEqual(["Um,", "six, no,"]);
+    expect(screen.getByText("Ums and corrections removed")).toBeTruthy();
     const links = screen.getAllByRole("link", { name: "Change mode" });
     expect(links).toHaveLength(1);
     expect(links[0]?.getAttribute("href")).toContain("/settings/transcription");

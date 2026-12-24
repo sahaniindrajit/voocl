@@ -17,7 +17,7 @@ type SharesProps = {
 /** Apps with the share of the words that went into each, and a bar for it. */
 function Shares({ shown, total, className = "" }: SharesProps) {
   return (
-    <ul className={`grid gap-x-10 gap-y-4 ${className}`}>
+    <ul className={`grid grid-cols-1 gap-x-10 gap-y-4 ${className}`}>
       {shown.map(({ name, words }) => (
         <li key={name} className="flex items-center gap-3">
           <AppIcon name={name} />

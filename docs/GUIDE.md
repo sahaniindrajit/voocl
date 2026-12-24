@@ -107,9 +107,11 @@ On the **Style** page:
 - **Clean:** without filler words, repeats and corrections. "Tuesday, no wait, Thursday" becomes "Thursday".
 - **Formal:** in complete, professional sentences.
 
+Made a mistake? Say so and carry on: "scratch that", "no wait", "sorry, remove that" or "sorry, that's a mistake". Voocl leaves out what you took back. "Before breakfast, no, sorry, remove that, before lunch" becomes "before lunch", and "scratch that" after a whole sentence removes the sentence.
+
 You can also give single apps their own style, such as Raw for a chat and Formal for email, have the text written in another language, and switch on programming terms, so "camel case user name" becomes `userName`.
 
-In Local mode, Clean and Formal both remove filler words like "um" and "uh", words said twice by accident and broken-off starts, and fix capital letters. Nothing else changes, because there is no AI. Formal sentences, programming terms and other languages need OpenAI or Claude mode.
+In Local mode, Clean and Formal both remove filler words like "um" and "uh", words said twice by accident, broken-off starts and what you take back, and fix capital letters. Nothing else changes, because there is no AI. So Local mode only follows clear corrections: with a vague one, such as "never mind, let's do it differently", the words stay. Formal sentences, programming terms and other languages need OpenAI or Claude mode.
 
 ## Dictionary and snippets
 
@@ -166,8 +168,10 @@ Voocl is free. In OpenAI and Claude mode you pay the provider directly, usually 
 ## Privacy
 
 - Your speech and text go only to the provider you chose. In Local mode they go nowhere.
+- In Claude mode, Voocl may send the text so far when you pause, so the result is ready sooner. If you then cancel, that part can have reached Claude already.
 - Recordings are never saved to disk. If a dictation fails, Voocl keeps that one recording in memory so that you can try again.
 - The history is stored on your computer only, as text, for 30 days. Change that or clear it in **Settings**.
+- The icons of the apps you dictate into come from the apps on your computer. Nothing is looked up online.
 - API keys are stored in Windows Credential Manager, in the Keychain on a Mac, or on Linux in your keyring (GNOME Keyring, KWallet or KeePassXC).
 - To edit a selection, Voocl lets the app copy it for a moment. If you use the clipboard history (`Win+V`), the selected text can show up there.
 - Released versions look for updates on GitHub. They can also count installs: once a day a random ID, the version of Voocl and of your operating system, and nothing else. You can switch that off in **Settings**.
