@@ -176,9 +176,10 @@ pictures() {
 }
 
 # with_screen runs this script for one theme on a screen of the window's size,
-# with a session and an unlocked keyring like a desktop has.
+# with a session and an unlocked keyring like a desktop has. Without -noreset the
+# screen restarts when the app quits, and the next one may fail to connect.
 with_screen() {
-	xvfb-run -a -s "-screen 0 1040x720x24" dbus-run-session -- bash -c '
+	xvfb-run -a -s "-screen 0 1040x720x24 -noreset" dbus-run-session -- bash -c '
 		printf screens | gnome-keyring-daemon --unlock --components=secrets >/dev/null
 		exec "$0" "$@"' "$root/scripts/e2e/screens.sh" "$results" "$1" "$work"
 }
