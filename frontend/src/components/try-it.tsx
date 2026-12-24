@@ -1,3 +1,4 @@
+import { ChevronUp } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Keys } from "@/components/keys";
 import { TrayIcon } from "@/components/mark";
@@ -35,6 +36,7 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
   const listening = state === SessionState.StateRecording;
   const writing = !listening && state !== SessionState.StateIdle;
   const done = first !== undefined && text !== "";
+  const waiting = wait !== undefined && !listening && !writing && pushToTalk !== "";
   const another = () => {
     setIdea(idea + 1);
     if (first !== undefined) {
@@ -45,7 +47,7 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
 
   // Off, the left of the bar says what turns the main button on; on, that Enter starts. Skip
   // keeps its place once done, unseen, so Back and the main button never move.
-  let note = "Dictate it to finish";
+  let note = "Dictate the sentence to continue";
   if (first === undefined && wait !== undefined) note = waitNote[wait.state];
   if (first !== undefined)
     note =
@@ -109,10 +111,13 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
             }
           />
           {text === "" && (
+            // The model's wait is centered in the box, its line across the box's inner width.
             <p
               id={hintId}
               aria-live="polite"
-              className="pointer-events-none absolute inset-x-5 top-4 px-3.5 py-2.5 text-md"
+              className={`pointer-events-none absolute inset-x-5 text-md ${
+                waiting ? "top-4 bottom-5 flex items-center px-3" : "top-4 px-3.5 py-2.5"
+              }`}
             >
               {listening ? (
                 <Listening />
@@ -131,24 +136,50 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
   );
 }
 
-/** After the first dictation: where Voocl stays, and how to use it anywhere, on one line. */
+/**
+ * After the first dictation: where Voocl stays, on one line, next to a strip
+ * of the Windows taskbar's corner, which hides new tray icons behind its ^.
+ */
 function KeepsRunning() {
   const { pushToTalk } = useShortcuts();
   if (pushToTalk === "") return null;
   return (
     <p className="mt-4 flex animate-reveal items-center gap-3 rounded-lg border border-outline bg-paper px-4 py-3 text-md shadow-card">
-      {/*
-       * The real tray asset, 14 px, centered on a strip of dark taskbar (36 × 22 px, 4 px
-       * corners), so it reads as the taskbar rather than an app's tile, in both themes.
-       */}
-      <span className="grid h-5.5 w-9 shrink-0 place-items-center rounded-[4px] bg-[#1E1F24] dark:bg-[#2A2C31] dark:ring-1 dark:ring-white/12">
-        <TrayIcon className="size-3.5 text-[#F3F4F6]" />
-      </span>
+      {!isMac && <TaskbarCorner />}
+      {/* Where it is, then where to look if it's hidden, each on a line of its own. */}
       <span>
-        Voocl lives in your {isMac ? "menu bar" : "tray"}. Open any app, hold{" "}
-        <Keys shortcut={pushToTalk} muted className="mx-0.5" /> and talk.
+        <span className="block">Voocl lives in your {isMac ? "menu bar" : "tray"}.</span>
+        {!isMac && (
+          <span className="block text-pencil">
+            If you don’t see it, check the{" "}
+            <ChevronUp
+              className="inline size-3.5 -translate-y-px align-middle text-ink"
+              strokeWidth={2.25}
+              aria-label="Show hidden icons"
+            />{" "}
+            menu.
+          </span>
+        )}
       </span>
     </p>
+  );
+}
+
+/**
+ * The taskbar's corner, 28 px tall with 6 px corners, in its dark grey in
+ * both themes (in dark with a white 12% outline): the ^ for hidden icons,
+ * the real light tray asset at 16 px and a clock, 11 px white at 70%.
+ */
+function TaskbarCorner() {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-7 shrink-0 items-center gap-1.5 rounded-[6px] bg-[#202020] px-2 text-white dark:ring-1 dark:ring-white/12"
+    >
+      <ChevronUp className="size-2.5 text-white/80" strokeWidth={2.5} />
+      <TrayIcon className="size-4 text-[#F3F4F6]" />
+      <span className="ml-0.5 text-[11px] leading-none text-white/70 tabular-nums">3:12 PM</span>
+    </span>
   );
 }
 
@@ -194,7 +225,7 @@ function Listening() {
 
 /** The bar's note while the speech model isn't there yet, so nothing can be dictated. */
 const waitNote: Record<ModelWait["state"], string> = {
-  downloading: "Waiting for the model",
+  downloading: "Skip now, it keeps downloading",
   paused: "Resume the model first",
   missing: "Get the model first",
 };
@@ -217,16 +248,8 @@ function Hint({ focused, wait }: { focused: boolean; wait: ModelWait | undefined
   );
   // Until the model's status is known, nothing, so the hint doesn't flicker.
   if (settings.mode !== Mode.ModeOpenAI && status === undefined) return "\u00a0";
-  if (wait !== undefined) {
-    // Downloading, what to do once it's there, dimmed; paused or missing, how to get it.
-    const then =
-      wait.state === "downloading" ? (
-        <span className="opacity-70">{keys}</span>
-      ) : (
-        `Go back to ${wait.state === "paused" ? "resume" : "get"} it, or skip for now.`
-      );
-    return <ModelWaitHint wait={wait} then={then} />;
-  }
+  // Downloading, what to do once it's there; paused or missing, a button that gets it here.
+  if (wait !== undefined) return <ModelWaitHint wait={wait} then={keys} />;
   if (!focused) return <span className="text-pencil">Click here first</span>;
   return <span className="text-pencil">{keys}</span>;
 }

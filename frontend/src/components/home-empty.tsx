@@ -25,19 +25,10 @@ export function HomeEmpty() {
   const [text, setText] = useState("");
   const hintId = useId();
   let hint: ReactNode = "Click here to try it";
-  if (missing !== undefined) hint = `Add your ${missing} key to try it here`;
+  // The banner over the card says what's missing and has the button, so the box only says so.
+  if (missing !== undefined) hint = "Dictation is paused";
   else if (pushToTalk === "") hint = "Try it here once you have a shortcut";
-  else if (wait !== undefined)
-    hint = (
-      <ModelWaitHint
-        wait={wait}
-        then={
-          wait.state === "downloading"
-            ? undefined
-            : `${wait.state === "paused" ? "Resume" : "Get"} it in Settings to try it here`
-        }
-      />
-    );
+  else if (wait !== undefined) hint = <ModelWaitHint wait={wait} />;
   else if (focused)
     hint = (
       <>
@@ -84,9 +75,14 @@ export function HomeEmpty() {
             className={`${fieldStyle} block resize-none py-2.5 disabled:cursor-not-allowed disabled:border-line disabled:bg-wash disabled:opacity-100`}
           />
           {text === "" && (
+            // The model's wait is centered in the box, its line across the box's inner width.
             <p
               id={hintId}
-              className="pointer-events-none absolute inset-x-0 top-0 px-3 py-2.5 text-md text-pencil"
+              className={`pointer-events-none absolute text-md text-pencil ${
+                missing === undefined && wait !== undefined
+                  ? "inset-0 flex items-center px-3"
+                  : "inset-x-0 top-0 px-3 py-2.5"
+              }`}
             >
               {hint}
             </p>

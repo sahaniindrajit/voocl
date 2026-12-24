@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { type Dictation, useHistory } from "@/hooks/use-history";
 import { useMissingKey } from "@/hooks/use-missing-key";
+import { useModelWait } from "@/hooks/use-model-wait";
 import { useNow } from "@/hooks/use-now";
 import { useUsage } from "@/hooks/use-usage";
 import { dayLabel, lastDictation } from "@/lib/format";
@@ -23,6 +24,7 @@ export function HistoryPage() {
   const empty = history.entries?.length === 0 && !searching;
   const now = useNow();
   const missingKey = useMissingKey();
+  const modelWait = useModelWait();
   const firstRun = summary !== undefined && summary.allTime.dictations === 0;
   // The newest entry, unless a search filters the list.
   const last = searching ? undefined : history.entries?.[0]?.createdAt;
@@ -35,10 +37,18 @@ export function HistoryPage() {
     intro = "Try your first dictation here, or in any app";
   } else if (last !== undefined) intro = lastDictation(last, now);
   else if (empty) intro = "No dictations in your history";
-  // Nothing dictated yet and no key: the one thing left is the key.
-  if (missingKey !== undefined && (firstRun || empty)) {
-    title = "One step left";
-    intro = `Add your ${missingKey} key to start dictating`;
+  // Nothing dictated yet and no key: the one thing left is the key, which the banner asks for,
+  // so the line under the title doesn't say it again. Without the speech model, the page
+  // says it's on its way, or what's left, and the box under it gets it.
+  if (firstRun || empty) {
+    if (missingKey !== undefined) title = "One step left";
+    else if (modelWait?.state === "downloading") {
+      title = "Almost ready";
+      intro = "The speech model is downloading";
+    } else if (modelWait !== undefined) {
+      title = "One step left";
+      intro = "Get the speech model to start dictating";
+    }
   }
   // The ways to Dictionary and Snippets stay under the history for the first ten dictations.
   const nextSteps =

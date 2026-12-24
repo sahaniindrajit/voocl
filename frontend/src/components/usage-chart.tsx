@@ -1,15 +1,16 @@
 import { type CSSProperties, type KeyboardEvent, useLayoutEffect, useRef, useState } from "react";
 import { groupLabel } from "@/components/page";
 import { count } from "@/lib/format";
-import { type Bar, type Chart, chartTicks, type Tick, tipLeft } from "@/lib/usage-chart";
+import { type Bar, type Chart, chartTicks, type Tick, tipPlace } from "@/lib/usage-chart";
 
 /**
  * Words per day, or per hour of today, as bars over lines at round steps,
  * labelled on the left. Today, or this hour, is in the strongest green; the
  * rest weaker; nothing where there were no words; a dashed line marks this
  * hour, with "Now" at its top. Pointing at a bar dims all the others to one
- * tint and shows its words in a band over the plot, never over another bar,
- * the title or "Now", with a guide down to it; moving between them with the
+ * tint and shows its words in a band over the plot, never over another bar
+ * or the title, with a guide down to it; "Now" hides while they come within
+ * 8 px of it; moving between them with the
  * arrow keys rings the bar instead. Over the band, what a bar counts; the
  * period is on the tabs above.
  */
@@ -17,6 +18,8 @@ export function UsageChart({ chart }: { chart: Chart }) {
   const { bars, ticks: labels, caption, unit, now } = chart;
   const [active, setActive] = useState<number>();
   const [pointed, setPointed] = useState<number>();
+  // Whether the words of the bar pointed at come close to "Now", which then hides.
+  const [nearNow, setNearNow] = useState(false);
   // Hours still to come can't be reached.
   const last = bars.findLastIndex((b) => !b.future);
   const [focus, setFocus] = useState(() => {
@@ -55,7 +58,7 @@ export function UsageChart({ chart }: { chart: Chart }) {
         <Axis ticks={ticks} />
         <div className="relative h-43">
           <Lines ticks={ticks} />
-          {now !== undefined && <NowLine at={now} />}
+          {now !== undefined && <NowLine at={now} hidden={active !== undefined && nearNow} />}
           <div
             role="group"
             aria-label={`${caption}: ${count(total, "word")}`}
@@ -107,6 +110,7 @@ export function UsageChart({ chart }: { chart: Chart }) {
               at={active}
               of={bars.length}
               height={share(bars[active].words)}
+              onNearNow={setNearNow}
             />
           )}
         </div>
@@ -137,7 +141,7 @@ function BarMark({ bar, height, dim, wide }: BarMarkProps) {
     // Nothing that day or hour: no mark, only the ring on the baseline while it's focused.
     return <span className={`block h-1 ${width} rounded-[2px] ${ring}`} />;
   }
-  let fill = bar.highlight ? "bg-brand-solid" : "bg-bar";
+  let fill = bar.highlight ? "bg-bar-today" : "bg-bar";
   if (dim) fill = bar.highlight ? "bg-bar-dim-today" : "bg-bar-dim";
   return (
     <span
@@ -188,9 +192,9 @@ function Lines({ ticks }: { ticks: number[] }) {
 /**
  * This hour: a dashed line in pencil from the top of the plot to its base,
  * behind the bars, with "Now" over its top, centered in the band, 12 px
- * medium ink.
+ * medium ink; hidden, the label alone gives way to a bar's words.
  */
-function NowLine({ at }: { at: number }) {
+function NowLine({ at, hidden }: { at: number; hidden: boolean }) {
   return (
     <>
       <span
@@ -201,7 +205,7 @@ function NowLine({ at }: { at: number }) {
       <span
         data-now=""
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-full mb-1.5 text-xs leading-4 font-medium whitespace-nowrap text-ink"
+        className={`pointer-events-none absolute bottom-full mb-1.5 text-xs leading-4 font-medium whitespace-nowrap text-ink ${hidden ? "invisible" : ""}`}
         style={place(at)}
       >
         Now
@@ -213,11 +217,12 @@ function NowLine({ at }: { at: number }) {
 /**
  * The day and its words on one line, centered in the band over the plot, so
  * it never covers a bar: centered on the bar pointed at but never past the
- * plot's edges or over "Now", with a 1 px guide from the band down to the bar.
+ * plot's edges, with a 1 px guide from the band down to the bar. It says
+ * whether it comes within 8 px of "Now".
  */
-function Tip({ bar, at, of, height }: { bar: Bar; at: number; of: number; height: number }) {
+function Tip({ bar, at, of, height, onNearNow }: TipProps) {
   const x = (at + 0.5) / of;
-  const [ref, left] = useTipLeft(x, `${bar.name} ${String(bar.words)}`);
+  const [ref, left] = useTipLeft(x, `${bar.name} ${String(bar.words)}`, onNearNow);
   return (
     <>
       <span
@@ -241,15 +246,23 @@ function Tip({ bar, at, of, height }: { bar: Bar; at: number; of: number; height
   );
 }
 
-/** The room kept between the words of a bar and "Now". */
-const nowGap = 6;
+type TipProps = {
+  bar: Bar;
+  at: number;
+  of: number;
+  height: number;
+  onNearNow: (near: boolean) => void;
+};
+
+/** How close the words of a bar may come to "Now" before it hides. */
+const nowGap = 8;
 
 /**
  * Where a box centered at x, from 0 to 1 across its parent, starts: kept
- * inside the parent and clear of "Now", on the side of it where the bar is;
- * measured again when x or the box's text changes.
+ * inside the parent; measured again when x or the box's text changes, and
+ * then says whether it comes close to "Now".
  */
-function useTipLeft(x: number, text: string) {
+function useTipLeft(x: number, text: string, onNearNow: (near: boolean) => void) {
   const ref = useRef<HTMLParagraphElement>(null);
   const [left, setLeft] = useState<number>();
   useLayoutEffect(() => {
@@ -264,8 +277,10 @@ function useTipLeft(x: number, text: string) {
     const box = now?.getBoundingClientRect();
     const span =
       box === undefined ? undefined : { from: box.left - origin, to: box.right - origin };
-    setLeft(tipLeft({ center: x * room, width, room, now: span, gap: nowGap }));
-  }, [x, text]);
+    const placed = tipPlace({ center: x * room, width, room, now: span, gap: nowGap });
+    setLeft(placed.left);
+    onNearNow(placed.hidesNow);
+  }, [x, text, onNearNow]);
   return [ref, left] as const;
 }
 

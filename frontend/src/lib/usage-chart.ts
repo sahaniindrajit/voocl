@@ -94,12 +94,17 @@ function hourBars(hours: number[], now: number): Bar[] {
 }
 
 /**
- * The hours of a day on its edges and every 6 hours between them, midnight
- * at both ends. "Now" is on the plot, at the top of the current hour's line,
- * so it never crowds them.
+ * The hours of a day on its edges and every 6 hours between them: midnight
+ * on the left, and on the right, lined up with the edge over the last bar,
+ * 11 PM, so midnight isn't named twice. "Now" is on the plot, at the top of
+ * the current hour's line, so it never crowds them.
  */
 function hourTicks(): Tick[] {
-  return [0, 6, 12, 18, 24].map((h) => ({ at: h / 24, label: hourName(h % 24), strong: false }));
+  return [0, 6, 12, 18, 23].map((h) => ({
+    at: h === 23 ? 1 : h / 24,
+    label: hourName(h),
+    strong: false,
+  }));
 }
 
 /** Every day of a week; every 7th day back from the last of a month; today in full. */
@@ -203,26 +208,22 @@ export type TipPlace = {
   center: number;
   width: number;
   room: number;
-  /** What it must stay clear of, such as "Now", from where to where. */
+  /** What steps aside for it, such as "Now", from where to where. */
   now?: { from: number; to: number } | undefined;
-  /** The room to keep between them. */
+  /** How close it may come before that steps aside. */
   gap: number;
 };
 
 /**
- * Where a box starts: centered on its place but inside the line, and clear
- * of "Now", on the side of it where its place is, or the other side when
- * that one has no room. Without room on either side, it stays centered.
+ * Where a box starts, centered on its place but inside the line, and whether
+ * it comes within the gap of "Now", which then hides while the box shows.
  */
-export function tipLeft({ center, width, room, now, gap }: TipPlace): number {
-  const clamp = (left: number) => Math.min(Math.max(left, 0), Math.max(room - width, 0));
-  const left = clamp(center - width / 2);
-  if (now === undefined) return left;
-  const clear = (l: number) => l + width + gap <= now.from || l >= now.to + gap;
-  if (clear(left)) return left;
-  const before = now.from - gap - width;
-  const after = now.to + gap;
-  const sides = center < (now.from + now.to) / 2 ? [before, after] : [after, before];
-  const fits = sides.find((l) => l >= 0 && l + width <= room);
-  return fits ?? left;
+export function tipPlace({ center, width, room, now, gap }: TipPlace): {
+  left: number;
+  hidesNow: boolean;
+} {
+  const left = Math.min(Math.max(center - width / 2, 0), Math.max(room - width, 0));
+  if (now === undefined) return { left, hidesNow: false };
+  const clear = left + width + gap <= now.from || left >= now.to + gap;
+  return { left, hidesNow: !clear };
 }
