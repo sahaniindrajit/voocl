@@ -216,3 +216,35 @@ func (s *Store) WordsByHour(ctx context.Context, day time.Time) ([24]int, error)
 	}
 	return hours, nil
 }
+
+// AppWords is how much was dictated into one app.
+type AppWords struct {
+	// App is the app's name. Empty where it wasn't known.
+	App        string
+	Dictations int
+	Words      int
+}
+
+// WordsByApp returns the words dictated into each app, the most first.
+// Entries removed from the history are not counted.
+func (s *Store) WordsByApp(ctx context.Context) ([]AppWords, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT app_name, COUNT(*), SUM(words) AS total FROM dictations
+		GROUP BY app_name ORDER BY total DESC, app_name`)
+	if err != nil {
+		return nil, fmt.Errorf("read words by app: %w", err)
+	}
+	defer rows.Close()
+	var apps []AppWords
+	for rows.Next() {
+		var a AppWords
+		if err := rows.Scan(&a.App, &a.Dictations, &a.Words); err != nil {
+			return nil, fmt.Errorf("read words by app: %w", err)
+		}
+		apps = append(apps, a)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("read words by app: %w", err)
+	}
+	return apps, nil
+}

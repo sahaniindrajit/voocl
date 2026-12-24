@@ -5,6 +5,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -234,5 +235,30 @@ func TestWordsByHour(t *testing.T) {
 				t.Errorf("WordsByHour(%v) = %v, want %v", tt.day, got, want)
 			}
 		})
+	}
+}
+
+func TestWordsByApp(t *testing.T) {
+	s, _, _ := testStore(t)
+	if got, err := s.WordsByApp(t.Context()); err != nil || len(got) != 0 {
+		t.Fatalf("WordsByApp() of an empty history = %v, %v", got, err)
+	}
+	for _, e := range []Entry{
+		{Final: "one two", AppName: "Slack"},
+		{Final: "one two three four", AppName: "Notion"},
+		{Final: "one two three", AppName: "Slack"},
+		{Final: "one"},
+	} {
+		if _, err := s.Add(t.Context(), e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := s.WordsByApp(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []AppWords{{"Slack", 2, 5}, {"Notion", 1, 4}, {"", 1, 1}}
+	if !slices.Equal(got, want) {
+		t.Errorf("WordsByApp() = %v, want %v", got, want)
 	}
 }

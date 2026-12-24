@@ -140,8 +140,20 @@ func (e *Engine) UsageDays(ctx context.Context, n int) ([]usage.Day, error) {
 	return e.usage.Days(ctx, n)
 }
 
+// UsageStreaks returns the runs of days in a row with dictations, for the
+// Usage page.
+func (e *Engine) UsageStreaks(ctx context.Context) (usage.Streaks, error) {
+	return e.usage.Streaks(ctx)
+}
+
 // WordsByHour returns the words dictated in each hour of today, local time,
 // for the Usage page's chart of today.
 func (e *Engine) WordsByHour(ctx context.Context) ([24]int, error) {
 	return e.history.WordsByHour(ctx, e.clock.Now().Local())
+}
+
+// WordsByApp returns the words dictated into each app, the most first, as far
+// back as the history goes, for the Usage page.
+func (e *Engine) WordsByApp(ctx context.Context) ([]history.AppWords, error) {
+	return e.history.WordsByApp(ctx)
 }
