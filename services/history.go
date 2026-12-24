@@ -28,7 +28,8 @@ type Dictation struct {
 	LatencyMS       int64          `json:"latencyMs"`
 }
 
-// List returns dictations, newest first. search can be empty. before is the ID
+// List returns dictations, newest first. search is part of a text or an app's
+// name, and can be empty. before is the ID
 // of the last entry of the page before, or 0.
 func (h *History) List(ctx context.Context, search string, before int64, limit int) ([]Dictation, error) {
 	entries, err := h.engine.History(ctx, history.Query{Search: search, Before: before, Limit: limit})
@@ -62,6 +63,11 @@ func (h *History) Paste(ctx context.Context, id int64) error {
 // Delete removes a dictation.
 func (h *History) Delete(ctx context.Context, id int64) error {
 	return h.message(h.engine.DeleteEntry(ctx, id))
+}
+
+// Restore puts back a dictation that was just deleted.
+func (h *History) Restore(ctx context.Context, id int64) error {
+	return h.message(h.engine.RestoreEntry(ctx, id))
 }
 
 // Clear removes all dictations.

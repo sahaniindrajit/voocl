@@ -59,12 +59,7 @@ func (s *Store) Add(ctx context.Context, e Entry) (Entry, error) {
 		return Entry{}, fmt.Errorf("save dictation: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }() // does nothing after a commit
-	res, err := tx.ExecContext(ctx, `
-		INSERT INTO dictations (created_at, final_text, raw_text, mode, style, transcribe_model, cleanup_model,
-			audio_seconds, input_tokens, output_tokens, cost_usd, words, latency_ms, app_name)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		e.CreatedAt.UnixMilli(), e.Final, e.Raw, string(e.Mode), string(e.Style), e.TranscribeModel, e.CleanupModel,
-		e.Audio.Seconds(), e.InputTokens, e.OutputTokens, e.CostUSD, e.Words, e.Latency.Milliseconds(), e.AppName)
+	res, err := tx.ExecContext(ctx, "INSERT INTO dictations ("+columns+") VALUES (NULL, "+placeholders+")", values(e)...)
 	if err != nil {
 		return Entry{}, fmt.Errorf("save dictation: %w", err)
 	}
@@ -81,9 +76,29 @@ func (s *Store) Add(ctx context.Context, e Entry) (Entry, error) {
 	return e, nil
 }
 
+// Restore puts back an entry that was deleted, without counting it toward
+// usage again. It keeps its ID, unless a new entry has taken it.
+func (s *Store) Restore(ctx context.Context, e Entry) error {
+	args := append([]any{e.ID, e.ID}, values(e)...)
+	_, err := s.db.ExecContext(ctx, "INSERT INTO dictations ("+columns+`)
+		VALUES (CASE WHEN EXISTS (SELECT 1 FROM dictations WHERE id = ?) THEN NULL ELSE ? END, `+placeholders+")", args...)
+	if err != nil {
+		return fmt.Errorf("restore dictation: %w", err)
+	}
+	return nil
+}
+
+// values are what's stored of an entry, in the order of columns after the ID.
+func values(e Entry) []any {
+	return []any{
+		e.CreatedAt.UnixMilli(), e.Final, e.Raw, string(e.Mode), string(e.Style), e.TranscribeModel, e.CleanupModel,
+		e.Audio.Seconds(), e.InputTokens, e.OutputTokens, e.CostUSD, e.Words, e.Latency.Milliseconds(), e.AppName,
+	}
+}
+
 // Query selects entries for List.
 type Query struct {
-	// Search returns only entries containing this text. Optional.
+	// Search returns only entries whose text or app contains this. Optional.
 	Search string
 	// Before returns only entries older than the one with this ID, to load
 	// the next page. 0 starts at the newest.
@@ -95,12 +110,16 @@ type Query struct {
 const columns = `id, created_at, final_text, raw_text, mode, style, transcribe_model, cleanup_model,
 	audio_seconds, input_tokens, output_tokens, cost_usd, words, latency_ms, app_name`
 
+// placeholders are for the columns after the ID.
+const placeholders = "?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?"
+
 // List returns entries, newest first.
 func (s *Store) List(ctx context.Context, q Query) ([]Entry, error) {
 	where, args := []string{"1 = 1"}, []any{}
 	if search := strings.TrimSpace(q.Search); search != "" {
-		where = append(where, `final_text LIKE ? ESCAPE '\'`)
-		args = append(args, "%"+strings.NewReplacer(`\`, `\\`, "%", `\%`, "_", `\_`).Replace(search)+"%")
+		where = append(where, `(final_text LIKE ? ESCAPE '\' OR app_name LIKE ? ESCAPE '\')`)
+		pattern := "%" + strings.NewReplacer(`\`, `\\`, "%", `\%`, "_", `\_`).Replace(search) + "%"
+		args = append(args, pattern, pattern)
 	}
 	if q.Before > 0 {
 		where = append(where, "id < ?")
