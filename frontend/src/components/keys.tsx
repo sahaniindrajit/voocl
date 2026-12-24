@@ -12,7 +12,7 @@ type KeysProps = {
   shortcut: string;
   /**
    * Three sizes: sm (20 px, 12 px) in running text and the sidebar, md (24 px,
-   * 13 px) in instructions, lg (52 px, 20 px) in the setup's practice. In a
+   * 13 px) in instructions, lg (64 px, 20 px) in the setup's practice. In a
    * heading, em: 26 px, 0.8 em of the heading, centered on its x-height.
    */
   size?: "sm" | "md" | "em" | "lg";
@@ -25,12 +25,11 @@ type KeysProps = {
 };
 
 /**
- * A large key pressed right: in light a 14% tint of the logo's green with a
- * 2 px green outline (1.5 px and a half-pixel inset ring, so the key keeps
- * its size), in dark a mint tint, mint letters and a 1.5 px outline.
+ * A large key pressed right: green letters on a tint of green, with a 2 px
+ * green outline (1.5 px and a half-pixel inset ring, so the key keeps its size).
  */
 const green =
-  "border-brand bg-[color-mix(in_oklab,var(--brand)_14%,var(--paper))] shadow-[inset_0_0_0_0.5px_var(--brand)] dark:border-brand-ink dark:bg-[rgb(134_227_180/0.12)] dark:text-brand-ink dark:shadow-none";
+  "border-leaf bg-tint text-leaf shadow-[inset_0_0_0_0.5px_var(--leaf)] dark:shadow-none";
 
 /** Held down while waiting: green, and a pixel lower, as a pressed key is. */
 const held = `${green} translate-y-px`;
@@ -67,7 +66,7 @@ export function Keys({
           data-held={size === "lg" && lit.includes(key) ? "" : undefined}
           className={cn(
             "inline-grid place-items-center font-sans whitespace-nowrap",
-            "border border-b-2 border-line bg-paper",
+            "border border-b-2 border-line bg-paper dark:border-white/15 dark:bg-white/[0.07]",
             size === "sm" &&
               cn(
                 "h-5 min-w-5 rounded-[5px] px-1.5 text-xs leading-none font-medium",
@@ -82,7 +81,7 @@ export function Keys({
               ),
             size === "lg" &&
               cn(
-                "h-13 min-w-14 rounded-lg border-[1.5px] border-b-2 px-4.5 text-lg leading-none font-semibold text-ink transition-[border-color,background-color,color,transform] duration-150",
+                "h-16 min-w-17 rounded-lg border-[1.5px] border-b-[3px] px-5 text-lg leading-none font-semibold text-ink transition-[border-color,background-color,color,transform] duration-150",
                 tone === "waiting" && lit.includes(key) ? held : tones[tone],
               ),
           )}

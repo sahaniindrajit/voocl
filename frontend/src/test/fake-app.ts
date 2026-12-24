@@ -1,4 +1,4 @@
-import { Mode, Style } from "@bindings/internal/settings";
+import { Mode, Style, Theme } from "@bindings/internal/settings";
 import { State } from "@bindings/internal/localmodel";
 import { Permission } from "@bindings/internal/paste";
 import type { Dictation, SettingsState } from "@bindings/services";
@@ -39,6 +39,7 @@ export function createFakeApp() {
       historyRetentionDays: 30,
       telemetry: true,
       onboardingDone: true,
+      theme: Theme.ThemeSystem,
     },
   };
   const data = { state, history: [] as Dictation[] };

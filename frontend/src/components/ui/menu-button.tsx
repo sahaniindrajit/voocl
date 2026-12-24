@@ -1,5 +1,5 @@
+import { DotsThreeIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
-import { Ellipsis } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -19,7 +19,7 @@ export function MoreMenu({ label, children, className }: MoreMenuProps) {
       <Tooltip label="More">
         <DropdownMenuTrigger asChild>
           <Button variant="icon" aria-label={label} className={cn(className)}>
-            <Ellipsis />
+            <DotsThreeIcon weight="bold" />
           </Button>
         </DropdownMenuTrigger>
       </Tooltip>

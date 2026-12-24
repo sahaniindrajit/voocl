@@ -1,4 +1,4 @@
-import { Pencil } from "lucide-react";
+import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Keys } from "@/components/keys";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
@@ -92,12 +92,12 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
           return (
             <div
               key={shortcut}
-              // The fields' outline at rest, on the paper; hover changes only the fill, and focus
-              // and recording turn it into the blue ring.
-              className={`group/field relative h-8 w-60 rounded-md border shadow-lift transition-[border-color,background-color,box-shadow] ${
+              // The fields' outline at rest, stronger on hover; focus and recording turn it into
+              // the green ring.
+              className={`group/field relative h-8 w-60 rounded-md border transition-[border-color,background-color,box-shadow] ${
                 busy
                   ? "border-leaf bg-paper shadow-[0_0_0_1px_var(--leaf)]"
-                  : "border-field bg-paper hover:bg-wash has-focus-visible:border-leaf has-focus-visible:shadow-[0_0_0_1px_var(--leaf)]"
+                  : "border-line bg-paper hover:border-control has-focus-visible:border-leaf has-focus-visible:shadow-[0_0_0_1px_var(--leaf)]"
               }`}
             >
               <button
@@ -124,14 +124,14 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
                   <Keys shortcut={keys(shortcut)} />
                 )}
                 {!busy && (
-                  <span className="grid size-7 shrink-0 place-items-center text-pencil opacity-0 transition-opacity group-hover/field:opacity-100 group-has-[:focus-visible]/field:opacity-100">
-                    <Pencil className="size-4" aria-hidden="true" />
+                  <span className="grid size-7 shrink-0 place-items-center text-pencil opacity-50 transition-opacity group-hover/field:opacity-100 group-has-[:focus-visible]/field:opacity-100">
+                    <PencilSimpleIcon className="size-4" aria-hidden="true" />
                   </span>
                 )}
               </button>
               {withMenu && (
-                // Inside the field, shown when the row is pointed at or reached with the keyboard.
-                <div className="absolute top-px right-px opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 has-[[data-state=open]]:opacity-100">
+                // Inside the field, quiet until the row is pointed at or reached with the keyboard.
+                <div className="absolute top-px right-px opacity-50 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 has-[[data-state=open]]:opacity-100">
                   {menu}
                 </div>
               )}

@@ -1,10 +1,17 @@
-import { BookA, ChevronRight, type LucideIcon, Scissors } from "lucide-react";
+import {
+  ArrowRightIcon,
+  BookBookmarkIcon,
+  type Icon,
+  LightningIcon,
+  PenNibIcon,
+} from "@phosphor-icons/react";
 import { type ReactNode, useId, useState } from "react";
 import { Link } from "wouter";
 import { Keys } from "@/components/keys";
 import { ModelWaitHint } from "@/components/model-wait";
-import { groupLabel } from "@/components/page";
+import { card, groupLabel } from "@/components/page";
 import { SayExample } from "@/components/say-example";
+import { VoiceBars } from "@/components/voice-bars";
 import { fieldStyle } from "@/components/ui/input";
 import { useMissingKey } from "@/hooks/use-missing-key";
 import { useModelWait } from "@/hooks/use-model-wait";
@@ -38,113 +45,122 @@ export function HomeEmpty() {
     );
   return (
     <>
-      <section
-        aria-label="Start dictating"
-        className="rounded-lg border border-outline bg-paper px-7 pt-6 pb-6 shadow-card"
-      >
-        {/* While something's missing, the fix leads: the heading says what comes after, in pencil. */}
-        <h2 className={`text-lg font-semibold ${blocked ? "text-pencil" : ""}`}>
-          {pushToTalk === "" ? (
-            "Add a shortcut in Settings to start"
-          ) : blocked ? (
-            <>
-              Then hold <Keys shortcut={pushToTalk} size="em" muted className="mx-0.5" /> in any app
-            </>
-          ) : (
-            <>
-              Hold <Keys shortcut={pushToTalk} size="em" className="mx-0.5" /> in any app and start
-              talking
-            </>
-          )}
-        </h2>
-        <p className="mt-1.5 max-w-[56ch] text-pencil">
-          Let go, and the text appears where your cursor is. Dictations are kept here for{" "}
-          {count(settings.historyRetentionDays, "day")}, on this computer only.
-        </p>
-        {/* The hint is drawn over the empty box, so it can show the keys as keys. */}
-        <div className="relative mt-5">
-          <textarea
-            rows={3}
-            aria-label="Try it here"
-            aria-describedby={hintId}
-            disabled={off}
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-            }}
-            onFocus={() => {
-              setFocused(true);
-            }}
-            onBlur={() => {
-              setFocused(false);
-            }}
-            className={`${fieldStyle} block resize-none py-2.5 disabled:cursor-not-allowed disabled:border-line disabled:bg-wash disabled:opacity-100`}
-          />
-          {text === "" && (
-            // At the box's top in every state; the model's line across the box's inner width.
-            <p
-              id={hintId}
-              className="pointer-events-none absolute inset-x-0 top-0 px-3 py-2.5 text-md text-pencil"
-            >
-              {hint}
-            </p>
-          )}
+      <section aria-label="Start dictating" className={`${card} overflow-hidden`}>
+        <div className="border-b border-tint-line bg-tint px-7 pt-7 pb-6">
+          <VoiceBars className="mb-4 h-8 gap-1 [&>span]:w-[5px]" />
+          {/* While something's missing, the fix leads: the heading says what comes after, in pencil. */}
+          <h2 className={`type-display text-figure leading-9 ${blocked ? "text-pencil" : ""}`}>
+            {pushToTalk === "" ? (
+              "Add a shortcut in Settings to start"
+            ) : blocked ? (
+              <>
+                Then hold <Keys shortcut={pushToTalk} size="em" muted className="mx-1" /> in any app
+              </>
+            ) : (
+              <>
+                Hold <Keys shortcut={pushToTalk} size="em" className="mx-1" /> in any app and start
+                talking
+              </>
+            )}
+          </h2>
+          <p className="mt-1.5 max-w-[56ch] text-pencil">
+            Let go, and the text appears where your cursor is. Dictations are kept here for{" "}
+            {count(settings.historyRetentionDays, "day")}, on this computer only.
+          </p>
+          {/* The hint is drawn over the empty box, so it can show the keys as keys. */}
+          <div className="relative mt-5">
+            <textarea
+              rows={3}
+              aria-label="Try it here"
+              aria-describedby={hintId}
+              disabled={off}
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+              }}
+              onFocus={() => {
+                setFocused(true);
+              }}
+              onBlur={() => {
+                setFocused(false);
+              }}
+              className={`${fieldStyle} block resize-none rounded-[11px] px-3.5 py-3 text-base disabled:cursor-not-allowed disabled:bg-paper/60`}
+            />
+            {text === "" && (
+              // At the box's top in every state; the model's line across the box's inner width.
+              <p
+                id={hintId}
+                className="pointer-events-none absolute inset-x-0 top-0 px-3.5 py-3 text-md text-pencil"
+              >
+                {hint}
+              </p>
+            )}
+          </div>
         </div>
-        <h3 className={`mt-5 ${groupLabel}`}>Try saying</h3>
-        <ul className="mt-2 space-y-3">
-          {trySentences.slice(0, 2).map(({ say, result }) => (
-            <li key={say}>
-              <SayExample say={say} result={result} />
-            </li>
-          ))}
-        </ul>
+        <div className="px-7 pt-5 pb-6">
+          <h3 className={groupLabel}>Try saying</h3>
+          <ul className="mt-3 grid gap-x-8 gap-y-4 @2xl:grid-cols-2">
+            {trySentences.slice(0, 2).map(({ say, result }) => (
+              <li key={say}>
+                <SayExample say={say} result={result} />
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
-      <NextSteps className="mt-4" />
+      <NextSteps className="mt-5" />
     </>
   );
 }
 
 /**
- * Two compact cards that lead to the Dictionary and Snippets: under the card
- * before the first dictation, and under the history for the first ten.
+ * Three cards that lead to what makes Voocl your own: under the card before
+ * the first dictation, and under the history for the first ten.
  */
 export function NextSteps({ className = "" }: { className?: string }) {
   return (
-    <nav aria-label="Next steps" className={`grid grid-cols-2 gap-3 ${className}`}>
+    <nav aria-label="Next steps" className={`grid grid-cols-3 gap-4 ${className}`}>
       <NextStep
         href="/dictionary"
-        icon={BookA}
+        icon={BookBookmarkIcon}
         title="Add names to the dictionary"
         reason="So Voocl spells them your way"
       />
       <NextStep
         href="/snippets"
-        icon={Scissors}
+        icon={LightningIcon}
         title="Add a snippet"
         reason="Say a few words, get a longer text"
+      />
+      <NextStep
+        href="/style"
+        icon={PenNibIcon}
+        title="Pick a style"
+        reason="Raw, Clean or Formal, for each app"
       />
     </nav>
   );
 }
 
-type NextStepProps = { href: string; icon: LucideIcon; title: string; reason: string };
+type NextStepProps = { href: string; icon: Icon; title: string; reason: string };
 
-/** A compact card that leads to another page: an icon, a title and why. */
+/** A card that leads to another page: an icon, a title and why. */
 function NextStep({ href, icon: Icon, title, reason }: NextStepProps) {
   return (
     <Link
       href={href}
-      className="group flex h-14 items-center gap-3 rounded-lg border border-outline bg-paper px-4 shadow-card transition-colors hover:border-control"
+      className={`${card} group flex flex-col px-4.5 pt-4 pb-4 transition-colors hover:border-control`}
     >
-      <Icon className="size-4 shrink-0 text-pencil" strokeWidth={1.75} aria-hidden="true" />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-md font-medium text-ink">{title}</span>
-        <span className="block truncate text-sm text-pencil">{reason}</span>
+      <span className="mb-3 flex items-center justify-between">
+        <Icon className="size-6 text-leaf" weight="duotone" aria-hidden="true" />
+        <ArrowRightIcon
+          className="size-4 text-pencil transition-transform group-hover:translate-x-0.5"
+          weight="bold"
+          aria-hidden="true"
+        />
       </span>
-      <ChevronRight
-        className="size-4 shrink-0 text-pencil transition-transform group-hover:translate-x-0.5"
-        aria-hidden="true"
-      />
+      <span className="block text-md font-semibold text-ink">{title}</span>
+      <span className="mt-0.5 block text-sm text-pencil">{reason}</span>
     </Link>
   );
 }

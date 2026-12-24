@@ -5,22 +5,31 @@ import type * as React from "react";
 const Tabs = TabsPrimitive.Root;
 const TabsContent = TabsPrimitive.Content;
 
-/** A segmented control: a few choices side by side on a quiet track. */
+/** A segmented control: a few choices side by side on a quiet track, such as a period. */
 function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.List>) {
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
-      className={cn("inline-flex h-9 items-center gap-0.5 rounded-md bg-wash p-[3px]", className)}
+      className={cn(
+        "inline-flex h-9 items-center gap-0.5 rounded-[11px] bg-ink/[0.055] p-[3px] dark:bg-white/[0.06]",
+        className,
+      )}
       {...props}
     />
   );
 }
 
+/** What a choice of a segmented control looks like, also where it isn't a tab. */
+export const segment =
+  "inline-flex h-[30px] flex-col items-center justify-center rounded-[8px] px-3 text-sm font-medium text-pencil transition-[color,background-color,box-shadow] after:invisible after:h-0 after:overflow-hidden after:font-semibold after:content-[attr(data-text)] hover:text-ink focus-visible:outline-offset-[1px]";
+
+/** The chosen one: on the paper, in dark a step lighter than its track. */
+export const segmentOn =
+  "bg-paper font-semibold text-ink shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.04)] dark:bg-white/[0.13] dark:shadow-none";
+
 /**
- * A choice in a segmented control. The chosen one is on the paper with a
- * 1 px outline (in light `line` and a faint shadow, in dark white at 14%), its
- * label semibold; each is as wide as its label in semibold, so choosing never moves
- * the others.
+ * A choice in a segmented control. Each is as wide as its label in semibold,
+ * so choosing never moves the others.
  */
 function TabsTrigger({
   className,
@@ -32,7 +41,8 @@ function TabsTrigger({
       data-slot="tabs-trigger"
       data-text={typeof children === "string" ? children : undefined}
       className={cn(
-        "inline-flex h-[30px] flex-col items-center justify-center rounded-[5px] px-3 text-sm font-medium text-pencil transition-[color,background-color,box-shadow] after:invisible after:h-0 after:overflow-hidden after:font-semibold after:content-[attr(data-text)] hover:text-ink focus-visible:outline-offset-[1px] data-[state=active]:bg-paper data-[state=active]:font-semibold data-[state=active]:text-ink data-[state=active]:shadow-[inset_0_0_0_1px_var(--line),0_1px_2px_rgb(0_0_0/0.06)] dark:data-[state=active]:bg-[oklch(0.34_0.007_265)] dark:data-[state=active]:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)]",
+        segment,
+        "data-[state=active]:bg-paper data-[state=active]:font-semibold data-[state=active]:text-ink data-[state=active]:shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_1px_rgb(0_0_0/0.04)] dark:data-[state=active]:bg-white/[0.13] dark:data-[state=active]:shadow-none",
         className,
       )}
       {...props}
@@ -42,4 +52,31 @@ function TabsTrigger({
   );
 }
 
-export { Tabs, TabsContent, TabsList, TabsTrigger };
+/** Tabs that lead to parts of a page: names on a line, the open one underlined in green. */
+function LineTabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.List>) {
+  return (
+    <TabsPrimitive.List
+      data-slot="line-tabs-list"
+      className={cn("flex items-stretch gap-6", className)}
+      {...props}
+    />
+  );
+}
+
+function LineTabsTrigger({
+  className,
+  ...props
+}: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
+  return (
+    <TabsPrimitive.Trigger
+      data-slot="line-tabs-trigger"
+      className={cn(
+        "group/tab relative inline-flex h-10 items-center gap-2 text-md font-medium text-pencil transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-transparent after:transition-colors hover:text-ink data-[state=active]:text-ink data-[state=active]:after:bg-leaf [&_svg]:size-[17px] data-[state=active]:[&_svg]:text-leaf",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export { LineTabsList, LineTabsTrigger, Tabs, TabsContent, TabsList, TabsTrigger };

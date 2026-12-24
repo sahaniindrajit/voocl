@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { accounts, type KeyAccount } from "@/lib/accounts";
 import { openLink } from "@/lib/open-link";
@@ -16,7 +16,7 @@ export function KeyHelp({ account }: { account: KeyAccount }) {
         }}
       >
         Get a key<span className="sr-only"> from {name}</span>
-        <ExternalLink aria-hidden="true" />
+        <ArrowSquareOutIcon aria-hidden="true" />
       </Button>
       <span className="sr-only">, takes 2 minutes</span>
     </p>

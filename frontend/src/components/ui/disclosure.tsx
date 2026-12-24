@@ -1,5 +1,5 @@
+import { CaretDownIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
-import { ChevronDown } from "lucide-react";
 import { Collapsible } from "radix-ui";
 import { type ReactNode, useRef } from "react";
 
@@ -8,7 +8,7 @@ import { type ReactNode, useRef } from "react";
  * way: a 14 px label with a chevron after it, on the column's edge.
  */
 export const disclosureTrigger =
-  "group/disclosure inline-flex h-7 items-center gap-1 rounded-sm text-md font-medium text-pencil transition-colors hover:text-ink data-[state=open]:text-ink [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:transition-transform data-[state=open]:[&_svg]:rotate-180";
+  "group/disclosure inline-flex h-7 items-center gap-1.5 rounded-sm text-md font-medium text-pencil transition-colors hover:text-ink data-[state=open]:text-ink [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:transition-transform data-[state=open]:[&_svg]:rotate-180";
 
 type DisclosureProps = {
   label: ReactNode;
@@ -35,7 +35,7 @@ export function Disclosure({ label, children, className, contentClassName }: Dis
     >
       <Collapsible.Trigger className={disclosureTrigger}>
         {label}
-        <ChevronDown aria-hidden="true" />
+        <CaretDownIcon weight="bold" aria-hidden="true" />
       </Collapsible.Trigger>
       <Collapsible.Content ref={content} className={cn("mt-2 scroll-mb-6", contentClassName)}>
         {children}

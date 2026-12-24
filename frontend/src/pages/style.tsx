@@ -1,93 +1,71 @@
-import { Info } from "lucide-react";
+import {
+  BracketsCurlyIcon,
+  BriefcaseIcon,
+  type Icon,
+  InfoIcon,
+  QuotesIcon,
+  SparkleIcon,
+} from "@phosphor-icons/react";
 import { type ReactNode, useId } from "react";
 import { Link } from "wouter";
+import { ChoiceCard } from "@/components/choice-card";
 import { Page, Row, Section } from "@/components/page";
-import { RadioCard } from "@/components/radio-card";
 import { AppStyles } from "@/components/settings/app-styles";
 import { SwitchSetting } from "@/components/settings/switch-setting";
 import { Translation } from "@/components/settings/translation";
-import { Strike } from "@/components/struck";
+import { Struck } from "@/components/struck";
 import { RadioGroup } from "@/components/ui/radio-group";
+import { VoiceBars } from "@/components/voice-bars";
 import { Mode, Style, useSettings } from "@/hooks/use-settings";
 import { styleNames } from "@/lib/names";
 import { reportError } from "@/lib/report-error";
 
-type Example = { style: Style; does: string; preview: ReactNode; under?: ReactNode };
+/** A sentence as it's said, and as each style writes it. */
+type Example = { said: string; clean: string; formal: string; does: string };
 
-/** What each style makes of the same spoken sentence, with an AI mode. */
-const examples: Example[] = [
-  {
-    style: Style.StyleRaw,
-    does: "Exactly as you said it",
-    preview: "Um, so we should move the launch to Tuesday, no wait, Thursday.",
-  },
-  {
-    style: Style.StyleClean,
-    does: "Without filler words, repeats and slips",
-    preview: "So we should move the launch to Thursday.",
-    // As said, with what Clean takes out struck, under what it writes.
-    under: (
-      <>
-        <Strike>Um,</Strike> so we should move the launch to <Strike>Tuesday, no wait,</Strike>{" "}
-        Thursday.
-      </>
-    ),
-  },
-  {
-    style: Style.StyleFormal,
-    does: "Complete, professional sentences",
-    preview: "We propose moving the launch to Thursday.",
-  },
-];
+/** With an AI mode, a correction, which takes understanding. */
+const example: Example = {
+  said: "Um, so we should move the launch to Tuesday, no wait, Thursday.",
+  clean: "So we should move the launch to Thursday.",
+  formal: "We propose moving the launch to Thursday.",
+  does: "Without filler words, repeats and slips",
+};
 
 /**
  * In Local mode, a sentence only fixed rules can clean, since they take out
  * filler words, repeats and false starts but change no other word, so they
  * can't follow a correction (docs/SPEC.md; internal/cleanup tests it).
  */
-const localExamples: Example[] = [
-  {
-    style: Style.StyleRaw,
-    does: "Exactly as you said it",
-    preview: "Um, so we we should move the launch to uh Thursday.",
-  },
-  {
-    style: Style.StyleClean,
-    does: "Without filler words, repeats and false starts",
-    preview: "So we should move the launch to Thursday.",
-    under: (
-      <>
-        <Strike>Um,</Strike> so <Strike>we</Strike> we should move the launch to <Strike>uh</Strike>{" "}
-        Thursday.
-      </>
-    ),
-  },
+const localExample: Example = {
+  said: "Um, so we we should move the launch to uh Thursday.",
+  clean: "So we should move the launch to Thursday.",
+  formal: "We propose moving the launch to Thursday.",
+  does: "Without filler words, repeats and false starts",
+};
+
+type Choice = { style: Style; icon: Icon; does: string; writes: string };
+
+const choicesOf = (e: Example): Choice[] => [
+  { style: Style.StyleRaw, icon: QuotesIcon, does: "Exactly as you said it", writes: e.said },
+  { style: Style.StyleClean, icon: SparkleIcon, does: e.does, writes: e.clean },
   {
     style: Style.StyleFormal,
+    icon: BriefcaseIcon,
     does: "Complete, professional sentences",
-    preview: "We propose moving the launch to Thursday.",
+    writes: e.formal,
   },
 ];
 
-type PreviewProps = { chosen: boolean; off: boolean; children: ReactNode; under?: ReactNode };
-
-/**
- * A style's sample as a quote: no fill, a 2 px rule on its left (the
- * logo's green on the chosen card, as an accent, not a control), 15 px, and
- * for Clean what was said, struck, in 13 px pencil under it. A style that's
- * off shows its sample in pencil.
- */
-function Preview({ chosen, off, children, under }: PreviewProps) {
+/** The sentence the styles are compared on, with what the chosen one takes out struck. */
+function Said({ children }: { children: ReactNode }) {
   return (
-    <span className={`block border-l-2 pl-3 ${chosen ? "border-brand-ink" : "border-line"}`}>
-      <span className={`block text-base ${off ? "text-pencil/70" : "text-ink"}`}>{children}</span>
-      {/* What was said, 13 px pencil, its struck words' line at 70% so the result leads. */}
-      {under !== undefined && (
-        <span className="mt-0.5 block text-sm text-pencil [--strike:color-mix(in_oklab,var(--pencil)_70%,transparent)]">
-          {under}
-        </span>
-      )}
-    </span>
+    <div className="mb-3 flex items-center gap-5 rounded-lg border border-tint-line bg-tint px-6 py-5">
+      <VoiceBars className="h-9 gap-[3px] [&>span]:w-1" />
+      <div>
+        <p className="text-sm font-medium text-pencil">You say</p>
+        <p className="mt-0.5 text-lg font-medium text-balance">“{children}”</p>
+      </div>
+    </div>
   );
 }
 
@@ -98,8 +76,8 @@ function Preview({ chosen, off, children, under }: PreviewProps) {
  */
 function LocalNotice() {
   return (
-    <p className="mb-10 flex items-center gap-2 text-md text-pencil">
-      <Info className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+    <p className="mb-9 flex items-center gap-2 text-md text-pencil">
+      <InfoIcon className="size-4.5 shrink-0" aria-hidden="true" />
       <span>
         App styles, translation and programming need an OpenAI or Claude key
         <span aria-hidden="true"> · </span>
@@ -119,55 +97,51 @@ export function StylePage() {
   const local = settings.mode === Mode.ModeLocal;
   const chosen = local && settings.style === Style.StyleFormal ? Style.StyleClean : settings.style;
   const reasonId = useId();
-  const shown = local ? localExamples : examples;
+  const shown = local ? localExample : example;
 
   return (
-    <Page
-      title="Style"
-      intro="How Voocl tidies up what you say. The same sentence, spoken once, in each style."
-    >
+    <Page title="Style" intro="How Voocl tidies up what you say">
+      <Said>
+        {chosen === Style.StyleRaw ? shown.said : <Struck raw={shown.said} text={shown.clean} />}
+      </Said>
       <RadioGroup
         aria-label="Style"
         value={chosen}
-        className={`${local ? "mb-4" : "mb-10"} grid gap-2.5`}
+        className={`${local ? "mb-4" : "mb-9"} grid gap-3 @2xl:grid-cols-3`}
         onValueChange={(value) => {
-          const picked = shown.find((e) => (e.style as string) === value);
+          const picked = choicesOf(shown).find((c) => (c.style as string) === value);
           if (picked) update({ style: picked.style }).catch(reportError);
         }}
       >
-        {shown.map(({ style, does, preview, under }) => {
+        {choicesOf(shown).map(({ style, icon, does, writes }) => {
           const disabled = local && style === Style.StyleFormal;
           return (
-            <RadioCard
+            <ChoiceCard
               key={style}
               value={style}
               chosen={style === chosen}
+              icon={icon}
               disabled={disabled}
               reasonId={disabled ? reasonId : undefined}
               title={styleNames[style]}
               does={
                 disabled ? (
                   <>
-                    {does};{" "}
-                    <span id={reasonId} className="text-pencil">
-                      needs an OpenAI or Claude key
-                    </span>
+                    {does}; <span id={reasonId}>needs an OpenAI or Claude key</span>
                   </>
                 ) : (
                   does
                 )
               }
-              detail={
-                <Preview chosen={style === chosen} off={disabled} under={under}>
-                  {preview}
-                </Preview>
-              }
-            />
+            >
+              <span className={`block text-base ${disabled ? "text-pencil" : ""}`}>{writes}</span>
+            </ChoiceCard>
           );
         })}
       </RadioGroup>
       {local && <LocalNotice />}
       <Section
+        aside
         title="Apps"
         hint="Use another style in some apps, such as Raw in chats and Formal in email"
       >
@@ -181,9 +155,10 @@ export function StylePage() {
           <AppStyles disabled={local} />
         )}
       </Section>
-      <Section title="Language and code">
+      <Section aside title="Language and code">
         <Translation disabled={local} />
         <SwitchSetting
+          icon={BracketsCurlyIcon}
           name="Programming"
           does="Write spoken code as code: “camel case user name” → userName"
           on={settings.programming}

@@ -1,50 +1,31 @@
-import { cn } from "cn";
 import { type KeyboardEvent, type SyntheticEvent, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Entry } from "@/hooks/use-vocabulary";
 import { messageOf } from "@/lib/report-error";
-import { columnOf, type Field, type VocabularyLabels } from "@/lib/vocabulary";
-
-/** The ids of the column headings, which name the fields. */
-export type ColumnIds = Record<Field, string>;
-
-/**
- * The columns of the list: an edge, the first field, the second field, 72 px
- * kept for the actions on every line, and an edge, 20 px in from the card like
- * its other rows. Lines take them over as a subgrid, so the columns line up in
- * the headings, the form and every line.
- */
-export const columns = "grid grid-cols-[8px_minmax(0,1fr)_minmax(0,1.3fr)_4.5rem_8px] gap-x-3";
-
-/** A line of the list, in the list's columns. */
-export const line = "col-span-full grid grid-cols-subgrid";
+import { type Field, fieldsOf, type VocabularyLabels } from "@/lib/vocabulary";
 
 type VocabularyFormProps = {
   entry: Entry;
   labels: VocabularyLabels;
-  columnIds: ColumnIds;
   onSave: (entry: Entry) => Promise<void>;
   onCancel: () => void;
 };
 
-/** Adds or changes a line of the dictionary or the snippets, in the list's columns. */
-export function VocabularyForm({
-  entry,
-  labels,
-  columnIds,
-  onSave,
-  onCancel,
-}: VocabularyFormProps) {
+/**
+ * Adds or changes a word or a snippet: its two fields with their names over
+ * them, and Cancel and Save under them. Enter saves, Esc cancels.
+ */
+export function VocabularyForm({ entry, labels, onSave, onCancel }: VocabularyFormProps) {
   const id = useId();
   const [values, setValues] = useState({ said: entry.said, written: entry.written });
   const [error, setError] = useState<string>();
   const missing = labels.required.some((f) => values[f].trim() === "");
   const editing = entry.id !== 0;
-  // The field to start in: the first column's.
-  const start = labels.first;
-  const second: Field = start === "said" ? "written" : "said";
+  const fields = fieldsOf(labels);
+  // The first field that's still empty, such as the text of a suggested snippet.
+  const start = fields.find((f) => entry[f] === "") ?? fields[0];
 
   const save = () => {
     if (missing) return;
@@ -67,29 +48,28 @@ export function VocabularyForm({
   };
   const field = (name: Field) => {
     const props = {
+      id: `${id}-${name}`,
       value: values[name],
       placeholder: name === "said" ? labels.saidPlaceholder : labels.writtenPlaceholder,
-      "aria-labelledby": columnIds[name],
       "aria-invalid": error !== undefined,
       "aria-describedby": `${id}-error`,
-      autoFocus: name === start,
-      className: cn(
-        columnOf(labels, name),
-        // The second field reaches the card's inner edge, as the buttons under it do.
-        name === second && "col-span-2",
-        // One line for what's said; the text field starts at two lines, so it's plainly one that
-        // takes several, and grows with its text up to six.
-        "h-8 text-md",
-        name === "written" && labels.multiline ? "h-auto max-h-[8.25rem] min-h-[3.25rem]" : "",
-      ),
+      autoFocus: name === (editing ? fields[0] : start),
       onChange: (e: { target: { value: string } }) => {
         setValues({ ...values, [name]: e.target.value });
       },
     };
-    return name === "written" && labels.multiline ? (
-      <Textarea key={name} {...props} />
-    ) : (
-      <Input key={name} {...props} />
+    return (
+      <div key={name} className="min-w-0">
+        <label htmlFor={props.id} className="mb-1.5 block text-sm font-medium text-pencil">
+          {labels[name]}
+        </label>
+        {name === "written" && labels.multiline ? (
+          // Starts at three lines, so it's plainly a field that takes several.
+          <Textarea {...props} className="min-h-19 py-1.5" />
+        ) : (
+          <Input {...props} className="h-9" />
+        )}
+      </div>
     );
   };
 
@@ -97,20 +77,16 @@ export function VocabularyForm({
     <form
       onSubmit={submit}
       onKeyDown={onKeyDown}
-      aria-label={editing ? `Change ${entry.written}` : labels.add}
-      className={`${line} items-start gap-y-3 bg-leaf/[0.035] py-3`}
+      aria-label={editing ? `Change ${entry[labels.first]}` : labels.add}
+      className="animate-reveal px-5 pt-4 pb-4"
     >
-      {field(start)}
-      {field(second)}
-      <p
-        id={`${id}-error`}
-        role="alert"
-        className="col-span-3 col-start-2 text-sm text-live empty:hidden"
-      >
+      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-4">
+        {fields.map(field)}
+      </div>
+      <p id={`${id}-error`} role="alert" className="mt-2.5 text-sm text-live empty:hidden">
         {error}
       </p>
-      {/* The buttons end at the card's inner edge, under the actions column. */}
-      <div className="col-span-3 col-start-2 flex items-center justify-end gap-2">
+      <div className="mt-4 flex items-center justify-end gap-2">
         <span id={`${id}-hint`} className="mr-auto text-sm text-pencil">
           {missing
             ? labels.requiredHint
@@ -118,15 +94,10 @@ export function VocabularyForm({
               ? `Enter ${editing ? "saves" : "adds"} · Shift+Enter for a new line`
               : ""}
         </span>
-        <Button variant="ghost" className="text-md" onClick={onCancel}>
+        <Button variant="ghost" onClick={onCancel}>
           Cancel
         </Button>
-        <Button
-          type="submit"
-          size="sm"
-          aria-disabled={missing || undefined}
-          aria-describedby={`${id}-hint`}
-        >
+        <Button type="submit" aria-disabled={missing || undefined} aria-describedby={`${id}-hint`}>
           {editing ? "Save" : labels.add}
         </Button>
       </div>

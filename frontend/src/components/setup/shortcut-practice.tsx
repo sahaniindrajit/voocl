@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { CheckIcon } from "@phosphor-icons/react";
 import { type ReactNode, useEffect, useState } from "react";
 import { Keys } from "@/components/keys";
 import { ShortcutPresets } from "@/components/settings/shortcut-presets";
@@ -91,7 +91,7 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
   } else if (done) {
     heading = (
       <span className="inline-flex animate-pop items-center gap-2 text-ok">
-        <Check className="size-4.5" strokeWidth={2.5} aria-hidden="true" />
+        <CheckIcon className="size-4.5" weight="bold" aria-hidden="true" />
         That’s it
       </span>
     );
@@ -109,15 +109,15 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
        * (a title, and a line under it when the card asks or is done), the keys, and 48 px under
        * them for what to do next, the choice, or, once done, the tip for longer texts.
        */}
-      <div className="rounded-lg border border-outline bg-paper px-6 py-8 text-center shadow-card">
+      <div className="rounded-lg border border-outline bg-paper px-6 py-10 text-center shadow-card">
         <div aria-live="polite" className="flex h-11 flex-col items-center justify-center">
-          <p className="text-heading font-semibold">{heading}</p>
+          <p className="text-lg font-semibold tracking-[-0.012em]">{heading}</p>
           {sub !== undefined && <p className="text-sm text-pencil">{sub}</p>}
         </div>
-        <div className="mt-5 flex h-13 items-center justify-center">{shown}</div>
+        <div className="mt-7 flex h-16 items-center justify-center">{shown}</div>
         <div
           aria-live="polite"
-          className={`mt-5 flex h-12 justify-center ${other === undefined ? "items-center" : "items-start"}`}
+          className={`mt-7 flex h-12 justify-center ${other === undefined ? "items-center" : "items-start"}`}
         >
           {other !== undefined ? (
             <OtherKeys

@@ -1,30 +1,38 @@
-import { Plus } from "lucide-react";
-import { useId, useState } from "react";
+import { PlusIcon } from "@phosphor-icons/react";
+import { cn } from "cn";
+import { type ReactNode, useState } from "react";
 import { LoadError } from "@/components/load-error";
-import { Page } from "@/components/page";
+import { card, Page } from "@/components/page";
 import { Button } from "@/components/ui/button";
-import { VocabularyEntry } from "@/components/vocabulary-entry";
-import { columns, line, VocabularyForm } from "@/components/vocabulary-form";
+import { VocabularyForm } from "@/components/vocabulary-form";
 import type { Entry, useVocabulary } from "@/hooks/use-vocabulary";
-import { columnOf, fieldsOf, type VocabularyLabels } from "@/lib/vocabulary";
+import type { VocabularyLabels } from "@/lib/vocabulary";
 
-const empty: Entry = { id: 0, said: "", written: "" };
+/** What a list draws an entry with. */
+export type EntryView = (props: {
+  entry: Entry;
+  onEdit: () => void;
+  onDelete: () => Promise<void>;
+}) => ReactNode;
 
 type VocabularyPageProps = {
   title: string;
   intro: string;
   labels: VocabularyLabels;
-  /** Said when the list is empty. */
-  none: string;
+  /** Drawn while the list is empty; add opens the form, with what's said filled in if given. */
+  none: (add: (said?: string) => void) => ReactNode;
   /** One muted line under the list on how it works, given its lines. */
   note: (entries: Entry[]) => string;
   vocabulary: ReturnType<typeof useVocabulary>;
+  view: EntryView;
+  /** The headings of the columns, over a list that's a table. Without them it's a grid of cards. */
+  headings?: ReactNode;
 };
 
 /**
  * A list of what's said and what's written instead. The button next to the
- * title opens a form on top of the list and hides while it's open; Esc or
- * Cancel closes it.
+ * title opens a form over the list and hides while it's open; Esc or Cancel
+ * closes it.
  */
 export function VocabularyPage({
   title,
@@ -33,114 +41,116 @@ export function VocabularyPage({
   none,
   note,
   vocabulary,
+  view: View,
+  headings,
 }: VocabularyPageProps) {
   const [editing, setEditing] = useState(0);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<Entry>();
   const [added, setAdded] = useState(0); // a new key empties the form
-  const id = useId();
-  const columnIds = { said: `${id}-said`, written: `${id}-written` };
   const entries = vocabulary.entries;
+  const table = headings !== undefined;
+
+  const add = (said = "") => {
+    setAdding({ id: 0, said, written: "" });
+    setEditing(0);
+  };
+  const open = adding !== undefined;
+
+  const items = entries?.map((entry) => (
+    <li
+      key={entry.id}
+      className={
+        editing === entry.id
+          ? table
+            ? "border-rule bg-tint not-first:border-t"
+            : cn(card, "col-span-full border-leaf")
+          : table
+            ? "border-rule not-first:border-t"
+            : "min-w-0"
+      }
+    >
+      {editing === entry.id ? (
+        <VocabularyForm
+          entry={entry}
+          labels={labels}
+          onSave={async (changed) => {
+            await vocabulary.save(changed);
+            setEditing(0);
+          }}
+          onCancel={() => {
+            setEditing(0);
+          }}
+        />
+      ) : (
+        <View
+          entry={entry}
+          onEdit={() => {
+            setEditing(entry.id);
+            setAdding(undefined);
+          }}
+          onDelete={() => vocabulary.remove(entry.id)}
+        />
+      )}
+    </li>
+  ));
 
   return (
     <Page
-      title={
-        <span className="flex items-center gap-2.5">
-          {title}
-          {entries !== undefined && entries.length > 0 && (
-            <span className="inline-flex h-5 items-center rounded-full bg-badge px-2 text-xs font-medium text-ink/80 tabular-nums">
-              {entries.length}
-            </span>
-          )}
-        </span>
-      }
+      title={title}
       intro={intro}
       tools={
         // While the form is open, its own button adds: this one steps aside.
         <Button
-          variant="outline"
-          aria-expanded={adding}
-          className={adding ? "invisible" : ""}
-          aria-hidden={adding || undefined}
-          inert={adding}
+          aria-expanded={open}
+          className={`h-9 ${open ? "invisible" : ""}`}
+          aria-hidden={open || undefined}
+          inert={open}
           onClick={() => {
-            setAdding(true);
-            setEditing(0);
+            add();
           }}
         >
-          <Plus />
+          <PlusIcon weight="bold" />
           {labels.add}
         </Button>
       }
     >
       {vocabulary.error !== undefined && <LoadError message={vocabulary.error} />}
-      <section
-        aria-label={title}
-        className={`${columns} rounded-lg border border-outline bg-paper shadow-card`}
-      >
-        <div
-          className={`${line} h-9 items-center rounded-t-[11px] border-b border-rule bg-ink/[0.02] text-xs font-medium text-pencil`}
-        >
-          {fieldsOf(labels).map((field) => (
-            <span key={field} id={columnIds[field]} className={columnOf(labels, field)}>
-              {labels[field]}
-            </span>
-          ))}
-        </div>
-        {adding && (
+      {adding !== undefined && (
+        <div className={cn(card, "mb-4 border-leaf")}>
           <VocabularyForm
             key={added}
-            entry={empty}
+            entry={adding}
             labels={labels}
-            columnIds={columnIds}
             onSave={async (entry) => {
               await vocabulary.save(entry);
+              add();
               setAdded(added + 1);
             }}
             onCancel={() => {
-              setAdding(false);
+              setAdding(undefined);
             }}
           />
-        )}
-        {entries?.length === 0 && !adding && (
-          <p className="col-span-full px-5 py-8 text-center text-pencil">{none}</p>
-        )}
-        {entries !== undefined && entries.length > 0 && (
-          <ul className={`${line} ${adding ? "border-t border-rule" : ""}`}>
-            {entries.map((entry) => (
-              <li
-                key={entry.id}
-                className={`${line} border-rule not-first:border-t last:overflow-hidden last:rounded-b-[11px]`}
-              >
-                {editing === entry.id ? (
-                  <VocabularyForm
-                    entry={entry}
-                    labels={labels}
-                    columnIds={columnIds}
-                    onSave={async (changed) => {
-                      await vocabulary.save(changed);
-                      setEditing(0);
-                    }}
-                    onCancel={() => {
-                      setEditing(0);
-                    }}
-                  />
-                ) : (
-                  <VocabularyEntry
-                    entry={entry}
-                    labels={labels}
-                    onEdit={() => {
-                      setEditing(entry.id);
-                      setAdding(false);
-                    }}
-                    onDelete={() => vocabulary.remove(entry.id)}
-                  />
-                )}
-              </li>
-            ))}
-          </ul>
+        </div>
+      )}
+      <section aria-label={title}>
+        {entries?.length === 0 && !open && none(add)}
+        {items !== undefined && items.length > 0 && (
+          <>
+            <p className="mb-3 text-sm font-medium text-pencil tabular-nums">
+              {items.length.toLocaleString()} {items.length === 1 ? "entry" : "entries"}
+            </p>
+            {table ? (
+              <div className={`${card} overflow-hidden`}>
+                {headings}
+                <ul>{items}</ul>
+              </div>
+            ) : (
+              <ul className="grid grid-cols-1 gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">{items}</ul>
+            )}
+          </>
         )}
       </section>
-      {entries !== undefined && <p className="mt-3 text-sm text-pencil">{note(entries)}</p>}
+      {entries !== undefined && <p className="mt-4 text-sm text-pencil">{note(entries)}</p>}
     </Page>
   );
 }

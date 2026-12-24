@@ -8,6 +8,8 @@ type StrikeProps = {
   draw?: boolean;
   /** Such as a looping animation of the line, in the welcome. */
   className?: string;
+  /** What screen readers hear after the words. */
+  note?: string;
 };
 
 /**
@@ -16,7 +18,7 @@ type StrikeProps = {
  * for recording. A quieter place can set the line's color in --strike. Screen
  * readers hear "removed" after them.
  */
-export function Strike({ children, draw = false, className }: StrikeProps) {
+export function Strike({ children, draw = false, className, note = "removed" }: StrikeProps) {
   return (
     <s
       className={cn(
@@ -26,7 +28,7 @@ export function Strike({ children, draw = false, className }: StrikeProps) {
       )}
     >
       {children}
-      <span className="sr-only"> (removed)</span>
+      {note !== "" && <span className="sr-only"> ({note})</span>}
     </s>
   );
 }

@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { CheckIcon } from "@phosphor-icons/react";
 import { LevelWave } from "@/components/level-meter";
 import { MicrophoneSelect } from "@/components/settings/microphone-picker";
 import { type StepNav, StepFrame } from "@/components/setup/step-frame";
@@ -34,14 +34,13 @@ export function MicrophoneStep({ nav }: { nav: StepNav }) {
       note={heard ? "Press Enter to continue" : askNote}
       primary={{ label: "Continue", onClick: nav.onNext, pulse: heard }}
     >
-      <label className="mb-4 block">
+      <label className="mb-5 block max-w-md">
         <span className="mb-1.5 block text-sm font-medium text-pencil">Microphone</span>
-        {/* On the canvas, the field needs the darker outline for 3:1. */}
-        <MicrophoneSelect className="border-control" />
+        <MicrophoneSelect className="h-10 border-control" />
       </label>
-      <div className="flex h-[140px] flex-col justify-center rounded-lg border border-outline bg-paper px-5 shadow-card">
+      <div className="flex h-46 flex-col justify-center rounded-lg border border-tint-line bg-tint px-6">
         <LevelWave recent={recent} />
-        <div className="mt-1 flex h-6 items-center text-base">
+        <div className="mt-3 flex h-6 items-center text-base">
           {error !== undefined ? (
             <p role="alert" className="text-sm text-live">
               {error}
@@ -50,8 +49,8 @@ export function MicrophoneStep({ nav }: { nav: StepNav }) {
             <p role="status" className="flex items-center gap-2 font-medium">
               {heard ? (
                 <span className="flex animate-pop items-center gap-2 text-ok">
-                  <span className="grid size-5 place-items-center rounded-full bg-ok text-paper">
-                    <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
+                  <span className="grid size-5 place-items-center rounded-full bg-ok text-page">
+                    <CheckIcon className="size-3.5" weight="bold" aria-hidden="true" />
                   </span>
                   We hear you
                 </span>

@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { CaretDownIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { Keys } from "@/components/keys";
 import { disclosureTrigger } from "@/components/ui/disclosure";
@@ -47,7 +47,7 @@ export function ShortcutPresets({
         className={`${disclosureTrigger} disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-pencil`}
       >
         {label}
-        <ChevronDown aria-hidden="true" />
+        <CaretDownIcon aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-64" align={align}>
         {children}

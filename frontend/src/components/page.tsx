@@ -4,47 +4,47 @@ type PageProps = {
   title: ReactNode;
   /** One sentence under the title on what the page is for. */
   intro?: ReactNode;
-  /** Controls next to the title, such as a search field. */
+  /** Controls next to the title, such as a button that adds. */
   tools?: ReactNode;
-  /**
-   * The title and its controls stay at the top while the page scrolls, on the
-   * paper, with a 1 px rule and, once anything is under them, 24 px under it:
-   * 12 px of the paper, then a 12 px fade. What's scrolled into view stops clear of both.
-   */
-  sticky?: boolean;
+  /** Under the title and staying at the top with it while the page scrolls, such as tabs. */
+  tabs?: ReactNode;
   children: ReactNode;
 };
 
-/** A page: its title, then its content in one column. */
-export function Page({ title, intro, tools, sticky = false, children }: PageProps) {
+/**
+ * Every page has the same column, so a title never moves between pages: as
+ * wide as the window allows, up to 1080 px. What's in it goes by the column's
+ * own width (it's a container), not the window's.
+ */
+const column = "mx-auto w-full max-w-[72.5rem] px-10";
+
+/** A page: its title, then its content. */
+export function Page({ title, intro, tools, tabs, children }: PageProps) {
   const [marker, scrolled] = useScrolled();
-  if (sticky) {
-    return (
-      <div className="relative mx-auto max-w-[50rem] px-10 pb-14">
-        {/* Out of the flow, so the header's padding is the same scrolled or not. */}
-        <div ref={marker} aria-hidden="true" className="absolute inset-x-0 top-0 h-px" />
-        <div
-          // The same top padding as every other page, so the title never moves between pages
-          // or as it scrolls; only the rule comes once something is under it, and what
-          // scrolls under it is hidden for 12 px under the rule, then fades out over 12 px, so no
-          // cut line of text shows under it.
-          data-sticky-header=""
-          className={`sticky top-0 z-10 -mx-10 mb-5 border-b bg-paper px-10 pt-9 pb-3 transition-colors ${scrolled ? "border-rule" : "border-transparent"}`}
-        >
-          <PageHeader title={title} intro={intro} tools={tools} className="mb-0" />
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-0 top-full mt-px h-6 bg-[linear-gradient(to_bottom,var(--paper)_12px,color-mix(in_oklab,var(--paper)_90%,transparent)_18px,transparent)] transition-opacity ${scrolled ? "opacity-100" : "opacity-0"}`}
-          />
-        </div>
-        {children}
-      </div>
-    );
-  }
   return (
-    <div className="mx-auto max-w-[50rem] px-10 pt-9 pb-14">
-      <PageHeader title={title} intro={intro} tools={tools} />
-      {children}
+    <div className="relative pb-16">
+      {tabs === undefined ? (
+        <div className={`${column} pt-9`}>
+          <PageHeader title={title} intro={intro} tools={tools} />
+        </div>
+      ) : (
+        <>
+          {/* Out of the flow, so the header is as tall scrolled or not. */}
+          <div ref={marker} aria-hidden="true" className="absolute inset-x-0 top-0 h-px" />
+          <div
+            data-sticky-header=""
+            className={`sticky top-0 z-10 mb-8 border-b bg-page/90 backdrop-blur-md transition-colors ${scrolled ? "border-outline" : "border-rule"}`}
+          >
+            <div className={`${column} pt-9`}>
+              <PageHeader title={title} intro={intro} tools={tools} className="mb-3" />
+              {tabs}
+            </div>
+          </div>
+        </>
+      )}
+      <div className={column}>
+        <div className="@container">{children}</div>
+      </div>
     </div>
   );
 }
@@ -70,25 +70,20 @@ function useScrolled() {
   return [ref, scrolled] as const;
 }
 
-/**
- * The title of a page, 28 px, with its controls centered on the title's line
- * and an optional sentence under both. The line is 36 px tall on every page,
- * as tall as the tallest control (a segmented control), so every title sits
- * at the same height whether or not it has controls.
- */
+/** The title of a page, 32 px, with its controls on the title's line and a sentence under it. */
 export function PageHeader({
   title,
   intro,
   tools,
-  className = "mb-8",
-}: Omit<PageProps, "children" | "sticky"> & { className?: string }) {
+  className = "mb-7",
+}: Omit<PageProps, "children" | "tabs"> & { className?: string }) {
   return (
     <header className={className}>
-      <div className="flex h-9 items-center justify-between gap-6">
-        <h1 className="min-w-0 text-xl type-display">{title}</h1>
+      <div className="flex min-h-9 items-center justify-between gap-6">
+        <h1 className="min-w-0 type-display text-xl">{title}</h1>
         {tools}
       </div>
-      {intro !== undefined && <p className="mt-1 max-w-[68ch] text-pretty text-pencil">{intro}</p>}
+      {intro !== undefined && <p className="mt-1.5 max-w-[68ch] text-pencil">{intro}</p>}
     </header>
   );
 }
@@ -100,23 +95,15 @@ type SectionHeaderProps = {
   className?: string;
 };
 
-/**
- * The title of a group, 17 px, with its actions centered on the title's line
- * and an optional description under both.
- */
-export function SectionHeader({ title, hint, tools, className = "" }: SectionHeaderProps) {
+/** The title of a group, 17 px, with its actions on the title's line and a description under it. */
+export function SectionHeader({ title, hint, tools, className = "mb-3" }: SectionHeaderProps) {
   return (
-    <div className={`mb-2 ${className}`}>
-      {/* As tall as the title, or as its controls when it has some. */}
-      <div
-        className={`flex items-center justify-between gap-4 ${tools === undefined || tools === false ? "min-h-6" : "min-h-8"}`}
-      >
-        <h2 className="text-heading font-semibold tracking-[-0.01em]">{title}</h2>
+    <div className={className}>
+      <div className="flex min-h-8 items-center justify-between gap-4">
+        <h2 className="text-heading font-semibold tracking-[-0.012em]">{title}</h2>
         {tools}
       </div>
-      {hint !== undefined && (
-        <div className="max-w-[60ch] text-md text-pretty text-pencil">{hint}</div>
-      )}
+      {hint !== undefined && <div className="max-w-[60ch] text-md text-pencil">{hint}</div>}
     </div>
   );
 }
@@ -129,8 +116,10 @@ type SectionProps = {
   tools?: ReactNode;
   /** The name for screen readers, if the title isn't plain text. */
   label?: string;
-  /** Leaves out the outline, for content that brings its own, such as cards. */
+  /** Leaves out the card, for content that brings its own. */
   bare?: boolean;
+  /** Where there's room, the title and hint go left of the card instead of over it. */
+  aside?: boolean;
   children: ReactNode;
   className?: string;
 };
@@ -142,56 +131,44 @@ export function Section({
   tools,
   label,
   bare = false,
+  aside = false,
   children,
   className = "",
 }: SectionProps) {
   const name = label ?? (typeof title === "string" ? title : undefined);
+  const titled = title !== undefined || tools !== undefined;
   return (
-    <section aria-label={name} className={`mb-10 ${className}`}>
-      {(title !== undefined || tools !== undefined) && (
-        <SectionHeader title={title} hint={hint} tools={tools} />
+    <section
+      aria-label={name}
+      className={`mb-9 ${aside && titled ? "@4xl:grid @4xl:grid-cols-[15rem_minmax(0,1fr)] @4xl:gap-x-10" : ""} ${className}`}
+    >
+      {titled && (
+        <SectionHeader
+          title={title}
+          hint={hint}
+          tools={tools}
+          className={`mb-3 ${aside ? "@4xl:mt-2.5 @4xl:mb-0" : ""}`}
+        />
       )}
-      {bare ? (
-        children
-      ) : (
-        <div className="rounded-lg border border-outline bg-paper shadow-card">{children}</div>
-      )}
+      {bare ? <div className="min-w-0">{children}</div> : <div className={card}>{children}</div>}
     </section>
   );
 }
 
-/**
- * The small label over a group that isn't a section, such as "This week" over
- * the figures, "Try saying" or a day of the history: 13 px medium pencil.
- */
+/** What holds a page's content: a white sheet on the page, in dark a step lighter than it. */
+export const card = "min-w-0 rounded-lg border border-outline bg-paper shadow-card";
+
+/** The small label over a group or a figure, such as a day of the history: 13 px medium pencil. */
 export const groupLabel = "text-sm font-medium text-pencil";
 
-/** A card that's chosen: a 1.5 px blue outline and a 5% tint of blue, in both themes. */
-export const chosenCard =
-  "border-leaf bg-[color-mix(in_oklab,var(--leaf)_5%,var(--paper))] shadow-[0_0_0_0.5px_var(--leaf)]";
+/** A card that's chosen: a 2 px green outline and a tint of green. */
+export const chosenCard = "border-leaf bg-tint shadow-[inset_0_0_0_1px_var(--leaf)]";
 
 /** Rows inside a Section: dividers between them, round hover fills at the ends. */
 export const rowStyle =
-  "border-rule not-first:border-t first:rounded-t-[11px] last:rounded-b-[11px]";
+  "border-rule not-first:border-t first:rounded-t-[13px] last:rounded-b-[13px]";
 
-type RowProps = {
-  /** What the row is about, on its left. */
-  margin?: ReactNode;
-  children?: ReactNode;
-  className?: string;
-};
-
-/** A row of a Section: a name on the left and its content next to it. */
-export function Row({ margin, children, className = "" }: RowProps) {
-  if (margin === undefined) {
-    return <div className={`${rowStyle} px-5 py-3 ${className}`}>{children}</div>;
-  }
-  return (
-    <div
-      className={`${rowStyle} grid grid-cols-[12rem_minmax(0,1fr)] gap-x-6 px-5 py-3 ${className}`}
-    >
-      <div className="min-w-0">{margin}</div>
-      <div className="min-w-0">{children}</div>
-    </div>
-  );
+/** A row of a Section. */
+export function Row({ children, className = "" }: { children?: ReactNode; className?: string }) {
+  return <div className={`${rowStyle} px-5 py-3.5 ${className}`}>{children}</div>;
 }

@@ -1,32 +1,64 @@
+import {
+  CoinsIcon,
+  CpuIcon,
+  type Icon,
+  LightningIcon,
+  MicrophoneIcon,
+  PenNibIcon,
+} from "@phosphor-icons/react";
+import type { ReactNode } from "react";
 import { Struck } from "@/components/struck";
 import type { Dictation } from "@/hooks/use-history";
 import { Style } from "@/hooks/use-settings";
-import { cost, count, duration } from "@/lib/format";
+import { cost, duration } from "@/lib/format";
 import { modeNames, styleNames } from "@/lib/names";
 
-/** What was said, how long it took and what it cost. */
+/** What was said, with what cleanup cut struck through, and how it was made. */
 export function DictationDetails({ entry }: { entry: Dictation }) {
   const cleaned = entry.cleanupModel !== "";
   const edit = entry.style === Style.StyleEdit;
+  const models = `${entry.transcribeModel}${cleaned ? `, ${entry.cleanupModel}` : ""}`;
   return (
-    <div className="mt-3 mb-1 rounded-md border border-rule bg-paper px-4 py-3 text-sm text-pencil">
+    <div className="mt-3 animate-reveal rounded-md border border-outline bg-page px-4 py-3.5">
       {entry.raw !== entry.text && (
-        <p className="mb-2 whitespace-pre-wrap text-ink select-text">
-          <span className="font-semibold">{edit ? "You asked: " : "Before cleanup: "}</span>
-          {edit ? entry.raw : <Struck raw={entry.raw} text={entry.text} />}
-        </p>
+        <div className="mb-3.5 border-b border-rule pb-3.5">
+          <h4 className="text-sm font-medium text-pencil">{edit ? "You asked" : "You said"}</h4>
+          <p className="mt-0.5 max-w-[78ch] text-md whitespace-pre-wrap select-text">
+            {edit ? entry.raw : <Struck raw={entry.raw} text={entry.text} />}
+          </p>
+        </div>
       )}
-      <p>
-        {count(entry.words, "word")} in {duration(entry.audioSeconds)}
-        {entry.app === "" ? "" : `, in ${entry.app}`}, ready {(entry.latencyMs / 1000).toFixed(1)} s
-        after you stopped. {modeNames[entry.mode]} mode
-        {cleaned && !edit ? `, ${styleNames[entry.style]} style` : ""}. Estimated cost{" "}
-        {cost(entry.costUsd)}.
-      </p>
-      <p className="mt-2 truncate select-text">
-        {entry.transcribeModel}
-        {cleaned ? `, ${entry.cleanupModel}` : ""}
-      </p>
+      <dl className="flex flex-wrap gap-x-7 gap-y-3 text-sm">
+        <Fact icon={MicrophoneIcon} name="Spoken in">
+          {duration(entry.audioSeconds)}
+        </Fact>
+        <Fact icon={LightningIcon} name="Ready in">
+          {(entry.latencyMs / 1000).toFixed(1)} s
+        </Fact>
+        {cleaned && !edit && (
+          <Fact icon={PenNibIcon} name="Style">
+            {styleNames[entry.style]}
+          </Fact>
+        )}
+        <Fact icon={CoinsIcon} name="Cost, about">
+          {cost(entry.costUsd)}
+        </Fact>
+        <Fact icon={CpuIcon} name={`${modeNames[entry.mode]} mode`}>
+          <span className="select-text">{models}</span>
+        </Fact>
+      </dl>
+    </div>
+  );
+}
+
+function Fact({ icon: Icon, name, children }: { icon: Icon; name: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="flex items-center gap-1.5 text-pencil">
+        <Icon className="size-3.5" weight="bold" aria-hidden="true" />
+        {name}
+      </dt>
+      <dd className="mt-0.5 truncate font-medium text-ink tabular-nums">{children}</dd>
     </div>
   );
 }

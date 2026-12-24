@@ -20,7 +20,7 @@ export function SayExample({ say, result, large = false, className }: SayExample
       <span
         className={cn(
           "block",
-          large ? "text-lg font-semibold tracking-[-0.01em] text-ink" : "text-md text-ink",
+          large ? "type-display text-figure leading-9 text-ink" : "text-base text-ink",
         )}
       >
         “{say}”

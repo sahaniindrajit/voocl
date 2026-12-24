@@ -1,4 +1,4 @@
-import { Info } from "lucide-react";
+import { InfoIcon } from "@phosphor-icons/react";
 import { AccessibilityAccess } from "@/components/accessibility-access";
 import { DesktopAccess } from "@/components/desktop-access";
 import { Keys } from "@/components/keys";
@@ -13,7 +13,7 @@ export function ShortcutsStep() {
   return (
     <>
       {pushToTalk !== "" && (
-        <div className="mb-6 grid place-items-center rounded-lg border border-outline bg-paper px-6 py-8 shadow-card">
+        <div className="mb-6 grid place-items-center rounded-lg border border-outline bg-paper px-6 py-10 shadow-card">
           <Keys shortcut={pushToTalk} size="lg" />
           <p className="mt-5 text-pencil">
             Hold these keys while you speak, and let go when you’re done.
@@ -22,7 +22,7 @@ export function ShortcutsStep() {
       )}
       {handsFree !== "" && (
         <p className="mb-5 flex items-center gap-2 text-sm text-pencil">
-          <Info className="size-4 shrink-0" aria-hidden="true" />
+          <InfoIcon className="size-4 shrink-0" aria-hidden="true" />
           <span>
             For longer texts, press <Keys shortcut={handsFree} muted /> to start and again to stop.{" "}
             {desktop === null ? "Esc cancels." : "The ✕ on the floating bar cancels."}

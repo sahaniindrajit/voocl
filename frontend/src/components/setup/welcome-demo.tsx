@@ -1,3 +1,4 @@
+import { AppIcon } from "@/components/app-icon";
 import { Strike } from "@/components/struck";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 
@@ -31,7 +32,7 @@ const loopDelay = (at: number) => `${String((at - 100) / 10)}s`;
 /**
  * A small loop of what Voocl does, 10 s long, in a chat. It rests longest on
  * what was said with the filler words struck out, then shows the clean
- * sentence, and then the floating bar, which waits 12 px under the card,
+ * sentence, and then the floating bar, which waits 20 px under the card,
  * comes alive with the held keys and the voice while the spoken words appear
  * again, word by word. Reduced motion shows the resting frame.
  */
@@ -40,14 +41,17 @@ export function WelcomeDemo() {
   const first = pushToTalk.split(" or ")[0] ?? "";
   const held = (first === "" ? "Ctrl + Alt" : first).split(/\s*\+\s*/);
   return (
-    <div aria-hidden="true" className="mx-auto w-full max-w-[30rem]">
-      <div className="rounded-lg border border-outline bg-paper text-left shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.18)] dark:border-white/10 dark:shadow-[0_12px_32px_-8px_rgb(0_0_0/0.6)]">
-        <p className="border-b border-rule px-4 py-2.5 text-sm font-medium">Priya</p>
-        <div className="px-4 pt-3 pb-4">
-          <p className="w-fit max-w-[80%] rounded-lg rounded-tl-sm bg-wash px-3 py-1.5 text-sm">
+    <div aria-hidden="true" className="mx-auto w-full max-w-[32rem]">
+      <div className="rounded-xl border border-outline bg-paper text-left shadow-float">
+        <p className="flex items-center gap-2.5 border-b border-rule px-5 py-3.5 text-md font-semibold">
+          <AppIcon name="Slack" />
+          Priya
+        </p>
+        <div className="px-5 pt-5 pb-5">
+          <p className="w-fit max-w-[80%] rounded-lg rounded-tl-sm bg-wash px-3.5 py-2 text-md">
             Are we still on for Wednesday?
           </p>
-          <div className="mt-3 grid min-h-11 items-center rounded-md border border-line px-3 py-2.5 text-md">
+          <div className="mt-5 grid min-h-19 items-center rounded-[11px] border border-line px-4 py-3 text-base">
             <Spoken />
             <p
               className={`animate-[demo-clean_10s_linear_infinite] opacity-0 [grid-area:1/1] ${loop}`}
@@ -113,14 +117,14 @@ function Spoken() {
 }
 
 /**
- * The floating bar, 12 px under the card, never over it: near-black in both
+ * The floating bar, 20 px under the card, never over it: near-black in both
  * themes; in dark a step lighter than the paper with a white 12% outline, so
  * it stands out from the canvas.
  */
 function FloatingBar({ keys }: { keys: string[] }) {
   return (
-    <div className="mt-3 flex justify-center">
-      <div className="flex h-8 items-center gap-2.5 rounded-full bg-[oklch(0.2_0.008_265)] pr-3.5 pl-1.5 shadow-[0_6px_16px_rgb(0_0_0/0.25)] dark:bg-[oklch(0.27_0.007_265)] dark:shadow-[0_6px_16px_rgb(0_0_0/0.5),inset_0_0_0_1px_rgb(255_255_255/0.12)]">
+    <div className="mt-5 flex justify-center">
+      <div className="flex h-10 items-center gap-3 rounded-full bg-[oklch(0.2_0.008_265)] pr-4.5 pl-2.5 shadow-[0_6px_16px_rgb(0_0_0/0.25)] dark:bg-[oklch(0.27_0.007_265)] dark:shadow-[0_6px_16px_rgb(0_0_0/0.5),inset_0_0_0_1px_rgb(255_255_255/0.12)]">
         <span className="flex gap-1">
           {keys.map((key) => (
             <kbd
@@ -150,6 +154,6 @@ function FloatingBar({ keys }: { keys: string[] }) {
 /** The text cursor at the end of the text, blinking. */
 function Caret() {
   return (
-    <span className="ml-px inline-block h-4.5 w-px translate-y-[3px] animate-[demo-caret_1s_steps(1)_infinite] bg-brand-ink motion-reduce:animate-none" />
+    <span className="ml-px inline-block h-4.5 w-px translate-y-[3px] animate-[demo-caret_1s_steps(1)_infinite] bg-voice motion-reduce:animate-none" />
   );
 }

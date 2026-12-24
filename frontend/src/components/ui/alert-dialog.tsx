@@ -12,11 +12,11 @@ function AlertDialogContent({
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content>) {
   return (
     <AlertDialogPrimitive.Portal>
-      <AlertDialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]" />
+      <AlertDialogPrimitive.Overlay className="fixed inset-0 z-40 bg-[rgb(4_16_12/0.45)] backdrop-blur-[3px]" />
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 w-[25rem] -translate-1/2 rounded-xl border border-line bg-paper p-6 shadow-2xl shadow-black/25",
+          "fixed top-1/2 left-1/2 z-50 w-[26rem] -translate-1/2 rounded-xl border border-outline bg-raised p-6 shadow-float",
           className,
         )}
         {...props}
@@ -26,7 +26,7 @@ function AlertDialogContent({
 }
 
 function AlertDialogTitle(props: React.ComponentProps<typeof AlertDialogPrimitive.Title>) {
-  return <AlertDialogPrimitive.Title className="text-heading font-semibold" {...props} />;
+  return <AlertDialogPrimitive.Title className="text-lg type-display" {...props} />;
 }
 
 function AlertDialogDescription(

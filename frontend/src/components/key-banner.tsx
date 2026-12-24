@@ -1,4 +1,4 @@
-import { CircleAlert } from "lucide-react";
+import { WarningCircleIcon } from "@phosphor-icons/react";
 import { Link } from "wouter";
 import { buttonVariants } from "@/components/ui/button";
 import { useMissingKey } from "@/hooks/use-missing-key";
@@ -14,9 +14,9 @@ export function KeyBanner() {
   return (
     <div
       role="status"
-      className="mb-9 flex items-center gap-3 rounded-lg border border-warn-line bg-warn-tint py-3 pr-3 pl-4"
+      className="mb-6 flex items-center gap-3 rounded-lg border border-warn-line bg-warn-tint py-3 pr-3 pl-4"
     >
-      <CircleAlert className="size-4 shrink-0 text-warn" strokeWidth={2} aria-hidden="true" />
+      <WarningCircleIcon className="size-5 shrink-0 text-warn" weight="fill" aria-hidden="true" />
       <p className="mr-auto font-medium text-ink">Dictation is paused: add your {provider} key.</p>
       <Link href="/settings/transcription" className={buttonVariants({ size: "sm" })}>
         Add key

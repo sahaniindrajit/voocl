@@ -1,216 +1,178 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter/opsz.css";
+@import "@fontsource-variable/funnel-display/index.css";
+@import "@fontsource-variable/hanken-grotesk/index.css";
 
-/* The colors and the idea behind them are described in docs/DESIGN.md. */
-:root {
-  color-scheme: light;
-  /* The window behind everything, the sidebar and the setup: a light grey, a hint warm. */
-  --canvas: #f4f4f2;
-  /* The panel the pages sit on. */
-  /* Neutrals keep the accent's hue, even at no chroma, so mixes with it stay blue. */
-  --paper: oklch(1 0 265);
-  --ink: oklch(0.2 0.008 265);
-  --pencil: oklch(0.49 0.012 265);
-  /* Dividers, and in light the outlines of cards and groups. */
-  --rule: #e6e6e3;
-  /* The outline of cards and groups: the rule in light, a step stronger in dark. */
-  --outline: var(--rule);
-  /* Outlines of buttons that aren't the main one. */
-  --line: oklch(0.87 0.006 265);
-  /* Outlines of fields on hover, and the ring of a switch's knob: 3:1 on canvas, paper, wash and track. */
-  --control: oklch(0.55 0.01 265);
-  /*
-   * The one outline of controls at rest: fields, selects, text areas and
-   * secondary buttons. 3.05:1 on paper, and no more, so it never looks focused.
-   */
-  --field: oklch(0.665 0.008 265);
-  /*
-   * Quiet fills, such as a segmented control's track, keycaps and fields that
-   * are off: from the canvas's warm grey, a step darker, so the light theme's
-   * greys are one ramp (#EDEDEB; pencil on it 5.4:1).
-   */
-  --wash: color-mix(in oklab, var(--canvas), black 2%);
-  /* The track of a switch that's off, inside a field outline. */
-  --track: oklch(0.76 0.008 265);
-  --knob: oklch(1 0 265);
-  /* What floats on a row, such as its actions: the paper in light, a step lighter in dark. */
-  --raised: var(--paper);
-  /* A row that's pointed at: black at 4.5% on paper. */
-  --row-hover: color-mix(in oklab, black 4.5%, var(--paper));
-  /* Under cards and groups on paper, light only. */
-  --card: 0 1px 2px rgb(0 0 0 / 0.04);
-  /* The chosen page in the navigation, with a blue icon and a medium ink label. */
-  --nav-active: #e6e6e3;
-  /* The outline of the panel and of the sidebar's status: black at 10%. */
-  --frame: rgb(0 0 0 / 0.1);
-  /* Badges such as "Recommended": the canvas's warm grey, two steps darker (#E7E7E5). */
-  --badge: color-mix(in oklab, var(--canvas), black 4%);
-  /* The logo's green, for marks that aren't controls: charts, progress, the voice. */
-  --brand: #0e5a46;
-  /* The lighter green, 3:1 on paper: the voice, the caret, chart bars other than today. */
-  --brand-ink: #23a873;
-  /* Green marks that must stand out on the canvas too: progress, today's bar. */
-  --brand-solid: #0e5a46;
-  /*
-   * Bars of the usage chart other than today, and the voice in the microphone
-   * step: from the logo's forest green, lighter than today, 4.2:1 on paper.
-   */
-  --bar: #2e8a68;
-  /* Today's bar, or this hour's: in light the logo's dark green. */
-  --bar-today: var(--brand-solid);
-  /* The voice: in light the bars' forest green, in dark the logo's mint. */
-  --voice: var(--bar);
-  /*
-   * Every bar but the one pointed at, so none turns muddy: the bar's green 70%
-   * over paper, 2:1 or more on it in both themes. Today's dims a step less, and
-   * toward the dimmed green rather than the paper, so it stays green: 3.21:1
-   * and 3.43:1 on paper, under the bar pointed at (4.24:1, 3.79:1).
-   */
-  --bar-dim: color-mix(in oklab, var(--bar) 70%, var(--paper));
-  --bar-dim-today: color-mix(in oklab, var(--brand-solid) 20%, var(--bar-dim));
-  --leaf: oklch(0.53 0.2 266);
-  /* Fills with white text on them, such as the main button: at least 4.5:1. */
-  --leaf-solid: oklch(0.53 0.2 266);
-  --on-leaf: oklch(1 0 265);
-  /* Text links. */
-  --link: oklch(0.5 0.2 266);
-  /* From the logo's greens: 4.5:1 on paper and canvas. */
-  --ok: #17754f;
-  /*
-   * Something is missing, with an alert icon: one amber hue for the text, the
-   * icon, the banner's tint and its outline. The text is 4.5:1 or more on
-   * paper, canvas and the tint.
-   */
-  --warn: oklch(0.52 0.12 65);
-  --warn-tint: oklch(0.97 0.03 80);
-  --warn-line: oklch(0.88 0.06 80);
-  --live: oklch(0.57 0.21 25);
-  --lift: 0 1px 2px rgb(0 0 0 / 0.04);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --canvas: oklch(0.175 0.004 265);
-    /* Lifted off the canvas: #1C1D21. */
-    --paper: oklch(0.231 0.007 270);
-    --ink: oklch(0.96 0.003 265);
-    --pencil: oklch(0.72 0.01 265);
-    --rule: oklch(0.295 0.006 265);
-    --line: oklch(0.38 0.007 265);
-    --outline: var(--line);
-    --raised: oklch(0.275 0.007 268);
-    --control: oklch(0.62 0.01 265);
-    --field: oklch(0.52 0.008 265);
-    --wash: oklch(0.268 0.006 265);
-    --badge: color-mix(in oklab, var(--ink) 9%, transparent);
-    --track: rgb(255 255 255 / 0.14);
-    --knob: rgb(255 255 255 / 0.9);
-    --card: 0 0 0 transparent;
-    --row-hover: color-mix(in oklab, white 8%, var(--paper));
-    --nav-active: rgb(255 255 255 / 0.1);
-    --frame: rgb(255 255 255 / 0.08);
-    --brand-ink: #86e3b4;
-    --brand-solid: #86e3b4;
-    --bar: #27875f;
-    /*
-     * Today's bar: one step lighter than the others (+0.1 L), not the mint, so
-     * it leads without being the brightest thing in the window: 5.65:1 on
-     * paper, the others 3.78:1. Pointing at a bar dims the others to the bars’
-     * green at 56% (2.01:1 on paper, 1.88:1 under the bar pointed at) and
-     * today’s to its green at 45%, a step above (2.06:1 on paper, 1.83:1).
-     */
-    --bar-today: #4ba67c;
-    --bar-dim: color-mix(in oklab, var(--bar) 56%, var(--paper));
-    --bar-dim-today: color-mix(in oklab, var(--bar-today) 45%, var(--paper));
-    --voice: var(--brand-ink);
-    --leaf: oklch(0.62 0.19 266);
-    --leaf-solid: oklch(0.57 0.19 266);
-    --on-leaf: oklch(1 0 265);
-    --link: oklch(0.78 0.11 266);
-    --ok: #86e3b4;
-    --warn: oklch(0.8 0.13 75);
-    --warn-tint: color-mix(in oklab, var(--warn) 7%, var(--paper));
-    --warn-line: color-mix(in oklab, var(--warn) 35%, var(--paper));
-    --live: oklch(0.7 0.18 25);
-    --lift: 0 0 0 transparent;
+/*
+ * Dark is the system's choice unless the settings say otherwise: then the
+ * root carries data-theme. A part of the window can be dark in both, such as
+ * the frame, with data-theme="dark" on it.
+ */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
   }
 }
 
-@theme inline {
-  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+/*
+ * The colors and the idea behind them are described in docs/DESIGN.md. Each
+ * is light-dark(light, dark): color-scheme picks the side. They're declared
+ * on data-theme too, so a part with its own theme gets its own colors.
+ */
+:root {
+  color-scheme: light dark;
+}
+[data-theme="light"] {
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root,
+[data-theme] {
+  /* Behind everything: the frame with the navigation. Forest green in light, near black in dark. */
+  --frame: light-dark(#0c3b2f, #0a0d0c);
+  /* The page on the frame, and the setup. */
+  --page: light-dark(#f6f8f5, #101413);
+  /* Cards, fields and lists on the page. */
+  --paper: light-dark(#ffffff, #171c1a);
+  /* What floats over the page: menus and lists. */
+  --raised: light-dark(#ffffff, #1f2523);
+  --ink: light-dark(#111815, #edf2ef);
+  /* Secondary text: 4.5:1 or more on page, paper, wash and tint. */
+  --pencil: light-dark(#56625c, #9aa7a0);
+  /* Dividers inside a card. */
+  --rule: light-dark(#e8ece8, #232a27);
+  /* The outline of cards. */
+  --outline: light-dark(#e1e6e2, #252c29);
+  /* The outline of fields and secondary buttons at rest. */
+  --line: light-dark(#cdd5d0, #353e3a);
+  /* A field that's pointed at, an empty radio, a switch that's off: 3:1 on paper. */
+  --control: light-dark(#86928c, #6c7872);
+  /* Quiet fills: tracks, keycaps, chips. */
+  --wash: light-dark(#eef2ee, #1e2422);
+  /* A row or a quiet button that's pointed at. */
+  --hover: light-dark(#f3f6f3, #1c2220);
 
-  --color-canvas: var(--canvas);
+  /* The logo's forest green in light and its mint in dark: what's chosen, on, or the way on. */
+  --leaf: light-dark(#0e5a46, #86e3b4);
+  --leaf-hover: light-dark(#0a4636, #a2ecc7);
+  --on-leaf: light-dark(#ffffff, #06281f);
+  /* Behind what's chosen. */
+  --tint: light-dark(#e6f3ec, #16271f);
+  --tint-line: light-dark(#bfdfce, #25493a);
+  --link: light-dark(#0e5a46, #86e3b4);
+  /* The logo's lighter green: the voice, the cursor, marks beside text. 3:1 on paper. */
+  --voice: light-dark(#23a873, #86e3b4);
+  --ok: light-dark(#13704f, #86e3b4);
+
+  /* Words per day, from none to the most: one hue, darker in light, lighter in dark. */
+  --heat-0: light-dark(#e6ebe7, #222927);
+  --heat-1: light-dark(#b9e3cb, #1c4a38);
+  --heat-2: light-dark(#74c99d, #23704f);
+  --heat-3: light-dark(#23a873, #3fae7e);
+  --heat-4: light-dark(#0e5a46, #9aeac2);
+  /* Bars of a chart, and the one that's now. */
+  --bar: light-dark(#8fd0ae, #2a6b50);
+  --bar-now: light-dark(#0e5a46, #86e3b4);
+
+  /* Something is missing: always with an icon. */
+  --warn: light-dark(#8f5200, #f2b45c);
+  --warn-tint: light-dark(#fdf3e2, #2a2115);
+  --warn-line: light-dark(#f0d9b0, #4d3a1c);
+  /* Recording, errors and what deletes. */
+  --live: light-dark(#c62f2f, #ff8278);
+  --live-tint: light-dark(#fdeeed, #2f1a18);
+  /* The streak. */
+  --flame: light-dark(#d9620c, #ff9a4d);
+  --flame-tint: light-dark(#fdeee1, #2c1d12);
+
+  --shade: light-dark(rgb(12 40 31 / 0.05), transparent);
+  --shade-deep: light-dark(rgb(12 40 31 / 0.16), rgb(0 0 0 / 0.55));
+}
+
+@theme inline {
+  --font-sans: "Hanken Grotesk Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Funnel Display Variable", "Hanken Grotesk Variable", system-ui, sans-serif;
+
+  --color-frame: var(--frame);
+  --color-page: var(--page);
   --color-paper: var(--paper);
-  --color-on-leaf: var(--on-leaf);
+  --color-raised: var(--raised);
   --color-ink: var(--ink);
   --color-pencil: var(--pencil);
   --color-rule: var(--rule);
   --color-outline: var(--outline);
-  --color-raised: var(--raised);
   --color-line: var(--line);
   --color-control: var(--control);
-  --color-field: var(--field);
-  --color-knob: var(--knob);
-  --color-nav-active: var(--nav-active);
-  --color-frame: var(--frame);
-  --color-track: var(--track);
-  --color-row-hover: var(--row-hover);
-  --color-bar: var(--bar);
-  --color-bar-today: var(--bar-today);
-  --color-bar-dim: var(--bar-dim);
-  --color-bar-dim-today: var(--bar-dim-today);
-  --color-voice: var(--voice);
-  --color-badge: var(--badge);
-  --color-brand: var(--brand);
-  --color-brand-ink: var(--brand-ink);
-  --color-brand-solid: var(--brand-solid);
+  --color-wash: var(--wash);
+  --color-hover: var(--hover);
   --color-leaf: var(--leaf);
-  --color-leaf-solid: var(--leaf-solid);
+  --color-leaf-hover: var(--leaf-hover);
+  --color-on-leaf: var(--on-leaf);
+  --color-tint: var(--tint);
+  --color-tint-line: var(--tint-line);
   --color-link: var(--link);
+  --color-voice: var(--voice);
   --color-ok: var(--ok);
+  --color-heat-0: var(--heat-0);
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
+  --color-bar: var(--bar);
+  --color-bar-now: var(--bar-now);
   --color-warn: var(--warn);
   --color-warn-tint: var(--warn-tint);
   --color-warn-line: var(--warn-line);
-  --color-wash: var(--wash);
   --color-live: var(--live);
+  --color-live-tint: var(--live-tint);
+  --color-flame: var(--flame);
+  --color-flame-tint: var(--flame-tint);
 
-  /* The type scale: 12, 13, 14, 15, 17, 20, 24, 28 and 32 px, and nothing else. */
+  /* The type scale: 12, 13, 14, 15, 17 and 20 px for text; 26, 32, 40 and 56 px for display. */
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
   --text-sm: 0.8125rem;
-  --text-sm--line-height: 1.25rem;
+  --text-sm--line-height: 1.125rem;
   --text-md: 0.875rem;
   --text-md--line-height: 1.25rem;
   --text-base: 0.9375rem;
-  --text-base--line-height: 1.5rem;
+  --text-base--line-height: 1.4375rem;
   --text-heading: 1.0625rem;
   --text-heading--line-height: 1.5rem;
   --text-lg: 1.25rem;
   --text-lg--line-height: 1.75rem;
-  --text-figure: 1.5rem;
-  --text-figure--line-height: 2rem;
-  --text-xl: 1.75rem;
-  --text-xl--line-height: 2.125rem;
-  --text-2xl: 2rem;
-  --text-2xl--line-height: 2.5rem;
+  --text-figure: 1.625rem;
+  --text-figure--line-height: 1.875rem;
+  --text-xl: 2rem;
+  --text-xl--line-height: 2.375rem;
+  --text-2xl: 2.5rem;
+  --text-2xl--line-height: 2.75rem;
+  --text-hero: 3.5rem;
+  --text-hero--line-height: 3.5rem;
 
-  --font-weight-normal: 450;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
+  --font-weight-normal: 430;
+  --font-weight-medium: 540;
+  --font-weight-semibold: 640;
 
-  /* Keys and chips, fields and buttons, groups, the panel. */
+  /* Keys and chips, fields and buttons, cards, the page. */
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-md: 9px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
 
-  --shadow-lift: var(--lift);
-  --shadow-card: var(--card);
+  --shadow-card: 0 1px 2px var(--shade);
+  --shadow-float: 0 1px 2px var(--shade), 0 12px 32px -8px var(--shade-deep);
 
   --animate-pop: pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
   --animate-reveal: reveal 250ms ease-out both;
   --animate-ring: ring 600ms ease-out 1;
+  --animate-speak: demo-level 900ms ease-in-out infinite;
 }
 
 @keyframes reveal {
@@ -242,16 +204,11 @@
   }
 }
 
-/*
- * Display type, for titles and figures of 24 px and more: page titles, the
- * welcome, the setup's steps, the time saved and the figures in a card.
- * Inter's display cut (its optical size axis at 32), 620, tracked a little
- * tighter.
- */
+/* Titles and figures: Funnel Display, a little tighter the larger it gets. */
 @utility type-display {
-  font-weight: 620;
-  letter-spacing: -0.018em;
-  font-variation-settings: "opsz" 32;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.022em;
 }
 
 @layer base {
@@ -262,27 +219,20 @@
   }
 
   html {
-    scrollbar-color: var(--control) transparent;
+    scrollbar-color: var(--line) transparent;
     scrollbar-width: thin;
   }
 
   body {
-    background: var(--color-canvas);
+    background: var(--color-page);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: var(--text-base);
-    font-weight: 450;
+    font-weight: 430;
     line-height: var(--text-base--line-height);
-    font-feature-settings: "cv11";
     -webkit-font-smoothing: antialiased;
     -webkit-user-select: none;
     user-select: none;
-  }
-
-  h1,
-  h2,
-  h3 {
-    letter-spacing: -0.015em;
   }
 
   p {
@@ -305,7 +255,7 @@
   }
 
   ::selection {
-    background: color-mix(in oklab, var(--color-leaf) 28%, transparent);
+    background: color-mix(in oklab, var(--color-voice) 32%, transparent);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -328,8 +278,8 @@
   outline: none;
 }
 [data-input="pointer"] [data-slot="select-trigger"]:focus-visible:not([data-state="open"]) {
-  border-color: var(--field);
-  box-shadow: var(--lift);
+  border-color: var(--line);
+  box-shadow: none;
 }
 
 /*

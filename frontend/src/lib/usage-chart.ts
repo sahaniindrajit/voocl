@@ -47,7 +47,7 @@ export function dateKey(at: Date): string {
 }
 
 /** "12 AM", "6 PM", or "18" where the clock has 24 hours. */
-const hourName = (hour: number) =>
+export const hourName = (hour: number) =>
   new Date(2026, 0, 1, hour).toLocaleTimeString(undefined, { hour: "numeric" });
 
 /**
@@ -177,7 +177,7 @@ export function chartTicks(max: number): number[] {
 }
 
 /** Typing speed the time saved is measured against, in words per minute, as in Go. */
-const typingSpeed = 40;
+export const typingSpeed = 40;
 
 /** The typing time saved by some days, in seconds, as Go counts it for a period. */
 function savedBy(days: UsageDay[]): number {

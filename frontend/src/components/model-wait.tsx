@@ -49,7 +49,7 @@ export function ModelWaitHint({ wait, then }: { wait: ModelWait; then?: ReactNod
           className="mt-2 block h-[3px] w-full overflow-hidden rounded-full bg-line"
         >
           <span
-            className={`block h-full rounded-full bg-brand-solid transition-[width] duration-300 ${downloading ? "" : "opacity-50"}`}
+            className={`block h-full rounded-full bg-leaf transition-[width] duration-300 ${downloading ? "" : "opacity-50"}`}
             style={{ width: `${String(wait.percent)}%` }}
           />
         </span>

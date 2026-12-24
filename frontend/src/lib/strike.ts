@@ -54,3 +54,8 @@ export function strikeOut(raw: string, text: string): StruckWord[] {
   }
   return words;
 }
+
+/** How many of the words said aren't in text. */
+export function wordsCut(raw: string, text: string): number {
+  return strikeOut(raw, text).filter(({ word, out }) => out && plain(word) !== "").length;
+}

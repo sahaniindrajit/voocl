@@ -1,14 +1,13 @@
 export type Field = "said" | "written";
 
 /**
- * The labels of a list. Snippets read from left to right: what's said, then
- * what's written. The dictionary starts with the word, and what it may be
- * heard as comes second, quieter.
+ * The labels of a list. Snippets start with what's said, then what's written.
+ * The dictionary starts with the word, and what it may be heard as is second.
  */
 export type VocabularyLabels = {
-  /** The field in the first column; the other one is second. */
+  /** The field that comes first; the other one is second. */
   first: Field;
-  /** The column headings, which also name the fields. */
+  /** The names of the fields, and of the dictionary's columns. */
   said: string;
   written: string;
   saidPlaceholder: string;
@@ -23,17 +22,26 @@ export type VocabularyLabels = {
   add: string;
 };
 
-/** The column of a field: the first one or the second. */
-export function columnOf(labels: VocabularyLabels, field: Field): string {
-  return labels.first === field ? "col-start-2" : "col-start-3";
-}
-
-/** Whether the list reads from what's said to what's written, as snippets do. */
-export function saysFirst(labels: VocabularyLabels): boolean {
-  return labels.first === "said";
-}
-
-/** The fields in the order they're read: the first column's, then the second's. */
+/** The fields in the order they're read. */
 export function fieldsOf(labels: VocabularyLabels): [Field, Field] {
   return labels.first === "said" ? ["said", "written"] : ["written", "said"];
+}
+
+/** What a word is also heard as, apart: "super base, supa base" is two. */
+export function heardAs(said: string): string[] {
+  return said
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part !== "");
+}
+
+/** What a snippet's text is, for its icon. */
+export type SnippetKind = "email" | "link" | "phone" | "list" | "text";
+
+export function snippetKind(text: string): SnippetKind {
+  const bare = text.trim();
+  if (/^\S+@\S+\.\S+$/.test(bare)) return "email";
+  if (/^(https?:\/\/|www\.)\S+$/i.test(bare)) return "link";
+  if (/^\+?[\d\s()./-]{6,}$/.test(bare)) return "phone";
+  return bare.includes("\n") ? "list" : "text";
 }

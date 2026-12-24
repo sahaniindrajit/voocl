@@ -4,7 +4,7 @@ import type { Settings } from "@bindings/internal/settings";
 import type { SettingsState } from "@bindings/services";
 
 export { Account } from "@bindings/internal/keystore";
-export { Mode, Style } from "@bindings/internal/settings";
+export { Mode, Style, Theme } from "@bindings/internal/settings";
 export type { Settings, SettingsState };
 
 export type SettingsContextValue = SettingsState & {

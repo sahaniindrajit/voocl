@@ -4,6 +4,7 @@ import { useHashLocation } from "wouter/use-hash-location";
 import { AppShell } from "@/components/app-shell";
 import { SettingsProvider } from "@/hooks/settings-provider";
 import { useSettings } from "@/hooks/use-settings";
+import { useTheme } from "@/hooks/use-theme";
 import { DictionaryPage } from "@/pages/dictionary";
 import { HistoryPage } from "@/pages/history";
 import { OnboardingPage } from "@/pages/onboarding";
@@ -22,7 +23,7 @@ function App() {
           unstyled: true,
           classNames: {
             toast:
-              "right-0 flex w-fit! items-center rounded-md bg-ink px-4 py-2.5 text-base text-paper shadow-lg shadow-ink/10",
+              "right-0 flex w-fit! items-center rounded-[11px] bg-ink px-4 py-2.5 text-md font-medium text-paper shadow-float",
           },
         }}
       />
@@ -32,6 +33,7 @@ function App() {
 
 function Pages() {
   const { settings } = useSettings();
+  useTheme();
   if (!settings.onboardingDone) return <OnboardingPage />;
   return (
     <Router hook={useHashLocation}>

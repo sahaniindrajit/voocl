@@ -1,7 +1,9 @@
+import { CodeIcon, RocketLaunchIcon, ShieldCheckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Logo, Name } from "@/components/mark";
 import { Section } from "@/components/page";
 import { Setting } from "@/components/settings/setting";
+import { VoiceBars } from "@/components/voice-bars";
 import { Button } from "@/components/ui/button";
 import { useUpdate } from "@/hooks/use-update";
 import { useVersion } from "@/hooks/use-version";
@@ -14,22 +16,23 @@ const repository = "https://github.com/sahaniindrajit/voocl";
 export function About() {
   return (
     <>
-      {/*
-       * 24 px under the tabs, a 40 px tile, 12 px gap, then the name 24 px high and, 4 px
-       * under it, what Voocl does and its version: the two lines centered on the tile together.
-       */}
-      <div className="mt-6 mb-8 flex items-center gap-3">
-        <Logo className="size-10" />
-        <div>
-          <Name className="block h-6 w-auto" />
-          <p className="mt-1 text-md leading-5 text-pencil tabular-nums">
+      <div
+        data-theme="dark"
+        className="relative mb-5 flex items-center gap-6 overflow-hidden rounded-lg bg-[#0c3b2f] px-8 py-9 text-ink"
+      >
+        <Logo className="relative size-18" />
+        <div className="relative">
+          <Name className="block h-8 w-auto" />
+          <p className="mt-2.5 text-white/80 tabular-nums">
             Write with your voice, in any app · <VersionName />
           </p>
         </div>
+        <VoiceBars className="absolute -right-3 h-40 gap-4 text-white/[0.07] [&>span]:w-5" />
       </div>
       <Section label="About Voocl">
         <UpdateSetting />
         <Setting
+          icon={ShieldCheckIcon}
           name="Privacy"
           hint="Audio and text go only to the provider you choose. History stays here."
         >
@@ -42,7 +45,7 @@ export function About() {
             Read more
           </Button>
         </Setting>
-        <Setting name="Source" hint="Free software under the GPL-3.0">
+        <Setting icon={CodeIcon} name="Source" hint="Free software under the GPL-3.0">
           <div className="flex gap-2">
             <Button
               variant="outline"
@@ -81,7 +84,11 @@ function UpdateSetting() {
   const update = useUpdate();
   if (update.version === "") return null;
   return (
-    <Setting name="Update" hint={`Voocl ${update.version} is ready to install`}>
+    <Setting
+      icon={RocketLaunchIcon}
+      name="Update"
+      hint={`Voocl ${update.version} is ready to install`}
+    >
       <UpdateButton />
     </Setting>
   );

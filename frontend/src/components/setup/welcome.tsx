@@ -1,29 +1,39 @@
+import { ArrowRightIcon } from "@phosphor-icons/react";
 import { Wordmark } from "@/components/mark";
+import { SetupShell } from "@/components/setup/setup-shell";
 import { WelcomeDemo } from "@/components/setup/welcome-demo";
 import { Button } from "@/components/ui/button";
 
-/** The first screen of the setup: what Voocl does, shown once as a small loop. */
+/** The first screen of the setup: what Voocl does in words, and next to it as a small loop. */
 export function Welcome({ onStart }: { onStart: () => void }) {
   return (
-    <main className="grid h-full overflow-y-auto bg-canvas px-8 py-10">
-      <div className="m-auto w-full max-w-[36rem] text-center">
-        <Wordmark size="lg" />
-        <h1 className="mt-11 text-2xl type-display text-balance">
-          Write with your voice, in any app
-        </h1>
-        <p className="mx-auto mt-3 max-w-[30rem] text-balance text-pencil">
-          Hold a shortcut and speak. Clean text appears where your cursor is, with your own OpenAI
-          or Claude key, or fully offline.
-        </p>
-        <div className="mt-8">
-          <WelcomeDemo />
+    <SetupShell
+      asideClass="grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
+      aside={
+        <div className="flex h-full flex-col overflow-y-auto px-11 pt-9 pb-9">
+          <div>
+            <Wordmark size="lg" />
+          </div>
+          <div className="my-auto py-8">
+            <h1 className="type-display text-hero leading-[1.02] text-balance">
+              Write with your voice, in any app
+            </h1>
+            <p className="mt-5 max-w-[34ch] text-heading leading-6.5 text-white/75">
+              Hold a shortcut and speak. Clean text appears where your cursor is, with your own
+              OpenAI or Claude key, or fully offline.
+            </p>
+            <Button size="lg" className="mt-8 h-12 px-6" onClick={onStart}>
+              Set up Voocl
+              <ArrowRightIcon weight="bold" aria-hidden="true" />
+            </Button>
+          </div>
+          <p className="text-sm text-white/65">Takes about a minute</p>
         </div>
-        {/* 32 px under the demo's floating bar; 36 px tall, like the setup's main buttons. */}
-        <Button size="lg" className="mt-8 min-w-[200px]" onClick={onStart}>
-          Set up Voocl
-        </Button>
-        <p className="mt-3 text-sm text-pencil">Takes about a minute</p>
+      }
+    >
+      <div className="grid h-full place-items-center overflow-y-auto px-9 py-9">
+        <WelcomeDemo />
       </div>
-    </main>
+    </SetupShell>
   );
 }

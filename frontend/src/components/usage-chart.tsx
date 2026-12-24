@@ -8,8 +8,7 @@ import { type Bar, type Chart, chartTicks, tipPlace } from "@/lib/usage-chart";
  * Words per day, or per hour of today, as bars over lines at round steps,
  * labelled on the left. Today, or this hour, is in the strongest green; the
  * rest weaker; nothing where there were no words; a dashed line marks this
- * hour, with "Now" at its top. Pointing at a bar dims all the others to one
- * tint and shows its words in a band over the plot, never over another bar
+ * hour, with "Now" at its top. Pointing at a bar fades all the others and shows its words in a band over the plot, never over another bar
  * or the title, with a guide down to it; "Now" hides while they come within
  * 8 px of it; moving between them with the
  * arrow keys rings the bar instead. Over the band, what a bar counts; the
@@ -129,24 +128,21 @@ const ring =
   "group-focus-visible/bar:ring-2 group-focus-visible/bar:ring-ink group-focus-visible/bar:ring-offset-1 group-focus-visible/bar:ring-offset-paper";
 
 /**
- * A bar with 3 px corners on top and square on the baseline: half as wide as
- * its slot for days, 36 px at most, and for the 24 hours its whole slot but 2 px, so they
- * read as one shape. While another bar is pointed at, it takes the dimmed
- * tint, today's a step stronger, so it still stands out; reached with the
- * keyboard, it gets a ring.
+ * A bar with 5 px corners on top and square on the baseline: half as wide as
+ * its slot for days, 44 px at most, and for the 24 hours its whole slot but
+ * 2 px, so they read as one shape. While another bar is pointed at, it fades;
+ * reached with the keyboard, it gets a ring.
  */
 function BarMark({ bar, height, dim, wide }: BarMarkProps) {
   if (bar.future) return null;
-  const width = wide ? "w-[calc(100%-2px)]" : "w-1/2 max-w-9";
+  const width = wide ? "w-[calc(100%-2px)]" : "w-1/2 max-w-11";
   if (bar.words === 0) {
     // Nothing that day or hour: no mark, only the ring on the baseline while it's focused.
     return <span className={`block h-1 ${width} rounded-[2px] ${ring}`} />;
   }
-  let fill = bar.highlight ? "bg-bar-today" : "bg-bar";
-  if (dim) fill = bar.highlight ? "bg-bar-dim-today" : "bg-bar-dim";
   return (
     <span
-      className={`block ${width} rounded-t-[3px] transition-colors duration-150 ${fill} ${ring}`}
+      className={`block ${width} rounded-t-[5px] transition-opacity duration-150 ${bar.highlight ? "bg-bar-now" : "bg-bar"} ${dim ? "opacity-45" : ""} ${ring}`}
       style={{ height: `max(2px, ${String(height * 100)}%)` }}
     />
   );
@@ -174,7 +170,7 @@ function Tip({ bar, at, of, height, onNearNow }: TipProps) {
       <p
         ref={ref}
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-[calc(100%+2px)] z-10 flex h-6 items-center gap-2 rounded-sm bg-ink px-2 text-xs whitespace-nowrap text-paper shadow-md"
+        className="pointer-events-none absolute bottom-[calc(100%+2px)] z-10 flex h-6 items-center gap-2 rounded-[7px] bg-ink px-2 text-xs whitespace-nowrap text-paper shadow-float"
         style={{ left }}
       >
         <span className="opacity-80">{bar.name}</span>
