@@ -40,6 +40,11 @@ case "enter":
 case "window":
     guard let (number, _) = window(Int32(args[2])!) else { exit(1) }
     print(number)
+case "activate":
+    let ax = AXUIElementCreateApplication(Int32(args[2])!)
+    guard AXUIElementSetAttributeValue(ax, kAXFrontmostAttribute as CFString, kCFBooleanTrue) == .success else { exit(1) }
+    usleep(300_000)
+    exit(NSWorkspace.shared.frontmostApplication?.processIdentifier == Int32(args[2])! ? 0 : 1)
 case "click":
     guard let (_, frame) = window(Int32(args[2])!) else { exit(1) }
     let at = CGPoint(x: frame.maxX - Double(args[3])!, y: frame.maxY - Double(args[4])!)

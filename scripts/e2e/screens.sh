@@ -76,6 +76,7 @@ start() {
 	voocl=$!
 	if [ "$system" = Darwin ]; then
 		eventually "$work/keys" window "$voocl" || fail "the window doesn't open"
+		eventually "$work/keys" activate "$voocl" || fail "the window doesn't come to the front"
 	else
 		eventually xdotool search --onlyvisible --name '^Voocl$' || fail "the window doesn't open"
 	fi
@@ -110,6 +111,16 @@ picture() {
 	done
 	[ -s "$file" ] || fail "no picture of $1"
 	echo "$1-$theme.png"
+}
+
+# different fails if two pictures are the same, such as when a click did nothing.
+different() {
+	local file sum seen=
+	for file in "$results"/*-"$theme.png"; do
+		sum=$(cksum <"$file")
+		case $seen in *"[$sum]"*) fail "$(basename "$file") is the same as another picture" ;; esac
+		seen="$seen[$sum]"
+	done
 }
 
 scroll_down() {
@@ -162,6 +173,7 @@ pictures() {
 	next mode
 	picture setup-shortcut
 	stop
+	different
 }
 
 # with_screen runs this script for one theme on a screen of the window's size,
