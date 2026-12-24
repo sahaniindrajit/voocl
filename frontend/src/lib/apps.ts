@@ -112,7 +112,11 @@ export function appLook(name: string): AppLogo | { letter: string; color: string
 export function appName(name: string): string {
   const short = name.split(/\s[-–—|]\s/)[0]?.trim() ?? "";
   const bare = short.replace(/^(Microsoft|Google|Mozilla|JetBrains)\s+(?=\S)/, "");
-  const names: Record<string, string> = { "Visual Studio Code": "VS Code" };
+  const names: Record<string, string> = {
+    "Visual Studio Code": "VS Code",
+    // What Voocl called itself on Windows up to 0.1.3, still in the history.
+    "Open-source BYOK voice dictation": "Voocl",
+  };
   return names[bare] ?? (bare === "" ? name : bare);
 }
 

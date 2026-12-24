@@ -1,6 +1,7 @@
 import { AppWindowIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
-import { type AppLogo, appLook } from "@/lib/apps";
+import { Logo } from "@/components/mark";
+import { type AppLogo, appLook, appName } from "@/lib/apps";
 
 const files = import.meta.glob<string>("../assets/apps/*.svg", {
   eager: true,
@@ -32,6 +33,7 @@ type AppIconProps = {
  * app's name is always next to it, so it's hidden from screen readers.
  */
 export function AppIcon({ name, className }: AppIconProps) {
+  if (appName(name) === "Voocl") return <Logo className={cn("size-7", className)} />;
   const look = appLook(name);
   const tile = "grid size-7 shrink-0 place-items-center rounded-md";
   if ("logo" in look) {
