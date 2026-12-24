@@ -18,13 +18,7 @@ export function SwitchSetting({ name, does, on, onChange, disabled = false }: Sw
         <span className="block leading-5">{name}</span>
         <span className="block text-md text-pencil">{does}</span>
       </span>
-      <Switch
-        checked={on}
-        onCheckedChange={onChange}
-        aria-label={name}
-        disabled={disabled}
-        className="disabled:cursor-not-allowed disabled:opacity-50"
-      />
+      <Switch checked={on} onCheckedChange={onChange} aria-label={name} disabled={disabled} />
     </label>
   );
 }

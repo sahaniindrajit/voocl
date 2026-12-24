@@ -1,9 +1,9 @@
 import { Check } from "lucide-react";
-import { useEffect } from "react";
 import { LevelWave } from "@/components/level-meter";
 import { MicrophoneSelect } from "@/components/settings/microphone-picker";
 import { type StepNav, StepFrame } from "@/components/setup/step-frame";
 import { Disclosure } from "@/components/ui/disclosure";
+import { useEnter } from "@/hooks/use-enter";
 import { useMicrophoneLevel, useMicrophones } from "@/hooks/use-microphones";
 import { useSettings } from "@/hooks/use-settings";
 import { isMac, isWindows } from "@/lib/platform";
@@ -73,21 +73,4 @@ export function MicrophoneStep({ nav }: { nav: StepNav }) {
       </Disclosure>
     </StepFrame>
   );
-}
-
-/** Enter anywhere but in a control goes on, once the user was heard. */
-function useEnter(on: boolean, go: () => void) {
-  useEffect(() => {
-    if (!on) return;
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target;
-      const inControl =
-        target instanceof HTMLElement && target.closest("button, input, textarea, select, [role]");
-      if (e.key === "Enter" && !inControl) go();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [on, go]);
 }

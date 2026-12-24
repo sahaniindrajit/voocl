@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ModePicker } from "@/components/settings/mode-picker";
 import { type StepNav, StepFrame } from "@/components/setup/step-frame";
+import { useEnter } from "@/hooks/use-enter";
 import { ModelState, useModel } from "@/hooks/use-model";
 import { Account, Mode, useSettings } from "@/hooks/use-settings";
 import { messageOf } from "@/lib/report-error";
@@ -56,8 +57,12 @@ export function ModeStep({ nav }: { nav: StepNav }) {
     else nav.onNext();
   };
 
+  const off = (needsKey && key === "") || saving || saved === "advance";
+  // Off, the bar says what turns Continue on; on, that Enter goes on too.
   let note = "";
   if (needsKey && key === "") note = "Paste your key to continue";
+  else if (!off) note = "Press Enter to continue";
+  useEnter(!off, next);
 
   return (
     <StepFrame
@@ -68,7 +73,7 @@ export function ModeStep({ nav }: { nav: StepNav }) {
       primary={{
         label: "Continue",
         onClick: next,
-        disabled: (needsKey && key === "") || saving || saved === "advance",
+        disabled: off,
         focus: saved === "stay",
       }}
     >

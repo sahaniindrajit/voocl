@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useId, useRef } from "react";
+import { Mark } from "@/components/mark";
 import { Button } from "@/components/ui/button";
 import { ModelState, useModel } from "@/hooks/use-model";
 import { useMoreBelow } from "@/hooks/use-more-below";
@@ -19,6 +20,8 @@ export type StepAction = {
   pulse?: boolean;
   /** Takes focus once it's on, so Enter goes on. Its ring shows only for the keyboard. */
   focus?: boolean;
+  /** Keeps its place but isn't there, so the buttons right of it never move. */
+  hidden?: boolean;
 };
 
 type StepFrameProps = {
@@ -39,13 +42,15 @@ type StepFrameProps = {
  * step and state, the step under it, and at the window's bottom the same bar
  * in every step and state: a note, Skip where it's allowed, Back and the main
  * button. Only the step scrolls; while there's more of it, it fades out over
- * 48 px above the bar, and the bar casts a soft shadow over it.
+ * 32 px above the bar, and the bar casts a soft shadow over it; 96 px at its
+ * end let the last of it scroll clear of the fade.
  */
 export function StepFrame({ nav, title, intro, children, primary, skip, note }: StepFrameProps) {
   const titleId = useId();
   const noteId = useId();
   const primaryRef = useRef<HTMLButtonElement>(null);
-  const [scrollRef, more] = useMoreBelow();
+  // The step's own bottom padding, 96 px, is room to scroll clear of the fade, not more to see.
+  const [scrollRef, more] = useMoreBelow(96);
   const focus = primary.focus === true && primary.disabled !== true;
   useEffect(() => {
     if (focus) primaryRef.current?.focus();
@@ -59,13 +64,13 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
       </div>
       <div
         ref={scrollRef}
-        className={`min-h-0 flex-1 overflow-y-auto px-8 ${more ? "mask-b-from-[calc(100%-3rem)]" : ""}`}
+        className={`min-h-0 flex-1 overflow-y-auto px-8 ${more ? "mask-b-from-[calc(100%-2rem)]" : ""}`}
       >
-        <section aria-labelledby={titleId} className="mx-auto w-full max-w-[32rem] pt-8 pb-10">
+        <section aria-labelledby={titleId} className="mx-auto w-full max-w-[32rem] pt-8 pb-24">
           <h1 id={titleId} className="text-xl type-display">
             {title}
           </h1>
-          <p className="mt-1.5 mb-6 max-w-[60ch] text-pencil">{intro}</p>
+          <p className="mt-1.5 mb-5 max-w-[60ch] text-pencil">{intro}</p>
           {children}
         </section>
       </div>
@@ -78,17 +83,25 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
             {note ?? <DownloadNote />}
           </div>
           {skip !== undefined && (
-            <Button variant="ghost" className="h-9 text-base" onClick={skip.onClick}>
+            <Button
+              variant="ghost"
+              size="lg"
+              className={`px-2.5 ${skip.hidden === true ? "invisible" : ""}`}
+              aria-hidden={skip.hidden}
+              inert={skip.hidden}
+              onClick={skip.onClick}
+            >
               {skip.label}
             </Button>
           )}
           {nav.at > 0 && (
-            <Button variant="ghost" className="h-9 text-base" onClick={nav.onBack}>
+            <Button variant="ghost" size="lg" className="px-2.5" onClick={nav.onBack}>
               Back
             </Button>
           )}
           <Button
             ref={primaryRef}
+            size="lg"
             className={`ml-2 ${primary.pulse === true ? "animate-ring" : ""}`}
             disabled={primary.disabled}
             aria-describedby={primary.disabled === true ? noteId : undefined}
@@ -103,7 +116,7 @@ export function StepFrame({ nav, title, intro, children, primary, skip, note }: 
 }
 
 /**
- * Four equal parts: the steps done and this one are green, each filling over
+ * Voocl's mark and the step's number over four equal parts: the steps done and this one are green, each filling over
  * 250 ms as its step opens. That the last step worked, its own header says.
  */
 function Progress({ at }: { at: number }) {
@@ -111,9 +124,13 @@ function Progress({ at }: { at: number }) {
   const n = stepNames.length;
   return (
     <div>
-      <p id={labelId} className="mb-2.5 text-sm text-pencil tabular-nums">
-        Step {at + 1} of {n}
-      </p>
+      {/* The sidebar's mark, 20 px, on the row of the step's number, which is on the right. */}
+      <div className="mb-2.5 flex h-5 items-center justify-between">
+        <Mark className="h-5 w-auto" />
+        <p id={labelId} className="text-sm text-pencil tabular-nums">
+          Step {at + 1} of {n}
+        </p>
+      </div>
       <div
         role="progressbar"
         aria-labelledby={labelId}

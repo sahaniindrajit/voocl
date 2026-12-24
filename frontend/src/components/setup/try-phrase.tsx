@@ -1,5 +1,5 @@
 import { Check, RefreshCw } from "lucide-react";
-import { SayExample } from "@/components/say-example";
+import type { ReactNode } from "react";
 import { Struck } from "@/components/struck";
 import { Button } from "@/components/ui/button";
 import type { Dictation } from "@/hooks/use-history";
@@ -14,30 +14,35 @@ type TryPhraseProps = {
 };
 
 /**
- * The top of the try-it card: the sentence to read aloud, and after the
- * dictation, what was said with the words cleanup took out struck through.
- * The text itself lands in the box under it.
+ * The top of the try-it card: the sentence to read aloud and what to watch
+ * for, and after the dictation, what was said with the words cleanup took
+ * out struck through. The text itself lands in the box under it. "Try
+ * another" is in the same place, with the same name, in every state.
  */
 export function TryPhrase({ idea, onAnother, result }: TryPhraseProps) {
   const shown = trySentences[idea % trySentences.length] ?? trySentences[0];
-  if (result !== undefined) return <Result entry={result} onAnother={onAnother} />;
+  const another = (
+    <Button variant="ghost" className="-mr-2" onClick={onAnother}>
+      <RefreshCw />
+      Try another
+    </Button>
+  );
+  if (result !== undefined) return <Result entry={result} another={another} />;
   return (
     <div>
       <p className="flex h-8 items-center justify-between text-sm text-pencil">
         Read this aloud
-        <Button variant="ghost" className="-mr-2" onClick={onAnother}>
-          <RefreshCw />
-          Try another
-        </Button>
+        {another}
       </p>
-      <blockquote>
-        <SayExample say={shown.say} result={shown.result} large />
+      <blockquote className="text-lg font-semibold tracking-[-0.01em] text-ink">
+        “{shown.say}”
       </blockquote>
+      <p className="mt-1 text-sm text-pencil">{shown.watch}</p>
     </div>
   );
 }
 
-function Result({ entry, onAnother }: { entry: Dictation; onAnother: () => void }) {
+function Result({ entry, another }: { entry: Dictation; another: ReactNode }) {
   const before = entry.style !== Style.StyleRaw && entry.raw !== entry.text && entry.raw !== "";
   return (
     <div aria-live="polite">
@@ -46,14 +51,11 @@ function Result({ entry, onAnother }: { entry: Dictation; onAnother: () => void 
           <Check className="size-4.5" strokeWidth={2.5} aria-hidden="true" />
           {`That’s it, ${(entry.latencyMs / 1000).toFixed(1)} s from speech to text`}
         </span>
-        <Button variant="ghost" className="-mr-2" onClick={onAnother}>
-          <RefreshCw />
-          Try another sentence
-        </Button>
+        {another}
       </p>
       {before && (
         <>
-          <p className="mt-2 text-xs font-medium text-pencil">You said</p>
+          <p className="mt-2 text-sm text-pencil">You said</p>
           {/* Kept words in ink; a line is drawn through the removed ones as you watch. */}
           <p className="mt-0.5 text-base text-ink">
             <Struck raw={entry.raw} text={entry.text} draw />

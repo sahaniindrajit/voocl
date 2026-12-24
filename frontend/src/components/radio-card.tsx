@@ -70,7 +70,7 @@ export function RadioCard({
           aria-labelledby={titleId}
           aria-disabled={disabled || undefined}
           aria-describedby={reasonId}
-          className={`mt-[3px] ${disabled ? "opacity-50 hover:border-field" : ""}`}
+          className={`mt-[3px] ${disabled ? "border-line bg-wash hover:border-line" : ""}`}
         />
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -97,8 +97,12 @@ export function RadioCard({
           </span>
         </span>
       </label>
+      {/* What it still needs starts on the title's column: after the icon, if it has one. */}
       {sections.map((section, i) => (
-        <div key={i} className="border-t border-leaf/20 px-5 pt-3.5 pb-4 pl-[3.25rem]">
+        <div
+          key={i}
+          className={`border-t border-leaf/20 pr-5 ${compact ? "py-3" : "pt-3.5 pb-4"} ${Icon === undefined ? "pl-[3.25rem]" : "pl-[5.125rem]"}`}
+        >
           {section}
         </div>
       ))}

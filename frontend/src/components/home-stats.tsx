@@ -1,16 +1,25 @@
 import type { ReactNode } from "react";
 import { groupLabel } from "@/components/page";
 import type { Totals } from "@/hooks/use-usage";
-import { shortDuration } from "@/lib/format";
+import { savedLabel } from "@/lib/format";
 
-/** The last 7 days' words, the speed and the typing time saved. Usage has the chart. */
+/** Below this, the speed says little yet: 5 dictations or 100 words. */
+const enough = { dictations: 5, words: 100 };
+
+/**
+ * The last 7 days' words, the speed and the typing time saved. Usage has the
+ * chart. With little to go on, the speed waits, saying so.
+ */
 export function HomeStats({ week }: { week: Totals }) {
+  const speed = week.dictations >= enough.dictations || week.words >= enough.words;
   return (
     <StatsCard title="Last 7 days" className="mb-10">
       <Figure name="Words">{week.words.toLocaleString()}</Figure>
-      <Figure name="Words per minute">{week.wordsPerMinute.toString()}</Figure>
+      <Figure name="Words per minute" note={speed ? undefined : "After a few more dictations"}>
+        {speed ? week.wordsPerMinute.toString() : "–"}
+      </Figure>
       <Figure name="Time saved">
-        {week.savedSeconds < 1 ? "–" : shortDuration(week.savedSeconds)}
+        {week.savedSeconds < 1 ? "–" : savedLabel(week.savedSeconds)}
       </Figure>
     </StatsCard>
   );
@@ -46,12 +55,23 @@ export function Figures({ children }: { children: ReactNode }) {
   );
 }
 
-/** A figure: the number, 24 px display type, and what it counts under it. The three in a card look alike. */
-export function Figure({ name, children }: { name: string; children: ReactNode }) {
+type FigureProps = {
+  name: string;
+  children: ReactNode;
+  /** Under the name, such as why the number isn't there yet. */
+  note?: string;
+};
+
+/**
+ * A figure: the number, 24 px display type, and what it counts under it, and
+ * maybe a 12 px note under that. The three in a card look alike.
+ */
+export function Figure({ name, children, note }: FigureProps) {
   return (
     <div className="flex min-w-0 flex-col">
       <dt className="order-2 mt-0.5 text-sm text-pencil">{name}</dt>
       <dd className="order-1 text-figure type-display tabular-nums">{children}</dd>
+      {note !== undefined && <dd className="order-3 text-xs text-pencil">{note}</dd>}
     </div>
   );
 }

@@ -47,6 +47,11 @@ export function shortDuration(seconds: number): string {
   return `${hours.toString()} h ${rest.toString()} min`;
 }
 
+/** Time saved as a figure: under a minute it's "<1 min", seconds would seem too exact. */
+export function savedLabel(seconds: number): string {
+  return seconds < 60 ? "<1 min" : shortDuration(seconds);
+}
+
 /** A duration for tables, such as "0:45" or "1:02:09". */
 export function clock(seconds: number): string {
   const total = Math.round(seconds);

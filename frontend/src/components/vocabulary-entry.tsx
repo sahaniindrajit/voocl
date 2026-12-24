@@ -17,9 +17,9 @@ type VocabularyEntryProps = {
 };
 
 /**
- * A line of the dictionary or the snippets, in the list's columns, each on one
- * line cut short with an ellipsis and whole on hover. Snippets: what's said,
- * then what's written. Dictionary: the word, and what it's also heard as,
+ * A line of the dictionary or the snippets, in the list's columns, cut short
+ * with an ellipsis and whole on hover: on one line, but a snippet's text on
+ * up to two. Snippets: what's said, then what's written. Dictionary: the word, and what it's also heard as,
  * quieter; a word without one shows a dash.
  */
 export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyEntryProps) {
@@ -43,13 +43,14 @@ export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyE
       )}
     </p>
   );
+  // A snippet's text takes up to two lines, its breaks as return arrows; all of it on hover.
   const writtenText = (
     <p
       title={entry.written}
       className={cn(
         columnOf(labels, "written"),
-        "min-w-0 truncate select-text",
-        snippet ? "text-md text-pencil" : "font-medium",
+        "min-w-0 select-text",
+        snippet ? "line-clamp-2 text-md break-words text-pencil" : "truncate font-medium",
       )}
     >
       {snippet ? <OneLine text={entry.written} /> : entry.written}
@@ -70,7 +71,7 @@ export function VocabularyEntry({ entry, labels, onEdit, onDelete }: VocabularyE
           {saidText}
         </>
       )}
-      <ActionPill className="col-start-4 -my-1 justify-self-end">
+      <ActionPill className="col-start-4 -my-[5px] justify-self-end">
         <Tooltip label="Edit">
           <Button
             variant="icon"

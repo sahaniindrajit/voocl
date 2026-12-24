@@ -93,32 +93,56 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
 
   return (
     <div>
-      {/* As tall as its content in every state, so the keys never move. */}
-      <div className="flex flex-col items-center rounded-lg border border-outline bg-paper px-6 py-9 text-center shadow-card">
-        <p aria-live="polite" className="h-6 text-heading font-semibold">
-          {heading}
-        </p>
-        <div className="mt-5 flex h-13 items-center">{shown}</div>
-        <div aria-live="polite" className="mt-5 flex h-9 items-center justify-center">
-          {other === undefined ? (
-            <Status result={result} pushToTalk={pushToTalk} changing={changing} held={held} />
-          ) : (
-            <OtherKeys
-              other={other}
-              expected={pushToTalk}
-              onUse={() => {
-                use(other).catch(fail);
-              }}
-              onKeep={() => {
-                setResult({ kind: "done" });
-              }}
-            />
-          )}
+      {/*
+       * The heading, the keys and the line under them are as tall in every state, so the keys
+       * never move; once done, the tip for longer texts joins the card under a rule.
+       */}
+      <div className="rounded-lg border border-outline bg-paper text-center shadow-card">
+        <div className="flex flex-col items-center px-6 py-9">
+          <p aria-live="polite" className="h-6 text-heading font-semibold">
+            {heading}
+          </p>
+          <div className="mt-5 flex h-13 items-center">{shown}</div>
+          <div aria-live="polite" className="mt-5 flex h-9 items-center justify-center">
+            {other === undefined ? (
+              <Status result={result} pushToTalk={pushToTalk} changing={changing} held={held} />
+            ) : (
+              <OtherKeys
+                other={other}
+                expected={pushToTalk}
+                onUse={() => {
+                  use(other).catch(fail);
+                }}
+                onKeep={() => {
+                  setResult({ kind: "done" });
+                }}
+              />
+            )}
+          </div>
         </div>
+        {done && (
+          <div className="border-t border-rule px-6 py-4">
+            <HandsFreeHint className="mx-auto" />
+          </div>
+        )}
       </div>
-      {/* The way to other keys; out of the way while the card asks which keys to use. */}
+      {/* The way to other keys, in every state; off while the card asks which keys to use. */}
       <div className="mt-3 flex min-h-7 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        {changing ? (
+        <ShortcutPresets
+          label="Use a different shortcut"
+          align="start"
+          disabled={other !== undefined}
+        >
+          <DropdownMenuItem
+            onSelect={() => {
+              again(true);
+            }}
+          >
+            Press new keys…
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+        </ShortcutPresets>
+        {changing && (
           <Button
             variant="text"
             onClick={() => {
@@ -127,22 +151,8 @@ export function ShortcutPractice({ onState }: { onState: (state: PracticeState) 
           >
             Keep {pushToTalk}
           </Button>
-        ) : (
-          other === undefined && (
-            <ShortcutPresets label="Use a different shortcut" align="start">
-              <DropdownMenuItem
-                onSelect={() => {
-                  again(true);
-                }}
-              >
-                Press new keys…
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-            </ShortcutPresets>
-          )
         )}
       </div>
-      {done && <HandsFreeHint className="mx-auto mt-5 text-center" />}
     </div>
   );
 }
@@ -159,7 +169,7 @@ function OtherKeys({ other, expected, onUse, onKeep }: OtherKeysProps) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-2">
       <Button onClick={onUse}>Use {keys(other)}</Button>
-      <Button variant="outline" className="h-9 text-base" onClick={onKeep}>
+      <Button variant="outline" onClick={onKeep}>
         Keep {expected}
       </Button>
     </div>

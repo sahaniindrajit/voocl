@@ -5,8 +5,8 @@ import { Page } from "@/components/page";
 import { UsageChart } from "@/components/usage-chart";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/segmented";
 import { type UsageDay, useUsage } from "@/hooks/use-usage";
-import { cost, count, dateLabel, shortDuration } from "@/lib/format";
-import { chartOf, type Period, periodChange } from "@/lib/usage-chart";
+import { cost, dateLabel, savedLabel, shortDuration } from "@/lib/format";
+import { chartOf, type Period, periodChange, savedOn } from "@/lib/usage-chart";
 
 const periods: [Period, string][] = [
   ["today", "Today"],
@@ -15,7 +15,7 @@ const periods: [Period, string][] = [
   ["allTime", "All time"],
 ];
 
-/** What the totals of each period cover, over their card. */
+/** What the totals of each period cover, for screen readers. */
 const periodNames: Record<Period, string> = {
   today: "Today",
   week: "Last 7 days",
@@ -30,12 +30,18 @@ const compared: Partial<Record<Period, number>> = { week: 7, month: 30 };
  * Under the time saved: how it compares with the days before, when there's
  * enough history. The line is there in every period, so nothing moves.
  */
-function Change({ period, days, today }: { period: Period; days: UsageDay[]; today: number }) {
+function Change({ period, days }: { period: Period; days: UsageDay[] }) {
   const n = compared[period];
   const seconds = n === undefined ? undefined : periodChange(days, n);
   let text: ReactNode;
-  if (period === "today") text = `So far today · ${count(today, "dictation")}`;
-  else if (n === undefined) text = "";
+  if (period === "today") {
+    // Yesterday's whole day: what it saved is known, by the hour it isn't.
+    const yesterday = days.length >= 2 ? savedOn(days.at(-2)) : undefined;
+    text =
+      yesterday === undefined
+        ? "So far today"
+        : `So far today · Yesterday: ${yesterday < 1 ? "–" : savedLabel(yesterday)}`;
+  } else if (n === undefined) text = "";
   else if (seconds === undefined) text = "Not enough history to compare";
   else if (Math.abs(seconds) < 60) text = `About the same as the ${String(n)} days before`;
   else {
@@ -82,9 +88,9 @@ export function UsagePage() {
             <dl className="mb-9">
               <dt className="text-sm font-medium text-pencil">Time saved compared with typing</dt>
               <dd className="text-2xl type-display tabular-nums">
-                {totals.savedSeconds < 1 ? "–" : shortDuration(totals.savedSeconds)}
+                {totals.savedSeconds < 1 ? "–" : savedLabel(totals.savedSeconds)}
               </dd>
-              <Change period={period} days={summary.days ?? []} today={summary.today.dictations} />
+              <Change period={period} days={summary.days ?? []} />
             </dl>
             {/* The chart and the period's totals in one card. */}
             <section
@@ -93,7 +99,6 @@ export function UsagePage() {
             >
               <UsageChart
                 key={period}
-                title={periodNames[period]}
                 chart={chartOf(period, summary.days ?? [], summary.todayByHour ?? [])}
               />
               <div className="mt-5 border-t border-rule pt-5">

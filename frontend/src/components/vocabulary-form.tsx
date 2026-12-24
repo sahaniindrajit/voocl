@@ -77,9 +77,10 @@ export function VocabularyForm({
         columnOf(labels, name),
         // The second field reaches the card's inner edge, as the buttons under it do.
         name === second && "col-span-2",
-        // One line to start with; the text field grows with its text, up to 4 lines.
+        // One line for what's said; the text field starts at two lines, so it's plainly one that
+        // takes several, and grows with its text up to six.
         "h-8 text-md",
-        name === "written" && labels.multiline ? "h-auto max-h-[5.75rem]" : "",
+        name === "written" && labels.multiline ? "h-auto max-h-[8.25rem] min-h-[3.25rem]" : "",
       ),
       onChange: (e: { target: { value: string } }) => {
         setValues({ ...values, [name]: e.target.value });
@@ -111,7 +112,11 @@ export function VocabularyForm({
       {/* The buttons end at the card's inner edge, under the actions column. */}
       <div className="col-span-3 col-start-2 flex items-center justify-end gap-2">
         <span id={`${id}-hint`} className="mr-auto text-sm text-pencil">
-          {missing ? labels.requiredHint : labels.multiline ? "Shift+Enter for a new line" : ""}
+          {missing
+            ? labels.requiredHint
+            : labels.multiline
+              ? `Enter ${editing ? "saves" : "adds"} · Shift+Enter for a new line`
+              : ""}
         </span>
         <Button variant="ghost" className="text-md" onClick={onCancel}>
           Cancel

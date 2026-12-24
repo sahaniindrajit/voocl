@@ -91,12 +91,12 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
           return (
             <div
               key={shortcut}
-              // At rest a quiet fill and no outline, so the keys read first; the outline comes
-              // on hover, focus and while recording.
-              className={`group/field relative h-8 w-60 rounded-md border transition-[border-color,background-color,box-shadow] ${
+              // The fields' outline at rest, on the paper; hover changes only the fill, and focus
+              // and recording turn it into the blue ring.
+              className={`group/field relative h-8 w-60 rounded-md border shadow-lift transition-[border-color,background-color,box-shadow] ${
                 busy
                   ? "border-leaf bg-paper shadow-[0_0_0_1px_var(--leaf)]"
-                  : "border-transparent bg-ink/[0.045] hover:border-control has-focus-visible:border-leaf dark:bg-white/[0.04]"
+                  : "border-field bg-paper hover:bg-wash has-focus-visible:border-leaf has-focus-visible:shadow-[0_0_0_1px_var(--leaf)]"
               }`}
             >
               <button
@@ -110,7 +110,7 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
                   if (busy) cancel();
                   else change(index).catch(show);
                 }}
-                className={`flex h-full w-full items-center justify-between gap-2 rounded-[inherit] pl-2 ${withMenu ? "pr-[31px]" : "pr-[3px]"}`}
+                className={`flex h-full w-full items-center justify-between gap-2 rounded-[inherit] pl-2 focus-visible:outline-none ${withMenu ? "pr-[31px]" : "pr-[3px]"}`}
               >
                 {busy ? (
                   <span className="flex items-center gap-2 px-0.5 text-md font-medium text-link">
@@ -120,7 +120,7 @@ export function ShortcutField({ action, name, optional, several }: ShortcutField
                 ) : unset ? (
                   <span className="px-0.5 text-md text-pencil">Not set</span>
                 ) : (
-                  <Keys shortcut={keys(shortcut)} chip />
+                  <Keys shortcut={keys(shortcut)} />
                 )}
                 {!busy && (
                   <span className="grid size-6 shrink-0 place-items-center text-pencil opacity-0 transition-opacity group-hover/field:opacity-100">

@@ -19,7 +19,7 @@ export function Welcome({ onStart }: { onStart: () => void }) {
           <WelcomeDemo />
         </div>
         {/* 32 px under the demo's floating bar; 36 px tall, like the setup's main buttons. */}
-        <Button className="mt-8 min-w-[200px]" onClick={onStart}>
+        <Button size="lg" className="mt-8 min-w-[200px]" onClick={onStart}>
           Set up Voocl
         </Button>
         <p className="mt-3 text-sm text-pencil">Takes about a minute</p>

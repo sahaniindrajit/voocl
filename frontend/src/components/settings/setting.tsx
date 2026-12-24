@@ -6,8 +6,6 @@ type SettingProps = {
   /** Says what the setting does, under its name. */
   hint?: ReactNode;
   children: ReactNode;
-  /** Off for now: its control fades to 50%, and its hint or section says why. */
-  disabled?: boolean;
 };
 
 /**
@@ -15,7 +13,7 @@ type SettingProps = {
  * the right. Controls that only matter on a closer look can show on hover
  * with group-hover/row.
  */
-export function Setting({ name, hint, children, disabled = false }: SettingProps) {
+export function Setting({ name, hint, children }: SettingProps) {
   const label = (
     <div className="min-w-0">
       <h3 className="leading-5">{name}</h3>
@@ -26,9 +24,7 @@ export function Setting({ name, hint, children, disabled = false }: SettingProps
     <Row className="group/row">
       <div className="flex min-h-9 items-center justify-between gap-6">
         {label}
-        <div className={`flex shrink-0 items-center gap-1 ${disabled ? "opacity-50" : ""}`}>
-          {children}
-        </div>
+        <div className="flex shrink-0 items-center gap-1">{children}</div>
       </div>
     </Row>
   );
