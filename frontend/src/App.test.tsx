@@ -178,10 +178,13 @@ describe("history", () => {
     app.data.history = [dictation(1, "Book the dentist")];
     await open("/");
     const card = within(await screen.findByRole("region", { name: "Last 7 days" }));
-    // Two dictations say little about speed: "Soon", and when it comes, said on the figure's
-    // name rather than on a line of its own, so the card is as tall as with the speed.
+    // Two dictations say little about speed: an em dash in pencil, "Not yet" for screen readers,
+    // and when it comes, said on the figure's name rather than on a line of its own, so the card
+    // is as tall as with the speed.
     expect(card.getByText(/After a few more dictations/)).toBeTruthy();
-    expect(card.getByText("Soon")).toBeTruthy();
+    expect(card.getByText("—").className).toContain("text-pencil");
+    expect(card.getByText("Not yet")).toBeTruthy();
+    expect(card.queryByText("Soon")).toBeNull();
     expect(card.queryByText("–")).toBeNull();
     expect(document.querySelectorAll("section[aria-label='Last 7 days'] dd")).toHaveLength(3);
     expect(card.queryByText("90")).toBeNull();
@@ -273,10 +276,11 @@ describe("history", () => {
     });
     await open("/");
     const card = within(await screen.findByRole("region", { name: "Start dictating" }));
-    // The banner says what's missing, so the card's heading doesn't repeat it.
-    expect(card.getByRole("heading", { level: 2 }).textContent).toMatch(
-      /^Hold Ctrl\s*Alt in any app and start talking$/,
-    );
+    // The banner says what's missing and leads, so the card's heading doesn't repeat it: it
+    // says what comes after, in pencil, its keys muted.
+    const heading = card.getByRole("heading", { level: 2 });
+    expect(heading.textContent).toMatch(/^Then hold Ctrl\s*Alt in any app$/);
+    expect(heading.className).toContain("text-pencil");
     const box = card.getByRole("textbox", { name: "Try it here" });
     expect(box).toHaveProperty("disabled", true);
     // The banner asks for the key, so the box and the line under the title don't repeat it.
@@ -327,6 +331,10 @@ describe("history", () => {
         app.emit("model:download", { state: State.StateMissing, done: 308e6, total: 670e6 });
       });
       expect(card.getByText("Speech model paused at 45%")).toBeTruthy();
+      // Over the same line as while downloading, stalled where it stopped.
+      const stalled = card.getByRole("progressbar", { name: "Speech model" });
+      expect(stalled.getAttribute("aria-valuenow")).toBe("45");
+      expect(stalled.getAttribute("aria-valuetext")).toBe("Paused at 45%");
       expect(screen.getByRole("heading", { level: 1, name: "One step left" })).toBeTruthy();
       expect(screen.getByText("Get the speech model to start dictating")).toBeTruthy();
       expect(card.queryByText(/in Settings/)).toBeNull();
@@ -990,14 +998,14 @@ describe("first-run setup", () => {
     expect(
       screen.getByRole("progressbar", { name: "Speech model" }).getAttribute("aria-valuenow"),
     ).toBe("14");
-    expect(screen.getByText("Skip now, it keeps downloading")).toBeTruthy();
+    expect(screen.getByText("It keeps downloading")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Skip for now" })).toHaveProperty("disabled", false);
     // Once it's there, the box asks to speak by itself.
     act(() => {
       app.emit("model:download", { state: State.StateReady, done: 670e6, total: 670e6 });
     });
     expect(screen.queryByText(/Speech model downloading/)).toBeNull();
-    expect(screen.getByText("Dictate the sentence to continue")).toBeTruthy();
+    expect(screen.getByText("Dictate to continue")).toBeTruthy();
     expect(screen.getByText(/and read the sentence above/)).toBeTruthy();
     app.services.Model.Status.mockImplementation(() =>
       Promise.resolve({ state: State.StateMissing, done: 0, total: 670e6 }),
@@ -1073,7 +1081,7 @@ describe("first-run setup", () => {
     expect(buttons).toEqual(["Skip for now", "Back", "Start using Voocl"]);
     const start = bar().getByRole("button", { name: "Start using Voocl" });
     expect(document.getElementById(start.getAttribute("aria-describedby") ?? "")?.textContent).toBe(
-      "Dictate the sentence to continue",
+      "Dictate to continue",
     );
   });
 
@@ -1212,10 +1220,14 @@ describe("first-run setup", () => {
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await user.click(await screen.findByRole("button", { name: "Continue" }));
     // Other keys: use them, or keep the planned ones. Either is done.
-    // In plain words, with the keys it expected by name; the keys pressed are the large ones.
-    expect(await screen.findByText("Not Ctrl + Alt. Use these instead?")).toBeTruthy();
-    expect(screen.queryByText(/You pressed/)).toBeNull();
-    expect(screen.getByRole("button", { name: /^Use Ctrl\s\+\sShift$/ })).toBeTruthy();
+    // In plain words: what was pressed, then the question under it; the keys pressed are the
+    // large ones, and both choices are as tall as the bar's buttons.
+    expect(await screen.findByText("You pressed Ctrl + Shift")).toBeTruthy();
+    expect(screen.getByText("Use these keys instead?")).toBeTruthy();
+    expect(screen.queryByText(/^Not Ctrl/)).toBeNull();
+    expect(screen.getByRole("button", { name: /^Use Ctrl\s\+\sShift$/ }).className).toContain(
+      "h-9",
+    );
     // The choice is made in the practice; Continue stays in the bar, off, and says why.
     const next = screen.getByRole("button", { name: "Continue" });
     expect(next).toHaveProperty("disabled", true);
@@ -1232,10 +1244,11 @@ describe("first-run setup", () => {
 
     await user.click(screen.getByRole("button", { name: /^Keep Ctrl\s\+\sAlt$/ }));
     expect(await screen.findByText(/That’s it/)).toBeTruthy();
-    expect(screen.getByText("Your shortcut")).toBeTruthy();
+    expect(screen.getByText("Hold these keys whenever you want to dictate")).toBeTruthy();
     expect(app.services.Settings.Update).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Continue" })).toHaveProperty("disabled", false);
-    // The tip for longer texts is in the card now, in the room kept for it, and Enter goes on.
+    // The tip for longer texts takes the line under the keys, so the card keeps its height, and
+    // Enter goes on.
     expect(screen.getByText(/For longer texts/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Use a different shortcut" })).toBeTruthy();
     expect(
@@ -1314,6 +1327,11 @@ describe("first dictation", () => {
     expect(screen.queryByRole("blockquote")).toBeNull();
     // How to go on, once the setup is done.
     expect(screen.getByText(/Voocl lives in your tray/)).toBeTruthy();
+    // Next to the taskbar's corner, with the tray's own icons: the dark one for a light taskbar
+    // and the light one for a dark taskbar, each at 16 px.
+    const icons = [...document.querySelectorAll("img")].map((img) => img.getAttribute("src"));
+    expect(icons.some((src) => src?.includes("tray-dark"))).toBe(true);
+    expect(icons.some((src) => src?.includes("tray-light"))).toBe(true);
     expect(parts().filter((p) => p.className.includes("bg-brand-solid"))).toHaveLength(4);
     // There's no skipping a step that's done: Skip keeps its place, unseen, and the bar's left
     // says Enter starts; the card's header says it worked, so the bar doesn't repeat it.

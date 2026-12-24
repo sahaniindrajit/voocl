@@ -9,7 +9,7 @@ const enough = { dictations: 5, words: 100 };
 
 /**
  * The last 7 days' words, the speed and the typing time saved. Usage has the
- * chart. With little to go on, the speed says "Soon" in pencil, at the
+ * chart. With little to go on, the speed is an em dash in pencil, at the
  * figures' size, and its name says why when pointed at or focused, so the
  * card is as tall in every state.
  */
@@ -19,7 +19,16 @@ export function HomeStats({ week }: { week: Totals }) {
     <StatsCard title="Last 7 days" className="mb-10">
       <Figure name="Words">{week.words.toLocaleString()}</Figure>
       <Figure name="Words per minute" note={speed ? undefined : "After a few more dictations"}>
-        {speed ? week.wordsPerMinute.toString() : <span className="text-pencil">Soon</span>}
+        {speed ? (
+          week.wordsPerMinute.toString()
+        ) : (
+          <>
+            <span aria-hidden="true" className="text-pencil">
+              —
+            </span>
+            <span className="sr-only">Not yet</span>
+          </>
+        )}
       </Figure>
       <Figure name="Time saved">
         {week.savedSeconds < 1 ? "–" : savedLabel(week.savedSeconds)}

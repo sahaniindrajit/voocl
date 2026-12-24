@@ -8,8 +8,8 @@ type PageProps = {
   tools?: ReactNode;
   /**
    * The title and its controls stay at the top while the page scrolls, on the
-   * paper, with a 1 px rule and a 16 px fade under them once anything is under
-   * them. What's scrolled into view stops clear of both.
+   * paper, with a 1 px rule and, once anything is under them, 24 px under it:
+   * 12 px of the paper, then a 12 px fade. What's scrolled into view stops clear of both.
    */
   sticky?: boolean;
   children: ReactNode;
@@ -26,14 +26,15 @@ export function Page({ title, intro, tools, sticky = false, children }: PageProp
         <div
           // The same top padding as every other page, so the title never moves between pages
           // or as it scrolls; only the rule comes once something is under it, and what
-          // scrolls under it fades out over 16 px instead of being cut at the rule.
+          // scrolls under it is hidden for 12 px under the rule, then fades out over 12 px, so no
+          // cut line of text shows under it.
           data-sticky-header=""
           className={`sticky top-0 z-10 -mx-10 mb-5 border-b bg-paper px-10 pt-9 pb-3 transition-colors ${scrolled ? "border-rule" : "border-transparent"}`}
         >
           <PageHeader title={title} intro={intro} tools={tools} className="mb-0" />
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-0 top-full mt-px h-4 bg-linear-to-b from-paper to-transparent transition-opacity ${scrolled ? "opacity-100" : "opacity-0"}`}
+            className={`pointer-events-none absolute inset-x-0 top-full mt-px h-6 bg-[linear-gradient(to_bottom,var(--paper)_12px,color-mix(in_oklab,var(--paper)_90%,transparent)_18px,transparent)] transition-opacity ${scrolled ? "opacity-100" : "opacity-0"}`}
           />
         </div>
         {children}

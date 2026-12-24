@@ -76,7 +76,7 @@ export function ModelDownload() {
             <Button
               variant="icon"
               className="-mr-2"
-              aria-label={downloading ? "Pause the download" : "Resume the download"}
+              aria-label={downloading ? "Pause download" : "Resume download"}
               onClick={downloading ? pause : download}
             >
               {downloading ? <Pause /> : <Play />}

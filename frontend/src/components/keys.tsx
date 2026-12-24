@@ -17,7 +17,7 @@ type KeysProps = {
    */
   size?: "sm" | "md" | "em" | "lg";
   tone?: KeysTone;
-  /** For small keys in secondary text: their letters take its color. */
+  /** For keys in secondary text, small or in a heading: their letters take its color. */
   muted?: boolean;
   /** Large keys being held right now, by their names as shown: each turns green. */
   lit?: string[];
@@ -76,7 +76,10 @@ export function Keys({
             size === "md" &&
               "h-6 min-w-6 rounded-sm px-1.5 text-sm leading-none font-semibold text-ink",
             size === "em" &&
-              "h-[26px] min-w-[26px] rounded-sm px-1.5 text-[0.8em] leading-none font-semibold text-ink",
+              cn(
+                "h-[26px] min-w-[26px] rounded-sm px-1.5 text-[0.8em] leading-none font-semibold",
+                muted ? "text-pencil" : "text-ink",
+              ),
             size === "lg" &&
               cn(
                 "h-13 min-w-14 rounded-lg border-[1.5px] border-b-2 px-4.5 text-lg leading-none font-semibold text-ink transition-[border-color,background-color,color,transform] duration-150",
