@@ -1,0 +1,40 @@
+# Temporary, to try the screenshots on macOS before the pull request.
+name: Try screenshots
+
+on:
+  push:
+    branches: [claude/hopeful-cerf-kws5u2]
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0
+      - run: wails3 task darwin:package VERSION=0.0.1
+      - uses: actions/cache@v6
+        with:
+          path: ~/Library/Application Support/Voocl/models
+          key: speech-model-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('internal/localmodel/files.go') }}
+      - run: go run ./scripts/e2e/model "$HOME/Library/Application Support/Voocl/models"
+      - run: scripts/e2e/screens.sh screens
+      - run: sips -g pixelWidth -g pixelHeight screens/home-light.png && ls -l screens
+        if: ${{ !cancelled() }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: screens-macos
+          path: screens/
+          retention-days: 14
