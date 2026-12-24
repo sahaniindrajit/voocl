@@ -97,6 +97,8 @@ type Engine struct {
 	previous session.State
 	// fellBack is set when the chosen microphone was missing.
 	fellBack atomic.Bool
+	// keyringErr is why the keyring couldn't be opened the last time, or nil.
+	keyringErr atomic.Pointer[error]
 
 	mu             sync.Mutex // guards the fields below and saving settings
 	cancelDownload context.CancelFunc

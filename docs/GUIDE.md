@@ -178,6 +178,8 @@ Voocl is free. In OpenAI and Claude mode you pay the provider directly, usually 
 
 **"Your OpenAI key was rejected."** Check that the key is complete and still active on the provider's website, then replace it in Settings.
 
+**"Couldn't open your system's keyring."** Voocl keeps API keys there. On Linux, unlock it when your desktop asks, or install one, such as GNOME Keyring or KWallet. Local mode needs no key, so it works without a keyring.
+
 **"OpenAI rate limit or quota reached."** Usually your account has no credit left. Add some on the provider's website, then press **Retry**: your recording is still there.
 
 **"No microphone found", or nothing is written:** on Windows, open **Settings → Privacy & security → Microphone** and allow desktop apps to use it. On Linux, check the input in your sound settings. Then test it in Voocl's Settings.
