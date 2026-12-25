@@ -262,7 +262,7 @@ Stored in `%APPDATA%\Voocl\settings.json` (Linux: `~/.config/Voocl/settings.json
 
 ```json
 {
-  "version": 2,
+  "version": 3,
   "mode": "local",
   "style": "clean",
   "appStyles": [],
@@ -288,7 +288,7 @@ Stored in `%APPDATA%\Voocl\settings.json` (Linux: `~/.config/Voocl/settings.json
   "alwaysShowBar": false,
   "historyRetentionDays": 30,
   "theme": "system",
-  "telemetry": true,
+  "telemetry": false,
   "onboardingDone": false
 }
 ```
@@ -406,7 +406,7 @@ One step at a time. The four steps are listed on the left, where the app has its
    - **Use a different shortcut** opens a menu: **Press new keys…** takes the next keys pressed as the push-to-talk shortcut (Esc keeps the old one), and the presets switch all shortcuts.
    - On Wayland, explain that the desktop decides, with **Ask now** (and **Skip** in the bar). The desktop then asks about shortcuts and about pressing keys, and the step shows the shortcuts it reports. On macOS, ask for Accessibility with **Open System Settings** (and **Skip**) first: macOS shows its question and System Settings opens on the right page. The practice follows once the user has switched Voocl on.
 5. **Try it:** one card. On top the sentence to read aloud, in quotes, with **Try another**, and under it what to watch for ("Watch the “um” and the correction disappear"); under a divider the text box to dictate into, which says "Hold Ctrl + Alt and read the sentence above" in placeholder grey while empty and in focus, and "Click here first" out of focus. While Voocl listens, the box is outlined in red and shows a small wave in the text's color with "Listening… let go when you’re done", then "Cleaning up…" over two lines of placeholder with a light passing over them. The bar has **Skip for now**, which finishes, **Back** and **Start using Voocl** on the right. Until the first dictation, **Start using Voocl** is off and the left of the bar says "Dictate to continue"; after it, the left says "Press Enter to start", Enter finishes, and **Skip for now** is gone but keeps its place, so Back and the main button stay where they were. The top of the card says "That's it, 0.8 s from speech to text" with a check, and **Try another**, then "You said" over the transcript, 15 px, the kept words in ink and the words cleanup took out in pencil as a line is drawn through them; then, under the divider, "Voocl wrote" over the clean text, 20 px, which the box turns into. If the paste didn't reach the box, the box shows the text from the history. In Claude and Local mode, until the speech model is there, a dictation can't start (it fails with "The local model is still downloading."), so the box waits instead: "Speech model downloading…" and "46%" over a thin progress line, with the hint to hold the keys under it, and the bar's left says "It keeps downloading"; with the download paused, "Speech model paused at 46%" and **Resume download** over the stalled line, which resumes it right there (the bar: "Resume the model first"), or with none, "No speech model yet" and **Download speech model (670 MB)** ("Get the model first"). Once the model is there, the box asks to speak by itself. **Skip for now** stays. Under the card, one line in a card next to a small picture of the taskbar's corner with the tray icon: "Voocl lives in your tray. If you don’t see it, check the ^ menu." (Windows hides new tray icons there; on a Mac, "Voocl lives in your menu bar."). **Try another** starts over with the next sentence. **Start using Voocl** takes focus and finishes.
-6. Without the key the chosen mode needs, there's nothing to try yet: **Add key later** in the mode step goes on to the shortcut, and Continue there finishes the setup and shows Home, which asks for the key. The shortcut step then says that installs are counted, with **Switch off**, as the last step does otherwise.
+6. Without the key the chosen mode needs, there's nothing to try yet: **Add key later** in the mode step goes on to the shortcut, and Continue there finishes the setup and shows Home, which asks for the key.
 7. Finishing sets `onboardingDone` and closes the window to the tray.
 
 ## 15. Local model
@@ -425,7 +425,8 @@ One step at a time. The four steps are listed on the left, where the app has its
 
 ## 16. Telemetry
 
-- One HTTPS POST after first-run setup is finished and at most once a day after that. The address is the repository variable `VOOCL_PING_URL`, built into releases. Without it, and in local builds, nothing is sent and nothing about it is shown.
+- Off until the user switches it on in Settings. Files from before settings version 3, where it was on by default, are switched off when they are read.
+- One HTTPS POST at most once a day, never before first-run setup is finished. The address is the repository variable `VOOCL_PING_URL`, built into releases. Without it, and in local builds, nothing is sent and nothing about it is shown.
 - Payload, nothing else:
 
   ```json
@@ -434,7 +435,7 @@ One step at a time. The four steps are listed on the left, where the app has its
 
 - The random ID and the time of the last ping are in `%APPDATA%\Voocl\install.json` (Linux: `~/.config/Voocl/install.json`).
 - Never sent when `telemetry` is `false`. Failures are ignored silently and tried again an hour later.
-- Disclosed in the README and first-run setup, with the switch in Settings.
+- Disclosed in the README, with the switch in Settings.
 
 ## 17. Updates
 

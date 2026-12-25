@@ -3,7 +3,6 @@ import { useEffect, useId, useState } from "react";
 import { Keys } from "@/components/keys";
 import { ModelWaitHint } from "@/components/model-wait";
 import { card } from "@/components/page";
-import { InstallCount } from "@/components/setup/install-count";
 import { type StepNav, StepFrame } from "@/components/setup/step-frame";
 import { TryPhrase } from "@/components/setup/try-phrase";
 import { VoiceBars } from "@/components/voice-bars";
@@ -127,7 +126,6 @@ export function TryIt({ nav, onFinish }: { nav: StepNav; onFinish: () => void })
         </div>
       </div>
       {first !== undefined && <KeepsRunning />}
-      <InstallCount />
     </StepFrame>
   );
 }

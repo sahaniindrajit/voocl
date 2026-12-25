@@ -86,7 +86,7 @@ The full feature set Voocl aims for, based on what Wispr Flow and Typeless offer
 | 42 | Start/stop sounds | **v1** | Can be switched off |
 | 43 | Launch at startup, show/hide floating bar | **v1** | |
 | 44 | First-run setup with a test dictation | **v1** | |
-| 45 | Anonymous install count | **v1** | Can be switched off, documented |
+| 45 | Anonymous install count | **v1** | Off by default, documented |
 | 46 | Mute music or media while dictating | Win+ | |
 | 47 | Notification settings by category | Later | |
 | 48 | Languages beyond English, auto-detect | Later | v1 is English only |

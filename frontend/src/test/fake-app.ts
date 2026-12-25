@@ -18,7 +18,7 @@ export function createFakeApp() {
     desktop: null,
     accessibility: Permission.PermissionNone,
     settings: {
-      version: 2,
+      version: 3,
       mode: Mode.ModeOpenAI,
       style: Style.StyleClean,
       appStyles: [],
@@ -39,7 +39,7 @@ export function createFakeApp() {
       launchAtStartup: true,
       alwaysShowBar: false,
       historyRetentionDays: 30,
-      telemetry: true,
+      telemetry: false,
       onboardingDone: true,
       theme: Theme.ThemeSystem,
     },

@@ -20,7 +20,7 @@ func TestDefaultMatchesSpec(t *testing.T) {
 		got  any
 		want any
 	}{
-		{"version", d.Version, 2},
+		{"version", d.Version, 3},
 		{"mode", d.Mode, ModeLocal},
 		{"style", d.Style, StyleClean},
 		{"openai transcribe", d.Models.OpenAITranscribe, "gpt-transcribe"},
@@ -35,7 +35,7 @@ func TestDefaultMatchesSpec(t *testing.T) {
 		{"launch at startup", d.LaunchAtStartup, true},
 		{"always show bar", d.AlwaysShowBar, false},
 		{"history retention", d.HistoryRetentionDays, 30},
-		{"telemetry", d.Telemetry, true},
+		{"telemetry", d.Telemetry, false},
 		{"onboarding done", d.OnboardingDone, false},
 		{"theme", d.Theme, ThemeSystem},
 	}

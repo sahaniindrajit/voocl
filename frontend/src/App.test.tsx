@@ -1107,11 +1107,11 @@ describe("install count", () => {
     cleanup();
     app.services.About.CountsInstalls.mockResolvedValueOnce(true);
     const user = await open("/settings");
-    await user.click(
-      await screen.findByRole("switch", { name: "Share an anonymous install count" }),
-    );
+    const count = await screen.findByRole("switch", { name: "Share an anonymous install count" });
+    expect(count.getAttribute("aria-checked")).toBe("false");
+    await user.click(count);
     await waitFor(() => {
-      expect(app.data.state.settings.telemetry).toBe(false);
+      expect(app.data.state.settings.telemetry).toBe(true);
     });
   });
 });
@@ -1584,13 +1584,8 @@ describe("first-run setup", () => {
     const user = await open("/");
     await user.click(screen.getByRole("button", { name: "Set up Voocl" }));
     await goOn(user);
-    app.services.About.CountsInstalls.mockResolvedValue(true);
     await user.click(await screen.findByRole("button", { name: "Add key later" }));
     await screen.findByRole("heading", { name: "Learn your shortcut" });
-    // This way ends here, so here it says that installs are counted.
-    expect(await screen.findByText(/to count installs/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Switch off" })).toBeTruthy();
-    app.services.About.CountsInstalls.mockResolvedValue(false);
     press();
     await goOn(user);
     expect(await screen.findByRole("button", { name: "Add key" })).toBeTruthy();

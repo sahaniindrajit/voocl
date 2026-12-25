@@ -65,6 +65,16 @@ func TestLoad(t *testing.T) {
 			},
 		},
 		{
+			name:    "an install count that was on by default is switched off",
+			content: ptr(`{"version": 2, "telemetry": true, "sounds": false}`),
+			want:    func(s *Settings) { s.Sounds = false },
+		},
+		{
+			name:    "an install count that was switched on is kept",
+			content: ptr(`{"version": 3, "telemetry": true}`),
+			want:    func(s *Settings) { s.Telemetry = true },
+		},
+		{
 			name:    "unknown fields are ignored",
 			content: ptr(`{"mode": "claude", "someFutureField": {"a": 1}}`),
 			want:    func(s *Settings) { s.Mode = ModeClaude },

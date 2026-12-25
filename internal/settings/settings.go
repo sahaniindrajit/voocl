@@ -8,7 +8,7 @@ import (
 )
 
 // CurrentVersion is the settings file version written by this build.
-const CurrentVersion = 2
+const CurrentVersion = 3
 
 // Mode selects the provider mode. Exactly one is active at a time.
 type Mode string
@@ -97,7 +97,7 @@ func Default() Settings {
 		LaunchAtStartup:      true,
 		AlwaysShowBar:        false,
 		HistoryRetentionDays: 30,
-		Telemetry:            true,
+		Telemetry:            false,
 		OnboardingDone:       false,
 		Theme:                ThemeSystem,
 	}
