@@ -26,7 +26,14 @@ type migration func(raw map[string]any) error
 // defaultMigrations returns the migrations for this build. Entry i upgrades a
 // file from version i+1 to i+2, so the list grows with CurrentVersion.
 func defaultMigrations() []migration {
-	return []migration{listShortcuts}
+	return []migration{listShortcuts, stopCounting}
+}
+
+// stopCounting switches the install count off. It was on by default until
+// version 3, so a stored true wasn't anyone's choice.
+func stopCounting(raw map[string]any) error {
+	raw["telemetry"] = false
+	return nil
 }
 
 // Options configures a Store.

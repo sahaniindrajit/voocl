@@ -118,7 +118,7 @@ The [user guide](docs/GUIDE.md) covers the setup, all shortcuts, and what to do 
 - Audio and text go only to the provider you choose. In Local mode they go nowhere.
 - Recordings are never saved to disk. The history is text only, stays on your computer, and is deleted after 30 days unless you change that.
 - API keys are kept in Windows Credential Manager, the macOS Keychain or your Linux keyring.
-- Released versions look for updates on GitHub. They can also count installs, once a day: a random ID, the version of Voocl and of your operating system, and nothing else. First-run setup tells you about it, and you can switch it off in Settings.
+- Released versions look for updates on GitHub. Counting installs is off. If a version offers it, you can switch it on in Settings: then it sends a random ID, the version of Voocl and of your operating system once a day, and nothing else.
 
 ## Build it yourself
 

@@ -174,7 +174,7 @@ Voocl is free. In OpenAI and Claude mode you pay the provider directly, usually 
 - The icons of the apps you dictate into come from the apps on your computer. Nothing is looked up online.
 - API keys are stored in Windows Credential Manager, in the Keychain on a Mac, or on Linux in your keyring (GNOME Keyring, KWallet or KeePassXC).
 - To edit a selection, Voocl lets the app copy it for a moment. If you use the clipboard history (`Win+V`), the selected text can show up there.
-- Released versions look for updates on GitHub. They can also count installs: once a day a random ID, the version of Voocl and of your operating system, and nothing else. You can switch that off in **Settings**.
+- Released versions look for updates on GitHub. Counting installs is off. If a version offers it, you can switch it on in **Settings**: then it sends a random ID, the version of Voocl and of your operating system once a day, and nothing else.
 
 ## When something doesn't work
 

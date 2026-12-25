@@ -241,9 +241,9 @@ History stores text only, never audio. Entries older than the retention setting 
 
 ## Telemetry
 
-- One anonymous ping on first launch and once a day: random install ID, app version, OS version.
+- Off by default. If the user switches it on in Settings, one anonymous ping a day: random install ID, app version, OS version.
 - Never includes audio, text, keys, usage or settings.
-- Can be switched off in Settings. Documented in the README.
+- Documented in the README.
 
 ## Performance targets
 

@@ -1,6 +1,5 @@
 import { useCallback, useState } from "react";
 import { type PracticeState, ShortcutPractice } from "@/components/setup/shortcut-practice";
-import { InstallCount } from "@/components/setup/install-count";
 import { type StepNav, StepFrame } from "@/components/setup/step-frame";
 import { ShortcutsStep } from "@/components/shortcuts-step";
 import { useAccessibility } from "@/hooks/use-accessibility";
@@ -47,7 +46,6 @@ export function ShortcutStep({ nav, last }: { nav: StepNav; last: boolean }) {
         primary={{ label: "Continue", onClick: nav.onNext, disabled: !ready }}
       >
         <ShortcutsStep />
-        {last && <InstallCount />}
       </StepFrame>
     );
   }
@@ -60,7 +58,6 @@ export function ShortcutStep({ nav, last }: { nav: StepNav; last: boolean }) {
       primary={{ label: "Continue", onClick: nav.onNext, disabled: !ready }}
     >
       <ShortcutPractice onState={onState} />
-      {last && <InstallCount />}
     </StepFrame>
   );
 }
