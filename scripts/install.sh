@@ -34,9 +34,11 @@ as_root() {
 	if [ "$(id -u)" = 0 ]; then "$@"; elif has sudo; then sudo "$@"; else fail "Run this as root: $*"; fi
 }
 
+# download tries again when the connection fails: some networks lose the way to
+# GitHub's file server now and then.
 download() {
-	if has curl; then curl -fsSL -o "$2" "$1"; elif has wget; then wget -qO "$2" "$1"; else fail "Install curl first."; fi ||
-		fail "Downloading $1 failed. Check your internet connection and try again."
+	if has curl; then curl -fsSL --connect-timeout 20 --retry 4 --retry-delay 2 -o "$2" "$1"; elif has wget; then wget -qO "$2" "$1"; else fail "Install curl first."; fi ||
+		fail "Downloading $1 failed. Try again, or use another network: some block GitHub's file server."
 }
 
 check_system() {
