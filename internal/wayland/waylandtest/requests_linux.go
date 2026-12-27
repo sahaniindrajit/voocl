@@ -1,6 +1,7 @@
 package waylandtest
 
 import (
+	"fmt"
 	"os"
 	"syscall"
 )
@@ -13,6 +14,11 @@ func (c *client) request(object uint32, opcode uint16, a *args) {
 	c.d.mu.Lock()
 	kind := c.kinds[object]
 	c.d.mu.Unlock()
+	if kind == "" { // real desktops end the connection for this
+		c.send(1, 0, nil, uint32(1), uint32(0), fmt.Sprintf("invalid object %d", object)) // error
+		_ = c.sock.Close()                                                                // ends the reader
+		return
+	}
 	switch kind + "." + string(rune('0'+opcode)) {
 	case "wl_display.0": // sync
 		callback := a.uint()

@@ -124,6 +124,22 @@ func TestCountsChanges(t *testing.T) {
 	}
 }
 
+func TestCanceledTwice(t *testing.T) {
+	waylandtest.Start(t, &waylandtest.Desktop{CancelTwice: true})
+	b := open(t)
+	for _, s := range []string{"dictated", "restored", "dictated again"} {
+		for _, sel := range []Selection{Copied, Selected} {
+			if err := b.Offer(t.Context(), sel, []Item{{text, []byte(s)}}); err != nil {
+				t.Fatalf("Offer(%d, %q) = %v", sel, s, err)
+			}
+		}
+	}
+	// The answer to the last cancellation may still be on its way.
+	if err := b.conn.Roundtrip(t.Context()); err != nil {
+		t.Errorf("the connection ended: %v", err)
+	}
+}
+
 func TestDesktops(t *testing.T) {
 	for _, tt := range []struct {
 		desktop *waylandtest.Desktop
