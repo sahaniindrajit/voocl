@@ -3,11 +3,13 @@ package waylandtest
 import (
 	"fmt"
 	"os"
+	"strconv"
+	"strings"
 	"syscall"
 )
 
 // The desktop's globals, by name.
-var globalNames = map[uint32]string{1: "wl_seat", 2: "manager"}
+var globalNames = map[uint32]string{1: "wl_seat", 2: "manager", 3: "windows"}
 
 // request handles a request of a client.
 func (c *client) request(object uint32, opcode uint16, a *args) {
@@ -31,9 +33,36 @@ func (c *client) request(object uint32, opcode uint16, a *args) {
 		if c.d.Manager != "none" {
 			c.send(registry, 0, nil, uint32(2), c.d.Manager, c.d.ManagerVersion)
 		}
+		if c.d.Windows != nil {
+			c.send(registry, 0, nil, uint32(3), "org_kde_plasma_window_management", c.d.WindowVersion)
+		}
 	case "registry.0": // bind
 		name, _, _, id := a.uint(), a.string(), a.uint(), a.uint()
 		c.remember(id, globalNames[name])
+		if globalNames[name] == "windows" {
+			for i := range c.d.Windows {
+				c.send(id, 4, nil, uint32(i), windowID(i)) // window_with_uuid
+			}
+		}
+	case "windows.2": // get_window_by_uuid
+		id, uuid := a.uint(), a.string()
+		c.remember(id, "window")
+		i, err := strconv.Atoi(strings.TrimSuffix(strings.TrimPrefix(uuid, "{window-"), "}"))
+		if err != nil || i >= len(c.d.Windows) {
+			c.send(id, 5, nil) // unmapped
+			return
+		}
+		w := c.d.Windows[i]
+		c.send(id, 0, nil, w.Title) // title_changed
+		c.send(id, 1, nil, w.App)   // app_id_changed
+		c.send(id, 2, nil, w.State) // state_changed
+		c.send(id, 6, nil)          // initial_state
+	case "windows.3": // get_stacking_order
+		id := a.uint()
+		for i := range c.d.Windows {
+			c.send(id, 0, nil, windowID(i)) // window
+		}
+		c.send(id, 1, nil) // done
 	case "manager.0": // create_data_source
 		c.remember(a.uint(), "source")
 	case "manager.1": // get_data_device
@@ -79,6 +108,8 @@ func (c *client) request(object uint32, opcode uint16, a *args) {
 		}
 	}
 }
+
+func windowID(i int) string { return "{window-" + strconv.Itoa(i) + "}" }
 
 func (c *client) setSelection(sel int, source uint32) {
 	if source == 0 {

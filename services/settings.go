@@ -39,6 +39,8 @@ type DesktopAccess struct {
 	// Configurable is true if ConfigureShortcuts works.
 	Configurable bool             `json:"configurable"`
 	Pasting      paste.Permission `json:"pasting"`
+	// Apps is true if Voocl can see which app the user is in.
+	Apps bool `json:"apps"`
 }
 
 // Get returns the current settings, and which keys are saved. Keys themselves
@@ -55,7 +57,7 @@ func (s *Settings) Get() SettingsState {
 		state.KeyringError = engine.Message(err)
 	}
 	if d := s.engine.DesktopAccess(); d != nil {
-		state.Desktop = &DesktopAccess{d.Shortcuts.Status, d.Shortcuts.Shortcuts, d.Shortcuts.Configurable, d.Pasting}
+		state.Desktop = &DesktopAccess{d.Shortcuts.Status, d.Shortcuts.Shortcuts, d.Shortcuts.Configurable, d.Pasting, d.Apps}
 	}
 	return state
 }

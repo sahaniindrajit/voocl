@@ -124,7 +124,7 @@ voocl/
 │   ├── win32/              # Win32 key input, windows and sound devices shared by Windows code
 │   ├── x11/                # X server connection, keys and windows shared by Linux code
 │   ├── portal/             # desktop portals on Wayland: shortcuts and key presses over D-Bus
-│   ├── wayland/            # Wayland protocol in Go: the clipboard through data control
+│   ├── wayland/            # Wayland protocol in Go: the clipboard through data control, the focused app on KDE
 │   ├── macos/              # Accessibility, key presses and the apps in front, on macOS
 │   └── logging/            # slog setup, rotating file
 ├── desktop/                # Wails app: tray icon and menu, main window, autostart, updates
@@ -167,7 +167,7 @@ Works in X11 sessions ([0007](decisions/0007-linux-x11.md)), and in Wayland sess
 |---|---|
 | Hotkeys | Raw key events from the X input extension. Keys that apps must not see are grabbed while they matter. |
 | Paste | Voocl owns the clipboard (`CLIPBOARD` selection) and hands its contents to apps that ask, in pieces if they're large. `Ctrl+V` is pressed with the XTEST extension; terminals get `Ctrl+Shift+V`, and old ones `Shift+Insert`. Afterwards Voocl offers the previous contents itself. On exit a clipboard manager takes over, if there is one. |
-| Active app | The focused window's `WM_CLASS`, with the name from its desktop entry. |
+| Active app | The focused window's `WM_CLASS`, with the name from its desktop entry. On KDE Plasma in Wayland sessions, the window's app ID from `org_kde_plasma_window_management` ([0008](decisions/0008-linux-wayland.md)). |
 | Window | WebKitGTK 6 without the graphics card, which takes half the memory. WebKit runs pages in a sandbox, and some systems forbid that to apps they don't know: the `.deb` brings an AppArmor profile, and where no sandbox can be created, Voocl turns it off instead of crashing. The window only ever shows Voocl's own pages. Ten seconds after it closes, Voocl gives memory back and ends WebKit's network process, which WebKit would keep; the next window starts a new one. |
 | Installation | `.deb` and `.rpm` with nfpm, and an AppImage that brings GTK and WebKit (`build/linux`). |
 | Overlay | A window the window manager doesn't handle (override-redirect), so it never gets the focus. It has an alpha channel if a compositor runs, and the shape of the pill otherwise. Clicks outside of its buttons go to the app below (input shape). |

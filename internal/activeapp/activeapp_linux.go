@@ -4,10 +4,12 @@ import (
 	"bufio"
 	"cmp"
 	"context"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
@@ -15,13 +17,23 @@ import (
 
 	"github.com/sahaniindrajit/voocl/internal/appicon"
 	"github.com/sahaniindrajit/voocl/internal/portal"
+	"github.com/sahaniindrajit/voocl/internal/wayland"
 	"github.com/sahaniindrajit/voocl/internal/x11"
 )
 
+// answerWait is how long the desktop may take to list its windows. A dictation
+// waits for it, and it usually takes less than a millisecond.
+const answerWait = 300 * time.Millisecond
+
 // Current returns the app the user is working in. ok is false if there's none,
-// or if the desktop keeps it secret, as Wayland does.
+// or if the desktop keeps it secret, as most do on Wayland.
 func Current() (app App, ok bool) {
 	if portal.Needed() {
+		for _, w := range waylandWindows() {
+			if w.Active && !w.Hidden {
+				return named(w.App), true
+			}
+		}
 		return App{}, false
 	}
 	conn, err := x11.Connect(context.Background())
@@ -36,18 +48,24 @@ func Current() (app App, ok bool) {
 	return appOf(conn, w)
 }
 
-// Open returns the apps with a window, the topmost one first. Wayland keeps
-// them secret.
+// Open returns the apps with a window, the topmost one first. There are none if
+// the desktop keeps them secret.
 func Open() []App {
+	var apps []App
 	if portal.Needed() {
-		return nil
+		for _, w := range waylandWindows() {
+			app := named(w.App)
+			if !w.Hidden && app.ID != portal.AppID && !slices.ContainsFunc(apps, func(a App) bool { return a.ID == app.ID }) {
+				apps = append(apps, app)
+			}
+		}
+		return apps
 	}
 	conn, err := x11.Connect(context.Background())
 	if err != nil {
 		return nil
 	}
 	defer conn.Close()
-	var apps []App
 	for _, w := range conn.AppWindows() {
 		app, ok := appOf(conn, w)
 		if ok && !slices.ContainsFunc(apps, func(a App) bool { return a.ID == app.ID }) {
@@ -62,8 +80,46 @@ func appOf(conn *x11.Conn, w xproto.Window) (App, bool) {
 	if class == "" {
 		return App{}, false
 	}
+	return named(class), true
+}
+
+// named returns the app whose windows have this name.
+func named(class string) App {
 	name, icon := describe(class, dataDirs())
-	return App{ID: strings.ToLower(class), Name: name, IconAt: icon}, true
+	return App{ID: strings.ToLower(class), Name: name, IconAt: icon}
+}
+
+// Visible reports whether the desktop tells which app the user is working in.
+// On Wayland, only KDE Plasma does.
+func Visible() bool {
+	if !portal.Needed() {
+		return true
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), answerWait)
+	defer cancel()
+	conn, err := wayland.Connect(ctx, slog.New(slog.DiscardHandler))
+	if err != nil {
+		return false
+	}
+	defer conn.Close()
+	return conn.HasWindows()
+}
+
+// waylandWindows returns the windows in a Wayland session, the topmost one
+// first, or none if the desktop keeps them secret.
+func waylandWindows() []wayland.Window {
+	ctx, cancel := context.WithTimeout(context.Background(), answerWait)
+	defer cancel()
+	conn, err := wayland.Connect(ctx, slog.New(slog.DiscardHandler))
+	if err != nil {
+		return nil
+	}
+	defer conn.Close()
+	windows, err := conn.Windows(ctx)
+	if err != nil {
+		return nil
+	}
+	return windows
 }
 
 // Icon returns an app's icon as a PNG or SVG file.

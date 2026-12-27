@@ -128,7 +128,19 @@ func (c *Conn) bind(iface string, newest uint32) (id, version uint32, err error)
 	}
 	version = min(g.version, newest)
 	id = c.newID()
-	return id, version, c.send(c.registry, 0, g.name, iface, version, id)
+	return id, version, c.bindTo(id, iface, version)
+}
+
+// bindTo is bind for objects that send events right away: their handler is
+// already there.
+func (c *Conn) bindTo(id uint32, iface string, version uint32) error {
+	c.mu.Lock()
+	g, ok := c.globals[iface]
+	c.mu.Unlock()
+	if !ok {
+		return fmt.Errorf("%w: %s", ErrUnsupported, iface)
+	}
+	return c.send(c.registry, 0, g.name, iface, version, id)
 }
 
 // has reports whether the display offers a global object, and in which version.
