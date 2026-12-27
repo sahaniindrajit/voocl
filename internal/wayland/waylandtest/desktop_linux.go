@@ -26,6 +26,9 @@ type Desktop struct {
 	// ManagerVersion is the version it offers. Older versions of the wlroots
 	// extension have no primary selection.
 	ManagerVersion uint32
+	// CancelTwice tells an app twice that its source is canceled, like KWin
+	// 6.8 does.
+	CancelTwice bool
 
 	listener net.Listener
 	mu       sync.Mutex
@@ -165,6 +168,9 @@ func (d *Desktop) set(sel int, o *offered) {
 	d.mu.Unlock()
 	if old != nil && old.owner != nil && old != o {
 		old.owner.send(old.source, 1, nil) // the source is canceled
+		if d.CancelTwice {
+			old.owner.send(old.source, 1, nil)
+		}
 	}
 	for _, t := range targets {
 		t.c.announce(t.device, sel, o)

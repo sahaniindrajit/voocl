@@ -67,6 +67,8 @@ type source struct {
 	id    uint32
 	sel   Selection
 	items []Item
+	// destroyed is only used by the connection's reader.
+	destroyed bool
 }
 
 // Clipboard starts using the clipboard. It's ErrUnsupported where the desktop
@@ -289,6 +291,12 @@ func (b *Clipboard) sourceEvent(s *source, opcode uint16, e *event) {
 		if replaced && s.sel == Copied {
 			b.changes.Add(1)
 		}
+		// KWin 6.8 cancels a source twice. Destroying it twice is a mistake that
+		// ends the connection, and with it all pasting and copying.
+		if s.destroyed {
+			return
+		}
+		s.destroyed = true
 		// Events may still come until the display confirms, so the handler
 		// stays until delete_id.
 		_ = b.conn.send(s.id, 1) // destroy; if the connection ended, the source is gone anyway
