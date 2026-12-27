@@ -301,9 +301,10 @@ func start(t *testing.T, prepare func(h *harness)) *harness {
 		return parts{
 			recorder: fakeRecorder{f}, paster: fakePaster{f}, hotkeys: fakeHotkeys{f}, bar: fakeBar{f},
 			speakers: fakeSpeakers{f}, keys: fakeKeys{f}, speech: fakeSpeech{f}, model: fakeModel{f},
-			currentApp: func() activeapp.App { return f.app },
-			openApps:   func() []activeapp.App { return []activeapp.App{f.app} },
-			iconOf:     func(activeapp.App) ([]byte, error) { return f.icon, nil },
+			currentApp:  func() activeapp.App { return f.app },
+			openApps:    func() []activeapp.App { return []activeapp.App{f.app} },
+			appsVisible: func() bool { return true },
+			iconOf:      func(activeapp.App) ([]byte, error) { return f.icon, nil },
 			play: func(tone sound.Tone) {
 				f.with(func() { f.tones, f.sounds = append(f.tones, tone), append(f.sounds, fmt.Sprint("tone ", int(tone))) })
 			},

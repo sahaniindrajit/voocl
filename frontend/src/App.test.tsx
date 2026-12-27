@@ -1361,6 +1361,7 @@ describe("desktop that manages shortcuts", () => {
     shortcuts: { pushToTalk: "Shift+Alt+D", handsFree: "Ctrl+Alt+Space" },
     configurable: true,
     pasting: Permission.PermissionGranted,
+    apps: true,
   };
   const change = (desktop: typeof app.data.state.desktop) => {
     app.data.state.desktop = desktop;
@@ -1422,11 +1423,18 @@ describe("desktop that manages shortcuts", () => {
     expect(screen.getByText(/No dictation shortcut/)).toBeTruthy();
   });
 
-  it("has no styles for apps, which it can't tell apart", async () => {
+  it("has styles for apps if it tells which one is used", async () => {
     app.data.state.desktop = ready;
     await open("/style");
+    expect(screen.queryByText(/one style applies everywhere/)).toBeNull();
+    expect(screen.getByRole("combobox", { name: "Add an app style" })).toBeTruthy();
+  });
+
+  it("has no styles for apps if it can't tell them apart", async () => {
+    app.data.state.desktop = { ...ready, apps: false };
+    await open("/style");
     expect(screen.getByText(/one style applies everywhere/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Add an app/ })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Add an app style" })).toBeNull();
   });
 });
 

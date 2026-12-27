@@ -87,6 +87,7 @@ function LocalNotice() {
 export function StylePage() {
   const { settings, update, desktop } = useSettings();
   const local = settings.mode === Mode.ModeLocal;
+  const seesApps = desktop?.apps ?? true;
   const chosen = local && settings.style === Style.StyleFormal ? Style.StyleClean : settings.style;
   const reasonId = useId();
 
@@ -139,12 +140,12 @@ export function StylePage() {
       <Section
         title="Apps"
         hint="Use another style in some apps, such as Raw in code and Formal in email"
-        tools={desktop === null && <AddAppStyle disabled={local} />}
+        tools={seesApps && <AddAppStyle disabled={local} />}
       >
-        {desktop !== null ? (
+        {!seesApps ? (
           <Row>
             <p className="text-pencil">
-              Wayland doesn’t tell apps which app you’re in, so one style applies everywhere
+              This desktop doesn’t tell Voocl which app you’re in, so one style applies everywhere
             </p>
           </Row>
         ) : (

@@ -35,7 +35,7 @@ For longer texts, `Ctrl+Alt+Space` starts and stops hands-free dictation. You ca
 - **Never loses a dictation.** If pasting fails, the text is on your clipboard. If transcription fails, you can retry with the same recording.
 - **Stays out of the way.** It lives in the tray and used about 35 MB of memory with its window closed when measured on Windows.
 
-You dictate in English for now. Cleanup, voice editing, translation and code terms need OpenAI or Claude mode, and styles for single apps aren't available on Wayland.
+You dictate in English for now. Cleanup, voice editing, translation and code terms need OpenAI or Claude mode, and styles for single apps aren't available on Wayland, except on KDE Plasma.
 
 ## Choose where your speech goes
 

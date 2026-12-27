@@ -13,6 +13,8 @@ import (
 type DesktopAccess struct {
 	Shortcuts hotkey.Desktop
 	Pasting   paste.Permission
+	// Apps is true if Voocl can see which app has the focus.
+	Apps bool
 }
 
 // DesktopAccess returns what the desktop allows, or nil where Voocl doesn't
@@ -22,7 +24,7 @@ func (e *Engine) DesktopAccess() *DesktopAccess {
 	if d == nil {
 		return nil
 	}
-	return &DesktopAccess{*d, e.parts.paster.Permission()}
+	return &DesktopAccess{*d, e.parts.paster.Permission(), e.parts.appsVisible()}
 }
 
 // AskDesktop makes the desktop ask the user for everything that's missing. It

@@ -153,7 +153,7 @@ In a Wayland session your desktop decides which apps get shortcuts. During the s
 
 To change a shortcut later, open your desktop's settings: on GNOME, **Settings → Apps → Voocl**; on KDE, in System Settings under **Shortcuts**. Voocl's Settings shows the ones in use. `Esc` doesn't cancel on Wayland: click the ✕ on the floating bar.
 
-Voocl can't tell which app you're in on Wayland, so one style applies everywhere.
+On KDE Plasma, Voocl sees which app you're in, as on other systems. Other Wayland desktops keep that to themselves, so there one style applies everywhere and the history doesn't name the app.
 
 ### On macOS
 

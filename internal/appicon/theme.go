@@ -29,6 +29,14 @@ func FromTheme(name string, dirs []string) ([]byte, error) {
 			}
 		}
 	}
+	// KDE's own apps, such as Konsole, only have a picture in its theme.
+	for _, dir := range dirs {
+		for _, size := range []string{"64", "48"} {
+			if data, err := pictureFile(filepath.Join(dir, "icons", "breeze", "apps", size, name+".svg")); err == nil {
+				return data, nil
+			}
+		}
+	}
 	return nil, ErrNone
 }
 

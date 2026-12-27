@@ -59,6 +59,9 @@ func appOf(hwnd windows.HWND) (App, bool) {
 	return App{ID: strings.ToLower(file), Name: name, IconAt: path}, true
 }
 
+// Visible reports whether the system tells which app the user is working in.
+func Visible() bool { return true }
+
 // Icon returns an app's icon as a PNG or SVG file.
 func Icon(app App) ([]byte, error) { return appicon.FromProgram(app.IconAt) }
 

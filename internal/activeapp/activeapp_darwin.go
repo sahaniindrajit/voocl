@@ -41,6 +41,9 @@ func appOf(a macos.App) (App, bool) {
 	return App{ID: strings.ToLower(a.BundleID), Name: name, IconAt: a.Path}, true
 }
 
+// Visible reports whether the system tells which app the user is working in.
+func Visible() bool { return true }
+
 // Icon returns an app's icon as a PNG or SVG file.
 func Icon(app App) ([]byte, error) {
 	data := macos.AppIcon(app.IconAt, appicon.Size)

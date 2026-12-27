@@ -29,11 +29,23 @@ type Desktop struct {
 	// CancelTwice tells an app twice that its source is canceled, like KWin
 	// 6.8 does.
 	CancelTwice bool
+	// Windows are the open windows, from the bottom to the top. Nil is a desktop
+	// that keeps them secret.
+	Windows []Window
+	// WindowVersion is the version of KDE's extension for windows. 0 is the one
+	// of Plasma 6.8.
+	WindowVersion uint32
 
 	listener net.Listener
 	mu       sync.Mutex
 	clients  []*client
 	sel      [2]*offered // clipboard, primary selection
+}
+
+// Window is an app's window. State has the flags of KDE's extension.
+type Window struct {
+	App, Title string
+	State      uint32
 }
 
 // Item is copied data in one format.
@@ -73,6 +85,9 @@ func Start(t *testing.T, d *Desktop) *Desktop {
 		if d.Manager == "zwlr_data_control_manager_v1" {
 			d.ManagerVersion = 2
 		}
+	}
+	if d.WindowVersion == 0 {
+		d.WindowVersion = 21
 	}
 	dir := t.TempDir()
 	var lc net.ListenConfig
